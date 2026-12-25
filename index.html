@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Stone Age Hunt</title>
-<meta name="version" content="3.0">
+<meta name="version" content="4.0">
 <link rel="icon" type="image/png" href="docs/icon.png">
-<meta name="description" content="A realistic Ice Age hunting game in the browser: stalk reindeer, giant deer, bison, wolves, a cave lion and mammoths with bow, spear and torch, and dive for fish.">
+<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: live with your clan in an Alpine valley, hunt with bow, spear and torch, gather, plant, cook and learn new skills through day, night and weather.">
 <meta property="og:title" content="Stone Age Hunt">
-<meta property="og:description" content="A realistic Ice Age hunting game in the browser: stalk reindeer, giant deer, bison, wolves, a cave lion and mammoths with bow, spear and torch, and dive for fish.">
+<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: live with your clan in an Alpine valley, hunt with bow, spear and torch, gather, plant, cook and learn new skills through day, night and weather.">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="stil.css">
@@ -34,12 +34,14 @@
   <div class="lm"><i id="laerm"></i><small data-t="laerm"></small></div>
  </div>
  <div id="waffen">
-  <div data-w="bogen"><kbd>1</kbd><i class="z"></i><b>12</b></div>
+  <div class="heil" hidden><kbd>H</kbd><i class="z"></i><b>0</b></div>
+  <div data-w="bogen"><kbd>1</kbd><i class="z"></i><b>12</b><u id="art"></u></div>
   <div data-w="speer"><kbd>2</kbd><i class="z"></i><b>3</b></div>
   <div data-w="fackel"><kbd>3</kbd><i class="z"></i></div>
  </div>
  <div id="wunde"></div>
 </div>
+<div id="rede" role="dialog" aria-live="polite" hidden><p class="wer"></p><p class="wort"></p><ol class="wahl"></ol></div>
 <div id="tipp" role="status"></div>
 <div id="meldung" role="log"></div>
 <div id="karte1"></div>
@@ -53,6 +55,7 @@
  <nav>
   <button id="weiter" data-tu="weiter"><span></span></button>
   <button data-tu="jagden" data-t="jagden"></button>
+  <button data-tu="faehig" data-t="faehig"></button>
   <button data-tu="werkstatt" data-t="werkstatt"></button>
   <button data-tu="steuerung" data-t="steuerung"></button>
   <button data-tu="optionen" data-t="optionen"></button>
@@ -86,13 +89,35 @@
 <section id="pause" class="blatt" hidden>
  <h2 data-ritz="pause"></h2>
  <p class="info"></p>
- <nav>
-  <button data-tu="fortsetzen" data-t="fortsetzen"></button>
-  <button data-tu="steuerung" data-t="steuerung"></button>
-  <button data-tu="optionen" data-t="optionen"></button>
-  <button data-tu="nochmal" data-t="neu"></button>
-  <button data-tu="aufgeben"></button>
- </nav>
+ <nav></nav>
+</section>
+
+<section id="faehig" class="blatt breit" hidden>
+ <header><h2 data-ritz="faehig"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
+ <div class="punkte"></div>
+ <div class="aeste"></div>
+</section>
+
+<section id="sippe" class="blatt breit" hidden>
+ <header><h2 data-ritz="sippe"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
+ <div class="spalten"><div class="leute"></div><div><div class="lage"></div><h3 data-t="blatt.beutel"></h3><div class="beutel"></div></div></div>
+</section>
+
+<section id="feuer" class="blatt breit" hidden>
+ <header><h2 data-ritz="blatt.feuer"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
+ <div class="vorrat beute"></div>
+ <div class="waren"></div>
+</section>
+
+<section id="setzen" class="blatt klein" hidden>
+ <h3 data-t="blatt.setzen"></h3>
+ <div class="waren"></div>
+ <button class="zur" data-tu="menue" data-t="zurueck"></button>
+</section>
+
+<section id="schlafen" class="blatt klein" hidden>
+ <h3 data-t="blatt.wieLange"></h3>
+ <nav></nav>
 </section>
 
 <section id="ergebnis" class="blatt" hidden></section>

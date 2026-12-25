@@ -2,10 +2,10 @@
 import * as T from 'three';
 export {T};
 export const STUFEN={
- niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024},
- mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048},
- hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048},
- ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:1,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096}};
+ niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,leute:[1.6,3.4,9]},
+ mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,leute:[2.1,4.8,13]},
+ hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,leute:[2.6,6,16]},
+ ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:1,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,leute:[3.6,8.5,22]}};
 export const Q={...STUFEN.hoch,name:'hoch'};
 export const U={ // gemeinsame Uniforms
  uSonne:{value:new T.Vector3(.5,.6,.4)},uSonneF:{value:new T.Color(5,4.6,4)},uSH:{value:Array.from({length:9},()=>new T.Vector3)},uBoden:{value:new T.Color(.2,.18,.12)},
@@ -42,6 +42,7 @@ vec3 feuer(vec3 p,vec3 n,vec3 alb){vec3 s=vec3(0.);for(int i=0;i<2;i++){vec3 d=u
 vec3 envBRDF(vec3 f0,float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;vec2 ab=vec2(-1.04,1.04)*a+q.zw;return f0*ab.x+ab.y;}
 float ggx(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(v+l);float a=r*r,a2=a*a,nh=sat(dot(n,h)),nv=sat(dot(n,v))+1e-3,nl=sat(dot(n,l)),lh=sat(dot(l,h));float d=nh*nh*(a2-1.)+1.;float D=a2/(PI*d*d);float k=(r+1.)*(r+1.)/8.;return D/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k));}
 vec3 beleuchte(vec3 alb,float rau,vec3 f0,vec3 n,vec3 v,vec3 p,float ao,float sh){
+ if(uNass>.01){float w=uNass*sat(n.y*.75+.35);alb*=1.-.36*w;rau=mix(rau,max(rau*.42,.05),w*.85);}
  float nl=sat(dot(n,uSonne)),nv=sat(dot(n,v));vec3 fr=f0+(1.-f0)*pow(1.-sat(dot(normalize(v+uSonne),v)),5.);
  vec3 c=alb/PI*(umgebung(n)*ao+uSonneF*nl*sh)+uSonneF*nl*sh*ggx(n,v,uSonne,max(rau,.06))*fr;
  vec3 r=reflect(-v,n);float hz=sat(1.+dot(r,vec3(0.,1.,0.))*1.6);c+=mix(uBoden/PI,himmelTief(r,rau*6.),hz*hz)*envBRDF(f0,rau,nv)*ao*min(1.,ao*.6+.4*sh+.25);
@@ -60,6 +61,8 @@ float blaetter(vec3 p){return (sin(uZeit*7.3+p.x*9.+p.y*7.)+sin(uZeit*5.1+p.z*11
 export function material(o){const m=new T.ShaderMaterial({uniforms:{...U,...(o.uniforms||{})},vertexShader:GEMEIN+WIND+o.v,fragmentShader:LICHT+o.f,side:o.side??T.FrontSide,defines:o.defines||{},transparent:!!o.transparent,depthWrite:o.depthWrite??true,depthTest:o.depthTest??true,blending:o.blending??T.NormalBlending});m.alphaToCoverage=!!o.a2c;m.name=o.name||'';return m}
 // ---------- Laden ----------
 export const lader={n:0,ges:0,melde:null};
+// zaehlt die gezeichneten Bilder: Skelette werden je Bild nur einmal zur Grafikkarte geschickt
+export const takt={n:0};
 export async function hole(u,art='arrayBuffer'){lader.ges++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const d=await r[art]();lader.n++;lader.melde?.(lader.n/lader.ges);return d}
 export async function entpacke(u){const b=await hole(u);const h=new Uint8Array(b,0,2);if(h[0]!==0x1f||h[1]!==0x8b)return b;return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 export async function bild(u,gr){const b=await hole(u,'blob');const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(gr){o.resizeWidth=o.resizeHeight=gr;o.resizeQuality='high'}return createImageBitmap(b,o)}
@@ -72,7 +75,7 @@ const VOLL=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 export class Kern{
  constructor(canvas){
   this.R=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});const R=this.R;R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
-  this.S=new T.Scene;this.S.matrixWorldAutoUpdate=true;this.C=new T.PerspectiveCamera(70,16/9,.1,9500);
+  this.S=new T.Scene;this.S.matrixWorldAutoUpdate=false;/* einmal je Bild in bildRechnen */this.C=new T.PerspectiveCamera(70,16/9,.1,9500);
   this.quad=new T.Mesh(new T.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.qS=new T.Scene;this.qS.add(this.quad);this.qC=new T.OrthographicCamera(-1,1,1,-1,0,1);
   this.sonnenKam=[0,1,2].map(()=>{const c=new T.OrthographicCamera(-1,1,1,-1,0,1);c.layers.disableAll();c.layers.enable(1);return c});this.fernKam=new T.OrthographicCamera(-1100,1100,1100,-1100,1,6000);this.fernKam.layers.disableAll();this.fernKam.layers.enable(2);
   this.look={belicht:1,warm:[1,1,1],saett:1.08,kontrast:1.06,hub:[0,0,0],vign:.32,korn:.008,bloom:.055,dof:0,fokus:20,blende:.0,min:.05,max:4,schaerfe:.35,anpass:.75,farbt:[1,1,1],rand:0,puls:0,schwarz:0,tropfen:0,unter:0};
@@ -122,7 +125,7 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
   U.uPass.value=1;U.uSchatten.value=U.uFern.value=this.leer.depthTexture;const sz=Q.sch;R.setRenderTarget(this.sA);this.sA.scissorTest=true;for(let i=0;i<3;i++){const k=this.sonnenKam[i],r=rad[i];const m=f.clone().multiplyScalar(r*.78).add(c.position);const tx=2*r/sz;U.uTexel.value.setComponent(i,tx);k.position.copy(s);k.up.copy(up);k.lookAt(0,0,0);k.updateMatrixWorld();const inv=k.matrixWorld.clone().invert();const l=m.applyMatrix4(inv);l.x=Math.round(l.x/tx)*tx;l.y=Math.round(l.y/tx)*tx;l.applyMatrix4(k.matrixWorld);k.position.copy(l).addScaledVector(s,140);k.left=-r;k.right=r;k.top=r;k.bottom=-r;k.near=1;k.far=300;k.updateProjectionMatrix();k.updateMatrixWorld();
     U.uSM.value[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);const x=i===1?sz:0,y=i===2?sz:0;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();U.uTiefe.value=i;R.render(this.S,k)}
   if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000);k.up.copy(up);k.lookAt(0,0,0);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
- bildRechnen(ziel=null){const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();
+ bildRechnen(ziel=null){takt.n++;const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();
   for(const f of this.vorBild)f();this.schatten();this.spiegelBild?.();
   R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear();R.render(this.S,c);
   this.nachOpak?.(this.rt,this.rt3);let q=this.wasserAn?this.rt3:this.rt;const tT=this.rt.depthTexture;const px2=new T.Vector2(2/this.W,2/this.H);

@@ -9,7 +9,7 @@ export const sprache=()=>jetzt;
 const holen=k=>k.split('.').reduce((o,x)=>o?.[x],L)??k.split('.').reduce((o,x)=>o?.[x],en)??k;
 export const t=(k,...a)=>{const s=holen(k);return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
 // Beschriftung der Tasten nach der echten Tastatur (AZERTY: Z Q S D statt W A S D)
-const FEST={W:'KeyW',A:'KeyA',S:'KeyS',D:'KeyD',Q:'KeyQ',E:'KeyE',C:'KeyC'},AZERTY={W:'Z',A:'Q',Q:'A'};
+const FEST={W:'KeyW',A:'KeyA',S:'KeyS',D:'KeyD',Q:'KeyQ',E:'KeyE',C:'KeyC',H:'KeyH',T:'KeyT',K:'KeyK',M:'KeyM'},AZERTY={W:'Z',A:'Q',Q:'A'};
 export async function tastatur(){try{belegung=await navigator.keyboard?.getLayoutMap?.()||null}catch{belegung=null}}
 export function taste(x){if(!FEST[x])return x;const b=belegung?.get(FEST[x]);if(b&&/^\p{L}$/u.test(b))return b.toUpperCase();if(!belegung&&/^fr(-FR)?$/i.test(navigator.language||''))return AZERTY[x]||x;return x}
 // [Q] wird zur Taste, *Wort* wird fett

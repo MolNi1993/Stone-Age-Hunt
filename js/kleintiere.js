@@ -66,7 +66,7 @@ export class Kleintiere{
  suche(min,max,ok,offen){const R=this.ref;for(let i=0;i<34;i++){const a=Math.random()*6.283,q=Math.sqrt(zf(min*min,max*max)),x=R.x+Math.cos(a)*q,z=R.z+Math.sin(a)*q;if(Math.abs(x)>860||Math.abs(z)>860)continue;const h=this.S.W.hoehe(x,z);if(offen&&i<26&&this.S.W.maske(x,z,2)<.35)continue;if(ok(x,z,h))return new V(x,h,z)}return null}
  wiese(x,z,h){const W=this.S.W;return h>.35&&h<120&&W.maske(x,z,0)<.4&&W.maske(x,z,1)<.4&&W.normale(x,z,a3).y>.86&&Math.hypot(x-W.lager[0],z-W.lager[1])>26}
  wasserort(min,max,tief=.7){const R=this.ref,W=this.S.W;for(let i=0;i<26;i++){let x,z;if(Math.hypot(R.x-SEE[0],R.z-SEE[1])<260&&Math.random()<.65){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*150;x=SEE[0]+Math.cos(a)*q*1.2;z=SEE[1]+Math.sin(a)*q}else{z=R.z+zf(-max,max);if(Math.random()<.4){const b=BECKEN.reduce((a,b)=>Math.abs(b[0]-R.z)<Math.abs(a[0]-R.z)?b:a);z=b[0]+zf(-18,18)}x=fluss(z)+zf(-7,7)}const d=Math.hypot(x-R.x,z-R.z);if(d<min||d>max||Math.abs(z)>860)continue;const h=W.hoehe(x,z);if(h<-tief)return new V(x,h,z)}return null}
- fuelle(){const S=this.S,z=S.H.z||{},nacht=S.nacht,schnee=!!z.schnee,k=this.menge,n=a=>this.G.reduce((s,g)=>s+(g.art===a?1:0),0),nah=this.frisch?1:0;const f=(a,x)=>Math.max(x?1:0,Math.round(x*k));
+ fuelle(){const S=this.S,z=S.H.z||{},nacht=S.nacht||S.Uhr?.an&&(S.Uhr.w[1]>.5||S.Uhr.w[3]>.6),schnee=!!z.schnee,k=this.menge,n=a=>this.G.reduce((s,g)=>s+(g.art===a?1:0),0),nah=this.frisch?1:0;const f=(a,x)=>Math.max(x?1:0,Math.round(x*k));
   const W=this.S.W,w=(x,zz,h)=>this.wiese(x,zz,h);let p;
   if(n('huhn')<f('huhn',nacht?1:3)&&(p=this.suche(nah?16:36,85,w,1)))this.gruppe('huhn',p,3+Math.random()*5|0,3.2,{weiss:schnee?1:0});
   if(n('hase')<f('hase',nacht?2:4)&&(p=this.suche(nah?14:32,80,w,1)))this.gruppe('hase',p,Math.random()<.3?2:1,2.5,{weiss:schnee?1:0});
@@ -85,7 +85,7 @@ export class Kleintiere{
  // ---------- Bewegung ----------
  schritt(dt){const S=this.S,W=S.W,C=S.K.C;if(!this.m.hase_l)return;const J=S.J;this.ref.copy(J.an?J.p:C.position);for(const n in this.m)for(const l of this.m[n].l)l.n=0;
   if((this.zt-=dt)<0||this.frisch){this.zt=.45;for(let i=this.G.length;i--;){const g=this.G[i],d=Math.hypot(g.mitte.x-this.ref.x,g.mitte.z-this.ref.z);if(!g.L.length||d>(MODWEIT[g.art]||150)&&!g.L.some(b=>b.zu==='tot'&&b.p.distanceTo(this.ref)<120))this.G.splice(i,1)}this.fuelle()}
-  if(!S.nacht&&!S.H.z?.schnee&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
+  if(!S.nacht&&!S.H.z?.schnee&&!(S.Uhr?.an&&S.Uhr.w[1]>.4)&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
   for(const g of this.G){g.t-=dt;this[g.art==='kranich'||g.art==='adler'?g.art:FISCH[g.art]?'schwarm':g.art==='ente'?'enten':g.art==='hase'||g.art==='lemming'?'nager':'voegel'](g,dt);g.schreck=null}
   for(const n in this.m)for(const l of this.m[n].l){l.X.visible=l.n>0;l.g.instanceCount=l.n;if(l.n)for(const k of['iP','iQ','iA']){const a=l.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,l.n*4);a.needsUpdate=true}}}
  // ---- tote Kleintiere: fallen, bleiben liegen, treiben ----

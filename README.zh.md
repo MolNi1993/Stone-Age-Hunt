@@ -5,14 +5,14 @@
 <h1 align="center">Stone Age Hunt</h1>
 
 <p align="center">
-  <b>直接在浏览器中运行的写实冰河时代狩猎游戏</b><br>
-  弓、长矛与火把 · 六场狩猎 · 游泳与潜水 · 八种语言
+  <b>直接在浏览器中运行的写实冰河时代生存狩猎游戏</b><br>
+  氏族与营地 · 技能树 · 野生菜园 · 六场狩猎 · 昼夜与天气 · 八种语言
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0" src="https://img.shields.io/badge/Version-4.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,28 +27,36 @@
 
 ---
 
-一万五千年前。一座山谷，一张弓，一个冬天。你在阿尔卑斯山谷中追踪驯鹿、大角鹿、草原野牛、狼、穴狮和猛犸象，辨认足迹和风向，把肉、毛皮和骨头带回营地。
+一万五千年前。一座山谷，一个氏族，一个寒冬。你和氏族一起生活在阿尔卑斯山谷中，带领大家熬过严寒：追踪驯鹿、大角鹿、草原野牛、狼、穴狮和猛犸象，辨认足迹和风向，采集和种植，在火堆旁烹饪，并学习新的技能。
 
 **在浏览器中游玩：** 在线游戏的链接在 [Deployments 页面](../../deployments/github-pages)。
 
 **下载：** 游戏就是 [Releases 页面](../../releases/latest)上的 “Source code (zip)” 文件。需要支持 WebGL 2 的新版浏览器、鼠标和键盘。
 
 <p align="center">
-  <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与黄昏中的营地">
-  <img src="docs/screenshots/02-hunt.jpg" width="49%" alt="在高草丛中用弓瞄准驯鹿">
-  <img src="docs/screenshots/03-giant-deer.jpg" width="49%" alt="在夕阳下拉弓瞄准大角鹿">
-  <img src="docs/screenshots/04-reindeer.jpg" width="49%" alt="奔逃的驯鹿群">
-  <img src="docs/screenshots/05-mammoth.jpg" width="49%" alt="山脊上的猛犸象">
-  <img src="docs/screenshots/06-spear-fishing.jpg" width="49%" alt="在水下用长矛捕鱼">
-  <img src="docs/screenshots/07-trout.jpg" width="49%" alt="一群鳟鱼">
-  <img src="docs/screenshots/08-ptarmigans.jpg" width="49%" alt="日落时湖边的雷鸟">
+  <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
+  <img src="docs/screenshots/02-camp.jpg" width="49%" alt="白天的营地与猛犸象牙搭成的大门">
+  <img src="docs/screenshots/03-night.jpg" width="49%" alt="夜晚火堆旁的氏族">
+  <img src="docs/screenshots/04-clan.jpg" width="49%" alt="与草药师苏妮交谈">
+  <img src="docs/screenshots/05-garden.jpg" width="49%" alt="在野生菜园中收获根茎">
+  <img src="docs/screenshots/06-skills.jpg" width="49%" alt="包含狩猎、潜行和氏族三个分支的技能树">
+  <img src="docs/screenshots/07-hunt.jpg" width="49%" alt="在河边用弓瞄准大角鹿">
+  <img src="docs/screenshots/08-reindeer.jpg" width="49%" alt="奔逃的驯鹿群">
+  <img src="docs/screenshots/09-mammoth.jpg" width="49%" alt="山脊上的猛犸象">
+  <img src="docs/screenshots/10-spear-fishing.jpg" width="49%" alt="在水下用长矛捕鱼">
 </p>
 
-前两张图片展示带界面的游戏画面，其余是不带界面的场景。所有画面均由游戏引擎渲染。
+图片展示的是最高画质下的游戏画面，其中几张不带界面。所有画面均由游戏引擎渲染。
 
 ## 游戏内容
 
-- **六场狩猎和自由狩猎**，从晨雾中的驯鹿到暴风雪中的穴狮
+- **营地与氏族：** 六位有名字、有自己作息的族人会与你交谈、交给你任务，并依靠共同的存粮生活。存粮充足，营地就会扩大；存粮耗尽，营地就会衰败
+- **技能树：** 狩猎、潜行和氏族三个分支，共 15 项技能
+- **野生菜园：** 采集浆果、根茎、蓍草、野谷和乌头，种在八块菜地里，浇水、收获，并赶走野兔
+- **在火堆旁烹饪和制作：** 烤肉、炖肉、面饼、药膏、毒箭和火焰箭
+- **有昼夜和天气变化的开放山谷：** 雨、雾、雪交替出现，夜里狼群在营地周围徘徊，你可以在帐篷里睡觉
+- **狩猎伙伴：** 达科会与你同行，和你一起射箭，并把兽群赶向你
+- **六场大型狩猎**，从晨雾中的驯鹿到暴风雪中的穴狮
 - **写实的命中效果：** 箭和长矛会刺入并留在伤口上，动物按照身体物理倒下、滑行和翻滚
 - **感官很重要：** 动物能看见、听见并闻到你，请留意风向、草丛和自己的声响
 - **小动物：** 野兔、雷鸟、旅鼠、野鸭、鹤、渡鸦、一只鹰、鳟鱼、鲑鱼和狗鱼
@@ -65,11 +73,15 @@
 | <kbd>C</kbd> | 蹲下／站起 |
 | <kbd>空格</kbd> | 跳跃 |
 | 水中 <kbd>C</kbd> / <kbd>空格</kbd> | 下潜和上浮。游泳时向下看也会下潜。 |
-| 按住 <kbd>Q</kbd> | 本能：看见足迹和动物 |
-| 按住 <kbd>E</kbd> | 分割猎物 |
-| <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> | 弓、长矛、火把，也可以用鼠标滚轮切换。 |
 | 鼠标左键 | 按住拉弓或蓄力，松开射箭或投矛。手持火把时挥击。 |
 | 鼠标右键 | 用长矛刺击。瞄准时取消，其他时候拉近视野。 |
+| <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> | 弓、长矛、火把。再按一次 <kbd>1</kbd> 切换箭的种类。 |
+| <kbd>E</kbd> | 交谈、采集、浇水、烹饪、睡觉。按住可分割猎物。 |
+| 按住 <kbd>Q</kbd> | 本能：看见足迹、动物和植物 |
+| <kbd>H</kbd> | 涂抹药膏或吃烤肉 |
+| <kbd>T</kbd> | 让达科把兽群赶向你 |
+| <kbd>Tab</kbd> | 氏族、存粮和行囊 |
+| <kbd>K</kbd> | 技能 |
 | <kbd>M</kbd> | 关闭／打开声音 |
 | <kbd>Esc</kbd> | 暂停 |
 
