@@ -8,6 +8,8 @@ const zack=(u,n)=>Math.abs((u*n)%1-.5)*2;
 // zieht die Farbe der einzelnen Felle zur Stammesfarbe t
 const gleich=(c,t,k)=>{const l=(c[0]/t[0]+c[1]/t[1]+c[2]/t[2])/3;return c.map((e,i)=>e+(l*t[i]-e)*k)};
 const STAMM={
+ clan:{saat:421,ton:1.0,haut:[1.02,.86,.68],fell:[.86,.62,.42],holz:[1.02,.90,.78],
+  muster:(u,v,c)=>{c=gleich(c,[1.12,.86,.60],.45);const b=Math.abs(v-.36);return b<.026?[.62,.15,.08]:b>.045&&b<.055?[.62,.15,.08]:v>.86?mal(c,.7):c}},
  raben:{saat:911,ton:.92,haut:[.35,.39,.42],fell:[.30,.28,.30],holz:[.62,.58,.58],
   muster:(u,v,c)=>v>.22&&v<.40&&(v-.22)/.18<1-zack(u,12)?[.95,.93,.90]:mal(gleich(c,[.45,.42,.40],.6),v>.80?.55:1)},
  baeren:{saat:523,ton:.86,haut:[1.02,.50,.34],fell:[.62,.34,.20],holz:[1.05,.82,.66],
@@ -22,8 +24,9 @@ function amWasser(W,L,x,z,q){
  let yaw=q,t=1e9;for(let i=-9;i<=9;i++){const a=q+i*.17,n=h(x+Math.sin(a)*1.5,z+Math.cos(a)*1.5)+h(x+Math.sin(a)*3,z+Math.cos(a)*3)+.004*Math.abs(i);if(n<t){t=n;yaw=a}}
  return{x,z,yaw}}
 
-export function baueFremdlager(S,id){
- const{W,K,P}=S,A=STAMM[id],L=lagerPlan(id),lx=L.x,lz=L.z,y=(x,z)=>W.hoehe(lx+x,lz+z);
+// o: {ort,stil} fuer eine Siedlung (siedlung.js)
+export function baueFremdlager(S,id,o={}){
+ const{W,K,P}=S,A=STAMM[o.stil||id],L=lagerPlan(id,o),lx=L.x,lz=L.z,y=(x,z)=>W.hoehe(lx+x,lz+z);
  const mat=S.mat,wind=S.matWind??=werkstoff(W,{wind:1});
  const fuss=y(0,0),licht={x:lx,y:fuss+.65,z:lz,k:1,an:false,lager:id};W.feuer.push(licht);
  L.y=fuss;L.n=0;L.wunsch=true;L.an=false;L.G=new T.Group;L.G.position.set(lx,0,lz);L.G.visible=false;K.D.add(L.G);
@@ -31,6 +34,8 @@ export function baueFremdlager(S,id){
   // Platz zum Fischen: am Wasser, neben dem zweiten Boot
   const[x,z,q]=L.ufer[1],s=1.7;L.orte.ufer=amWasser(W,L,x+Math.cos(q)*s-Math.sin(q)*.5,z-Math.sin(q)*s-Math.cos(q)*.5,q)}
  L.sperren=L.kreise.map(([x,z,r])=>{const q=[lx+x,lz+z,r];q.stamm=id;return q});
+ // ganz fort: Siedlungen kommen und gehen
+ L.weg=()=>{L.wunsch=false;setzeAn(false);bau=null;W.feuer=W.feuer.filter(q=>q!==licht);for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.G.removeFromParent();K.fernNeu=W.neu=true};
  // relativ -> Welt
  L.welt=o=>new T.Vector3(lx+o.x,y(o.x,o.z),lz+o.z);
 
@@ -47,7 +52,7 @@ export function baueFremdlager(S,id){
    if(art===1)asche(B,...q.mitte,q.r);
    yield}
   feuerstelle(B);sitze(B);yield;
-  for(const b of BAUTEN[id]){b(B);yield}
+  for(const b of o.ort?KLEINBAU[o.stil]:BAUTEN[id]){b(B);yield}
   const G=new T.Group;G.add(teil(f,mat,0,1,3));yield;G.add(teil(h,wind,0,1,3));
   G.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   G.add(...W.steinSatz(steine),...W.steinSatz(herd,1));
@@ -251,6 +256,32 @@ function ufer(B){const{L,leer,heil,f,R,y}=B,[a,b,c]=L.ufer;
  netz(B,c[0]-Math.sin(c[2])*4.2,c[1]-Math.cos(c[2])*4.2,c[2],3.4,1.75);if(!leer)netz(B,c[0]-Math.sin(c[2])*6.4,c[1]-Math.cos(c[2])*6.4,c[2]+.2,2.8,1.6);
  // Pfosten zum Anbinden
  for(const[x,z,q]of[a,b]){const X=x-Math.sin(q)*4.0,Z=z-Math.cos(q)*4.0,g=y(X,Z);f.rohr([v3(X,g-.2,Z),v3(X,g+.62,Z)],[.055,.045],[1.2,1.1,.95],RI2,{seg:8,sub:3});f.rohr([v3(X,g+.42,Z),v3(X+Math.sin(q)*.9,g+.08,Z+Math.cos(q)*.9),v3(X+Math.sin(q)*1.7,y(X+Math.sin(q)*1.7,Z+Math.cos(q)*1.7)+.40,Z+Math.cos(q)*1.7)],.011,[.45,.38,.27],4,{seg:5,sub:5})}}
+// Zeichen des Clans: Pfahl mit Querholz, daran ein bemaltes Fell und Knochen, oben ein Geweih
+export function clanzeichen({f,h,y,stange,leer,L},ort){
+ const[x,z,q]=ort||L.bauten.totem,g=y(x,z),n=v3(Math.sin(q),0,Math.cos(q)),s=v3(n.z,0,-n.x),um=(a,b,c)=>v3(x,g+b,z).addScaledVector(n,a).addScaledVector(s,c),HO=[.80,.66,.54];
+ stange(um(0,-.3,0),um(.02,3.5,.03),.052,RI,HO);stange(um(.06,2.86,-.74),um(.06,2.92,.74),.026,RI,HO);
+ for(let k=0;k<4;k++)f.wickel(um(.03,2.80+k*.035,0),um(.03,2.83+k*.035,0),.064,4,.008,C.ocker);
+ if(leer)return;
+ // Fell, unten ausgefranst, mit zwei Streifen und dem Kreis des Feuers
+ h.platte((u,v)=>{const w=(u-.5)*(1.18-.16*v),b=2.86-v*(1.36+.10*Math.sin(u*23)+.06*Math.sin(u*51));return um(.08+.05*Math.sin(v*4+u*3),b,w)},26,26,(u,v)=>{const a=(u-.5)*1.05,b=(v-.46)*1.36,r=Math.hypot(a,b);return Math.abs(r-.27)<.035||r<.085||Math.abs(v-.84)<.022||Math.abs(v-.12)<.018?[.60,.13,.07]:[1.15,.90,.64]},1);
+ // Geweih: zwei Stangen mit Enden
+ for(const e of[-1,1]){const p=[um(0,3.42,.03+e*.04),um(-.03,3.62,e*.20),um(-.02,3.88,e*.34),um(.05,4.14,e*.36)];f.rohr(p,[.026,.022,.017,.008],C.knochen||[1.1,1.0,.82],0,{seg:8,sub:5});for(const[i,l]of[[1,.20],[2,.22]])f.rohr([p[i],p[i].clone().add(v3(n.x*l*.7,l*.7,n.z*l*.7))],[.014,.005],C.knochen||[1.1,1.0,.82],0,{seg:6,sub:3})}
+ for(const c of[-.62,-.40,.44,.64])f.rohr([um(.07,2.86,c),um(.08,2.52,c+.02)],.004,[.4,.3,.2],0,{seg:4}),f.rohr([um(.08,2.53,c+.02),um(.09,2.33,c+.03)],[.017,.013],C.knochen||[1.1,1.0,.82],0,{seg:6})}
+const KLEINBAU={
+ raben:[rabentotem,bogengestell,trocken,B=>{for(const n of['pfahl0','pfahl1']){const[x,z,q]=B.L.bauten[n];rabenpfahl(B,x,z,3.3,q)}},holzstoss],
+ baeren:[baerentotem,keulengestell,trocken,spannfell,holzstoss],
+ otter:[ottertotem,fischgestelle,holzstoss],
+ clan:[B=>clanzeichen(B),bogengestell,trocken,holzstoss]};
+// Freier Platz: kalte Feuerstelle eines alten Lagers; zeichen: der Clan hat hier sein Zeichen aufgestellt
+export function bauePlatz(S,p,zeichen){
+ const{W,K}=S,lx=p.x,lz=p.z,y=(x,z)=>W.hoehe(lx+x,lz+z),mat=S.mat,wind=S.matWind??=werkstoff(W,{wind:1}),R=zufall(p.id.length*131+Math.abs(p.x|0)),f=new Form,h=new Form,herd=[],steine=[];
+ const{stange}=bausatz(W,{lx,lz,R,f,h,stein:()=>{},kreis:()=>{}});
+ feuerstelle({f,R,y,herd,lx,lz,leer:!zeichen});
+ for(let i=0;i<4;i++){const a=p.tor+.7+i*1.5,r=2.5+R()*.4;steine.push(['fels'+(i%2),lx+Math.sin(a)*r,lz+Math.cos(a)*r,.34+R()*.12,R()*6,.10,.6])}
+ if(zeichen)clanzeichen({f,h,y,stange},[Math.sin(p.tor)*2.1,Math.cos(p.tor)*2.1,p.tor]);
+ const G=new T.Group;G.position.set(lx,0,lz);G.add(teil(f,mat,0,1,3));if(zeichen)G.add(teil(h,wind,0,1,3));
+ G.add(...W.steinSatz(steine),...W.steinSatz(herd,1));K.D.add(G);K.fernNeu=W.neu=true;
+ return{G,weg(){for(const m of[...G.children])for(const o of[m,...m.children])o.geometry?.dispose();G.removeFromParent();K.fernNeu=W.neu=true}}}
 const BAUTEN={
  raben:[rabentotem,bogengestell,trocken,ausguck,federpfaehle,holzstoss],
  baeren:[baerentotem,keulengestell,palisade,trocken,spannfell,knochen,holzstoss],

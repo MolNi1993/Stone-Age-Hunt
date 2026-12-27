@@ -166,15 +166,18 @@ export class Staemme{
   if(k%10===0)this.heilen();
   if(k===TAL.morgen*10)this.morgen();
   if(k===TAL.abend*10)this.abend();
+  this.gebiete?.schritt();
   if(v.zuege.length)this.zuegeSchritt();
   if(v.besuch)this.besuchSchritt();
   if(v.kaempfe.length)this.kaempfeSchritt()}
  // Stunden bis zum naechsten Horn innerhalb von h, sonst null: rechnet auf einer Kopie voraus, damit Schlaf davor enden kann
  horcht(h){
   const K=new Staemme(JSON.parse(JSON.stringify(this.v5)),{...this.U,nimm(){},lege(){},gib(){},nimmSalbe:()=>this.U.salbe()>0,tod:null,ruf(){}});
-  if(K.v5.alarm)return 0;
+  if(this.gebiete)K.gebiete=new this.gebiete.constructor(K,{weit:this.gebiete.weit});
+  const horn=()=>K.v5.alarm||K.v5.siedlung?.sturm?.horn;
+  if(horn())return 0;
   K.vAlt=this.vAlt;
-  for(let t=TAKT;t<=h+1e-7;t+=TAKT){K.zeit(TAKT);if(K.v5.alarm)return Math.max(0,t-TAKT)}
+  for(let t=TAKT;t<=h+1e-7;t+=TAKT){K.zeit(TAKT);if(horn())return Math.max(0,t-TAKT)}
   return null}
 
  // ---------- Meldungen ----------
@@ -368,14 +371,26 @@ export class Staemme{
    if(d.eltern.includes('du'))this.ansehen('geburt');
    this.melde('geburt',['p:'+d.id,'s:'+d.stamm],d.stamm==='clan'?'gut':'');
    this.ruf('geburt',d)}
+  this.adoption();
   this.beziehungen();
   this.heirat();
   this.zulauf();
+  this.gebiete?.morgen();
   for(const s of STAEMME)this.zerfall(s);
   this.einigung();
   for(const s of STAEMME)this.neubeginn(s);
   this.besuche();
   this.plane()}
+ // Zwei Frauen oder zwei Maenner nehmen ein Kind auf, das keine Eltern mehr hat, auch aus einem Stamm, mit dem kein Krieg ist
+ adoption(){
+  const A=F.findeAdoption(this.v5,PARTEIEN.filter(s=>this.steht(s)),(a,b)=>this.bez(a,b)>TAL.krieg);
+  if(!A)return;
+  const{kind,a,b,von}=A;
+  if(von!==a.stamm)this.wechsle(kind,a.stamm);
+  kind.pflege=[a.id,b.id];
+  if(a.stamm==='clan')F.kennen(this.v5,kind.id);
+  this.melde('adoption',['p:'+a.id,'p:'+b.id,'p:'+kind.id],a.stamm==='clan'||von==='clan'?'gut':'');
+  this.ruf('adoption',kind,a,b)}
  abend(){
   const n=R.steigeAuf(this.v5);
   if(n===null)return;
@@ -804,6 +819,7 @@ export class Staemme{
   // Wer verletzt ins Zelt floh, steht nicht mehr in der Rechnung, gehoert aber zu den Verletzten
   for(const pid of k.weg||[]){const d=v.leute[pid];if(d&&!d.tot&&d.nieder==null&&d.leben<d.max&&!erg.verletzt.includes(pid))erg.verletzt.push(pid)}
   this.folgen(k,e,erg);
+  this.gebiete?.ende(erg);
   this.ruf('kampfende',erg,e);
   return erg}
  folgen(k,e,erg){
@@ -995,7 +1011,11 @@ export class Staemme{
   this.melde('findelBleibt',['p:'+d.id],'gut');
   this.ruf('neu',d);
   return d}
- nimmWaise(id){return F.nimmWaise(this.v5,id)&&(this.ansehen('findel'),true)}
+ nimmWaise(id){
+  const d=this.v5.leute[id],von=d?.stamm;
+  if(!F.nimmWaise(this.v5,id))return false;
+  if(von!=='clan'){this.wechsle(d,'clan');F.kennen(this.v5,id);this.aendere('clan',von,4);this.ruf('neu',d)}
+  this.ansehen('findel');return true}
  // Geschenk an eine Person: kostet Waren, bringt Zuneigung
  beschenke(id,was){
   const g=F.GABEN[was];
@@ -1054,7 +1074,7 @@ export function kundeText(e,t,v5,name=d=>d.name){
  const wer=id=>v5.leute[id]?name(v5.leute[id]):'?',die=w=>t('v5.staemme.die.'+w.slice(2));
  if(/^(ueberfall|treffen|liegt)\./.test(e.k))return gross(kampfText(e,t,wer,die));
  if(e.k==='gnade')return gross(t('v5.staemme.kunde.gnade',die(e.w[0]),zahlSatz(t,'schickt',e.w[1])).trim());
- const wort=w=>typeof w!=='string'?w:w.startsWith('s:')?t('v5.staemme.name.'+w.slice(2)):w.startsWith('p:')?w.slice(2).split(',').map(wer).join(t('v5.zeichen.liste')):w;
+ const wort=w=>typeof w!=='string'?w:w.startsWith('s:')?t('v5.staemme.name.'+w.slice(2)):w.startsWith('g:')?t('v7.siedlung.ort.'+w.slice(2)):w.startsWith('p:')?w.slice(2).split(',').map(wer).join(t('v5.zeichen.liste')):w;
  const setz=(_,klammer,i)=>{const w=e.w[i];return klammer?klammer+wort(w):typeof w==='string'&&w.startsWith('s:')?die(w):wort(w)};
  return gross(e.k==='aufstieg'?t('v5.staemme.kunde.aufstieg',t('v5.rang.name.'+R.RAENGE[e.w[0]].id)):t('v5.staemme.kunde.'+e.k,...e.w.map((_,i)=>'\u0001'+i)).replace(/([(（]?)\u0001(\d)/g,setz))}
 

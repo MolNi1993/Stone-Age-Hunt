@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Ein realistisches Überlebens- und Jagdspiel in der Eiszeit, direkt im Browser</b><br>
-  Sieben Ränge · Familie · Rivalisierende Stämme · Wolf als Gefährte · Bemalte Höhle · Acht Jagden · Acht Sprachen
+  Zwei Modi · Siedlungen · Familie · Rivalisierende Stämme · Pferde und Wolf · Unwetter und Buschfeuer · Acht Jagden · Acht Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 6.0" src="https://img.shields.io/badge/Version-6.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 7.0" src="https://img.shields.io/badge/Version-7.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,27 +27,31 @@
 
 ---
 
-Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg.
+Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg. Im zweiten Modus, dem Weiten Land, reitest du auf Wildpferden durch ein Land ohne Ende. Außerdem führst du Jagdtrupps, gründest Siedlungen und überstehst Stürme, Fluten und Buschfeuer.
 
 **Im Browser spielen:** Der Link zum laufenden Spiel steht auf der [Deployments-Seite](../../deployments/github-pages).
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video zu Version 5 hängt am [Release 5.0](../../releases/tag/v5.0). Es zeigt noch die frühere Grafik.
+**Trailer:** Das Video zu Version 5 hängt am [Release 5.0](../../releases/tag/v5.0). Es zeigt noch die frühere Grafik und nichts von den Neuerungen in Version 7.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
-  <img src="docs/screenshots/02-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
-  <img src="docs/screenshots/03-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
-  <img src="docs/screenshots/04-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
-  <img src="docs/screenshots/05-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
-  <img src="docs/screenshots/06-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
-  <img src="docs/screenshots/07-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
-  <img src="docs/screenshots/08-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
-  <img src="docs/screenshots/09-trade.jpg" width="49%" alt="Eine Händlerin der Otter zeigt im Lager ihre Waren">
-  <img src="docs/screenshots/10-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
-  <img src="docs/screenshots/11-night.jpg" width="49%" alt="Die Sippe nachts am Feuer">
-  <img src="docs/screenshots/12-spear-fishing.jpg" width="49%" alt="Speerfischen unter Wasser">
+  <img src="docs/screenshots/02-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
+  <img src="docs/screenshots/03-settlement.jpg" width="49%" alt="Eine Siedlung der eigenen Sippe im Abendlicht">
+  <img src="docs/screenshots/04-hunting-party.jpg" width="49%" alt="Ein Jagdtrupp in Knochenrüstung geht durch hohes Gras">
+  <img src="docs/screenshots/05-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
+  <img src="docs/screenshots/06-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
+  <img src="docs/screenshots/07-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
+  <img src="docs/screenshots/08-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
+  <img src="docs/screenshots/09-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
+  <img src="docs/screenshots/10-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
+  <img src="docs/screenshots/11-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
+  <img src="docs/screenshots/12-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
+  <img src="docs/screenshots/13-trade.jpg" width="49%" alt="Eine Händlerin der Otter zeigt im Lager ihre Waren">
+  <img src="docs/screenshots/14-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
+  <img src="docs/screenshots/15-night.jpg" width="49%" alt="Die Sippe nachts am Feuer">
+  <img src="docs/screenshots/16-spear-fishing.jpg" width="49%" alt="Speerfischen unter Wasser">
 </p>
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Alles wird von der Spiel-Engine berechnet.
@@ -55,19 +59,24 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 ## Das steckt im Spiel
 
 - **Vom Niemand zum Clanführer:** sieben Ränge. Jagd, Essen für den Vorrat, Aufträge und gerettete Leben bringen dir Ansehen, jeder Aufstieg hat eine eigene Probe, und die Sippe verkündet deinen neuen Rang abends am Feuer. Jeder Rang gibt dir neue Rechte: Fallen und Tausch, Kriegszüge, Aufgaben zuteilen, Frieden, Bündnisse
-- **Familie über Generationen:** Komm einem anderen Erwachsenen näher, feiert euren Bund am Feuer, bekommt Kinder oder nehmt Findelkinder auf. Kinder wachsen heran, übernehmen Aufgaben und gründen eigene Familien. Ein Stammbaum zeigt, wer zusammengehört
+- **Zwei Modi mit eigenen Spielständen:** „Das Tal“ ist die ursprüngliche Karte mit den acht großen Jagden. „Weites Land“ ist viermal so groß, mit Urwald, Moor, Seen, Steppe, Schluchten und Hochgebirge, und hinter dem Rand geht das Land endlos weiter
+- **Familie über Generationen:** Komm einem anderen Erwachsenen näher, feiert euren Bund am Feuer, bekommt Kinder oder nehmt Waisen auf, auch aus anderen Stämmen. Paare gleichen Geschlechts adoptieren ebenfalls. Kinder wachsen heran, übernehmen Aufgaben und gründen eigene Familien. Ein Stammbaum zeigt, wer zusammengehört
 - **Der Tod ist endgültig:** Kampf, Raubtiere, Hunger, Krankheit und Alter können dir Menschen für immer nehmen. Wer zu Boden geht, kann noch kurze Zeit mit Salbe oder Heilkraut gerettet werden. Die Toten werden am Rand des Lagers unter Steinen begraben, und andere übernehmen ihre Aufgaben. Kinder werden nie angegriffen, und du selbst wirst nur ohnmächtig und nach Hause getragen
 - **Drei rivalisierende Stämme:** Raben, Bären und Otter haben eigene Lager und überfallen einander ebenso wie dein Lager. Du kannst sie besuchen, tauschen, Frieden schließen, Bündnisse eingehen, dein Lager verteidigen, wenn das Horn ertönt, und eigene Kriegszüge führen
+- **Eigene Siedlungen:** Stell an einem alten Lagerplatz dein Zeichen auf und halte den Ort 15 Minuten lang gegen vier Angriffswellen. Danach ziehen deine Leute ein und sammeln Vorräte für dich. Auch die anderen Stämme gründen Siedlungen und greifen deine an
+- **Ein Jagdtrupp mit bis zu acht Leuten:** Ruf deine Leute zusammen und gib ihnen Befehle: eine Herde umzingeln, sie dir zutreiben, warten, angreifen oder zu dir kommen
+- **Wildpferde im Weiten Land:** Füttere ein Pferd, bis es dir vertraut, spring auf und halte dich oben. Danach kannst du es reiten und rufen. Bis zu drei Pferde kannst du halten
+- **Unwetter, Flut und Buschfeuer:** Gewitter, Orkan, Schneesturm und Flut kündigen sich rechtzeitig an. Blitze und Brandpfeile setzen trockenes Gras in Brand, der Wind treibt das Feuer weiter, und Regen löscht es
+- **Verletzungen und Rüstung:** Große Tiere halten viel mehr aus als kleine. Blutungen und Wunden an Armen und Beinen behindern dich, bis sie versorgt oder verheilt sind. Rüstung aus Fell, Leder oder Knochen schützt Kopf, Brust und Rücken sowie Arme und Beine
 - **Ein Wolf, der mit dir aufwächst:** Finde einen winselnden Welpen, gewinne an drei Tagen mit Fleisch sein Vertrauen und gib ihm einen Namen. Später wittert er Wild, warnt dich vor Gefahr, holt kleine Beute und kämpft an deiner Seite
 - **Eine bemalte Höhle:** 16 Bilder mit je einer kurzen Geschichte, die Hände deiner Familie an der Wand und ein Höhlenbär, der dort tagsüber schläft
 - **Fallen:** Schlinge, Schlagfalle und Fallgrube, aufgestellt am Waldrand und an Wildwechseln
-- **Acht große Jagden**, darunter Rentiere im Morgennebel, der Höhlenlöwe im Schneesturm, ein Wollnashorn in der abendlichen Steppe und ein Höhlenbär in der Dämmerung
+- **Acht große Jagden** im Tal, darunter Rentiere im Morgennebel, der Höhlenlöwe im Schneesturm, ein Wollnashorn in der abendlichen Steppe und ein Höhlenbär in der Dämmerung
 - **Ein Lager, das von seinem Vorrat lebt:** Ist der gemeinsame Vorrat gut gefüllt, wächst das Lager. Bleibt er leer, wird es karg, und die Leute hungern
 - **Skilltree:** 15 Fähigkeiten in den drei Ästen Jagd, Pirsch und Sippe
 - **Wildgarten:** Beeren, Wurzeln, Heilkraut, Wildkorn und Eisenhut sammeln, in acht Beete setzen, gießen, ernten und die Hasen fernhalten
 - **Kochen und Herstellen am Feuer:** Braten, Eintopf, Fladenbrot, Heilsalbe, Giftpfeile und Brandpfeile
 - **Offenes Tal mit Tag, Nacht und Wetter:** Regen, Nebel und Schnee wechseln sich ab, nachts streifen Wölfe ums Lager, und im Zelt kannst du schlafen
-- **Jagdbegleitung:** Ein Jäger oder Krieger deiner Sippe kommt mit, schießt mit und treibt dir Herden zu
 - **Realistisches Erlegen:** Pfeile und Speere dringen ein und bleiben stecken, Tiere brechen mit Körperphysik zusammen, rutschen und rollen
 - **Sinne, die zählen:** Die Tiere sehen, hören und riechen dich. Achte auf Wind, Gras und deinen eigenen Lärm
 - **Kleintiere:** Hasen, Schneehühner, Lemminge, Enten, Kraniche, Raben, ein Adler, Forellen, Lachse und Hechte
@@ -91,7 +100,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 | <kbd>E</kbd> | Sprechen, sammeln, gießen, kochen, schlafen. Halten zerlegt Beute. |
 | <kbd>Q</kbd> halten | Instinkt: Fährten, Tiere und Kräuter sehen |
 | <kbd>H</kbd> | Salbe auftragen oder Braten essen |
-| <kbd>T</kbd> | Deine Begleitung treibt dir eine Herde zu |
+| <kbd>T</kbd> | Jagdtrupp rufen und ihm Befehle geben |
 | <kbd>Tab</kbd> | Sippe, Vorrat und Beutel |
 | <kbd>K</kbd> | Fähigkeiten |
 | <kbd>M</kbd> | Ton aus und an |
@@ -100,6 +109,8 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 | <kbd>V</kbd> | Wolf: tippen hetzt oder lässt suchen, halten lässt ihn bleiben oder mitkommen |
 | <kbd>R</kbd> | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
 | <kbd>B</kbd> | Die Stämme im Tal |
+| <kbd>X</kbd> | Dein Pferd rufen (Weites Land) |
+| <kbd>L</kbd> | Landkarte (Weites Land) |
 
 Diese Tabelle gilt für Maus und Tastatur. Die Knöpfe für Gamepad und Touch stehen in den beiden Listen darunter, und auch „Steuerung“ im Hauptmenü zeigt sie. Das Spiel richtet sich nach dem zuletzt benutzten Gerät. Gamepad und Touch wurden bisher nur im Browser mit nachgestellten Eingaben geprüft, nicht mit echten Gamepads und Handys.
 
@@ -123,13 +134,15 @@ Namen der Knöpfe wie auf einem Xbox-Gamepad. LS und RS sind die beiden Sticks, 
 | Steuerkreuz <kbd>←</kbd> | Bogen nehmen, dann andere Pfeile |
 | <kbd>LB</kbd> | Halten: Instinkt zeigt Fährten, Tiere und Pflanzen |
 | Steuerkreuz <kbd>↑</kbd> | Salbe auftragen oder Braten essen |
-| Steuerkreuz <kbd>→</kbd> | Deine Begleitung treibt dir eine Herde zu |
+| Steuerkreuz <kbd>→</kbd> | Jagdtrupp rufen und ihm Befehle geben |
 | Steuerkreuz <kbd>↓</kbd> | Falle stellen |
 | <kbd>R3</kbd> | Wolf: tippen hetzt oder lässt suchen, halten lässt ihn bleiben oder mitkommen |
 | Steuerkreuz <kbd>→</kbd> | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
 | <kbd>Select</kbd> | Sippe, Aufträge und Beutel |
 | <kbd>Select</kbd> dann <kbd>Y</kbd> | Fähigkeiten |
 | <kbd>Select</kbd> dann <kbd>LB</kbd> | Die Stämme im Tal |
+| <kbd>RB</kbd> dann Steuerkreuz <kbd>←</kbd> | Dein Pferd rufen (Weites Land) |
+| <kbd>Select</kbd> dann <kbd>RB</kbd> | Landkarte (Weites Land) |
 | <kbd>Start</kbd> | Pause |
 
 </details>
@@ -153,13 +166,15 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 | Bogen / Speer / Fackel | Waffe antippen. Noch einmal auf den Bogen: andere Pfeile. |
 | Instinkt | Instinkt: Fährten, Tiere und Pflanzen sehen. Antippen schaltet ihn ein und aus, halten geht auch. |
 | Heilen | Salbe auftragen oder Braten essen |
-| Herde zutreiben | Deine Begleitung treibt dir eine Herde zu |
+| Trupp rufen | Jagdtrupp rufen und ihm Befehle geben |
 | Falle stellen | Falle stellen |
 | Wolf rufen | Wolf: tippen hetzt oder lässt suchen, halten lässt ihn bleiben oder mitkommen |
 | Befehl geben | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
 | Sippe | Sippe, Aufträge und Beutel |
 | Fähigkeiten | Fähigkeiten |
 | Stämme | Die Stämme im Tal |
+| Pferd rufen | Dein Pferd rufen (Weites Land) |
+| Landkarte | Landkarte (Weites Land) |
 | Pause | Pause |
 
 </details>
@@ -178,7 +193,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0, 4.0 und 5.0 lassen sich fortsetzen.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen.
 
 ## Herkunft und Lizenz
 

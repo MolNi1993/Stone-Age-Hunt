@@ -180,7 +180,7 @@ export class Sippe{
  treibe(P=this.gefaehrte()){return P?Gf.treibe(this,P):'treibAllein'}
  // Fuer Kampf, Fest und Trauer: solange tu gesetzt ist, bewegt nur tu(P,dt) die Person, Tagesplan und Begleitung ruhen.
  // Der eigene Weg geht ueber this.wege oder W; frei() schickt sie von dort, wo sie steht, wieder an ihre Arbeit
- dienst(P,tu){if(P.dienst){P.dienst=tu;return}if(P.zu==='fort'){const[lx,lz]=this.S.W.lager,o=ORT[P.zelt],p=P.t.g.position;p.x=lx+o.x;p.z=lz+o.z;P.t.weit=false;P.t.g.visible=true}
+ dienst(P,tu){if(P.dienst){P.dienst=tu;return}if(P.fo?.K?.art)P.fo.K.raeume();if(P.zu==='fort'){const[lx,lz]=this.S.W.lager,o=ORT[P.zelt],p=P.t.g.position;p.x=lx+o.x;p.z=lz+o.z;P.t.weit=false;P.t.g.visible=true}
   P.dienst=tu;P.weg=null;P.neu=null;P.zuvor=null;P.t.sitzH=null;P.t.hoch=0;P.t.hocke=0;P.t.pose={};P.t.hand={L:null,R:null};P.greif={};for(const k in P.dg)P.dg[k].visible=false}
  // z={ort,tat}: sie ist schon dort und macht das, von da an gilt wieder der Tagesplan
  frei(P,z=null){if(!P.dienst)return;P.dienst=null;P.gang_=null;P.t.tu=dt=>this.person(P,dt);P.t.nach=()=>this.dinge(P);P.yaw=P.t.g.rotation.y;if(P.folge)return;if(z){const o=ORT[z.ort];P.ziel=z;P.ort=o;P.tat=z.tat;P.zu='tat';P.tatT=3;P.weg=null;P.neu=null;P.h=o.h||.5;return}P.neu=this.plan(P);this.los(P)}

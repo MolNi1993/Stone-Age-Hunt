@@ -127,3 +127,70 @@ export function schmuecke(t,modell,mat,L=[]){
  return t.schmuck}
 // loses Stueck fuer Geschenke, Regal und Hand: um den eigenen Mittelpunkt, Groesse wie am Koerper
 export function schmuckTeil(name,mat,o){const g=geo('jaegerin','lose',[[name,o]]);g.computeBoundingBox();const c=g.boundingBox.getCenter(new V);const h=g.clone();h.translate(-c.x,-c.y,-c.z);return teil(h,mat)}
+
+// ---------- Ruestung an der Figur (V7): Brustplatte und Kappe aus Leder oder Knochen ----------
+const LE=[.235,.145,.085],LE2=[.15,.088,.05],KN=[.66,.58,.43],KN2=[.54,.45,.31];
+// Brustflaeche geglaettet, damit die Platte nicht in jede Falte faellt
+const glatt=(M,x,y)=>{let z=0,n=0;for(const a of[-.02,0,.02])for(const b of[-.018,0,.018]){z+=vornZ(M,x+a,y+b,3);n++}return Math.max(z/n,vornZ(M,x,y,3)-.004)};
+const riemen=(f,M,ab)=>{for(const g of[-1,1]){const P=[];for(let i=0;i<=6;i++){const t=i/6,x=g*(.082-.012*t),y=1.40+.075*t;P.push(v3(x,y,glatt(M,x,Math.min(1.50,y))+ab))}f.rohr(P,.0075,LE2,2,{seg:7,sub:2,flach:.45})}};
+const PANZER={
+ leder(f,M){
+  const F_=(u,v)=>{const x=(u-.5)*.232*(1-.10*v),y=1.418-v*(.225+.014*Math.cos((u-.5)*PI*2));return v3(x,y,glatt(M,x,Math.max(1.185,y))+.013-.010*Math.pow(Math.abs(u-.5)*2,4))};
+  f.platte(F_,22,18,(u,v)=>{const g=.86+.16*Math.sin(u*31+v*17)*Math.sin(v*23)-.22*Math.pow(Math.abs(u-.5)*2,6);return LE.map(c=>c*g)},2);
+  const rand=[];for(let i=0;i<=24;i++)rand.push(F_(i/24,1).add(v3(0,0,.002)));f.rohr(rand,.0042,LE2,2,{seg:6,sub:1});
+  for(const u of[.02,.98]){const P=[];for(let i=0;i<=10;i++)P.push(F_(u,i/10).add(v3(0,0,.002)));f.rohr(P,.0036,LE2,2,{seg:6,sub:1})}
+  // zweite Lage mit Naht
+  for(const v0 of[.36,.70]){const P=[];for(let i=0;i<=20;i++)P.push(F_(i/20,v0).add(v3(0,0,.003)));f.rohr(P,.0040,LE2,2,{seg:6,sub:1,flach:.6});for(let i=1;i<14;i++)f.wickel(F_(i/14,v0-.016).add(v3(0,0,.003)),F_(i/14,v0+.016).add(v3(0,0,.003)),.0022,1,.0009,F.sehne)}
+  riemen(f,M,.012)},
+ knochen(f,M){
+  const R=zufall(17);
+  for(let i=0;i<12;i++){const y=1.402-i*.0182;for(const g of[-1,1]){const P=[],n=5,x1=.101-.0012*i;for(let k=0;k<=n;k++){const x=g*(.007+(x1-.007)*k/n);P.push(v3(x,y+(R()-.5)*.0012,glatt(M,x,Math.max(1.185,y))+.0125))}
+    const c=(i+(g>0?1:0))%3?KN:KN2,h=.9+R()*.18;f.rohr(P,[.0052,.0071,.0076,.0076,.0070,.0050],c.map(q=>q*h),1,{seg:8,sub:2})}
+   if(i<11)perle(f,v3(0,y-.009,glatt(M,0,Math.max(1.185,y))+.013),v3(1,0,0),.0052,i%2?F.ocker:F.perl)}
+  for(const x of[-.1045,-.054,.054,.1045]){const P=[];for(let i=0;i<=8;i++){const y=1.414-i*.0268;P.push(v3(x*(1-.012*i),y,glatt(M,x,Math.max(1.185,y))+.0185-(Math.abs(x)>.1?.007:0)))}f.rohr(P,.0044,LE2,2,{seg:6,sub:2,flach:.6})}
+  riemen(f,M,.011)}};
+const kuppe=(M,a,v,h0,h1,ab)=>{// v 0..1: vom Rand bis zum Scheitel
+ const k=.52;if(v<k)return amKopf(M,a,h0+(h1-h0)*v/k,ab);
+ const p=amKopf(M,a,h1,ab),t=(v-k)/(1-k),w=t*PI/2,o=M.oben+.012;return v3(p.x*Math.cos(w),h1+(o-h1)*Math.sin(w),M.zk+(p.z-M.zk)*Math.cos(w))};
+const KAPPE={
+ leder(f,M){const h0=1.652,h1=1.728,K=(a,v,ab=.013)=>kuppe(M,a,v,h0+.014*Math.max(0,Math.cos(a)),h1,ab);
+  f.platte((u,v)=>K(u*2*PI,v),40,14,(u,v)=>{const g=.84+.14*Math.sin(u*44)*Math.sin(v*19)+.10*v;return LE.map(c=>c*g)},2);
+  const N=36,ring=[];for(let i=0;i<=N;i++)ring.push(K(i/N*2*PI,.02,.016));f.rohr(ring,.0052,LE2,2,{seg:6,sub:1,deckel:0});
+  for(const a of[0,PI/2,PI,PI*1.5]){const P=[];for(let i=0;i<=9;i++)P.push(K(a+.35,.05+i/9*.95,.016));f.rohr(P,.0030,F.sehne,4,{seg:5,sub:1})}},
+ knochen(f,M){const h0=1.650,h1=1.730,R=zufall(23),K=(a,v,ab)=>kuppe(M,a,v,h0+.012*Math.max(0,Math.cos(a)),h1,ab);
+  f.platte((u,v)=>K(u*2*PI,v,.012),40,14,(u,v)=>LE2.map(c=>c*(.8+.2*Math.sin(u*40))),2);
+  // zwei Reihen Zahnplatten wie auf einem Eberzahnhelm
+  for(const[v0,v1,n,r]of[[.02,.44,24,.0098],[.47,.93,16,.0100]])for(let i=0;i<n;i++){const a=(i+.5*(v0>.4))/n*2*PI,s=(v0>.4?-1:1)*.10,P=[0,.33,.67,1].map(t=>K(a+s*Math.sin(t*PI)*.6,v0+(v1-v0)*t,.0165)),h=.88+R()*.2;f.rohr(P,[r*.55,r,r*.88,r*.34],(i%4?KN:KN2).map(c=>c*h),1,{seg:8,sub:3,flach:.62})}
+  const N=36;for(const[v,ab]of[[.0,.017],[.455,.019]]){const P=[];for(let i=0;i<=N;i++)P.push(K(i/N*2*PI,v,ab));f.rohr(P,.0044,LE2,2,{seg:6,sub:1,deckel:0})}
+  const o=K(0,1,.012);kralle(f,o.clone().add(v3(0,.006,0)),v3(0,1,0),v3(0,0,1),.05,.016)}};
+const ruest=new Map;
+// stoff: 'leder' | 'knochen' | null; ersetzt die bisherige Ruestung der Figur. Der uebrige Schmuck bleibt
+export function ruestSchmuck(t,stoff,mat){
+ for(const m of t.ruest||[]){m.parent?.remove(m);const i=t.schmuck?.indexOf(m)??-1;if(i>=0)t.schmuck.splice(i,1)}
+ t.ruest=[];const modell=t.bild?.modell||t.A.name;
+ if(!stoff||!t.B?.brust||!t.B.kopf||!ARTEN[modell]?.teile)return;
+ for(const[ort,bau]of[['brust',PANZER],['kopf',KAPPE]]){
+  const k=modell+ort+stoff;let g=ruest.get(k);
+  if(!g){const M=vermiss(modell),f=new Form;bau[stoff](f,M);g=f.geo();const a=ort==='kopf'?M.kopfA:M.brustA;g.translate(-a.x,-a.y,-a.z);ruest.set(k,g)}
+  const m=teil(g,mat);m.name='ruestung';t.B[ort].add(m);t.ruest.push(m);(t.schmuck??=[]).push(m)}}
+
+// ---------- Armschiene fuer die Ich-Ansicht: legt sich um den Unterarm eines Glieds (tier.js) ----------
+// Raum des Unterarmknochens; Umfang wird am Netz gemessen
+function unterarm(h){
+ const m=h.M.find(x=>x.geometry?.attributes?.skinIndex)||h.M[0],g=m.geometry,p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,s=(m.material.uniforms.uGr?.value||1)/32767,N=10,B=Array.from({length:N},()=>[]);
+ const q=new V;let lang=0;const X=[];
+ for(let i=0;i<p.count;i++){let w=0;for(let k=0;k<4;k++)if(si.array[i*si.itemSize+k]===1)w+=sw.array[i*sw.itemSize+k];if(w<120)continue;q.set(p.array[i*4]*s,p.array[i*4+1]*s,p.array[i*4+2]*s).sub(h.hg);const l=q.dot(h.ri);if(l<0)continue;lang=Math.max(lang,l);X.push([l,q.clone().addScaledVector(h.ri,-l)])}
+ for(const[l,v]of X)B[Math.min(N-1,Math.floor(l/lang*N))].push(v);
+ const mitte=[],r=[];for(const L of B){const c=new V;if(!L.length){mitte.push(mitte.at(-1)||c);r.push(r.at(-1)||.04);continue}
+  const mm=[new V(9,9,9),new V(-9,-9,-9)];for(const v of L){mm[0].min(v);mm[1].max(v)}c.addVectors(mm[0],mm[1]).multiplyScalar(.5);mitte.push(c);const d=L.map(v=>v.distanceTo(c)).sort((a,b)=>a-b);r.push(d[Math.floor(d.length*.9)])}
+ return{lang,mitte,r,N}}
+export function schienenForm(stoff,h){
+ const f=new Form,U_=unterarm(h),x=v3(0,1,0).addScaledVector(h.ri,-h.ri.y);if(x.lengthSq()<.01)x.set(1,0,0).addScaledVector(h.ri,-h.ri.x);x.normalize();const y=v3().crossVectors(h.ri,x).normalize();
+ const an=(t,a,ab)=>{const k=Math.min(U_.N-1.001,Math.max(0,t*U_.N-.5)),i=Math.floor(k),g=k-i,c=U_.mitte[i].clone().lerp(U_.mitte[i+1],g),r=U_.r[i]*(1-g)+U_.r[i+1]*g+ab;return c.addScaledVector(h.ri,t*U_.lang).addScaledVector(x,Math.cos(a)*r).addScaledVector(y,Math.sin(a)*r)};
+ const t0=.115,t1=.41,ton=stoff==='fell'?[.34,.27,.19]:LE;
+ f.platte((u,v)=>an(t0+(t1-t0)*v,u*2*PI,.004+(stoff==='fell'?.006*(.5+.5*Math.sin(u*90)*Math.sin(v*60)):0)),40,18,(u,v)=>ton.map(c=>c*(.84+.16*Math.sin(u*37+v*9)*Math.sin(v*26))),2);
+ for(const t of[t0,t1]){const P=[];for(let i=0;i<=28;i++)P.push(an(t,i/28*2*PI,.005));f.rohr(P,.0034,stoff==='fell'?[.42,.35,.26]:LE2,2,{seg:6,sub:1,deckel:0})}
+ // Schnuerung
+ for(const t of stoff==='knochen'?[.175,.35]:[.165,.215,.265,.315,.365]){const P=[];for(let i=0;i<=28;i++)P.push(an(t+.012*Math.sin(i/28*2*PI),i/28*2*PI,.0065+(stoff==='knochen'?.007:0)));f.rohr(P,.0019,F.sehne,4,{seg:5,sub:1,deckel:0})}
+ if(stoff==='knochen'){const R=zufall(9),n=11;for(let i=0;i<n;i++){const a=i/n*2*PI,h_=.9+R()*.18,P=[0,.33,.67,1].map(q=>an(t0+.02+(t1-t0-.04)*q,a,.0085));f.rohr(P,[.0048,.0064,.0062,.0046],(i%3?KN:KN2).map(c=>c*h_),1,{seg:8,sub:3,flach:.8})}}
+ return f}

@@ -75,6 +75,9 @@ export function talkarte(o){
  for(const l of o.lager){
   const[x,z]=ORTE[l.id],f=l.zerfallen?'#7b6347':FARBE[l.id];
   s+=`<g class="bl-ort" ${l.id==='clan'?'':`data-bl-stamm="${l.id}"`}><circle cx="${x}" cy="${z}" r="66" fill="${HAUT}" opacity=".62"/>${zelt(x-22,z+6,f)}${zeichen(l.id,x+27,z-2,50,f)}${schrift(x,z+56,l.name,f)}</g>`}
+ // Siedlungen als kleine Zelte, freie Plaetze als Feuerstelle
+ for(const w of o.siedlungen||[]){const q={...w,x:kl(w.x,X0+140,X1-110),z:kl(w.z,Z0+66,Z1-84)},f=FARBE[q.herr]||KOHLE;// was ausserhalb liegt, steht am Rand
+  s+=q.herr?`<g class="bl-siedlung"><circle cx="${q.x}" cy="${q.z}" r="30" fill="${HAUT}" opacity=".62"/>${zelt(q.x,q.z,f,.72)}${q.herr==='clan'?schrift(q.x,q.z+38,q.name,f,'klein'):''}</g>`:`<circle cx="${q.x}" cy="${q.z}" r="${q.nahme?17:9}" fill="none" stroke="${q.nahme?ROT:KOHLE}" stroke-width="${q.nahme?6:4}" stroke-dasharray="5 6" opacity="${q.nahme?1:.7}"/>`}
  for(const q of o.zuege){
   const w=Math.atan2(q.zz-q.z,q.zx-q.x),c=Math.cos(w),n=Math.sin(w),f=FARBE[q.von];
   s+=`<g class="bl-zug" stroke="${f}" stroke-linecap="round" fill="none"><path d="M${n1(q.x)} ${n1(q.z)}L${n1(q.zx-c*70)} ${n1(q.zz-n*70)}" stroke-width="4" stroke-dasharray="2 15"/><g class="bl-puls"><circle cx="${n1(q.x)}" cy="${n1(q.z)}" r="27" fill="${HAUT}" stroke-width="5"/>${[-9,0,9].map(d=>`<path stroke-width="4.500" d="M${n1(q.x-c*13-n*d)} ${n1(q.z-n*13+c*d)}L${n1(q.x+c*(15-Math.abs(d)*.5)-n*d)} ${n1(q.z+n*(15-Math.abs(d)*.5)+c*d)}"/>`).join('')}</g></g>${q.text?schrift(q.x,q.z-38,q.text,f,'klein'):''}`}

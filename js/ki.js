@@ -1,4 +1,5 @@
 // Verhalten der Tiere: Herden, Sinne, Flucht, Angriff, Verletzung
+import {durch} from './haut.js';import {drinnen} from './modus.js';
 import {T,U} from './kern.js';import {Tier} from './tier.js';import {Sturz} from './sturz.js';import {WERTE,ZONE} from './arten.js';import {geschont} from './personen.js';
 export {WERTE};
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a),dw=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
@@ -60,12 +61,12 @@ export class Wesen{
   const hoch=(1-J.hock*.62)*(1-(J.werte.duck||0)*J.hock),gras=W.maske(J.p.x,J.p.z,1)<.3&&W.maske(J.p.x,J.p.z,2)<.3&&W.maske(J.p.x,J.p.z,0)<.5?1-.45*J.hock:1;const wald=1-.35*W.maske(J.p.x,J.p.z,0);const li=this.S.nacht?.45:1;const bw=.45+.55*kl(J.tempo/3,0,1.4);const r=w.sicht*hoch*gras*wald*li*bw;this.sichtW=r;if(wi<2.3&&d<r)s+=(1-d/r)*(wi<1.2?1.5:.7);if(d<5&&this.zu!=='tot')s+=1.6;
   const lr=J.laerm*48*w.ohr;if(d<lr)s+=(1-d/lr)*1.1;return s*this.schlau}
  hoere(p,st){if(this.tot)return;const d=this.p.distanceTo(p);if(d<st*this.w.ohr)this.alarm=Math.max(this.alarm,.45+.5*(1-d/st)),this.merk=p.clone()}
- treffer(zone,schaden,d,wer,info){if(this.tot)return 0;const n=schaden*(zone==='Kopf'&&this.w.kopf||ZONE[zone]);this.leben-=n;this.blut+=n*(zone==='Bauch'?.05:zone==='Herz'?.09:zone==='Hals'?.07:.03);this.T.zuck=Math.min(1,.2+n/this.max);const T_=this.T,vorn=!/Bauch|Keule/.test(zone)&&!/^h/.test(info?.k||'');T_.ruck(d,kl((info?.wucht??.5)*this.w.wucht*(.7+n/this.max),.02,1.5),vorn);if(info?.p&&this.S.blutAn!==false){const w=T_.wunde(info.p,info.k,T_.A.gr*(zone==='Bein'?.035:zone==='Kopf'?.05:.075)*(info.typ==='speer'?1.45:1)*this.w.wunde*zf(.85,1.2));this.wu=w}if(zone==='Bein'||zone==='Keule'){this.lahm=Math.max(this.lahm||0,.35);const s=info?.k&&/[LR]$/.test(info.k)?info.k.slice(-1):T_.wu.length&&this.wu&&this.wu.q.x*T_.k0.hAL.a.x>0?'L':'R';T_.lahm=1+['vL','vR','hL','hR'].indexOf((/^v/.test(info?.k||'')?'v':'h')+s)}this.alarm=1.5;this.wund=1;this.reize(wer);this.herde.alarm(this,wer);if(this.leben<=0)this.stirb(zone,d,n);else this.S.ton?.tier(this.art,'schmerz',this.p);return n}
+ treffer(zone,schaden,d,wer,info){if(this.tot)return 0;const hd=durch(this.art,zone,info?.typ),n=schaden*(zone==='Kopf'&&this.w.kopf||ZONE[zone])*hd;this.leben-=n;this.blut+=n*(zone==='Bauch'?.05:zone==='Herz'?.09:zone==='Hals'?.07:.03);this.T.zuck=Math.min(1,.2+n/this.max);const T_=this.T,vorn=!/Bauch|Keule/.test(zone)&&!/^h/.test(info?.k||'');T_.ruck(d,kl((info?.wucht??.5)*this.w.wucht*(.7+n/this.max),.02,1.5),vorn);if(info?.p&&this.S.blutAn!==false){const w=T_.wunde(info.p,info.k,T_.A.gr*(zone==='Bein'?.035:zone==='Kopf'?.05:.075)*(info.typ==='speer'?1.45:1)*this.w.wunde*zf(.85,1.2));this.wu=w}if((zone==='Bein'||zone==='Keule')&&hd>.4){this.lahm=Math.max(this.lahm||0,.35);const s=info?.k&&/[LR]$/.test(info.k)?info.k.slice(-1):T_.wu.length&&this.wu&&this.wu.q.x*T_.k0.hAL.a.x>0?'L':'R';T_.lahm=1+['vL','vR','hL','hR'].indexOf((/^v/.test(info?.k||'')?'v':'h')+s)}this.alarm=1.5;this.wund=1;this.reize(wer);this.herde.alarm(this,wer);if(this.leben<=0)this.stirb(zone,d,n);else this.S.ton?.tier(this.art,'schmerz',this.p);return n}
  stirb(zone,d,n=0){const nah=this.zu==='sprung'||this.zu==='angriff';this.zu='tot';this.zt=0;this.zone=zone;this.td=d?.clone?.();let z=zf(...(TAUMEL[zone]||TAUMEL.Blut))*this.w.taumel;if(nah)z=Math.min(z,.2);if(n>this.max*1.3)z*=.6;if(this.v>9)z*=.6;this.tau=this.tau0=z;this.taV=/Herz|Brust|Hals/.test(zone)?Math.max(this.v,this.w.v[2]*this.w.taumelV):Math.max(this.v*.8,this.w.v[0]);this.taY=this.v>1.5?this.yaw:this.yaw+kl(dw(this.yaw,Math.atan2(this.p.x-this.F.p.x,this.p.z-this.F.p.z)),-.9,.9);this.taS=Math.random()*6;this.S.ton?.tier(this.art,'tod',this.p);this.S.beiTod?.(this,zone)}
  // toedlich getroffen, aber noch auf den Beinen: weglaufen, langsamer werden, wanken
  taumle(dt,o){this.tau-=dt;const f=1-this.tau/this.tau0;this.T.schwach=f*f*(3-2*f);this.vz=this.taV*(1-.72*f*f);const a=this.taY+Math.sin(this.zt*2.1+this.taS)*.5*f;this.ziel=new V(this.p.x+Math.sin(a)*20,0,this.p.z+Math.cos(a)*20);o.fressen=0;o.blick=null;this.T.maul=.10*f;this.d=Math.hypot(this.S.J.p.x-this.p.x,this.S.J.p.z-this.p.z);if(this.stau>.2)this.tau=0}
  // der Koerper gibt nach: ab hier rechnet die Physik
- sturz(dt,dc){const S=this.S,W=S.W,T_=this.T,gr=T_.A.gr*this.gr,m=this.w.schwer;if(!this.st){const sx=Math.cos(this.yaw),sz=-Math.sin(this.yaw),q=this.td?this.td.x*sx+this.td.z*sz:0,se=Math.abs(q)>.15?Math.sign(q):Math.abs(this.nr||0)>.03?-Math.sign(this.nr):this.seite;const v={x:Math.sin(this.yaw)*this.v,y:0,z:Math.cos(this.yaw)*this.v};/* und niemand rutscht im Fallen aus der Welt */if(this.p.x<1200)for(const a of['x','z'])if(this.p[a]*Math.sign(v[a])>879)v[a]=0;const k=.55*this.w.wucht;this.st=new Sturz(T_,W,{v,zone:this.zone,seite:se,stoss:this.td?{x:this.td.x*k,z:this.td.z*k}:null});this.st.glatt=U.uSchnee.value>.4;this.v=0;S.beiSturz?.(this)}
+ sturz(dt,dc){const S=this.S,W=S.W,T_=this.T,gr=T_.A.gr*this.gr,m=this.w.schwer;if(!this.st){const sx=Math.cos(this.yaw),sz=-Math.sin(this.yaw),q=this.td?this.td.x*sx+this.td.z*sz:0,se=Math.abs(q)>.15?Math.sign(q):Math.abs(this.nr||0)>.03?-Math.sign(this.nr):this.seite;const v={x:Math.sin(this.yaw)*this.v,y:0,z:Math.cos(this.yaw)*this.v};/* und niemand rutscht im Fallen aus der Welt */if(!drinnen(this.p)&&!W.weit)for(const a of['x','z'])if(this.p[a]*Math.sign(v[a])>879)v[a]=0;const k=.55*this.w.wucht;this.st=new Sturz(T_,W,{v,zone:this.zone,seite:se,stoss:this.td?{x:this.td.x*k,z:this.td.z*k}:null});this.st.glatt=U.uSchnee.value>.4;this.v=0;S.beiSturz?.(this)}
   const st=this.st;if(!st.ruht){st.schritt(dt);const c=st.mitte;if(st.schlag>1&&this.zt-(this.sl??-1)>.3){this.sl=this.zt;const k=kl(st.schlag/4,.25,1.2);if(W.hoehe(c.x,c.z)>-.05){const y=W.hoehe(c.x,c.z),ue=st.grube?y+.06:undefined,kg=k*(st.grube?.65:1);for(const q of[-.3,.25])U.uSchnee.value>.4?S.P.schnee(c.x+Math.sin(this.yaw)*q*gr,y,c.z+Math.cos(this.yaw)*q*gr,kg*Math.min(2,gr*.8),ue):S.P.staub(c.x+Math.sin(this.yaw)*q*gr,y,c.z+Math.cos(this.yaw)*q*gr,kg*Math.min(2.4,gr*.85),undefined,ue)}S.ton?.spiel(m?'sturz_gross':'sturz',Math.min(1.2,k*Math.min(1.3,.25+gr*.42)),this.p,m?1:kl(1.35-gr*.22,.75,1.25));if(m&&dc<45)S.J.schuettel=Math.max(S.J.schuettel,k*(1-dc/50));for(const w of S.tiere)if(w!==this)w.hoere(this.p,10+gr*6)}
    if(st.nass>.04&&!this.pl){this.pl=1;S.P.spritzer(c.x,0,c.z,Math.min(3,gr));W.ring(c.x,c.z,1.6);S.ton?.spiel('platsch',Math.min(1.2,.4+gr*.3),this.p)}}
   if(this.blut>0&&st.zeit>1.5&&S.blutAn!==false&&W.hoehe(this.p.x,this.p.z)>.02){if(!this.lache){const p=this.wu?T_.wundeWelt(this.wu):this.p;this.lache=S.Sp.neu(0,p.x,p.z,Math.random()*6,.06)}else if(this.lg===undefined||this.lg<1){this.lg=Math.min(1,(this.lg||0)+dt*.055);S.Sp.wachse(this.lache,.06+(.24+.17*gr)*Math.sqrt(this.lg)*(this.blut>4?1:.7))}}T_.bluten(dt);this.lod(dc)}
@@ -79,6 +80,8 @@ export class Wesen{
   this.sinnT-=dt;if(this.sinnT<=0&&!this.tot){this.sinnT=.18;if(!this.zahm&&(S.kaempfer.length||S.gefolge.length||this.feind))this.waehle(.18);const s=this.zu==='schlafen'?this.sinneS():this.feind?this.sinneF():this.sinne(.18);this.reiz=s;if(s>.12)this.alarm=Math.min(1.6,this.alarm+s*.18*2.1);else this.alarm=Math.max(0,this.alarm-.18*.075)}
   const d=this.feind?this.df:this.d??99;o.droh=0;this.auf=this.ruhe=0;o.ruessel=0;T_.maul=0;const F=this[this.verhalten||w.verhalten];if(this.tot)this.taumle(dt,o);else if(w.raub&&!this.feind&&!this.zahm&&S.schutz?.(J.p)&&d<75){this.herde.jagd=0;this.herde.dran=null;this.alarm=Math.min(this.alarm,.24);if(d<27||this.schu&&d<44){this.fliehe(dt,J.p,w.v[1]);if(this.zu!=='flucht')this.setz('flucht');this.schu=1}else{if(this.schu||!/grasen|wandern|schauen/.test(this.zu)){this.schu=0;this.fl=0;this.herde.fa=undefined;this.setz('schauen')}this.weide(dt);if(this.zu==='schauen')o.blick=this.blickzu(J.p)}}else{/* wer sich wehrt, folgt niemandem bis ans Feuer: er laesst ab und zieht weg */if(w.verhalten==='wehrhaft'&&!this.feind&&!this.zahm&&/drohen|angriff/.test(this.zu)&&S.schutz?.(J.p)){this.durch=this.stossT=this.ruf=0;this.alarm=Math.min(this.alarm,.3);this.setz('flucht')}if(this.schu){this.schu=0;this.fl=0;this.herde.fa=undefined;this.zu='grasen';this.zt=0}F.call(this,dt,d)}
   if(this.auf||T_.auf)T_.auf=nahe(T_.auf||0,this.auf,dt*2.4);if(this.ruhe||T_.ruhe)T_.ruhe=nahe(T_.ruhe||0,this.ruhe,dt*.8);
+  // vor Feuer und Flut: weg, was immer es gerade tat (brand.js, unwetter.js)
+  if(this.not5>0&&!this.tot&&!this.zahm){this.not5-=dt;this.ziel=(this.notP??=new V).set(this.notX,0,this.notZ);this.vz=Math.max(this.vz,this.w.v[2]*.85);o.fressen=0;this.ruhe=this.auf=0;if(!/angriff|sprung|schlag/.test(this.zu))this.setz('flucht')}
   // Steuern
   const Z=this.ziel;let vz=this.vz*(1-(this.lahm||0))*(this.wund?.94:1)*(this.gift>0?.72:1);if(Z){this.zy=Math.atan2(Z.x-this.p.x,Z.z-this.p.z)}
   if(vz>.2){let ax=Math.sin(this.zy),az=Math.cos(this.zy);const vor=1.5+this.v*.55,rr=T_.A.gr*.42+.35;W.stamm(this.p.x+Math.sin(this.yaw)*vor*.6,this.p.z+Math.cos(this.yaw)*vor*.6,vor+rr,(x,z,r)=>{const ex=x-this.p.x,ez=z-this.p.z,l=Math.hypot(ex,ez)+.01,f=(ex*Math.sin(this.yaw)+ez*Math.cos(this.yaw))/l;if(f<.1)return;const q=ex*Math.cos(this.yaw)-ez*Math.sin(this.yaw);if(Math.abs(q)<r+rr*1.3){const k=(1.6-l/(vor+rr))*1.1*(q>0?-1:1);ax+=Math.cos(this.yaw)*k;az+=-Math.sin(this.yaw)*k}});W.felsNah(this.p.x,this.p.z,8,q=>{if(q.r<.6)return;const ex=q.x-this.p.x,ez=q.z-this.p.z,l=Math.hypot(ex,ez)+.01;if(l<q.r+rr+vor*.7){const s=ex*Math.cos(this.yaw)-ez*Math.sin(this.yaw);const k=1.2*(s>0?-1:1);ax+=Math.cos(this.yaw)*k;az+=-Math.sin(this.yaw)*k}});
@@ -88,16 +91,16 @@ export class Wesen{
    if(offen&&!JAGT.test(this.zu))for(const q of W.sperren||[]){if(q.pers)continue;const ex=this.p.x-q[0],ez=this.p.z-q[1],R=q[2]+rr+1.6+this.v*.35;if(Math.abs(ex)>R||Math.abs(ez)>R)continue;const l=Math.hypot(ex,ez)+.01;if(l<R){const k=(1-l/R)*2.4;ax+=ex/l*k;az+=ez/l*k}}
    for(const q of S.meidet){const ex=this.p.x-q[0],ez=this.p.z-q[1],l=Math.hypot(ex,ez)+.01;if(l<q[2]&&!(this.feindT>0)){const k=(1-l/q[2])*3+.5;ax+=ex/l*k;az+=ez/l*k}}
    // Am Rand der Welt biegt jedes Tier ab, sonst laege Beute, wo der Spieler nicht hinkommt. In den grossen Jagden erst dort, wo auch er nicht weiterkann: davor ist alles wie in V4
-   const rand=offen?850:880,am=this.p.x<1200&&!W.drin(this.p.x,this.p.z,rand);if(am){if(Math.abs(this.p.x)>rand&&ax*Math.sign(this.p.x)>-.7)ax=-.7*Math.sign(this.p.x);if(Math.abs(this.p.z)>rand&&az*Math.sign(this.p.z)>-.7)az=-.7*Math.sign(this.p.z)}
-   const px=this.p.x+ax*vor,pz=this.p.z+az*vor;const h1=W.hoehe(px,pz);const tief=-.45*T_.A.gr;if(h1<tief||W.normale(px,pz,this._n??=new V).y<.70||!am&&!W.drin(px,pz,870)){this.stau=(this.stau||0)+dt;const a=this.yaw+this.seite*1.2;ax=Math.sin(a);az=Math.cos(a);if(this.stau>1.5){this.ziel=null;this.neuZiel=1;this.stau=0;this.seite*=-1}}this.zyy=Math.atan2(ax,az)}else this.zyy=this.zy;
+   const rand=offen?850:880,am=!drinnen(this.p)&&!W.drin(this.p.x,this.p.z,rand);if(am){if(Math.abs(this.p.x)>rand&&ax*Math.sign(this.p.x)>-.7)ax=-.7*Math.sign(this.p.x);if(Math.abs(this.p.z)>rand&&az*Math.sign(this.p.z)>-.7)az=-.7*Math.sign(this.p.z)}
+   const px=this.p.x+ax*vor,pz=this.p.z+az*vor;const h1=W.hw(px,pz);const tief=-.45*T_.A.gr;if(h1<tief||W.normale(px,pz,this._n??=new V).y<.70||!am&&!W.drin(px,pz,870)){this.stau=(this.stau||0)+dt;const a=this.yaw+this.seite*1.2;ax=Math.sin(a);az=Math.cos(a);if(this.stau>1.5){this.ziel=null;this.neuZiel=1;this.stau=0;this.seite*=-1}}this.zyy=Math.atan2(ax,az)}else this.zyy=this.zy;
   const dy=dw(this.yaw,this.zyy),dr=w.dreh*(vz>5?1:.8);const da=kl(dy*3,-dr,dr);this.dreh=(this.dreh||0)+(da-(this.dreh||0))*(1-Math.exp(-dt*6));if(this.v>.1||Math.abs(dy)>.25||this.vz>0)this.yaw+=this.dreh*dt*(this.v<.3&&this.vz<.1?.45:1);vz*=1-.45*kl(Math.abs(dy)-.5,0,1);const be=vz>this.v?w.anlauf:6;this.v+=kl(vz-this.v,-be*dt,be*dt);
   const nx=this.p.x+Math.sin(this.yaw)*this.v*dt,nz=this.p.z+Math.cos(this.yaw)*this.v*dt;this.p.x=nx;this.p.z=nz;W.stamm(nx,nz,2.5,(x,z,r)=>{const ex=nx-x,ez=nz-z,l=Math.hypot(ex,ez),R=r+T_.A.gr*.17;if(l<R&&l>.01){this.p.x=x+ex/l*R;this.p.z=z+ez/l*R}});if(offen)for(const q of W.sperren||[]){if(q.pers)continue;const ex=this.p.x-q[0],ez=this.p.z-q[1],R=q[2]+T_.A.gr*.17;if(Math.abs(ex)<R&&Math.abs(ez)<R){const l=Math.hypot(ex,ez);if(l<R&&l>.01){this.p.x=q[0]+ex/l*R;this.p.z=q[1]+ez/l*R}}}
-  if(!offen&&this.p.x<1200)W.halte(this.p,881);
+  if(!offen&&!drinnen(this.p))W.halte(this.p,881);
   if(this.feind&&!this.tot){const F=this.feind,ex=this.p.x-F.p.x,ez=this.p.z-F.p.z,l=Math.hypot(ex,ez),R=T_.A.gr*this.gr*.62+.25;if(l<R&&l>.01&&this.zu!=='sprung'){this.p.x=F.p.x+ex/l*R;this.p.z=F.p.z+ez/l*R}}
-  const h=W.hoehe(this.p.x,this.p.z);this.p.y+=(Math.max(h,-.5*T_.A.gr)-this.p.y)*(1-Math.exp(-dt*12));const n=W.normale(this.p.x,this.p.z,this._n??=new V);const vorw=-(n.x*Math.sin(this.yaw)+n.z*Math.cos(this.yaw)),qu=-(n.x*Math.cos(this.yaw)-n.z*Math.sin(this.yaw));this.np=(this.np||0)+(-Math.atan(vorw/n.y)*.75-(this.np||0))*(1-Math.exp(-dt*6));this.nr=(this.nr||0)+(Math.atan(qu/n.y)*.35-(this.nr||0))*(1-Math.exp(-dt*6));T_.g.rotation.set(this.np,this.yaw,this.nr-this.dreh*this.v*.010,'YXZ');
+  const h=W.hoehe(this.p.x,this.p.z);this.p.y+=(Math.max(h,(W.pegel||0)-.5*T_.A.gr)-this.p.y)*(1-Math.exp(-dt*12));const n=W.normale(this.p.x,this.p.z,this._n??=new V);const vorw=-(n.x*Math.sin(this.yaw)+n.z*Math.cos(this.yaw)),qu=-(n.x*Math.cos(this.yaw)-n.z*Math.sin(this.yaw));this.np=(this.np||0)+(-Math.atan(vorw/n.y)*.75-(this.np||0))*(1-Math.exp(-dt*6));this.nr=(this.nr||0)+(Math.atan(qu/n.y)*.35-(this.nr||0))*(1-Math.exp(-dt*6));T_.g.rotation.set(this.np,this.yaw,this.nr-this.dreh*this.v*.010,'YXZ');
   T_.v=this.v/this.gr;o.kurve=kl(this.dreh*.35,-.6,.6);if(dc<130||(S.bild%3===0))T_.animiere(dc<130?dt:dt*3,W,o);this.lod(dc);
   // Spuren, Staub, Huftritte
-  this.spur+=this.v*dt;const sl=T_.A.gr*(.75+.06*this.v);if(this.spur>sl){this.spur=0;this.li=!this.li;const q=(this.li?1:-1)*T_.A.gr*.10;if(dc<260)S.Sp.neu(w.spur,this.p.x+Math.cos(this.yaw)*q,this.p.z-Math.sin(this.yaw)*q,this.yaw,w.spurG[0]+w.spurG[1]*T_.A.gr,this);if(this.v>5&&dc<70){U.uSchnee.value>.4?S.P.schnee(this.p.x,this.p.y,this.p.z,.5*T_.A.gr*.7):S.P.staub(this.p.x,this.p.y,this.p.z,.45*T_.A.gr*.7)}if(dc<60)S.ton?.huf(this.art,this.p,this.v);if(h<.0)W.ring(this.p.x,this.p.z,1);if(w.schwer&&this.v>4&&dc<25)J.schuettel=Math.max(J.schuettel,.45*(1-dc/25))}
+  this.spur+=this.v*dt;const sl=T_.A.gr*(.75+.06*this.v);if(this.spur>sl){this.spur=0;this.li=!this.li;const q=(this.li?1:-1)*T_.A.gr*.10;if(dc<260)S.Sp.neu(w.spur,this.p.x+Math.cos(this.yaw)*q,this.p.z-Math.sin(this.yaw)*q,this.yaw,w.spurG[0]+w.spurG[1]*T_.A.gr,this);if(this.v>5&&dc<70){U.uSchnee.value>.4?S.P.schnee(this.p.x,this.p.y,this.p.z,.5*T_.A.gr*.7):S.P.staub(this.p.x,this.p.y,this.p.z,.45*T_.A.gr*.7)}if(dc<60)S.ton?.huf(this.art,this.p,this.v);if(h<(W.pegel||0))W.ring(this.p.x,this.p.z,1);if(w.schwer&&this.v>4&&dc<25)J.schuettel=Math.max(J.schuettel,.45*(1-dc/25))}
   if(dc<150&&!this.tot&&w.augen)this.augen(dc,dt);
   if(S.kalt&&dc<35){this.at=(this.at||0)-dt;if(this.at<=0){this.at=zf(1.4,2.6)-Math.min(1,this.v*.1);this.hauch(dt)}}}
  // sichtbarer Atem in der Kaelte
@@ -225,11 +228,11 @@ export class Zahm extends Wesen{
   this.zahm=1;this.verhalten='zahmes';this.liegt=this.sitzt=0;this.waechst(gr,jung);S.gefolge.push(this);
   // Wesen.schritt sieht die Welt durch diese Brille: tiefes Wasser traegt, fremde Lager stossen nicht ab. Wilde Tiere behalten ihre Welt
   const h=this,W=S.W,B=Object.create(W);
-  B.hoehe=(x,z)=>Math.max(W.hoehe(x,z),-h.tief);
+  B.hoehe=(x,z)=>Math.max(W.hoehe(x,z),(W.pegel||0)-h.tief);
   // Drinnen kein Blick voraus: in engen Gaengen saehe Wesen.schritt immer Fels und boege ab. geh() plant, halte() haelt es von der Wand
-  const voraus=(x,z)=>x>1200&&Math.hypot(x-h.p.x,z-h.p.z)>.5;
+  const voraus=(x,z)=>drinnen({x,z})&&Math.hypot(x-h.p.x,z-h.p.z)>.5;
   B.drin=(x,z,r)=>voraus(x,z)||W.drin(x,z,r);
-  B.normale=(x,z,o=new V)=>voraus(x,z)?o.set(0,1,0):W.hoehe(x,z)<-h.tief-.03?o.set(0,h.wasser||h.nass?1:.5,0):W.normale(x,z,o);
+  B.normale=(x,z,o=new V)=>voraus(x,z)?o.set(0,1,0):W.hw(x,z)<-h.tief-.03?o.set(0,h.wasser||h.nass?1:.5,0):W.normale(x,z,o);
   B.ring=(...a)=>W.ring(...a);
   // Den weiten Bogen wilder Tiere um Zelte und Gestelle braucht es nicht: geh() plant selbst, an() haelt es draussen. Mit beidem kreiste es im Lager
   B.sperren=[];
@@ -255,8 +258,8 @@ export class Zahm extends Wesen{
   super.schritt(dt);if(this.tot)return;
   // im Wasser traegt es nur langsam
   if(this.vzMax&&this.v>this.vzMax)this.v+=(this.vzMax-this.v)*(1-Math.exp(-dt*5));
-  if(p.x>1200)W.halte(p,undefined,.3+.25*this.gr);else this.an(p);
-  const nass=W.hoehe(p.x,p.z)<-this.tief-.02?1:0;
+  if(drinnen(p))W.halte(p,undefined,.3+.25*this.gr);else this.an(p);
+  const nass=W.hw(p.x,p.z)<-this.tief-.02?1:0;
   if(nass!==(this.nass||0)){this.nass=nass;if(nass){this.S.P.spritzer(p.x,0,p.z,.25+.5*this.gr);W.ring(p.x,p.z,1);this.S.ton?.spiel('platsch_klein',.6,p)}this.beiWasser?.(nass)}
   this.weg_=(this.weg_||0)+Math.hypot(p.x-x,p.z-z)}
  // nicht in Zelte und Gestelle; imBau: der eigene Bau (Sperren mit .bau) haelt es nicht auf
@@ -269,7 +272,7 @@ export class Zahm extends Wesen{
   for(const q of W.sperren||[])if(!q.pers&&!(bau&&q.bau)&&im(q[0],q[1],q[2]+r)){ok=false;break}
   if(ok)W.stamm(mx,mz,w*.5+1,(X,Z,R)=>{if(ok&&im(X,Z,R+r))ok=false});
   if(ok)W.felsNah(mx,mz,w*.5+4,q=>{if(ok&&q.r>.5&&im(q.x,q.z,q.r*.76+r))ok=false});
-  for(let e=1.2;ok&&e<=w+.01;e+=Math.max(1.2,w/4)){const X=x+s*e,Z=z+c*e;if(W.hoehe(X,Z)<-tief||W.normale(X,Z,_nf).y<.72||!W.drin(X,Z))ok=false}
+  for(let e=1.2;ok&&e<=w+.01;e+=Math.max(1.2,w/4)){const X=x+s*e,Z=z+c*e;if(W.hw(X,Z)<-tief||W.normale(X,Z,_nf).y<.72||!W.drin(X,Z))ok=false}
   return ok}
  // Richtung nahe a, in der es w Meter weit frei ist; seite: diese Seite zuerst. null: rundum zu
  static ausweg(W,x,z,a,w,o={}){
@@ -287,7 +290,7 @@ export class Zahm extends Wesen{
    if(G.w){while(G.i<G.w.length-1&&Math.hypot(G.w[G.i][0]-p.x,G.w[G.i][1]-p.z)<.7+.16*this.v)G.i++;const q=G.w[G.i];if(q){X=q[0];Z=q[1]}}}
   else G.w=null;
   // in der Hoehle durch die Gaenge, um die Ecken (raum.weg gibt den naechsten Wegpunkt oder das Ziel selbst)
-  if(p.x>1200&&e>1.2&&W.raum?.weg){if((G.wt-=dt)<=0||Math.hypot(G.zx-x,G.zz-z)>.8){const b={x,z},q=W.raum.weg({x:p.x,z:p.z},b,.2+.08*this.gr);G.wt=.25;G.zx=x;G.zz=z;G.eck=q===b?null:q}if(G.eck){X=G.eck.x;Z=G.eck.z}}
+  if(drinnen(p)&&e>1.2&&W.raum?.weg){if((G.wt-=dt)<=0||Math.hypot(G.zx-x,G.zz-z)>.8){const b={x,z},q=W.raum.weg({x:p.x,z:p.z},b,.2+.08*this.gr);G.wt=.25;G.zx=x;G.zz=z;G.eck=q===b?null:q}if(G.eck){X=G.eck.x;Z=G.eck.z}}
   const E=Math.hypot(X-p.x,Z-p.z);let a=Math.atan2(X-p.x,Z-p.z);
   // haengt es, geht es erst zur Seite
   G.st+=dt;if(G.st>.9){const g=Math.hypot(p.x-G.wx,p.z-G.wz);G.wx=p.x;G.wz=p.z;G.st=0;if(g<.22*Math.min(2,v)&&!this.liegt&&!this.sitzt){G.hn++;G.um=.7+.35*Math.min(4,G.hn);G.seite*=-1;G.w=null}else if(G.um<=0)G.hn=Math.max(0,G.hn-.5)}
@@ -295,12 +298,12 @@ export class Zahm extends Wesen{
   if((G.t-=dt)<=0){G.t=.2;const tief=this.wasser||this.nass?99:.35,b=Zahm.ausweg(W,p.x,p.z,a,Math.min(E,2+this.v*.7),{r:.16+.22*this.gr,tief,seite:G.seite,bau:this.imBau});
    G.ab=b===null?0:dw(a,b);if(G.ab)G.seite=Math.sign(G.ab)}
   // enge Kurve zu einem nahen Punkt: nur so schnell, wie der Wendekreis es zulaesst, sonst kreist es darum. Wegpunkte in Gaengen muss es nicht genau treffen
-  const kv=Math.abs(dw(this.yaw,a));if(kv>.35)v=Math.min(v,Math.max(.4,.34*this.w.dreh*(p.x>1200&&G.eck?E+2:E)/Math.sin(Math.min(kv,1.571))));
+  const kv=Math.abs(dw(this.yaw,a));if(kv>.35)v=Math.min(v,Math.max(.4,.34*this.w.dreh*(drinnen(p)&&G.eck?E+2:E)/Math.sin(Math.min(kv,1.571))));
   a+=G.ab||0;const R=Math.min(E,3+this.v*.4);
   this.nah((this._z??=new V).set(p.x+Math.sin(a)*R,0,p.z+Math.cos(a)*R),durch?v:Math.min(v,.35+Math.sqrt(8*Math.max(0,e-halt))));return false}
  // Wegeraster des Lagers, in dem Start und Ziel liegen. h.wegeBau=l=>new LagerWege(…) liefert es fuer fremde Lager
  raster(x,z){
-  const S=this.S,p=this.p,W=this.welt;if(p.x>1200)return null;const{p:l,d}=W.lagerBei?.(p.x,p.z)||{};if(!l||d>26)return null;
+  const S=this.S,p=this.p,W=this.welt;if(drinnen(p))return null;const{p:l,d}=W.lagerBei?.(p.x,p.z)||{};if(!l||d>26||l.siedlung)return null;
   const M=this.wg_??={},w=l.stamm==='clan'?S.Si?.wege:M[l.stamm]??=this.wegeBau?.(l)||null;
   return w&&w.in(x,z)&&w.in(p.x,p.z)?w:null}
  // ---- Treffer ----
@@ -314,20 +317,20 @@ export class Zahm extends Wesen{
   this.S.ton?.spiel('biss',.5,this.p);w.treffer('Keule',n*this.gr,d,this,{wucht:.3});return true}
  fort(){const L=this.S.gefolge,i=L.indexOf(this);if(i>=0)L.splice(i,1);this.T.weg()}}
 const _nf=new V;
-export class Herde{constructor(S,art,n,x,z,{weit=1,zieht=0}={}){this.id=hid++*1.7;this.S=S;this.art=art;this.L=[];this.m=new V(x,0,z);this.mitte=new V(x,0,z);this.weit=weit;this.zieht=zieht;this.panik=0;this.mut=1;this.pause=0;for(let i=0;i<n;i++){let a,q,px,pz,k=0;do{a=Math.random()*6.28;q=Math.sqrt(Math.random())*(3+n*1.7)*weit;px=x+Math.sin(a)*q;pz=z+Math.cos(a)*q;k++}while(k<30&&(S.W.hoehe(px,pz)<.15||S.tiere.some(b=>Math.hypot(b.p.x-px,b.p.z-pz)<2.6)));S.tiere.push(new Wesen(S,art,px,pz,undefined,this))}}
+export class Herde{constructor(S,art,n,x,z,{weit=1,zieht=0}={}){this.id=hid++*1.7;this.S=S;this.art=art;this.L=[];this.m=new V(x,0,z);this.mitte=new V(x,0,z);this.weit=weit;this.zieht=zieht;this.panik=0;this.mut=1;this.pause=0;for(let i=0;i<n;i++){let a,q,px,pz,k=0;do{a=Math.random()*6.28;q=Math.sqrt(Math.random())*(3+n*1.7)*weit;px=x+Math.sin(a)*q;pz=z+Math.cos(a)*q;k++}while(k<30&&(S.W.hw(px,pz)<.15||S.tiere.some(b=>Math.hypot(b.p.x-px,b.p.z-pz)<2.6)));S.tiere.push(new Wesen(S,art,px,pz,undefined,this))}}
  alarm(von,wer){this.panik=1.5;for(const w of this.L)if(w!==von)w.alarm=Math.max(w.alarm,1.05)}
  schritt(dt){this.panik-=dt;this.pause-=dt;const l=this.L.filter(x=>!x.tot);if(l.length){this.mitte.set(0,0,0);for(const w of l)this.mitte.add(w.p);this.mitte.multiplyScalar(1/l.length)}this.mut=l.length/this.L.length;if(this.L.length===1)this.mut=1;if(this.L.length>1&&WERTE[this.art].rudel&&l.length===1)this.mut=.2;if(this.dran?.tot)this.dran=null;
   // Zug der Herde
-  this.zt=(this.zt||20)-dt;if(this.zt<0&&this.panik<0&&!this.heimweg()){this.zt=zf(25,55);const a=Math.random()*6.28,q=zf(18,45);const x=this.m.x+Math.sin(a)*q,z=this.m.z+Math.cos(a)*q;if(this.S.W.hoehe(x,z)>.4&&this.S.W.normale(x,z).y>.9&&Math.max(Math.abs(x),Math.abs(z))<700&&(this.ort?Math.hypot(x-this.ort.x,z-this.ort.z)<(WERTE[this.art].revier||120):1))this.m.set(x,0,z)}}
+  this.zt=(this.zt||20)-dt;if(this.zt<0&&this.panik<0&&!this.heimweg()){this.zt=zf(25,55);const a=Math.random()*6.28,q=zf(18,45);const x=this.m.x+Math.sin(a)*q,z=this.m.z+Math.cos(a)*q;if(this.S.W.hw(x,z)>.4&&this.S.W.normale(x,z).y>.9&&(this.S.W.weit||Math.max(Math.abs(x),Math.abs(z))<700)&&(this.ort?Math.hypot(x-this.ort.x,z-this.ort.z)<(WERTE[this.art].revier||120):1))this.m.set(x,0,z)}}
  // Im offenen Tal zieht eine vertriebene Herde grasend in ihr Revier zurueck, um Wasser, Steilhang und Lager herum
  heimweg(){
   const W=this.S.W,m=this.m,o=this.ort,weit=o?Math.hypot(o.x-m.x,o.z-m.z):0;
-  if(!this.S.Uhr.an||this.falle||m.x>1200||weit<=(WERTE[this.art].revier||120))return false;
+  if(!this.S.Uhr.an||this.falle||drinnen(m)||weit<=(WERTE[this.art].revier||120))return false;
   this.zt=zf(9,18);
   // erst nachkommen lassen
   if(Math.hypot(this.mitte.x-m.x,this.mitte.z-m.z)>26)return true;
   const a=Math.atan2(o.x-m.x,o.z-m.z),s=Math.random()<.5?-1:1;
   for(let i=0;i<12;i++){
    const b=a+(i%2?s:-s)*Math.ceil(i/2)*.45,q=zf(24,42),x=m.x+Math.sin(b)*q,z=m.z+Math.cos(b)*q;
-   if(W.drin(x,z,820)&&W.hoehe(x,z)>.4&&W.normale(x,z).y>.9&&W.lagerBei(x,z).d>45){m.set(x,0,z);break}}
+   if(W.drin(x,z,820)&&W.hw(x,z)>.4&&W.normale(x,z).y>.9&&W.lagerBei(x,z).d>45){m.set(x,0,z);break}}
   return true}}

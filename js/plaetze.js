@@ -1,4 +1,5 @@
 // Orte im Tal: Fluss, tiefe Stellen, Lager der Staemme, Hoehle, Furt. Ohne three.js, laeuft auch in node
+import {WEIT} from './modus.js';
 export const fluss=z=>70*Math.sin(z/310)+38*Math.sin(z/137+1.1)-40;
 // Tiefe Stellen im Fluss: [z, Laenge, Vertiefung]
 export const BECKEN=[[62,24,3.1],[196,26,3.3],[-306,28,3.4],[-486,26,3.2],[-806,28,3.2],[722,28,3.3]];
@@ -18,6 +19,12 @@ export const PLAETZE=[
  {id:'hoehle',stamm:null,x:455,z:-15,r0:0,r1:0,kahl:[4,11],frei:15,weit:20,tor:-1.18}];
 // Eingang der Hoehle: Fusspunkt der Wand, Richtung in den Berg
 export const PORTAL={x:455,z:-15,rx:.924,rz:-.383};
+// Alte Lagerplaetze, die ein Stamm einnehmen kann (gebiet.js): id, x, z, Richtung des Tors. Eben, trocken, ohne Baeume und ueber dem Hochwasser.
+// SIEDELN liegt im Tal, SIEDELN_WEIT nur im Weiten Land
+export const SIEDELN=[['seewiese',-258,162,1.2],['westhang',-538,-20,1.5],['suedau',-314,778,2.6],['ostwiese',568,386,-1.9],['nordgrund',456,-706,-.6]];
+export const SIEDELN_WEIT=[['sonnental',698,796,-2.4],['altwasser',-772,1454,2.7],['windhoehe',-1192,138,1.5],['birkengrund',-282,-926,.2],['adlerstein',1342,-212,-1.6],['lachswehr',1020,1244,-2.4],['graurand',-1528,-436,1.3],['mammutfeld',-156,-1612,0]];
+// zertretener Boden dort, 0 bis 1
+export const zertreten=(L,x,z)=>{for(const[,a,b,tor]of L){const u=x-a,v=z-b;if(u>40||u<-40||v>40||v<-40)continue;const d=Math.hypot(u,v),w=welle(x,z)*1.8,l=u*Math.sin(tor)+v*Math.cos(tor),q=Math.abs(u*Math.cos(tor)-v*Math.sin(tor)+2.2*Math.sin(l*.13));return Math.max(1-sm(9.5,15.5,d+w),l>0?(1-sm(.9,2.8,q))*(1-sm(20,36,l))*.7:0)}return 0};
 // Kiesbank quer durch den Fluss
 export const FURT={x:-69,z:-142,tief:.45,lx:17,lz:5.5};
 
@@ -54,6 +61,7 @@ export function ebne(H,MI,plaetze=PLAETZE){
    MI[o*4+1]=Math.max(MI[o*4+1],255*k);
    if(p.stamm)MI[o*4]*=sm(17,30,d+w)});
  }
+ if(MI)for(const s of WEIT?[...SIEDELN,...SIEDELN_WEIT.filter(q=>Math.max(Math.abs(q[1]),Math.abs(q[2]))<900)]:SIEDELN)kreis(s[1],s[2],38,(o,x,z)=>{const k=zertreten([s],x,z);MI[o*4+1]=Math.max(MI[o*4+1],255*k);MI[o*4]*=1-.9*k});
  // Kerbe im Hang: der Hoehleneingang fuehrt ein Stueck in den Berg
  const E=PORTAL,he=hoeheIn(H,E.x,E.z);
  kreis(E.x,E.z,9,(o,x,z)=>{

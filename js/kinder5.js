@@ -49,7 +49,7 @@ export const kinder={
  wahl(P,L){
   const d=P.d,v=this.v,{Lb}=this.ctx;
   if(v.gast?.id===d.id){this.gastWahl(P,L);return}
-  if(!istErwachsen(d)){if(d.stamm==='clan')this.kindWahl(P,L);return}
+  if(!istErwachsen(d)){if(d.stamm==='clan')this.kindWahl(P,L);else this.fremdesKind(P,L);return}
   const g=F.gabeGrund(v,d.id);
   if(!g)L.push({t:X('wahl.geschenk'),f:()=>this.gaben(P)});
   if(d.stamm==='clan'&&Lb.macht('feuer')&&darf(v,'lager'))L.push({t:X('wahl.fest'),f:()=>this.fest()});
@@ -109,6 +109,11 @@ export const kinder={
     this.ctx.sichern();
     Lb.seite(t('v5.familie.kind.ja'),[Lb.bald()])}},
    {t:X('bund.nichts'),f:()=>Lb.anfang(X('kind.spaeter'))}])},
+ // Ein Waisenkind aus einem anderen Stamm darf mitkommen, solange dort niemand mit uns verfeindet ist
+ fremdesKind(P,L){
+  const{Lb,St,S}=this.ctx,d=P.d,v=this.v;
+  if(!F.waise(v,d)||!F.kindFrei(v)||F.platz(v,'clan')<1||St.bez('clan',d.stamm)<=-20)return;
+  L.push({t:X('wahl.waise'),f:()=>{if(!St.nimmWaise(d.id))return;this.vertraut(d.id);S.ton.spiel('erfolg',.6);this.ctx.sichern();Lb.seite(X('waise.ja'),[Lb.bald()])}})},
  kindWahl(P,L){
   const{Lb,St,S}=this.ctx,d=P.d,v=this.v,q=this.frage?.id===d.id?X('fragen')[this.frage.n]:null;
   if(q){
@@ -226,7 +231,7 @@ export const kinder={
  saeuglinge(){
   const{S,W,Lb}=this.ctx;
   if(!this.bereitet)return;
-  const v=this.v,L=Object.values(v.leute).filter(d=>d.stamm==='clan'&&!d.tot&&stufe(d)==='saeugling'),h=S.Uhr.stunde,U=S.Uhr,schlecht=SCHLAFEN(h)||U.w[1]>.45||U.w[3]>.6;
+  const v=this.v,L=Object.values(v.leute).filter(d=>d.stamm==='clan'&&!d.heim&&!d.tot&&stufe(d)==='saeugling'),h=S.Uhr.stunde,U=S.Uhr,schlecht=SCHLAFEN(h)||U.w[1]>.45||U.w[3]>.6;
   for(const[id,w]of this.W)if(!L.some(d=>d.id===id)){w.g.removeFromParent();this.W.delete(id)}
   if(Lb.fern()>90)return;
   L.forEach((d,i)=>{

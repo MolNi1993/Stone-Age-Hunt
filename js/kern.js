@@ -11,11 +11,13 @@ export const U={ // gemeinsame Uniforms
  uSonne:{value:new T.Vector3(.5,.6,.4)},uSonneF:{value:new T.Color(5,4.6,4)},uSH:{value:Array.from({length:9},()=>new T.Vector3)},uBoden:{value:new T.Color(.2,.18,.12)},
  uHimmelT:{value:null},uDreh:{value:0},uHell:{value:1},uZeit:{value:0},uWind:{value:new T.Vector4(.8,.6,.5,0)},uKam:{value:new T.Vector3},uNebel:{value:new T.Vector4(.0006,.012,0,.5)},uNebelF:{value:new T.Color(1,1,1)},
  uSchatten:{value:null},uFern:{value:null},uSM:{value:[new T.Matrix4,new T.Matrix4,new T.Matrix4]},uFM:{value:new T.Matrix4},uTexel:{value:new T.Vector4(.02,.05,.15,1)},uPass:{value:0},uRausch:{value:null},uSchnee:{value:0},uNass:{value:0},uWolken:{value:.35},
+ // Pegel ueber dem gewoehnlichen Wasserspiegel, Tauwetter 0..1, Pfuetzen 0..1, Regen 0..1; Brandkarte (4 m je Feld, wiederholt sich nach 1024 m) und ihre Mitte
+ uPegel:{value:0},uTau:{value:0},uPfu:{value:0},uRegen:{value:0},tBR:{value:null},uBM:{value:new T.Vector2},
  uFeuer:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},uFeuerF:{value:new T.Color(1,.42,.12)},uTiefe:{value:0},
  uFS:{value:Array.from({length:4},()=>new T.Matrix4)},uFA:{value:new T.Vector2}};// Schatten vom Feuer (drei Seiten) und von der Fackel in der Hand, dazu ihre Staerke
 export const GEMEIN=/*glsl*/`
 precision highp float;precision highp int;
-uniform vec3 uSonne,uSonneF,uSH[9],uBoden,uKam,uNebelF;uniform float uDreh,uHell,uZeit,uPass,uSchnee,uNass,uWolken;uniform vec4 uWind,uNebel,uTexel;
+uniform vec3 uSonne,uSonneF,uSH[9],uBoden,uKam,uNebelF;uniform float uDreh,uHell,uZeit,uPass,uSchnee,uNass,uWolken,uPegel,uTau,uPfu,uRegen;uniform vec4 uWind,uNebel,uTexel;uniform sampler2D tBR;uniform vec2 uBM;
 #define PI 3.14159265
 #define sat(x) clamp(x,0.,1.)
 float hash1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -23,6 +25,8 @@ vec2 hash2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.
 vec3 hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 // Rot und Blau ohne Gruen gibt den lila Schleier der Abendhimmel: Gruen bis fast an den kleineren der beiden heben. Warmes und Blaues bleibt, wie es ist
 vec3 klarfarbe(vec3 c){return vec3(c.r,max(c.g,min(c.r,c.b)*.97),c.b);}
+// verbrannt (x) und Glut (y) an einem Ort; die Karte gilt nur rund um ihre Mitte
+vec2 brandAn(vec2 p){vec2 d=abs(p-uBM);float w=1.-smoothstep(440.,490.,max(d.x,d.y));return w>0.?textureLod(tBR,p/1024.,0.).rg*w:vec2(0.);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
 // FEUER: Zahl der Feuerlichter (0 naechstes Feuer, 1 Fackel in der Hand, 2 und 3 weitere Feuer)
@@ -80,8 +84,9 @@ vec3 nebel(vec3 c,vec3 p){vec3 d=p-cameraPosition;float L=length(d);d/=L;float h
  float mu=max(dot(d,uSonne),0.);vec3 in_=uNebelF*mix(himmelTief(normalize(vec3(d.x,.06,d.z)),4.),himmelTief(normalize(vec3(d.x,.35,d.z)),5.),.35)+uSonneF*(.035*pow(mu,6.)+.10*pow(mu,48.))*uNebel.w;return mix(klarfarbe(in_),c,T_);}
 vec3 stoerNormal(vec3 n,vec3 p,vec2 uv,vec3 m){vec3 a=dFdx(p),b=dFdy(p);vec2 s=dFdx(uv),t=dFdy(uv);vec3 x=cross(b,n),y=cross(n,a);vec3 A=x*s.x+y*t.x,B=x*s.y+y*t.y;float d=max(dot(A,A),dot(B,B));float i=d==0.?0.:1./sqrt(d);return normalize(A*m.x*i+B*m.y*i+n*m.z);}
 vec3 nrm(vec2 t){vec2 q=t*2.-1.;return vec3(q,sqrt(max(.02,1.-dot(q,q))));}
-void schneeLage(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz,float k){if(uSchnee<.01||p.y<.0)return;schutz+=.6*smoothstep(.10,.0,p.y);float s=smoothstep(.35,.62,n.y*1.05-schutz+(k-.4)*.7+uSchnee*.55-.45)*smoothstep(0.,.3,uSchnee);alb=mix(alb,vec3(.80,.84,.90),s);rau=mix(rau,.62,s);}
-void schneeDecke(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz){if(uSchnee<.01||p.y<.0)return;schneeLage(alb,rau,n,p,schutz,texture(uRausch,p.xz*.21).r*.5+texture(uRausch,p.xz*.9).g*.3);}
+// Bei Tauwetter verschwindet er zuerst an Suedhaengen (+z) und auf allem, was frei steht, zuletzt in Mulden und an Nordhaengen
+void schneeLage(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz,float k){if(uSchnee<.01||p.y<uPegel)return;schutz+=.6*smoothstep(.10,.0,p.y-uPegel);float us=uSchnee;if(uTau>.01){us=sat(us-uTau*(.05+.95*n.z));k+=uTau*(k-.4)*1.5;}float s=smoothstep(.35,.62,n.y*1.05-schutz+(k-.4)*.7+us*.55-.45)*mix(smoothstep(0.,.3,us),smoothstep(.02,.16,us+(k-.4)*.45),uTau);alb=mix(alb,vec3(.80,.84,.90),s);rau=mix(rau,.62,s);}
+void schneeDecke(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz){if(uSchnee<.01||p.y<uPegel)return;schutz+=uTau*.25;schneeLage(alb,rau,n,p,schutz,texture(uRausch,p.xz*.21).r*.5+texture(uRausch,p.xz*.9).g*.3);}
 `;
 // Windverformung fuer Pflanzen
 export const WIND=/*glsl*/`
@@ -128,7 +133,7 @@ export class Kern{
   // D: alles Draussen (Gelaende, Pflanzen, Himmel, Lager). In der Hoehle (innen) unsichtbar
   this.D=new T.Group;this.S.add(this.D);this.innen=false;
   this.quad=new T.Mesh(new T.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.qS=new T.Scene;this.qS.add(this.quad);this.qC=new T.OrthographicCamera(-1,1,1,-1,0,1);
-  this.sonnenKam=[0,1,2].map(()=>{const c=new T.OrthographicCamera(-1,1,1,-1,0,1);c.layers.disableAll();c.layers.enable(1);return c});this.fernKam=new T.OrthographicCamera(-1100,1100,1100,-1100,1,6000);this.fernKam.layers.disableAll();this.fernKam.layers.enable(2);this.feuerKam=new T.PerspectiveCamera(126,1,.72,30);this.feuerKam.layers.disableAll();this.feuerKam.layers.enable(1);
+  this.sonnenKam=[0,1,2].map(()=>{const c=new T.OrthographicCamera(-1,1,1,-1,0,1);c.layers.disableAll();c.layers.enable(1);return c});this.fernKam=new T.OrthographicCamera(-1100,1100,1100,-1100,1,6000);this.fernMitte=new T.Vector3;this.fernKam.layers.disableAll();this.fernKam.layers.enable(2);this.feuerKam=new T.PerspectiveCamera(126,1,.72,30);this.feuerKam.layers.disableAll();this.feuerKam.layers.enable(1);
   this.look={belicht:1,warm:[1,1,1],saett:1.08,kontrast:1.06,hub:[0,0,0],vign:.32,korn:.008,bloom:.055,dof:0,fokus:20,blende:.0,min:.05,max:4,schaerfe:.35,anpass:.75,farbt:[1,1,1],rand:0,puls:0,schwarz:0,tropfen:0,unter:0};
   this.rausch();this.macheSchatten();this.materialien();this.groesse(canvas.clientWidth||1280,canvas.clientHeight||720);this.vorBild=[];this.nachOpak=null}
  rausch(){const n=256,d=new Uint8Array(n*n*4);const per=(s,f0)=>{const a=new Float32Array(n*n);let amp=1,tot=0;for(let f=f0;f<=128;f*=2){const g=new Float32Array(f*f);let q=s*7919+f;for(let i=0;i<f*f;i++){q=(Math.imul(q^q>>>15,2246822519)+i*3266489917)>>>0;q^=q>>>13;g[i]=(Math.imul(q,2654435761)>>>0)/4294967296}
@@ -194,7 +199,7 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
   for(let i=0;i<3;i++){const k=this.sonnenKam[i],r=rad[i];const m=f.clone().multiplyScalar(r*.78).add(c.position);if(i&&!alle&&KM[i].r===r&&(i===1?zug&1:zug!==1)&&KM[i].m.distanceTo(m)<r*.07)continue;KM[i].m.copy(m);KM[i].r=r;const tx=2*r/sz;U.uTexel.value.setComponent(i,tx);k.position.copy(s);k.up.copy(up);k.lookAt(0,0,0);k.updateMatrixWorld();const inv=k.matrixWorld.clone().invert();const l=m.applyMatrix4(inv);l.x=Math.round(l.x/tx)*tx;l.y=Math.round(l.y/tx)*tx;l.applyMatrix4(k.matrixWorld);k.position.copy(l).addScaledVector(s,140);k.left=-r;k.right=r;k.top=r;k.bottom=-r;k.near=1;k.far=300;k.updateProjectionMatrix();k.updateMatrixWorld();
     U.uSM.value[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);const x=i===1?sz:0,y=i===2?sz:0;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();U.uTiefe.value=i;R.render(this.S,k);}
   if(Q.fs)this.feuerSchatten(sz,alle);
-  if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000);k.up.copy(up);k.lookAt(0,0,0);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
+  if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000).add(this.fernMitte);k.up.copy(up);k.lookAt(this.fernMitte);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
  // Schatten vom naechsten Feuer (drei Seiten zu 120 Grad) und von der Fackel in der Hand (eine Seite, Blickrichtung). Je Bild nur Q.fs Seiten:
  // die Flamme flackert ohnehin, und ihr Ort (uFeuer) wandert von Bild zu Bild ein wenig, das bewegt die Schatten
  feuerSchatten(sz,alle){const F=U.uFeuer.value,c=this.C.position,R=this.R,A=U.uFA.value,k=this.feuerKam,B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),st=T.MathUtils.smoothstep;

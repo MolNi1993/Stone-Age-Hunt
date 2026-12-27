@@ -1,5 +1,6 @@
 // Teil Hoehle: Feuerstellen, Bilder und ihre Geschichten, die Wand der Haende, Tropfen und Hall, Schlaf am Feuer, der Baer.
 // Raum und Licht: raum.js; Einrichtung: hoehlenbau.js; Baer: hoehlenbaer.js. Gespeichert wird nur st.v5.hoehle
+import {drinnen} from './modus.js';
 import {T} from './kern.js';
 import {istErwachsen,stufe} from './personen.js';
 import {ladeMalerei,saatVon,MOTIVE} from './malerei.js';
@@ -138,7 +139,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  waende(){
   const{S,R}=this;
   for(const g of S.Ge.L){
-   if(!g.frei||g.p.x<1200)continue;
+   if(!g.frei||!drinnen(g.p))continue;
    const f=k=>R.fels(g.p.x+g.d.x*k-R.mx,g.p.y+g.d.y*k-R.my,g.p.z+g.d.z*k-R.mz);
    if(f(g.lang)<0)continue;
    let k=g.lang;while(k>-2.2&&f(k)>=0)k-=.06;
@@ -147,7 +148,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  spuren(dt){
   if((this.sT-=dt)>0)return;this.sT=.33;
   const{S,R}=this,L=[[S.J.p,S.J.tempo],...S.tiere.map(w=>[w.p,w.v]),...S.gefolge.map(w=>[w.p,w.v]),...S.Si.L.filter(P=>P.folge).map(P=>[P.t.g.position,P.v||0])];
-  for(const[p,v]of L)if(v>.3&&p.x>1200&&R.nass(p.x,p.z)>.02){R.ring(p.x+zf(-.1,.1),p.z+zf(-.1,.1),1.5);if(p===S.J.p&&S.J.grund()!=='wasser')S.ton.schritt('wasser',.5)}},
+  for(const[p,v]of L)if(v>.3&&drinnen(p)&&R.nass(p.x,p.z)>.02){R.ring(p.x+zf(-.1,.1),p.z+zf(-.1,.1),1.5);if(p===S.J.p&&S.J.grund()!=='wasser')S.ton.schritt('wasser',.5)}},
 
  // ---- Handlungen mit [E] ----
  suche(p){
@@ -178,7 +179,7 @@ export const hoehle={name:'hoehle',suchRang:55,
    const wer=this.naechsteHand();
    if(wer&&this.licht(W.p))return{art:'hand',text:wer==='du'?t('hand'):ctx.fuell(t('handP'),{name:ctx.name(wer)}),halten:.8,tu:()=>{if(this.setzeHand(wer,true))ctx.sichern()}}}
   return b?{art:'bild',text:t('ansehen'),tu:()=>this.sieh(b)}:null},
- gefahr(){return this.S.tiere.some(w=>!w.tot&&w.p.x>1200&&/angriff|schlag|drohen|aufrecht|weichen/.test(w.zu))?1:0},
+ gefahr(){return this.S.tiere.some(w=>!w.tot&&drinnen(w.p)&&/angriff|schlag|drohen|aufrecht|weichen/.test(w.zu))?1:0},
 
  // ---- Ein Bild ansehen ----
  sieh(b){
@@ -206,7 +207,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  // wer jetzt hier seine Hand setzen kann: erst du, dann deine Begleitung
  naechsteHand(){
   if(!this.hat('du'))return'du';
-  return this.S.Si.L.find(P=>P.folge&&P.t.g.position.x>1200&&!this.hat(P.d.id))?.d.id||null},
+  return this.S.Si.L.find(P=>P.folge&&drinnen(P.t.g.position)&&!this.hat(P.d.id))?.d.id||null},
  setzeHand(id,jetzt=false){
   const s=this.stand(),d=this.ctx.v5().leute[id];
   if(!d||d.tot||this.hat(id)||!this.wand&&jetzt||stufe(d)==='saeugling')return false;

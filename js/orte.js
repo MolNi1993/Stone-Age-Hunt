@@ -1,4 +1,5 @@
 // Alle Orte ausserhalb des eigenen Lagers: fremde Lager, Hoehle, Graeber. Haengt am Ausbau, laeuft in jedem Bild
+import {drinnen} from './modus.js';
 import {U,takt} from './kern.js';import {FEUERFARBE} from './lager.js';import {baueFremdlager} from './fremdlager.js';import {RIVALEN} from './lagerplan.js';import {bauePortal} from './portal.js';import {Raum} from './raum.js';import {Graeber} from './grab.js';
 export class Orte{
  constructor(S){this.S=S;this.lager={};for(const id of RIVALEN)this.lager[id]=baueFremdlager(S,id);
@@ -42,7 +43,7 @@ export class Orte{
  schritt(dt){const{S}=this,{K,J}=S,offen=!!S.Uhr.an,c=K.C.position;
   // das Knistern kommt vom naechsten Feuer
   if((this.kT=(this.kT||0)-dt)<0){this.kT=.4;const f=S.W.feuer.reduce((b,q)=>{const d=q.an&&q.k>0?Math.hypot(q.x-c.x,q.z-c.z):1e9;return d<b.d?{d,q}:b},{d:1e9}).q;if(f)S.ton.dauer('feuer',.9*Math.min(1,f.k),f)}
-  const drin=offen&&!!this.raum&&c.x>1200;if(drin!==K.innen)this.um(drin);
+  const drin=offen&&!!this.raum&&drinnen(c);if(drin!==K.innen)this.um(drin);
   if(this.gang){const g=this.gang;if(!offen||J.leben<=0){this.gang=null;if(J.leben>0)K.look.schwarz=0}
    else{g.t+=dt*2.4;if(g.t>=1&&g.an&&this.bau){g.t=1;K.look.schwarz=1}/* es bleibt dunkel, bis die Hoehle steht */
     else if(g.t>=1&&g.an&&!g.da&&!this.schauHinaus(g)){g.t=1;K.look.schwarz=1}

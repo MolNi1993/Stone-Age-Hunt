@@ -17,6 +17,8 @@ const ARBEIT={
   ['holz','holz','kampf sammeln jagd'],['herd','spiess','heilkunde'],['werk','haeng','sammeln jagd'],
   ['sitz','schnitz','jagd kampf'],['zelt','reib','heilkunde'],['rund','streife','kampf jagd']]};
 // Wachen bei Tag: Orte in der Reihenfolge, in der sie besetzt werden; nachts wacht eine Person am ersten
+// Leute des Clans in einer Siedlung
+ARBEIT.clan=[...ARBEIT.raben.map(a=>a[0]==='zelt'&&a[1]==='naeh'?['zelt','naeh','sammeln kampf']:a)];
 const WACHEN={raben:['warte','wache0'],baeren:['wache0','wache1'],otter:['wache0']};
 // Wecken und Schlafen: Stunde ohne die Eigenart der Person
 const AUF=5.6,AB=21.3,KIND_AUF=7.0,KIND_AB=20.2;
@@ -39,7 +41,8 @@ export function sitzPlan(leute){
 
 // o: {id Stamm, orte, leute, anfuehrer, tag, stunde, regen, kalt, rueckzug: 0 niemand, 1 Kinder und Alte, 2 alle ausser den Wachen, 3 alle bleiben im Zelt}
 // Liefert Map id -> {ort,tat}
-export function tagesplan({id,orte,leute,anfuehrer,zelte,tag=1,stunde:h,regen=false,kalt=false,rueckzug=0}){
+export function tagesplan({id,stil=null,orte,leute,anfuehrer,zelte,tag=1,stunde:h,regen=false,kalt=false,rueckzug=0}){
+ const posten=stil?['wache0']:WACHEN[id];
  const M=new Map,weg=new Set,Z=zeltPlan(leute,zelte,anfuehrer),S=sitzPlan(leute),lauf=tag*24+h;
  const gib=(d,ort,tat)=>{M.set(d.id,{ort,tat});if(tat!=='schlaf')weg.add(ort)},frei=ort=>!!ort&&!weg.has(ort)&&(ort in orte||ort.startsWith('sitz'));
  const zelt=d=>'zelt'+Z[d.id],vor=d=>zelt(d)+'vor',eigen=d=>zahl(d.id)%7*.1;
@@ -52,11 +55,11 @@ export function tagesplan({id,orte,leute,anfuehrer,zelte,tag=1,stunde:h,regen=fa
  const nach=[...leute].sort((a,b)=>a.id<b.id?-1:1),gross=nach.filter(istErwachsen);
  // ---- Wachen ----
  const nacht=h<AUF-.4||h>=AB+.4,fit=gross.filter(d=>stufe(d)!=='alt'&&(d.id!==anfuehrer||gross.length<3)&&d.leben>=40&&!d.krank);
- const W=fit.sort((a,b)=>(/kampf|jagd/.test(b.amt)-/kampf|jagd/.test(a.amt))||(a.id<b.id?-1:1)),n=rueckzug>2?0:Math.min(W.length>3&&!nacht?2:1,W.length,WACHEN[id].length);
+ const W=fit.sort((a,b)=>(/kampf|jagd/.test(b.amt)-/kampf|jagd/.test(a.amt))||(a.id<b.id?-1:1)),n=rueckzug>2?0:Math.min(W.length>3&&!nacht?2:1,W.length,posten.length);
  for(let i=0;i<n;i++){
   // alle vier Stunden loest die naechste Person ab
   const d=W[(Math.floor(lauf/4)+i*Math.ceil(W.length/2))%W.length];
-  if(!M.has(d.id))gib(d,WACHEN[id][i],'wache')}
+  if(!M.has(d.id))gib(d,posten[i],'wache')}
  // ---- Kinder ----
  for(const d of nach.filter(d=>!istErwachsen(d))){
   const i=nach.indexOf(d),e=eigen(d),jung=stufe(d)==='jugend';
@@ -82,7 +85,7 @@ export function tagesplan({id,orte,leute,anfuehrer,zelte,tag=1,stunde:h,regen=fa
  const paar=block.length>3?[block[k%block.length],block[(k+Math.ceil(block.length/2))%block.length]]:[],r=k%3;
  if(paar.length&&paar[0]!==paar[1]&&!regen)paar.forEach((d,i)=>gib(d,`rede${r}${'ab'[i]}`,'rede'));
  for(const d of block)if(!M.has(d.id)){
-  const i=block.indexOf(d),A=ARBEIT[id],mag=a=>a[2].includes(rolle(d)),alt=stufe(d)==='alt';
+  const i=block.indexOf(d),A=ARBEIT[stil||id],mag=a=>a[2].includes(rolle(d)),alt=stufe(d)==='alt';
   const ort=a=>a[0]==='sitz'?S[d.id]:a[0]==='zelt'?vor(d):a[0]==='rund'?'rund'+Math.floor(h*1.5)%4:a[0];
   const geht=a=>frei(ort(a))&&(a[0]!=='sitz'||+ort(a).slice(4)<6)&&(!alt||/sitz|zelt|herd/.test(a[0]))&&!(a[1]==='fisch'&&kalt);
   const reihe=A.map((_,q)=>A[(q+i+k)%A.length]).filter(geht),a=reihe.find(mag)||reihe[0];

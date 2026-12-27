@@ -2,7 +2,7 @@
 // verteilt Angriffsmarken, prueft den Mut und das Ende und gibt das Ergebnis zurueck. Endet immer: spaetestens nach GRENZE Sekunden zieht der Angreifer ab.
 // Was zaehlt, steht zu jedem Zeitpunkt in den Datensaetzen: Leben, Gefallene und Geflohene. Bricht der Kampf ab (Schlaf, Tod, Hoehle, Ferne),
 // rechnet die Stammesrechnung von dort aus weiter.
-import {TAL} from './staemme.js';
+import {ruestung} from './ruestung.js';import {TAL} from './staemme.js';
 import {Q} from './kern.js';
 import {GRAD,weit} from './streiter.js';
 
@@ -64,7 +64,7 @@ export class Gefecht{
   if(o.t.weit){o.t.weit=false;o.t.g.visible=true}}
  zahlDa(s){return this.L.reduce((n,o)=>n+(o.s===s&&o.dabei?1:0),0)}
  nimm(o,s){
-  o.G=this;o.s=s;o.dabei=true;o.F=null;o.h.partei=this.k[s];o.h.schutz=this.fell(s);o.h.schutzIch=this.fell(s,true);o.pause=Math.random()*1.6;
+  o.G=this;o.s=s;o.dabei=true;o.F=null;o.h.partei=this.k[s];o.h.schutz=this.fell(s)*(s!==undefined&&this.k[s]==='clan'&&o.P?.folge?1-.6*ruestung.trupp:1);o.h.schutzIch=this.fell(s,true);o.pause=Math.random()*1.6;
   if(o.t.weit)o.heraus();
   if(!o.t.wa||!['speer','keule','axt','bogen'].includes(o.t.wa))o.ruest(this.K_.waffe(o.d));
   else if(o.t.wa==='bogen')o.bogner=true;

@@ -1,6 +1,7 @@
 // Sturz: Koerperphysik eines fallenden Tieres.
 // Rumpf (hinten/vorn) und Kopf sind starre Punktwolken (Formabgleich), Beine, Hals, Schwanz und Ruessel Gelenkketten.
 // Die Muskelspannung haelt zuerst die letzte Haltung und laesst je nach Treffer verschieden schnell nach.
+import {drinnen} from './modus.js';
 import {T} from './kern.js';import {fluss} from './welt.js';import {RAND} from './plaetze.js';import {WERTE,LEIB,HALS} from './arten.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a);
 const _a=new V,_b=new V,_c=new V,_d=new V,_e=new V,_q=new T.Quaternion,_p=new T.Quaternion,_r=new T.Quaternion,_m=new T.Matrix4,EINS=new V(1,1,1);
@@ -28,7 +29,7 @@ export class Masse{
  boden(h){const W=this.W,mu=this.glatt?.45:.80;const se=Math.exp(-this.zeit*3.5);const G=this.grube;for(const p of this.L){const H=(G?G.halte(p):W.hoehe(p.x,p.z))+p.r-p.s0*se;for(const[x,z,r]of this.st){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),R=r+p.r;if(d<R&&d>1e-4){p.x=x+dx/d*R;p.z=z+dz/d*R}}if(p.y<H){const e=H-p.y;p.y=H;p.auf=1;const tx=p.x-p.ox,tz=p.z-p.oz,t=Math.hypot(tx,tz);if(t>1e-9){const f=Math.min(1,(e*mu*1.2*(p.an?1-.94*p.an(this.zeit):1)+1.2e-5)/t);p.x-=tx*f;p.z-=tz*f}}}}
  // Rand der Welt: weder Schwung noch Hang noch Fluss tragen einen Rumpf dorthin, wo der Spieler nicht hinkommt.
  // Was beim Tod schon darueber steht, gleitet im Fallen herein, statt zu springen
- zaun(){const R=RAND-1;for(const p of this.L){if(!p.leib||p.x>1200)continue;const u=p.u??=Math.max(0,Math.abs(p.x)-R,Math.abs(p.z)-R),g=R+(u?u*(1-ss(this.zeit,.2,2.4)):0);if(p.x>g)p.x=g;else if(p.x<-g)p.x=-g;if(p.z>g)p.z=g;else if(p.z<-g)p.z=-g}}
+ zaun(){if(this.W.weit)return;const R=RAND-1;for(const p of this.L){if(!p.leib||drinnen(p))continue;const u=p.u??=Math.max(0,Math.abs(p.x)-R,Math.abs(p.z)-R),g=R+(u?u*(1-ss(this.zeit,.2,2.4)):0);if(p.x>g)p.x=g;else if(p.x<-g)p.x=-g;if(p.z>g)p.z=g;else if(p.z<-g)p.z=-g}}
  // vorige Lage merken und Anzeige zwischen voriger und jetziger Lage (a=0..1)
  merke(){for(const p of this.L){p.ax=p.x;p.ay=p.y;p.az=p.z}for(const g of[this.H,this.F,this.K]){(g.qa??=new T.Quaternion).copy(g.q);(g.ca??=new V).copy(g.c)}}
  blende(a){const G=[this.H,this.F,this.K];if(a>=1||!G[0].qa){this.zeige();return}for(const p of this.L){p.bx=p.x;p.by=p.y;p.bz=p.z;p.x=p.ax+(p.x-p.ax)*a;p.y=p.ay+(p.y-p.ay)*a;p.z=p.az+(p.z-p.az)*a}for(const g of G){(g.qb??=new T.Quaternion).copy(g.q);(g.cb??=new V).copy(g.c);g.q.copy(g.qa).slerp(g.qb,a);g.c.copy(g.ca).lerp(g.cb,a)}this.zeige();for(const p of this.L){p.x=p.bx;p.y=p.by;p.z=p.bz}for(const g of G){g.q.copy(g.qb);g.c.copy(g.cb)}}
@@ -70,7 +71,7 @@ export class Sturz extends Masse{
  schritt(dt){if(this.ruht||!(dt>0))return;this.rest=(this.rest||0)+dt;let n=Math.floor(this.rest*120+1e-6),h=1/120;if(n>8){n=8;h=this.rest/8}this.rest=Math.max(0,this.rest-n*h);if(!n){this.schlag=0;this.blende(this.rest*120);return}const W=this.W,c=this.F.c;this.st=[];W.stamm(c.x,c.z,this.gr*1.3+1,(x,z,r)=>this.st.push([x,z,r]));let schlag=0,vm=0;
   for(let i=0;i<n;i++){if(i===n-1)this.merke();this.zeit+=h;const t=this.zeit,g=9.81;const up=_a.set(0,1,0).applyQuaternion(this.F.q).y,re=_b.set(1,0,0).applyQuaternion(this.F.q);const kipp=t>.12&&t<7&&up>.30&&this.kont?this.seite*(.35+.65*up)*Math.min(15,(2.8+Math.max(0,t-.9*this.lang)*4.2)*this.kf):0,ym=this.F.z.y,rl=.24*this.gr;let nass=0;this.kont=0;for(const p of this.L)if(p.auf){this.kont=1;break}
    for(const p of this.L){let ay=-g,ax=0,az=0;if(kipp&&p.leib){const k=kl((p.q[1]-ym)/rl,-1,1)*kipp;ax+=re.x*k;az+=re.z*k;ay+=re.y*k}
-    if(p.y<.02){const b=W.hoehe(p.x,p.z);if(b<-.05){const f=kl((.02-p.y)/(.20*this.gr),0,1);ay+=g*(p.leib?1.55:1.02)*f;const e=1-Math.exp(-h*(2.2+2*f));const z=p.z,sx=(fluss(z+4)-fluss(z-4))/8,sl=Math.hypot(sx,1),fl=Math.hypot(p.x+215,p.z-470)<190?0:.5;p.vx+=(sx/sl*fl-p.vx)*e;p.vz+=(1/sl*fl-p.vz)*e;p.vy-=p.vy*e;nass++}}
+    if(p.y<.02){const b=W.hoehe(p.x,p.z);if(b<-.05){const f=kl((.02-p.y)/(.20*this.gr),0,1);ay+=g*(p.leib?1.55:1.02)*f;const e=1-Math.exp(-h*(2.2+2*f));const z=p.z,sx=(fluss(z+4)-fluss(z-4))/8,sl=Math.hypot(sx,1),fl=Math.hypot(p.x+215,p.z-470)<190||W.weit&&Math.abs(p.x-fluss(z))>26?0:.5;p.vx+=(sx/sl*fl-p.vx)*e;p.vz+=(1/sl*fl-p.vz)*e;p.vy-=p.vy*e;nass++}}
     p.vx+=ax*h;p.vy+=ay*h;p.vz+=az*h;const s=Math.hypot(p.vx,p.vy,p.vz);if(s>26){const k=26/s;p.vx*=k;p.vy*=k;p.vz*=k}p.ox=p.x;p.oy=p.y;p.oz=p.z;p.va=p.vy;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;p.war=p.auf;p.auf=0}
    this.nass=nass/this.L.length;
    // Nachzucken: rudernde Beine, das schnell schwaecher wird

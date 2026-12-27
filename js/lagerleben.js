@@ -1,11 +1,11 @@
 // Leben im Lager: das freie Tal mit Sippe, Garten, Feuer, Gespraechen, Schlaf und Auftraegen
-import {nameIn} from './namen5.js';
+import {taugt} from './jagdtrupp.js';import {nameIn} from './namen5.js';
 import {T,U} from './kern.js';import {WERTE} from './arten.js';import {t,satz,zahl,fuell} from './sprache.js';import {Z} from './zeichen.js';import {Dorf,REZEPT,AUF,PFLANZEN,SACHEN,GEMACHT} from './dorf.js';import {AESTE,EP,brauche,lage,lerne} from './koennen.js';import {ANBAU} from './garten.js';import {fluss} from './welt.js';
-import {V5,RANG} from './anschluss.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
+import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
 const $=s=>document.querySelector(s),V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 // Wer oder was den Jaeger zu Boden brachte: durch=[Art des Schadens, Stamm]. Darunter steht, was daraus wird
 export const gefallen=durch=>{const[a,s]=durch||[],k='v5.anzeige.tod.'+a,x=STAEMME.includes(s)?imSatz(t,'v5.anzeige.tod.stamm',s):TOD.includes(a)?t(k):'';return(x?`<b>${x}</b><br>`:'')+t('verloren')};
-const TOD=['wolf','loewe','baer','mammut','nashorn','wisent','hirsch','sturz','luft','falle'];
+const TOD=['wolf','loewe','baer','mammut','nashorn','wisent','hirsch','sturz','luft','falle','brand','blitz','kaelte','baum','treibholz'];
 // Herden im Tal: Art, Zahl, Ort, Suchkreis, Streuung
 const HERDEN=[['rentier',7,-25,-155,40,1.3],['hirsch',4,222,268,40,1],['wisent',7,350,140,50,1.3],['mammut',4,-165,262,40,1.5],['wolf',3,120,-330,50,1.4],['loewe',1,-120,-430,60,1],
  ['pferd',8,150,-95,45,1.4],['nashorn',2,-300,60,50,1.4],['baer',1,-265,-290,40,1]];
@@ -36,12 +36,12 @@ export class Leben{
  get v(){return this.D.v}
  fern(){const p=this.S.Orte.ort(),[lx,lz]=this.S.W.lager;return Math.hypot(p.x-lx,p.z-lz)}
  // ---------- Welt auf- und abbauen ----------
- auf(){const{S,v}=this,U_=S.Uhr,[lx,lz]=S.W.lager;this.an=true;U_.fest=null;U_.laeuft=1;U_.beiTag=n=>this.neuerTag(n);U_.setze({tag:v.tag,stunde:v.stunde,schnee:v.schnee,nass:v.nass,halt:1});this.wind();S.Ga.laden(v.garten);S.Ga.auf();S.Si.auf();S.schutz=p=>Math.hypot(p.x-lx,p.z-lz)<16;
+ auf(){const{S,v}=this,U_=S.Uhr,[lx,lz]=S.W.lager;this.an=true;U_.fest=null;U_.laeuft=1;U_.beiTag=n=>this.neuerTag(n);U_.setze({tag:v.tag,stunde:v.stunde,schnee:v.schnee,nass:v.nass,pfu:v.pfu||0,tau:v.tau||0,halt:1});this.wind();S.Ga.laden(v.garten);S.Ga.auf();S.Si.auf();S.schutz=p=>Math.hypot(p.x-lx,p.z-lz)<16;
   this.H=HERDEN.map(d=>({d,h:this.herde(d),leer:0}));this.sT=30;this.kT=0;this.aT=0;this.akt=null;this.weg={fleisch:0,fell:0,knochen:0};this.nachtS=abend(U_.stunde);this.dunkelT=0;this.saat=null;this.hz=0;this.begrabe();this.fundort();return[lx+.5,lz+11.6,lx-.3,lz]}
  ab(){if(!this.an)return;this.schluss(1);V5.alle('ab');this.sichern();this.an=false;this.S.schutz=null;this.S.Uhr.beiTag=null;this.S.Si.ab();this.S.Ga.ab();this.akt=null;this.fuellt=0;if(this.fd){this.S.K.S.remove(this.fd.m);this.fd=null}this.H=[]}
  herde([art,n,x,z,r,weit]){return this.S.herde(art,n,...this.S.platz(x,z,r),{weit})}
  wind(){const h=this.S.Uhr.zeit,a=2.2+1.1*Math.sin(h*.19)+.6*Math.sin(h*.071+2),w=U.uWind.value;w.x=Math.sin(a);w.y=Math.cos(a)}
- sichern(){const{S,v}=this,u=S.Uhr;if(this.an)this.merkLeib();if(this.an)Object.assign(v,{tag:u.tag,stunde:+u.stunde.toFixed(3),schnee:+u.schnee.toFixed(3),nass:+u.nass.toFixed(3),garten:S.Ga.sichern()});this.G.sichere();if(this.an)this.G.morgen?.(u.tag,u.stunde)}
+ sichern(){const{S,v}=this,u=S.Uhr;if(this.an)this.merkLeib();if(this.an)Object.assign(v,{tag:u.tag,stunde:+u.stunde.toFixed(3),schnee:+u.schnee.toFixed(3),nass:+u.nass.toFixed(3),pfu:+u.pfu.toFixed(3),tau:+u.tau.toFixed(3),garten:S.Ga.sichern()});this.G.sichere();if(this.an)this.G.morgen?.(u.tag,u.stunde)}
  // Leben und Pfeile bleiben, wie sie sind, solange ein Ueberfall laeuft oder jemand liegt: das Hauptmenue heilt dann nicht.
  // v5.leib={leben,pfeil,speer}, oder {tot:1,durch}: das Spiel ging aus, waehrend der Jaeger am Boden lag (spiel.js)
  merkLeib(){const v5=this.D.v5,J=this.S.J;if(v5.leib?.tot)return;if(this.unruhe()&&J.leben>0)v5.leib={leben:Math.round(J.leben),pfeil:J.mun.pfeil,speer:J.mun.speer};else delete v5.leib}
@@ -95,7 +95,7 @@ export class Leben{
  ohne(h){const L=this.S.herden,i=L.indexOf(h);if(i>=0)L.splice(i,1)}
  neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();V5.alle('tag',n)}
  // ---------- Was [E] gerade tut ----------
- suche(){const J=this.S.J;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
+ suche(){const J=this.S.J;if(J.reitet)return J.reitet.wild||J.ziel||J.reitet.h.v>2.5?null:J.reitet.tun;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
  lagerTun(){const{S,D}=this,J=S.J,p=J.p,Ga=S.Ga,[lx,lz]=S.W.lager,sx=-Math.sin(J.yaw),sz=-Math.cos(J.yaw),vor=(x,z)=>{const d=Math.hypot(x-p.x,z-p.z)||1;return((x-p.x)*sx+(z-p.z)*sz)/d};
   if(this.fd&&Math.hypot(this.fd.x-p.x,this.fd.z-p.z)<2.3)return{art:'mammut',text:t(D.aktiv('lumi')?.id==='lumi1'?'tun.mammut':'v5.personen.mammut'),tu:()=>this.hebAuf()};
   const P=S.Si.naechste(J);if(P)return{art:'reden',wer:P,wert:gemeint(J,P,2.5),text:t('tun.reden',nameVon(P.d)),tu:()=>this.sprich(P)};
@@ -114,7 +114,7 @@ export class Leben{
   const m=S.Si.ding('figur');m.scale.setScalar(1.9);m.position.set(b[0],W.hoehe(...b)-.012,b[1]);m.rotation.set(.05,2.3,.10);this.fd={x:b[0],z:b[1],m}}
  hebAuf(){this.S.ton.spiel('pfluecken0',.7);this.D.ereignis('finde');this.fundort()}
  // ---------- Heilen und Pfeile ----------
- heile(){const{S,G}=this,J=S.J,g=this.v.gut,f=J.maxLeben-J.leben;if(J.leben<=0||J.unter)return;if(f<1){G.melde(t('ruf.gesund'));return}if(g.braten>0&&(f<=45||!g.salbe)){g.braten--;J.leben=Math.min(J.maxLeben,J.leben+40);S.ton.spiel('essen',.8);G.melde(t('ruf.braten'),'gut')}else if(g.salbe>0){g.salbe--;J.leben=J.maxLeben;S.ton.spiel('schaben',.5);G.melde(t('ruf.salbe'),'gut')}else G.melde(t('ruf.keinHeil'))}
+ heile(){const{S,G}=this,J=S.J,g=this.v.gut,f=J.maxLeben-J.leben;if(J.leben<=0||J.unter)return;const wu=ruestung.wunden;if(!(g.salbe>0)&&ruestung.verbinde())return;if(f<1&&!(g.salbe>0&&wu.blut+wu.bein+wu.arm>.12)){G.melde(t('ruf.gesund'));return}if(g.braten>0&&(f<=45||!g.salbe)&&!(g.salbe>0&&wu.blut+wu.bein+wu.arm>.12)){g.braten--;J.leben=Math.min(J.maxLeben,J.leben+40);S.ton.spiel('essen',.8);G.melde(t('ruf.braten'),'gut')}else if(g.salbe>0){g.salbe--;ruestung.heile(1);J.leben=J.maxLeben;S.ton.spiel('schaben',.5);G.melde(t('ruf.salbe'),'gut')}else G.melde(t('ruf.keinHeil'))}
  pfeilwahl(){const J=this.S.J,g=this.v.gut,L=[null,...['gift','brand'].filter(a=>g[a]>0)];if(L.length<2){J.pfeilart=null;this.G.melde(t('ruf.keineArt'));return}const a=J.pfeilart=L[(L.indexOf(J.pfeilart??null)+1)%L.length];this.S.ton.spiel('klick',.4);this.G.melde(a?ding(a)+t('v5.zeichen.doppel')+g[a]:t('ruf.spitze'))}
  verschossen(g){const v=this.v.gut,J=this.S.J,a=g.gift?'gift':g.brand?'brand':null;if(!a)return;v[a]=Math.max(0,v[a]-1);if(!v[a])J.pfeilart=null}
  // brennende Pfeile: Flamme an der Spitze, im Wasser aus
@@ -150,7 +150,7 @@ export class Leben{
  // ---------- Gespraech ----------
  // P: jemand der Sippe aus Si.L, oder mit fremd:1 jeder andere Koerper {name:Kennung,d:Datensatz,t:Figur,o:{gr},fremd:1,wende(an){}};
  // Fremde haben nur die Wahl, die die Teile ueber den Haken wahl(P,liste) anbieten. gruss(P) liefert [Text] statt der ueblichen Begruessung
- sprich(P){const{S,D,G}=this,J=S.J;if(this.rede)return;J.taste={};J.instinkt=0;J.greif=0;J.ziel=0;J.zug=J.wurf=0;if(P.fremd)P.wende?.(1);else if(!P.folge)S.Si.rede(P,1);this.rede={P,n:P.name,L:[],w:0,s0:J.sicht};this.danach=null;this.akt=null;G.entsperren();$('#rede').hidden=false;$('#hud').classList.add('rede');$('#karte1').className='';const neu=!P.fremd&&D.rede(P.name),W=worte(P.d);P.d.kennenAlter??=P.d.alter;V5.ruf('gespraech',P.d);const gruss=neu?null:V5.sammle('gruss',P)[0];this.anfang(neu?W[0]:gruss?gruss:this.macht('feuer')&&this.v.vorrat<.5?t('antwort.hunger'):W[1+((this.redeN=(this.redeN??(Math.random()*3|0))+1)%3)]);G.ziel?.()}
+ sprich(P){const{S,D,G}=this,J=S.J;if(this.rede)return;J.taste={};J.instinkt=0;J.greif=0;J.ziel=0;J.zug=J.wurf=0;if(P.fremd)P.wende?.(1);else if(!P.folge)S.Si.rede(P,1);this.rede={P,n:P.name,L:[],w:0,s0:J.sicht};this.danach=null;this.akt=null;G.entsperren();$('#rede').hidden=false;$('#hud').classList.add('rede');$('#karte1').className='';const neu=!P.fremd&&D.rede(P.name),W=worte(P.d);P.d.kennenAlter??=P.d.alter;V5.ruf('gespraech',P.d);const gruss=neu?null:P.heim?.gruss?P.heim.gruss(P):V5.sammle('gruss',P)[0];this.anfang(neu?W[0]:gruss?gruss:this.macht('feuer')&&this.v.vorrat<.5?t('antwort.hunger'):W[1+((this.redeN=(this.redeN??(Math.random()*3|0))+1)%3)]);G.ziel?.()}
  // hat oder vertritt die Person im Gespraech dieses Amt?
  macht(amt){const d=this.rede.P.d;return rolle(d)===amt||dienste(this.D.v5)[amt]===d.id}
  seite(text,L){const r=this.rede;if(!r)return;r.L=L;r.w=0;$('#rede .wer').innerHTML=`<b>${nameVon(r.P.d)}</b> ${amtVon(r.P.d)}`;const w=$('#rede .wort');w.innerHTML=satz(text);w.style.animation='none';void w.offsetWidth;w.style.animation='';$('#rede .wahl').innerHTML=L.map((o,i)=>`<li><button data-wahl="${i}"><kbd>${i+1}</kbd><span>${o.t}</span></button></li>`).join('');this.zeigWahl()}
@@ -175,13 +175,13 @@ export class Leben{
  lang(a){return AUF[a.id]?this.aufText(a)[0]:t('aufW.'+a.typ,a.n,this.wasText(a))}
  zahlen(a){if(a.k){const[x,n]=Object.entries(a.k)[0],da=a.z||0;return`${da+Math.min(n,this.D.hab(x))}/${da+n}`}return`${Math.min(a.n,a.z||0)}/${a.n}`}
  anfang(text){const{S,D,G}=this,J=S.J,n=this.rede.n,P=this.rede.P,L=[],erz=(k,x)=>()=>{const F=t(x).filter(y=>this.passt(y));this.v.erz[k]=((this.v.erz[k]??-1)+1)%F.length;this.anfang(F[this.v.erz[k]])},W=k=>t('wahl.'+k),antw=(x,...a)=>this.anfang(t('antwort.'+x,...a)),a=D.aktiv(n),blatt=k=>()=>{this.schluss(1);G.blatt(k)};
-  if(P.fremd){V5.alle('wahl',P,L);L.push(this.bald());this.seite(text,L);return}
+  if(P.fremd){if(P.heim?.wahl)P.heim.wahl(P,L);else V5.alle('wahl',P,L);L.push(this.bald());this.seite(text,L);return}
   if(a&&D.fertig(a))L.push({t:W(a.k?'geben':'getan'),f:()=>this.erledigt(n)});else if(a)L.push({t:`${this.kurz(a)} <small>${this.zahlen(a)}</small>`,f:()=>this.anfang(this.lang(a))});else L.push({t:W('aufgabe'),f:()=>{const b=D.angebot(n);if(!b){antw('heute');return}this.seite(this.lang(b),[{t:W('ja'),f:()=>{D.nimm(n);this.fundort();this.pruefe();S.ton.spiel('fund',.4);this.schluss()}},this.zurueck(worte(P.d)[1])])}});
   if(this.macht('aelteste'))L.push({t:W('lernen'),f:blatt('faehig')},{t:W('frueher'),f:erz('f','frueher')});
   // wer das Amt nur vertritt, heilt die halbe Wunde
-  if(this.macht('heilkunde'))L.push({t:W('heilen'),f:()=>{if(J.leben<J.maxLeben-1){const ganz=P.d.amt==='heilkunde';J.leben+=(J.maxLeben-J.leben)*(ganz?1:.5);S.ton.spiel('schaben',.5);if(ganz)antw('geheilt');else this.anfang(t('v5.personen.heilHalb'))}else antw('gesund')}},{t:W('beete'),f:()=>antw('beete')});
+  if(this.macht('heilkunde'))L.push({t:W('heilen'),f:()=>{const wu=ruestung.wunden;if(J.leben<J.maxLeben-1||wu.blut+wu.bein+wu.arm>.05){const ganz=P.d.amt==='heilkunde';ruestung.heile(ganz);J.leben+=(J.maxLeben-J.leben)*(ganz?1:.5);S.ton.spiel('schaben',.5);if(ganz)antw('geheilt');else this.anfang(t('v5.personen.heilHalb'))}else antw('gesund')}},{t:W('beete'),f:()=>antw('beete')});
   if(this.macht('steinschlag'))L.push({t:W('werk'),f:blatt('werkstatt')});
-  if(kannMit(P.d,D.v5)){if(P.folge&&P.fo?.zu!=='heim')L.push({t:W('treib'),f:()=>{this.schluss();this.treib()}},{t:W('heim'),f:()=>{this.danach=()=>S.Si.heim(P);this.seite(t('antwort.heim'),[this.bald()])}});else L.push({t:W('mit'),f:()=>{this.danach=()=>{for(const q of S.Si.komm(P))G.melde(fuell(t('v5.personen.tausch'),{name:nameVon(q.d)}));G.ausruesten()};this.seite(t('antwort.mit'),[this.bald()])}})}
+  if(kannMit(P.d,D.v5)||taugt(P.d,D.v5)){if(P.folge&&P.fo?.zu!=='heim')L.push({t:W('treib'),f:()=>{this.schluss();this.treib()}},{t:W('heim'),f:()=>{this.danach=()=>S.Si.heim(P);this.seite(t('antwort.heim'),[this.bald()])}});else L.push({t:W('mit'),f:()=>{this.danach=()=>{for(const q of S.Si.komm(P))G.melde(fuell(t('v5.personen.tausch'),{name:nameVon(q.d)}));G.ausruesten()};this.seite(t('antwort.mit'),[this.bald()])}})}
   if(this.macht('jagd'))L.push({t:W('jagden'),f:blatt('jagden')});
   if(this.macht('feuer'))L.push({t:W('essen'),f:()=>this.essen()},{t:W('kochen'),f:blatt('feuer')});
   if(!istErwachsen(P.d))L.push({t:W('neues'),f:erz('n','neues')});

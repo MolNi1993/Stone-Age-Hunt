@@ -136,9 +136,9 @@ body:not([data-modus=touch]) #kompass{width:calc(100vw - 28px);max-width:none}
 body:not([data-modus=touch]) #ziel{left:14px;top:76px;max-width:56vw}
 body:not([data-modus=touch]) .kr-liste{left:14px;margin-left:0}
 body:not([data-modus=touch]) #meldung{right:14px;top:76px;max-width:calc(44vw - 40px)}
-body:not([data-modus=touch]) #tipp{top:auto;bottom:282px;width:max-content;max-width:88vw}
+body:not([data-modus=touch]) #tipp{top:auto;bottom:292px;width:max-content;max-width:88vw}
 #tu{top:calc(50% + 14px)}
-body:not([data-modus=touch]) #angebot{bottom:190px}
+body:not([data-modus=touch]) #angebot{bottom:196px}
 #karte1{top:43%;width:90vw}
 #karte1:has(.nachbarn){top:26%}.nachbarn{font-size:.9rem}
 [data-lage~=karte] #tu{top:calc(50% + 70px)}

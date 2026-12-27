@@ -3,7 +3,9 @@
 //  Schreiben scheitert   eine Meldung und ein Satz im Pausenblatt, bis es wieder geht
 //  zweites Fenster       wer zuerst schreibt, fuehrt den Stand; das andere haelt an und schreibt nichts mehr
 import {t} from './sprache.js';
-const KEY='steinzeitjagd',FRUEH=KEY+'_morgen',KAPUTT=KEY+'_kaputt';
+import {WEIT} from './modus.js';
+// jeder Modus hat seinen eigenen Stand; die Einstellungen reisen beim Wechsel mit (EIN)
+const TAL='steinzeitjagd',KEY=WEIT?'steinzeitjagd_weit':TAL,EIN='steinzeitjagd_ein',FRUEH=KEY+'_morgen',KAPUTT=KEY+'_kaputt';
 const objekt=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const roh=k=>{try{return localStorage.getItem(k)}catch{return null}};
 // null: nichts da, undefined: nicht lesbar
@@ -16,6 +18,8 @@ const haupt=lies(KEY),frueh=lies(FRUEH);
 let kaputt='';// '': alles gut, 'morgen': die Sicherung ist eingesprungen, 'rest': es gab keine, gerettet ist, was noch lesbar war
 if(haupt!==null&&!heil(haupt)){kaputt=heil(frueh)?'morgen':'rest';schreib(KAPUTT,roh(KEY))}
 export const stand=(kaputt==='morgen'?frueh:haupt)||{};
+{const e=lies(EIN)||(WEIT&&haupt===null?lies(TAL)?.ein:null);if(objekt(e))stand.ein=e}
+export const reiche=ein=>schreib(EIN,JSON.stringify(ein));
 
 let G=null,tag_=haupt===null?null:frueh?.tag,voll=false,gesagt=false,zuletzt=null;
 export const ablage={
@@ -31,7 +35,7 @@ export const ablage={
   const x=JSON.stringify(o);let ok=schreib(KEY,x);
   // der Platz reicht nicht: erst den beschaedigten alten Stand, dann die Sicherung vom Morgen opfern
   for(const k of[KAPUTT,FRUEH])if(!ok&&roh(k)!==null){weg(k);ok=schreib(KEY,x)}
-  if(ok)zuletzt=x;
+  if(ok){zuletzt=x;weg(EIN)}
   if(ok&&voll&&gesagt)G?.melde(t('v5.anzeige.stand.wieder'),'gut');
   if(voll===ok){voll=!ok;gesagt=false}
   this.sag();

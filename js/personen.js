@@ -38,7 +38,7 @@ export const person=(id,v5=jetzt)=>v5?.leute?.[id]||null;
 // ohne Filter alle Datensaetze, auch Tote und 'du'; Funktion: Filter darueber; Stammkennung: die Lebenden des Stamms ohne 'du'
 export function leute(v5=jetzt,filter){
  const L=Object.values(v5.leute);
- if(typeof filter==='string')return L.filter(d=>d.stamm===filter&&!d.tot&&d.id!=='du');
+ if(typeof filter==='string')return L.filter(d=>d.stamm===filter&&!d.tot&&d.id!=='du'&&!d.heim);// ohne die Leute in den Siedlungen (gebiet.js)
  return filter?L.filter(filter):L}
 
 // Zufall mit gespeichertem Zustand (mulberry32), Werte 0 bis unter 1

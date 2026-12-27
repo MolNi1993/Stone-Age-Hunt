@@ -59,7 +59,7 @@ export const feste={
  ruhig(r=NAH){
   const{Lb,S,J,St}=this.ctx,v=this.v;
   return Lb.an&&this.ctx.zustand()==='jagd'&&!!this.ctx.jagd()?.d.frei&&!Lb.rede&&!St.sprung&&!v.alarm&&J.leben>0&&!J.schw&&!J.ziel&&!S.Orte.innen&&!S.Orte.gang&&Lb.fern()<r&&!$('#schwarz').classList.contains('an')
-   &&!v.kaempfe.some(k=>k.b==='clan'||k.a==='clan')&&!v.zuege.some(z=>z.spieler)&&!Object.values(v.leute).some(d=>d.stamm==='clan'&&d.nieder!=null&&!d.tot)
+   &&!v.kaempfe.some(k=>k.b==='clan'||k.a==='clan')&&!v.zuege.some(z=>z.spieler)&&!Object.values(v.leute).some(d=>d.stamm==='clan'&&!d.heim&&d.nieder!=null&&!d.tot)
    &&!V5.sammle('gefahr').some(n=>n>=.3)&&!S.tiere.some(w=>!w.tot&&w.d<48&&RUHE.test(w.zu))},
  // die naechste Szene, die jetzt passt; erledigt unterwegs, was nicht mehr geht
  naechste(){

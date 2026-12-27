@@ -132,7 +132,7 @@ export class MenschSturz extends Masse{
     let ay=-9.81,ax=0,az=0;
     if(kipp&&p.q[1]>1.0*this.s){const k=kipp*(p.q[1]/this.s-1)*2.2;ax=this.nach.x*k;az=this.nach.z*k}
     if(p.y<.02&&W.hoehe(p.x,p.z)<-.05){
-     const f=kl((.02-p.y)/.22,0,1),e=1-Math.exp(-h*(2.2+2*f)),z=p.z,sx=(fluss(z+4)-fluss(z-4))/8,sl=Math.hypot(sx,1),fl=Math.hypot(p.x+215,p.z-470)<190?0:.5;
+     const f=kl((.02-p.y)/.22,0,1),e=1-Math.exp(-h*(2.2+2*f)),z=p.z,sx=(fluss(z+4)-fluss(z-4))/8,sl=Math.hypot(sx,1),fl=Math.hypot(p.x+215,p.z-470)<190||this.W?.weit&&Math.abs(p.x-fluss(z))>26?0:.5;
      ay+=9.81*(p.leib?1.35:1.0)*f;p.vx+=(sx/sl*fl-p.vx)*e;p.vz+=(1/sl*fl-p.vz)*e;p.vy-=p.vy*e;nass++}
     p.vx+=ax*h;p.vy+=ay*h;p.vz+=az*h;
     const v=Math.hypot(p.vx,p.vy,p.vz);if(v>18){const k=18/v;p.vx*=k;p.vy*=k;p.vz*=k}

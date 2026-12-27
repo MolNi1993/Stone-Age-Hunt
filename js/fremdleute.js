@@ -396,7 +396,7 @@ export class Fremdleute{
  // ---- Belegschaft eines Stammlagers: H Stammlager, o: {leute, anfuehrer, tag, stunde, regen, kalt, rueckzug} ----
  plane(H,o){
   H.zelte=zeltPlan(o.leute,H.L.zelte.length,o.anfuehrer);
-  H.plan=tagesplan({id:H.id,orte:H.orte,zelte:H.L.zelte.length,...o});
+  H.plan=tagesplan({id:H.id,stil:H.L.siedlung?H.L.stil:null,orte:H.orte,zelte:H.L.zelte.length,...o});
   let e=null;
   for(const[id,z]of H.plan){
    const P=H.menschen.get(id);
@@ -442,7 +442,7 @@ export class Fremdleute{
    return}}
  // durch das Tor und den Talweg entlang, bis niemand mehr hinsieht
  hinaus(P,H){
-  const w=this.S.W.wegTal(H.id,'clan'),q=w?.p[0],t=H.orte.tor;
+  const w=H.L.siedlung?null:this.S.W.wegTal(H.id,'clan'),q=w?.p[0],t=H.orte.tor;
   P.geht=w||{p:[[H.x+t.x,H.z+t.z],[H.x+t.x*3,H.z+t.z*3]],laenge:30};
   P.achtet=undefined;
   P.befehl={ort:q?{x:q[0]-H.x,z:q[1]-H.z,yaw:t.yaw}:t,tat:'steh',eile:1.1}}

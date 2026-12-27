@@ -14,13 +14,21 @@ const BAUTEN={
  raben:{totem:[24,9.2,.38],gestell:[-66,6.9,.8],trocken:[-88,5.6,.7],ausguck:[-34,12.6,1.45],pfahl0:[15,13.6,.22],pfahl1:[-13,13.8,.22],pfahl2:[121,12.9,.22],pfahl3:[-121,13.0,.22],holz:[152,6.2,.75]},
  baeren:{totem:[176,5.0,.42],gestell:[-86,6.3,.85],trocken:[52,7.4,.8],fell:[-60,9.2,.85],holz:[106,5.9,.8],knochen:[-104,9.6,.9]},
  otter:{totem:[-22,7.8,.38],gestell:[38,10.6,.7],trocken:[-46,10.8,.7],holz:[142,6.0,.75],netz:[14,14.2,.3]}};
+// Siedlungen (gebiet.js): vier Zelte und wenig Bauten, im Stil ihres Stamms. Auch der Clan baut so
+const KLEIN={
+ raben:{totem:[24,9.2,.38],gestell:[-66,6.9,.8],trocken:[-88,5.6,.7],pfahl0:[15,13.6,.22],pfahl1:[-13,13.8,.22],holz:[104,6.4,.75]},
+ baeren:{totem:[176,5.0,.42],gestell:[-86,6.3,.85],trocken:[52,7.4,.8],fell:[-60,9.2,.85],holz:[106,5.9,.8]},
+ otter:{totem:[-22,7.8,.38],gestell:[38,10.6,.7],trocken:[-46,10.8,.7],holz:[142,6.0,.75]},
+ clan:{totem:[20,8.6,.36],gestell:[-70,7.0,.8],trocken:[-98,6.2,.75],holz:[100,6.2,.75]}};
+const KLEINZELT={raben:[ZELTE.raben[0],ZELTE.raben[1],ZELTE.raben[3],ZELTE.raben[4]],baeren:ZELTE.baeren,otter:ZELTE.otter.slice(0,4),clan:[[172,9.6,2.5,3.6],[70,9.7,2.3,3.3],[126,9.8,2.35,3.3],[-134,9.7,2.3,3.4]]};
 const pol=(tor,w,r)=>[Math.sin(tor+w*G)*r,Math.cos(tor+w*G)*r];
 const blick=(x,z,X,Z)=>Math.atan2(X-x,Z-z);
-export function lagerPlan(id){
- const ort=PLAETZE.find(p=>p.id===id),tor=ort.tor,P=(w,r)=>pol(tor,w,r),L={id,x:ort.x,z:ort.z,tor,zelte:[],sitze:[],orte:{},bauten:{},kreise:[]};
+// o: {ort:{x,z,tor},stil} fuer eine Siedlung, sonst das Lager des Stamms id
+export function lagerPlan(id,o={}){
+ const ort=o.ort||PLAETZE.find(p=>p.id===id),stil=o.stil||id,tor=ort.tor,P=(w,r)=>pol(tor,w,r),L={id,stil,x:ort.x,z:ort.z,tor,zelte:[],sitze:[],orte:{},bauten:{},kreise:[]};
  const kreis=(x,z,r)=>L.kreise.push([x,z,r]);
  // Zelte: mitte, r, ho, wand = Richtung der Oeffnung (cos, sin); x,z Platz vor der Oeffnung, tuer Punkt innen
- ZELTE[id].forEach(([w,d,r,ho],i)=>{
+ (o.ort?KLEINZELT[stil]:ZELTE[id]).forEach(([w,d,r,ho],i)=>{
   const[x,z]=P(w,d),l=Math.hypot(x,z),ex=-x/l,ez=-z/l;
   L.zelte.push({name:'zelt'+i,mitte:[x,z],r,ho,wand:Math.atan2(ez,ex),x:x+ex*(r+.45),z:z+ez*(r+.45),yaw:Math.atan2(-ex,-ez),tuer:[x+ex*r*.5,z+ez*r*.5],anfuehrer:i===0});
   kreis(x,z,r+.25)});
@@ -31,7 +39,7 @@ export function lagerPlan(id){
   for(const s of[-1,1]){const px=x+cx*.5*s,pz=z+cz*.5*s,yaw=blick(px,pz,0,0);L.sitze.push({x:px,z:pz,yaw,h:.505,ax:px+Math.sin(yaw)*.52,az:pz+Math.cos(yaw)*.52})}
   kreis(x+cx*.7,z+cz*.7,.38);kreis(x-cx*.7,z-cz*.7,.38);kreis(x,z,.38)}// dicht an dicht, sonst fuehrt ein Weg mitten durch den Stamm
  L.felle=[];for(const w of[14,120,-120,-14]){const[x,z]=P(w,Math.abs(w)<20?3.1:2.9),yaw=blick(x,z,0,0);L.felle.push([x,z,yaw]);L.sitze.push({x,z,yaw,h:.27,boden:1,ax:x,az:z})}
- for(const[n,[w,d,r]]of Object.entries(BAUTEN[id])){const[x,z]=P(w,d);L.bauten[n]=[x,z,tor+w*G];if(r)kreis(x,z,r)}
+ for(const[n,[w,d,r]]of Object.entries(o.ort?KLEIN[stil]:BAUTEN[id])){const[x,z]=P(w,d);L.bauten[n]=[x,z,tor+w*G];if(r)kreis(x,z,r)}
  // Orte zum Stehen und Arbeiten. Ausgerichtet auf das, was dort zu tun ist
  const O=L.orte,vor=(n,ziel,ab,seite=0)=>{const[x,z]=L.bauten[ziel],l=Math.hypot(x,z),ex=-x/l,ez=-z/l,X=x+ex*ab-ez*seite,Z=z+ez*ab+ex*seite;O[n]={x:X,z:Z,yaw:blick(X,Z,x,z)}};
  const ort_=(n,w,d,yaw)=>{const[x,z]=P(w,d);O[n]={x,z,yaw:yaw??tor+w*G}};

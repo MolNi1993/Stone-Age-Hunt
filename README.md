@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>A realistic Ice Age survival and hunting game that runs right in your browser</b><br>
-  Seven ranks · Family · Rival tribes · Wolf companion · Painted cave · Eight hunts · Eight languages
+  Two modes · Settlements · Family · Rival tribes · Horses and a wolf · Storms and wildfire · Eight hunts · Eight languages
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 6.0" src="https://img.shields.io/badge/Version-6.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 7.0" src="https://img.shields.io/badge/Version-7.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,27 +27,31 @@
 
 ---
 
-Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war.
+Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war. In a second mode, the Wide Land, you ride wild horses through a land without end. You also lead hunting parties, found settlements and get through storms, floods and wildfire.
 
 **Play in the browser:** the link to the live game is on the [Deployments page](../../deployments/github-pages).
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video from version 5 is attached to [release 5.0](../../releases/tag/v5.0). It still shows the earlier graphics.
+**Trailer:** the video from version 5 is attached to [release 5.0](../../releases/tag/v5.0). It still shows the earlier graphics and none of the new features of version 7.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
-  <img src="docs/screenshots/02-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
-  <img src="docs/screenshots/03-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
-  <img src="docs/screenshots/04-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
-  <img src="docs/screenshots/05-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
-  <img src="docs/screenshots/06-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
-  <img src="docs/screenshots/07-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
-  <img src="docs/screenshots/08-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
-  <img src="docs/screenshots/09-trade.jpg" width="49%" alt="A trader of the Otters shows her wares in your camp">
-  <img src="docs/screenshots/10-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
-  <img src="docs/screenshots/11-night.jpg" width="49%" alt="The clan by the fire at night">
-  <img src="docs/screenshots/12-spear-fishing.jpg" width="49%" alt="Spear fishing under water">
+  <img src="docs/screenshots/02-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
+  <img src="docs/screenshots/03-settlement.jpg" width="49%" alt="A settlement of your clan in the evening light">
+  <img src="docs/screenshots/04-hunting-party.jpg" width="49%" alt="A hunting party in bone armor walks through tall grass">
+  <img src="docs/screenshots/05-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
+  <img src="docs/screenshots/06-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
+  <img src="docs/screenshots/07-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
+  <img src="docs/screenshots/08-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
+  <img src="docs/screenshots/09-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
+  <img src="docs/screenshots/10-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
+  <img src="docs/screenshots/11-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
+  <img src="docs/screenshots/12-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
+  <img src="docs/screenshots/13-trade.jpg" width="49%" alt="A trader of the Otters shows her wares in your camp">
+  <img src="docs/screenshots/14-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
+  <img src="docs/screenshots/15-night.jpg" width="49%" alt="The clan by the fire at night">
+  <img src="docs/screenshots/16-spear-fishing.jpg" width="49%" alt="Spear fishing under water">
 </p>
 
 The pictures show the game at its highest graphics level, some of them without the interface. Everything is rendered by the game engine.
@@ -55,19 +59,24 @@ The pictures show the game at its highest graphics level, some of them without t
 ## What is in the game
 
 - **From nobody to clan leader:** seven ranks. Hunting, food for the store, tasks and saved lives earn you standing, every step up has its own trial, and the clan announces your new rank by the fire in the evening. Each one gives you new rights: traps and trade, war parties, handing out tasks, peace, alliances
-- **A family over generations:** grow close to another adult, celebrate your bond by the fire, have children or take in foundlings. Children grow up, take on tasks and start families of their own. A family tree shows who belongs together
+- **Two modes, each with its own saves:** “The Valley” is the original map with the eight great hunts. “The Wide Land” is four times as large, with ancient forest, moor, lakes, steppe, gorges and high mountains, and beyond its edge the land goes on without end
+- **A family over generations:** grow close to another adult, celebrate your bond by the fire, have children or adopt orphans, even from other tribes. Couples of the same sex adopt as well. Children grow up, take on tasks and start families of their own. A family tree shows who belongs together
 - **Death is final:** fights, predators, hunger, illness and old age can take people for good. Anyone who goes down can still be saved for a short while with a salve or yarrow. The dead are buried under stones at the edge of the camp, and others take over their tasks. Children are never attacked, and you yourself only pass out and are carried home
 - **Three rival tribes:** the Ravens, the Bears and the Otters have camps of their own and raid each other as well as your camp. You can visit them, trade, make peace, forge alliances, defend your camp when the horn sounds and lead war parties of your own
+- **Settlements of your own:** raise your sign at an old campsite and hold the place for 15 minutes against four waves of attackers. Then your people move in and collect supplies for you. The other tribes found settlements too and attack yours
+- **A hunting party of up to eight:** call your people together and give them orders: surround a herd, drive it towards you, wait, attack or come back to you
+- **Wild horses in the Wide Land:** feed a horse until it trusts you, jump on and stay on its back. After that you can ride it and call it. You can keep up to three
+- **Storms, floods and wildfire:** thunderstorms, hurricanes, blizzards and floods announce themselves in good time. Lightning and fire arrows set dry grass alight, the wind drives the fire on, and rain puts it out
+- **Wounds and armor:** large animals withstand far more than small ones. Bleeding and wounds to arms and legs hold you back until they are treated or heal. Armor made of fur, leather or bone protects the head, the chest and back, and the arms and legs
 - **A wolf that grows up with you:** find a whimpering pup, win its trust with meat over three days and give it a name. Later it scents game, warns you of danger, fetches small prey and fights at your side
 - **A painted cave:** 16 paintings, each with a short story, the hands of your family on the wall, and a cave bear that sleeps there by day
 - **Traps:** snare, deadfall and pit trap, set along the forest edge and on game trails
-- **Eight great hunts**, among them reindeer in the morning mist, the cave lion in a snowstorm, a woolly rhinoceros on the evening steppe and a cave bear at dusk
+- **Eight great hunts** in the Valley, among them reindeer in the morning mist, the cave lion in a snowstorm, a woolly rhinoceros on the evening steppe and a cave bear at dusk
 - **A camp that lives on its store:** keep the shared food store full and the camp grows, let it run out and the camp falls into ruin and people go hungry
 - **Skill tree:** 15 skills in the three branches Hunt, Stalk and Clan
 - **Wild garden:** gather berries, roots, yarrow, wild grain and monkshood, plant them in eight beds, water them, harvest them and keep the hares away
 - **Cooking and crafting at the fire:** roast meat, stew, flatbread, healing salve, poison arrows and fire arrows
 - **An open valley with day, night and weather:** rain, fog and snow come and go, wolves prowl around the camp at night, and you can sleep in a tent
-- **A hunting companion:** a hunter or fighter of your clan comes along, shoots with you and drives herds towards you
 - **Realistic kills:** arrows and spears penetrate and stay in the wound, animals collapse, slide and roll with body physics
 - **Senses that matter:** animals see, hear and smell you, so mind the wind, the grass and your own noise
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
@@ -91,7 +100,7 @@ The pictures show the game at its highest graphics level, some of them without t
 | <kbd>E</kbd> | Talk, gather, water, cook, sleep. Hold to butcher your kill. |
 | Hold <kbd>Q</kbd> | Instinct: see tracks, animals and plants |
 | <kbd>H</kbd> | Use a salve or eat roast meat |
-| <kbd>T</kbd> | Your companion drives a herd towards you |
+| <kbd>T</kbd> | Call the hunting party and give it orders |
 | <kbd>Tab</kbd> | Clan, food store and pouch |
 | <kbd>K</kbd> | Skills |
 | <kbd>M</kbd> | Sound off and on |
@@ -100,6 +109,8 @@ The pictures show the game at its highest graphics level, some of them without t
 | <kbd>V</kbd> | Wolf: tap to attack or search, hold to make him stay or come along |
 | <kbd>R</kbd> | Call “Attack!” or “To me!” to your fighters |
 | <kbd>B</kbd> | The tribes of the valley |
+| <kbd>X</kbd> | Call your horse (Wide Land) |
+| <kbd>L</kbd> | Map (Wide Land) |
 
 This table is for mouse and keyboard. The buttons for gamepads and touch are in the two lists below, and “Controls” in the main menu shows them as well. The game follows the device you used last. So far, gamepads and touch have only been tested in the browser with simulated input, not with real gamepads and phones.
 
@@ -123,13 +134,15 @@ Button names as on an Xbox gamepad. LS and RS are the two sticks, L3 and R3 mean
 | D-pad <kbd>←</kbd> | Take the bow, then change arrows |
 | <kbd>LB</kbd> | Hold: instinct shows tracks, animals and plants |
 | D-pad <kbd>↑</kbd> | Use a salve or eat a roast |
-| D-pad <kbd>→</kbd> | Your companion drives a herd towards you |
+| D-pad <kbd>→</kbd> | Call the hunting party and give it orders |
 | D-pad <kbd>↓</kbd> | Set a trap |
 | <kbd>R3</kbd> | Wolf: tap to attack or search, hold to make him stay or come along |
 | D-pad <kbd>→</kbd> | Call “Attack!” or “To me!” to your fighters |
 | <kbd>Select</kbd> | Clan, tasks and pouch |
 | <kbd>Select</kbd> then <kbd>Y</kbd> | Skills |
 | <kbd>Select</kbd> then <kbd>LB</kbd> | The tribes of the valley |
+| <kbd>RB</kbd> then D-pad <kbd>←</kbd> | Call your horse (Wide Land) |
+| <kbd>Select</kbd> then <kbd>RB</kbd> | Map (Wide Land) |
 | <kbd>Start</kbd> | Pause |
 
 </details>
@@ -153,13 +166,15 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 | Bow / Spear / Torch | Tap a weapon. Tap the bow again for other arrows. |
 | Instinct | Instinct: see tracks, animals and plants. Tap to turn it on and off, or just hold. |
 | Heal | Use a salve or eat a roast |
-| Drive a herd | Your companion drives a herd towards you |
+| Call party | Call the hunting party and give it orders |
 | Set a trap | Set a trap |
 | Call the wolf | Wolf: tap to attack or search, hold to make him stay or come along |
 | Give an order | Call “Attack!” or “To me!” to your fighters |
 | Clan | Clan, tasks and pouch |
 | Skills | Skills |
 | Tribes | The tribes of the valley |
+| Call the horse | Call your horse (Wide Land) |
+| Map | Map (Wide Land) |
 | Pause | Pause |
 
 </details>
@@ -178,7 +193,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0, 4.0 and 5.0 can be continued.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley.
 
 ## Credits and license
 

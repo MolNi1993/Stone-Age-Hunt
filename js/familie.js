@@ -4,7 +4,7 @@ import {tagVon,kinderGrenze} from './rang.js';
 
 export const FAMILIE={
  kindJeTag:2,erwachsenJeTag:.5,erwachsen:18,alt:55,modellWechsel:12,
- clanMax:16,stammMax:12,clanGeburten:10,// darueber bleibt im Clan Platz fuer die Kinder des Spielers
+ adopt:.5,adoptMax:2,clanMax:16,stammMax:12,clanGeburten:10,// darueber bleibt im Clan Platz fuer die Kinder des Spielers
  dauer:2,abstand:2,vorrat:12,kostet:6,lagerstufe:2,// Kind: Tage bis zur Geburt, Pause danach, noetiger Vorrat, Mahlzeiten, Lagerstufe
  trauer:3,name:12,
  bund:60,bundRang:5,bundRangBis:3,bundRangAb:1,fremd:20,// noetige Zuneigung; je fehlendem Rang bis 3 kommen 5 dazu
@@ -22,7 +22,7 @@ const AMT_NEIGUNG={jagd:'kampf',pirsch:'sammeln',sippe:'sammeln'};
 
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lebt=d=>!!d&&!d.tot;
-export const mitglieder=(v5,stamm)=>Object.values(v5.leute).filter(d=>d.stamm===stamm&&!d.tot);
+export const mitglieder=(v5,stamm)=>Object.values(v5.leute).filter(d=>d.stamm===stamm&&!d.tot&&!d.heim);
 export const grenze=stamm=>stamm==='clan'?FAMILIE.clanMax:FAMILIE.stammMax;
 // mehr Leute hat ein Lager nie
 export const hoechstens=stamm=>grenze(stamm)+(stamm==='clan'?FAMILIE.enkelPlatz:0);
@@ -199,11 +199,22 @@ export function nimmFindel(v5){
  const{w,alter}=v5.findel,p=v5.leute[v5.partner],A=anlagen(v5,null,null,'clan');
  v5.findel=null;
  return neuesKind(v5,{stamm:'clan',eltern:[],...A,w,alter,name:freierName(v5,'clan',w),pflege:lebt(p)?['du',p.id]:['du']})}
-// Waisen des Clans kann der Spieler ebenso annehmen
-export const waise=(v5,d)=>lebt(d)&&d.stamm==='clan'&&!istErwachsen(d)&&!elternVon(d).some(id=>lebt(v5.leute[id]));
+// Waisen kann der Spieler ebenso annehmen, auch die fremder Staemme: dann zieht das Kind zum Clan (staemme.js nimmWaise)
+export const waise=(v5,d)=>lebt(d)&&!istErwachsen(d)&&!elternVon(d).some(id=>lebt(v5.leute[id]));
+// Paare aus zwei Frauen oder zwei Maennern bekommen keine eigenen Kinder. Sie nehmen Waisen auf, zuerst aus dem eigenen Stamm, dann aus jedem,
+// mit dem kein Krieg ist (darf). Ein Kind je Tag. Liefert {kind,a,b,von} oder null; den Umzug macht staemme.js
+export function findeAdoption(v5,staemme,darf){
+ const los=wuerfel(v5),L=Object.values(v5.leute).filter(d=>lebt(d)&&d.id!=='du'&&istErwachsen(d)&&!d.heim),P=[];
+ for(const a of L){const b=v5.leute[a.partner];if(!lebt(b)||b.id==='du'||a.id>=b.id||a.w!==b.w||a.stamm!==b.stamm||b.heim||a.nieder!=null||b.nieder!=null||a.alter>=FAMILIE.alt)continue;
+  if(mitglieder(v5,a.stamm).filter(k=>!istErwachsen(k)&&elternVon(k).includes(a.id)).length<FAMILIE.adoptMax)P.push([a,b])}
+ if(!P.length||los>=FAMILIE.adopt)return null;
+ const W=Object.values(v5.leute).filter(d=>waise(v5,d)&&d.id!=='lumi'&&staemme.includes(d.stamm));// Lumi gehoert zur ganzen Sippe
+ for(const[a,b]of P){const da=W.filter(d=>d.stamm===a.stamm&&!elternVon(a).includes(d.id)),fern=platz(v5,a.stamm)>0?W.filter(d=>d.stamm!==a.stamm&&darf(a.stamm,d.stamm)):[],K=da.length?da:fern;
+  if(K.length){const kind=K.sort((x,y)=>x.alter-y.alter)[0];return{kind,a,b,von:kind.stamm}}}
+ return null}
 export function nimmWaise(v5,id){
  const d=v5.leute[id],p=v5.leute[v5.partner];
- if(!waise(v5,d)||!kindFrei(v5))return false;
+ if(!waise(v5,d)||!kindFrei(v5)||d.stamm!=='clan'&&platz(v5,'clan')<1)return false;
  d.pflege=lebt(p)?['du',p.id]:['du'];
  return true}
 
@@ -276,6 +287,6 @@ export function stammbaum(v5,wurzel='du'){
   for(const p of[d.partner,...(d.fruehere||[])])if(p)dazu(p,g)}
  for(const id of knoten.keys()){
   const d=v5.leute[id];
-  for(const e of elternVon(d))if(knoten.has(e))linien.push([e,id]);
+  for(const e of elternVon(d))if(knoten.has(e)&&knoten.get(id)-knoten.get(e)===1)linien.push([e,id]);// wer angenommen wurde, kann auf zwei Wegen verwandt sein
   for(const p of[d.partner,...(d.fruehere||[])])if(p&&knoten.has(p)&&!paare.some(q=>q.includes(p)&&q.includes(id)))paare.push([id,p])}
  return{knoten:[...knoten].map(([id,generation])=>({id,generation})).sort((a,b)=>a.generation-b.generation),linien,paare}}

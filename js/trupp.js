@@ -1,4 +1,5 @@
 // Gruppen, die der Teil krieger fuehrt: Marsch (fremder Zug auf dem Talweg), Schar (eigener Zug hinter dem Spieler), Abwehr (das Lager nach dem Horn)
+import {drinnen} from './modus.js';
 import {TAL,ORTE,imSatz} from './staemme.js';
 import {ORT} from './sippe.js';
 import {U} from './kern.js';
@@ -112,7 +113,7 @@ export class Schar{
  fuehre(o,dt){
   const{S,K_}=this,J=S.J,i=Math.max(0,this.L.indexOf(o)),[a,b]=PLATZ[i%PLATZ.length],s=Math.sin(this.yaw),c=Math.cos(this.yaw),eng=S.Orte.innen?.5:1;
   const x=J.p.x+(c*a+s*b)*eng,z=J.p.z+(-s*a+c*b)*eng,d=weit(o.p,J.p),e=Math.hypot(x-o.p.x,z-o.p.z);
-  if(d>70||S.Orte.innen!==o.p.x>1200){if(d>150||K_.unauffaellig(o.p,60)||S.Orte.innen!==o.p.x>1200)K_.nachziehen(o,i);return}
+  if(d>70||S.Orte.innen!==drinnen(o.p)){if(d>150||K_.unauffaellig(o.p,60)||S.Orte.innen!==drinnen(o.p))K_.nachziehen(o,i);return}
   const duck=J.hock>.5&&d<26;
   o.t.hocke+=((duck?.75:0)-o.t.hocke)*Math.min(1,dt*5);
   if(e>(o.laeuft?.8:1.9)){

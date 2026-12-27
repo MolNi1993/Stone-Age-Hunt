@@ -7,7 +7,7 @@
 //  Kr.fuehrt(id)           fuehrt dieser Teil gerade den Koerper dieser Person?
 //  Kr.kampfNah()           laeuft in der Naehe ein Kampf?
 //  Kr.truppe()             Mitkaempfer des Spielers [{id,d,h,…}]
-import {T,Q} from './kern.js';
+import {ruestung} from './ruestung.js';import {T,Q} from './kern.js';
 import {V5} from './anschluss.js';
 import {ORTE,STAEMME,TAL,WESEN,imSatz,zahlSatz} from './staemme.js';
 import {istErwachsen,leute} from './personen.js';
@@ -111,7 +111,7 @@ export const krieger={
   const{S,J,W}=this.ctx,eng=S.Orte.innen;
   for(let k=0;k<14;k++){
    const a=J.yaw+(k&1?1:-1)*(k>>1)*.22+(i%2?.3:-.3),r=eng?1.5+.5*i:5+i*1.2+(k>>2),x=J.p.x+Math.sin(a)*r,z=J.p.z+Math.cos(a)*r;
-   if(W.hoehe(x,z)<-.4||!W.drin(x,z))continue;
+   if(W.hw(x,z)<-.4||!W.drin(x,z))continue;
    let ok=true;W.stamm(x,z,1,(a,b,c)=>{if(Math.hypot(a-x,b-z)<c+.4)ok=false});
    if(!ok)continue;
    o.p.x=x;o.p.z=z;o.yaw=Math.atan2(J.p.x-x,J.p.z-z);o.weg=null;o.t.v=0;return}},
@@ -137,6 +137,8 @@ export const krieger={
   if(g.lager&&r.s==='a'||g.lager&&k.b==='clan'){
    const w=St.weg(d.stamm==='clan'?k.a:d.stamm,k.b),o=w.ort(Math.max(0,w.laenge-(this.frisch>0||g.zeit<1&&this.abwehr?.zt<1?16:52)-i*1.8));
    return this.unauffaellig(o,60)||g.zeit>6?o:null}
+  // Gebiete: Angreifer kommen von weitem, aus der Richtung ihres Lagers; wer angegriffen wird, kommt aus dem Zelt
+  if(k.gebiet){const q=this.ctx.Sl?.auftritt(g,r,i);if(q!==undefined)return q}
   if(g.lager||this.beimLager(d.stamm,g.ort)){
    const L=S.Orte.lager[g.lager?k.b:d.stamm],z=L.zelte[i%L.zelte.length],o={x:L.x+z.x,z:L.z+z.z,innen:[L.x+z.tuer[0],L.z+z.tuer[1]]};
    return{x:o.innen[0],z:o.innen[1],yaw:Math.atan2(o.x-o.innen[0],o.z-o.innen[1]),tuer:o}}
@@ -191,7 +193,7 @@ export const krieger={
   if(o.G&&o.dabei&&!o.G.aus&&h.leben<h.max*TAL.flucht/100)o.G.schwer(o);
   else if(von&&von!==J&&!o.F&&von.p)o.F=von},
  faellt(o,von){
-  const{St,S,J}=this.ctx,d=o.d,clan=d.stamm==='clan';
+  const{St,S,J}=this.ctx,d=o.d,clan=d.stamm==='clan',siedler=clan&&!!d.heim;
   S.ton.spiel('nieder_'+d.w,.9,o.p);
   o.zu='steh';
   if(o.G&&!o.G.aus&&o.dabei)o.G.faellt(o,von);
@@ -199,7 +201,7 @@ export const krieger={
    const wer=von===J?'du':von?.d?.id||von?.art||null,grund=von&&von!==J&&!von.d?'tier':'kampf';
    if(o.G&&o.G.leute)o.G.leute[o.id]={leben:0,lage:clan?'nieder':'tot',von:wer};
    if(clan)St.nieder(o.id,grund,wer);else if(o.h.ausfall){d.leben=Math.min(d.leben,20);St.vergiss(o.id);St.ausKampf(o.id)}else St.tod(o.id,grund,wer)}
-  if(!clan){this.L.delete(o.id);this.leichen.push({o,zeit:0})}},
+  if(!clan||siedler){this.L.delete(o.id);this.leichen.push({o,zeit:siedler?LEICHE-40:0})}},
  fliehe(o,g){
   const{St}=this.ctx,k=g?.k,s=o.d.stamm;
   o.wohin=null;o.pfad=null;
@@ -270,6 +272,8 @@ export const krieger={
     if(o.zu==='steh'||o.zu==='flieht'&&o.zt>6)this.frei(o);
     continue}
    if(o.zu==='drin'){this.frei(o);continue}
+   // Siedler gehen zurueck an ihre Arbeit
+   if(o.d.heim&&(o.zu==='steh'||o.zu==='flieht'&&o.zt>6||o.zu==='jubelt'&&o.zt>5)&&this.ctx.Sl?.zurueck(o))continue;
    if(o.zu==='ergibt'){if(o.zt>WARTEN)this.geheHeim(o);continue}
    if(o.zu==='steh'&&!o.zug&&!o.schar&&!(o.hilft&&!ruhig)){
     const g=o.G;
@@ -443,11 +447,11 @@ export const krieger={
     h.max=P.d.max||100;h.sicher=true;h.wuerfelT=20+Math.random()*40;this.begl.set(P.d.id,h);S.kaempfer.push(h)}
    else if(!soll&&h){this.begl.delete(P.d.id);const i=S.kaempfer.indexOf(h);if(i>=0)S.kaempfer.splice(i,1);if(P.t.huelle===h)P.t.huelle=null}
    if(soll&&h){
-    h.v=P.fo?.v||0;h.leben=Math.max(1,Math.min(h.max,P.d.leben));
+    h.v=P.fo?.v||0;h.schutz=1-ruestung.trupp;h.leben=Math.max(1,Math.min(h.max,P.d.leben));
     // hoechstens hin und wieder ist die Begleitung ueberhaupt ein Ziel
     const w=S.tiere.find(w=>w.feind===h&&!w.tot&&/angriff|sprung|kreisen/.test(w.zu));
     if((h.wuerfelT-=.5)<0&&!w){h.wuerfelT=70;h.sicher=Math.random()<.6}
-    if(w&&!(this.warnT>J.t)){this.warnT=J.t+25;this.ctx.meldung(this.ctx.t('v5.krieger.raubtier.'+w.art,HTML(this.ctx.name(P.d))),'boese')}}}},
+    if(w&&!(this.warnT>J.t)){this.warnT=J.t+25;this.ctx.meldung(/^(wolf|loewe|baer)$/.test(w.art)?this.ctx.t('v5.krieger.raubtier.'+w.art,HTML(this.ctx.name(P.d))):this.ctx.t('v7.trupp.gefahr',this.ctx.t('tier.'+w.art)[0],HTML(this.ctx.name(P.d))),'boese')}}}},
 
  // ---------- Haken ----------
  schritt(dt){

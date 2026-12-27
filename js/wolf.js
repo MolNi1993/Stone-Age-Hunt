@@ -1,4 +1,5 @@
 // Der Wolf: Fund, Vertrauen, Wachsen, Koennen und Verlust. Koerper und Wege: Zahm in ki.js, Gestalt: welpe() in aussehen.js
+import {drinnen} from './modus.js';
 import {T,U,material} from './kern.js';import {welpe} from './aussehen.js';import {Zahm} from './ki.js';import {pflege} from './welpenform.js';import {Glied} from './tier.js';import {WERTE} from './arten.js';
 import {Form,C as F_,v3,teil,zufall} from './form.js';import {geschont,stufe} from './personen.js';import {DREI} from './netz.js';import {TAL,STUNDE} from './staemme.js';import {LagerWege} from './wege.js';import {RI} from './lager.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,PI=Math.PI,S_=Math.sin,C_=Math.cos,zf=(a,b)=>a+Math.random()*(b-a);
@@ -151,7 +152,7 @@ function bauort(nr){
  L.sort((a,b)=>b.g-a.g);
  const e=n;let best=null;
  // trockenen Fusses und ohne Steilhang fast geradeaus zu erreichen
- for(const o of L){const n_=Math.ceil(hyp(o.x-lx,o.z-lz)/3);let zu=0;for(let k=6;k<n_&&zu<3;k++){const x=lx+(o.x-lx)*k/n_,z=lz+(o.z-lz)*k/n_;if(W.hoehe(x,z)<-.5||W.normale(x,z,_n).y<.8)zu++}if(zu<3){best=o;break}}
+ for(const o of L){const n_=Math.ceil(hyp(o.x-lx,o.z-lz)/3);let zu=0;for(let k=6;k<n_&&zu<3;k++){const x=lx+(o.x-lx)*k/n_,z=lz+(o.z-lz)*k/n_;if(W.hw(x,z)<-.5||W.normale(x,z,_n).y<.8)zu++}if(zu<3){best=o;break}}
  best??=L[0]||{x:lx-90,z:lz+40};
  // die Oeffnung blickt ungefaehr zum Lager, lieber bergab als gegen den Hang
  W.normale(best.x,best.z,e);let yaw=Math.atan2(lx-best.x,lz-best.z);yaw+=kl(dw(yaw,Math.atan2(e.x,e.z)),-.6,.6)*kl((1-e.y)*30,0,1);
@@ -359,7 +360,7 @@ function amBau(dt,h,w){
 function fertig(w){w.v=Math.min(2,w.v+1);w.am=heute();w.fl=null;N.mund=0;N.zu='satt';N.t=0;N.n=0;N.angst=0;C.meldung(tx('gefressen')[w.v-1],'gut');C.sichern()}
 function lege(){
  const w=wd(),J=C.J,a=fleisch();if(!a)return;let x=J.p.x-S_(J.yaw)*1.0,z=J.p.z-C_(J.yaw)*1.0;const[bx,bz]=ortB(0,.8),e=hyp(x-bx,z-bz);if(e<1.5){const k=1.5/(e||1);x=bx+(x-bx)*k;z=bz+(z-bz)*k}
- if(C.W.hoehe(x,z)<.05){x=J.p.x;z=J.p.z}C.D.gib(a,-1);C.Lb.G?.ziel?.();w.fl=[+x.toFixed(2),+z.toFixed(2)];ton('treffer_boden',.3,C.J.p,1.3);C.sichern()}
+ if(C.W.hw(x,z)<.05){x=J.p.x;z=J.p.z}C.D.gib(a,-1);C.Lb.G?.ziel?.();w.fl=[+x.toFixed(2),+z.toFixed(2)];ton('treffer_boden',.3,C.J.p,1.3);C.sichern()}
 function kommMit(){
  const w=wd();w.st='mit';w.name=vorschlag();w.da=zeit();w.satt=heute();w.wo='mit';w.leben=1;w.fl=null;w.nieder=null;w.weg=0;wuchs(true);H.kind=1;
  A.T=null;A.pause=3;A.streich=null;N=null;ton('fund',.8);C.karte(tx('mit.titel'),tx('mit.text'));C.sichern();A.sagName=2.4}
@@ -431,7 +432,7 @@ function maus(dt,h,T,ende){
  else if(t<6.4){z.neig=t<5.5?1:-1}else{T.m=0;T.r=T.s=0;ende()}
  if(t>=2.62)L.hoch=0}
 // freier Punkt in der Naehe: im Lager auf dem Wegeraster, sonst trocken und nicht im Baum
-function punktBei(x,z,a,b){const W=C.W,wg=C.Si?.wege;for(let i=0;i<14;i++){const w=Math.random()*PI*2,q=zf(a,b),X=x+S_(w)*q,Y=z+C_(w)*q;if(W.hoehe(X,Y)<.08||W.normale(X,Y,_n).y<.86||!W.drin(X,Y))continue;if((W.sperren||[]).some(q=>hyp(q[0]-X,q[1]-Y)<q[2]+.5))continue;let ok=1;W.stamm(X,Y,1.6,(sx,sz,r)=>{if(hyp(sx-X,sz-Y)<r+.5)ok=0});W.felsNah(X,Y,4,f=>{if(hyp(f.x-X,f.z-Y)<f.r+.4)ok=0});if(!ok)continue;if(wg&&wg.in(X,Y)&&imLager(X,Y,24)){const[i0,j0]=wg.z(X,Y);if(wg.F[j0*wg.n+i0])continue}return[X,Y]}return null}
+function punktBei(x,z,a,b){const W=C.W,wg=C.Si?.wege;for(let i=0;i<14;i++){const w=Math.random()*PI*2,q=zf(a,b),X=x+S_(w)*q,Y=z+C_(w)*q;if(W.hw(X,Y)<.08||W.normale(X,Y,_n).y<.86||!W.drin(X,Y))continue;if((W.sperren||[]).some(q=>hyp(q[0]-X,q[1]-Y)<q[2]+.5))continue;let ok=1;W.stamm(X,Y,1.6,(sx,sz,r)=>{if(hyp(sx-X,sz-Y)<r+.5)ok=0});W.felsNah(X,Y,4,f=>{if(hyp(f.x-X,f.z-Y)<f.r+.4)ok=0});if(!ok)continue;if(wg&&wg.in(X,Y)&&imLager(X,Y,24)){const[i0,j0]=wg.z(X,Y);if(wg.F[j0*wg.n+i0])continue}return[X,Y]}return null}
 // Schlafplatz: am eigenen Feuer, dort wo niemand sitzt
 function feuerplatz(h){const f=(C.W.feuer||[]).filter(q=>imLager(q.x,q.z,20)).sort((a,b)=>hyp(a.x-lager()[0],a.z-lager()[1])-hyp(b.x-lager()[0],b.z-lager()[1]))[0];if(!f||!imLager(h.p.x,h.p.z,30))return null;let b=null,bw=-9;for(let i=0;i<16;i++){const a=i*.3927,x=f.x+S_(a)*2.15,z=f.z+C_(a)*2.15;if((C.W.sperren||[]).some(q=>hyp(q[0]-f.x,q[1]-f.z)>.4&&hyp(q[0]-x,q[1]-z)<q[2]+.45))continue;let e=3;for(const P of C.Si.L)if(!P.t.weit)e=Math.min(e,hyp(P.t.g.position.x-x,P.t.g.position.z-z));const g=e-hyp(h.p.x-x,h.p.z-z)*.05;if(e>.8&&g>bw){bw=g;b=[x,z]}}return b}
 
@@ -470,7 +471,7 @@ function begleite(dt,h,w){
  if(A.sagName>0&&(A.sagName-=dt)<=0){A.sagName=0;C.blatt('wolfname')}
  // im Wasser und danach: ein paar Schritte vom Ufer, dann schuettelt er sich
  if(h.nass){A.nass=.55;z.schwimm=1}
- else if(A.nass>0&&C.W.hoehe(p.x,p.z)>-.05){A.nass-=dt;if(A.nass<=0)A.schuettel=1.5}
+ else if(A.nass>0&&C.W.hw(p.x,p.z)>-.05){A.nass-=dt;if(A.nass<=0)A.schuettel=1.5}
  if(A.schuettel>0){A.schuettel-=dt;h.vz=0;z.schuettel=A.schuettel>.3?1:0;if((A.sp=(A.sp||0)-dt)<0&&A.schuettel>.35){A.sp=.11;S.P.spritzer(p.x+zf(-.2,.2),p.y+.45*h.gr,p.z+zf(-.2,.2),.16*h.gr);if(!A.spT){A.spT=1;ton('flattern',.35,p,.8);if(d<2.1&&C.K.tropfen!==undefined)C.K.tropfen=Math.max(C.K.tropfen,.55)}}if(A.schuettel<=0)A.spT=0;return}
  if(A.froh>0){L.wedelZ=.8;L.ruteZ=.4}
  if(A.streich)return streichelt(dt,h);
@@ -479,7 +480,7 @@ function begleite(dt,h,w){
  if(A.feind&&st)return wehre(dt,h,st);
  if(A.warn)return warne(dt,h,st);
  if(A.wild&&w.wo==='mit')return zeige(dt,h,st);
- const daheim=imLager(p.x,p.z,27),beiMir=imLager(J.p.x,J.p.z,24)&&J.p.x<1200;
+ const daheim=imLager(p.x,p.z,27),beiMir=imLager(J.p.x,J.p.z,24)&&!drinnen(J.p);
  if(w.wo==='lager')return daheim?lebe(dt,h,w,st):void(h.geh(lager()[0]+2,lager()[1]-6,w.nieder?1:4,2),L.ruteZ=0);
  if(w.wo==='dort')return bleibe(dt,h,w);
  // heim kommt er bis zum Spieler; erst wenn der stehen bleibt, geht er seiner Wege
@@ -510,14 +511,14 @@ function lebe(dt,h,w,st){
 function bleibe(dt,h,w){const L=h.leib;if(tat(dt,h))return;h.vz=0;if(w.p&&hyp(h.p.x-w.p[0],h.p.z-w.p[1])>2.5){h.geh(w.p[0],w.p[1],2.5,.8);return}
  A.sitzT=(A.sitzT||0)+dt;if(A.sitzT<25)h.sitzt=1;else h.liegt=1;schau(h,C.J.p,1.4);if(h.d<20)dreh(h,C.J.p.x,C.J.p.z);L.ohrZ=.8;L.z.neig=h.d<12&&S_(A.sitzT*.8)>.6?1:0;L.wedelZ=h.d<5?.5:0}
 function folge(dt,h,w,st){
- const J=C.J,L=h.leib,z=L.z,p=h.p,d=h.d,fx=-S_(J.yaw),fz=-C_(J.yaw),rx=C_(J.yaw),rz=-S_(J.yaw),innen=J.p.x>1200;
+ const J=C.J,L=h.leib,z=L.z,p=h.p,d=h.d,fx=-S_(J.yaw),fz=-C_(J.yaw),rx=C_(J.yaw),rz=-S_(J.yaw),innen=drinnen(J.p);
  // zu weit weg und nicht im Bild: er kommt von hinten nachgelaufen
- if(innen!==p.x>1200||d>(innen?sichtbar(p)?30:16:120)||d>58&&!sichtbar(p)){hole(h);return}
+ if(innen!==drinnen(p)||d>(innen?sichtbar(p)?30:16:120)||d>58&&!sichtbar(p)){hole(h);return}
  const P=C.Si.L.find(q=>q.folge&&q.fo&&q.fo.zu!=='heim');if(P)A.seite=-P.fo.s;
  const ex=p.x-J.p.x,ez=p.z-J.p.z,vor=ex*fx+ez*fz,quer=ex*rx+ez*rz,zielt=J.ziel>0||J.zug>0||J.wurf>0,duckt=J.hock>.5;
  // er laeuft schraeg voraus, wo man ihn sieht; der Kleine mal vorneweg, mal hinterher; auf der Pirsch knapp daneben, beim Zielen dahinter
  let q=A.seite*(1.35+.3*h.gr),l=-.55;if(zielt){q=A.seite*1.75;l=-1.25}else if(duckt){q=A.seite*1.6;l=.75}else if(J.tempo>1.1&&!J.schw){A.lt=(A.lt||0)+dt;if(st){q=A.seite*(1.75+.25*S_(A.lt*.31));l=2.8+.6*S_(A.lt*.23)}else{q=A.seite*(1.35+.35*S_(A.lt*.37));l=.9+1.7*S_(A.lt*.55)}if(innen)l=Math.min(l,1.2)}else if(J.tempo<=1.1&&A.folgt===0)l=0
- const W=C.W,frei=(q,l)=>{const x=J.p.x+rx*q+fx*l,Z=J.p.z+rz*q+fz*l;return W.drin(x,Z)&&W.normale(x,Z,_n).y>.72&&(J.schw||W.hoehe(x,Z)>-1.2)};if(!frei(q,l)){q*=.3;l=-1.7}
+ const W=C.W,frei=(q,l)=>{const x=J.p.x+rx*q+fx*l,Z=J.p.z+rz*q+fz*l;return W.drin(x,Z)&&W.normale(x,Z,_n).y>.72&&(J.schw||W.hw(x,Z)>-1.2)};if(!frei(q,l)){q*=.3;l=-1.7}
  const zx=J.p.x+rx*q+fx*l,zz=J.p.z+rz*q+fz*l,e=hyp(zx-p.x,zz-p.z);
  // aus der Schusslinie
  const linie=zielt&&vor>-.4&&Math.abs(quer)<1.15+Math.max(0,vor)*.07;
@@ -525,7 +526,7 @@ function folge(dt,h,w,st){
  if(J.tempo>1.1||zielt||duckt&&e>2.4){if(A.T)stopp(1.5)}
  if(A.T&&d<9){if(tat(dt,h))return}else if(A.T)stopp(.5);
  if(linie||eng){A.folgt=1;const s=quer>=0?1:-1,k=eng?1.5:1.9;h.wasser=J.schw?1:0;h.nah(_m.set(J.p.x+rx*s*k+fx*Math.min(vor,eng?vor:1)-fx*.8,0,J.p.z+rz*s*k+fz*Math.min(vor,eng?vor:1)-fz*.8),linie?3.6:2.2);z.duck=linie?.5:0;return}
- h.wasser=J.schw||C.W.hoehe(J.p.x,J.p.z)<-.3||A.schwT>0?1:0;if(h.wasser&&J.schw)A.schwT=9;else if(A.schwT>0)A.schwT-=dt;
+ h.wasser=J.schw||C.W.hw(J.p.x,J.p.z)<-.3||A.schwT>0?1:0;if(h.wasser&&J.schw)A.schwT=9;else if(A.schwT>0)A.schwT-=dt;
  // Steht der Spieler, genuegt es, nah zu sein: der Platz neben ihm dreht sich mit seinem Blick, und wer den Wolf ansieht, liesse ihn sonst endlos kreisen
  const ruht=J.tempo<.6&&!zielt,dicht=.7+.3*h.gr;if(A.folgt?e<.55||ruht&&d<2.2&&d>dicht:e<2.3&&d<3.6&&J.tempo<.6)A.folgt=0;else A.folgt=1;
  if(A.folgt&&ruht&&d<=dicht){const k=(dicht+.35)/Math.max(d,.05);h.geh(J.p.x+(d>.05?ex:.1)*k,J.p.z+ez*k,1.3,.2);z.duck=0;return}
@@ -535,14 +536,14 @@ function folge(dt,h,w,st){
  h.vz=0;A.steht=(A.steht||0)+dt;z.duck=duckt?.8:0;L.ohrZ=duckt?.9:.35;if(duckt){h.zy=J.yaw+PI;h.liegt=A.steht>4?1:0;return}
  if(A.steht<1.2){if(Math.abs(dw(h.yaw,J.yaw+PI))>1)h.zy=J.yaw+PI;return}
  if(A.muede>4&&A.steht<9){h.sitzt=1;z.hechel=1;schau(h,J.p,1.4);return}
- if(A.steht>zf2_(A)){const j=1-h.alt,gras=C.W.maske(p.x,p.z,2)>.4;const n=J.p.x>1200?aus({guck:3,schnueff:2,kratz:1,lieg:A.steht>30?3:0}):aus({guck:3,schnueff:2.6,kratz:.8,streck:.5,lieg:A.steht>25?3:.2,bow:.4+1.6*j,maus:gras?1+j:.2,rolle:.3+.5*j,rute:j,toll:.5*j,bettel:w.satt<heute()&&fleisch()?1.6:0});A.letzt=n;starte(n);A.wart=A.steht+zf(2,6)}
+ if(A.steht>zf2_(A)){const j=1-h.alt,gras=C.W.maske(p.x,p.z,2)>.4;const n=drinnen(J.p)?aus({guck:3,schnueff:2,kratz:1,lieg:A.steht>30?3:0}):aus({guck:3,schnueff:2.6,kratz:.8,streck:.5,lieg:A.steht>25?3:.2,bow:.4+1.6*j,maus:gras?1+j:.2,rolle:.3+.5*j,rute:j,toll:.5*j,bettel:w.satt<heute()&&fleisch()?1.6:0});A.letzt=n;starte(n);A.wart=A.steht+zf(2,6)}
  else{h.sitzt=A.steht>2?1:0;schau(h,J.p,1.4)}}
 const zf2_=A=>A.wart>A.steht+9?2.5:A.wart||2.5;
 const sichtbar=q=>{const J=C.J,ex=q.x-J.p.x,ez=q.z-J.p.z,d=hyp(ex,ez);return d<150&&(ex*-S_(J.yaw)+ez*-C_(J.yaw))/(d||1)>.35};
 // ungesehen hinter den Spieler; in der Hoehle dicht dahinter
 function hole(h,r0){
- const J=C.J,W=C.W,innen=J.p.x>1200;for(let i=0;i<26;i++){const a=J.yaw+((i&1?1:-1)*(i>>1)*.16),r=innen?1.3+(i>>3)*.5:(r0||20)+(i>>2)*2.5,x=J.p.x+S_(a)*r,z=J.p.z+C_(a)*r;
-  if(!W.drin(x,z)||W.normale(x,z,_n).y<.78||W.hoehe(x,z)<(J.schw?-9:-.3)||W.fremd(x,z))continue;let ok=1;W.stamm(x,z,1.5,(X,Z,r)=>{if(hyp(X-x,Z-z)<r+.4)ok=0});if(!ok||(W.sperren||[]).some(q=>hyp(q[0]-x,q[1]-z)<q[2]+.4))continue;
+ const J=C.J,W=C.W,innen=drinnen(J.p);for(let i=0;i<26;i++){const a=J.yaw+((i&1?1:-1)*(i>>1)*.16),r=innen?1.3+(i>>3)*.5:(r0||20)+(i>>2)*2.5,x=J.p.x+S_(a)*r,z=J.p.z+C_(a)*r;
+  if(!W.drin(x,z)||W.normale(x,z,_n).y<.78||W.hw(x,z)<(J.schw?-9:-.3)||W.fremd(x,z))continue;let ok=1;W.stamm(x,z,1.5,(X,Z,r)=>{if(hyp(X-x,Z-z)<r+.4)ok=0});if(!ok||(W.sperren||[]).some(q=>hyp(q[0]-x,q[1]-z)<q[2]+.4))continue;
   setz(h,x,z,Math.atan2(J.p.x-x,J.p.z-z));A.folgt=1;return true}
  if(innen||r0)setz(h,J.p.x+S_(J.yaw)*1.2,J.p.z+C_(J.yaw)*1.2,J.yaw+PI);return false}
 function setz(h,x,z,yaw){h.p.set(x,C.W.hoehe(x,z),z);h.yaw=h.zy=yaw??h.yaw;h.v=h.vz=0;h.nass=0;h.g_=null;if(A){A.T&&stopp(1);A.nass=0}}
@@ -557,7 +558,7 @@ function warne(dt,h,st){
 function zeige(dt,h,st){
  const B=A.wild,J=C.J,L=h.leib,z=L.z,p=h.p;B.t+=dt;const m=B.h?B.h.mitte:B.p;if(!m||B.t>17||h.d>26||J.tempo>4.5&&h.d>9||J.ziel>0||B.h&&!B.h.L.some(w=>!w.tot)){A.wild=null;return}if(A.T)stopp(1);
  const a=Math.atan2(m.x-p.x,m.z-p.z);L.ohrZ=1;L.ruteZ=.4;
- if(B.ph===0){h.vz=0;h.zy=a;h.o.blick={x:S_(a),y:.25,z:C_(a)};if(B.t>1.1){B.ph=1;const b=Math.atan2(m.x-J.p.x,m.z-J.p.z);B.z=null;for(const[r,k]of[[5,0],[5,.4],[5,-.4],[3.5,.8],[3.5,-.8]]){const x=J.p.x+S_(b+k)*r,Z=J.p.z+C_(b+k)*r;if(C.W.hoehe(x,Z)>-.2&&C.W.normale(x,Z,_n).y>.75&&C.W.drin(x,Z)){B.z=[x,Z];break}}}return}
+ if(B.ph===0){h.vz=0;h.zy=a;h.o.blick={x:S_(a),y:.25,z:C_(a)};if(B.t>1.1){B.ph=1;const b=Math.atan2(m.x-J.p.x,m.z-J.p.z);B.z=null;for(const[r,k]of[[5,0],[5,.4],[5,-.4],[3.5,.8],[3.5,-.8]]){const x=J.p.x+S_(b+k)*r,Z=J.p.z+C_(b+k)*r;if(C.W.hw(x,Z)>-.2&&C.W.normale(x,Z,_n).y>.75&&C.W.drin(x,Z)){B.z=[x,Z];break}}}return}
  if(B.ph===1){if(!B.z||h.geh(B.z[0],B.z[1],J.hock>.5?1.6:3.2,.5)||B.t>7){B.ph=2;B.s=0}z.duck=J.hock>.5?.6:0;return}
  B.s+=dt;h.vz=0;h.zy=a;L.seite=B.a>.5?1:-1;const um=B.s>2.6&&B.s<4;z.zeigen=Math.abs(dw(h.yaw,a))<.5?1:0;if(um)schau(h,J.p,1.4);else h.o.blick={x:S_(a),y:.03,z:C_(a)};
  if(!B.sag&&B.s>.5){B.sag=1;A.mk={h:B.h,p:B.p,t:26};if(B.h)zuruf('wittern',tx('wittert',{name:wd().name,tier:tx('tier')[B.h.art]||C.t('tier.'+B.h.art)[0]}));else zuruf('wittern',tx('wittertKlein',nm()))}
@@ -596,7 +597,7 @@ function tippen(){
  if(H.d>70){zuruf('wolf',tx('fern',nm()));return}
  if(w.wo!=='mit'){w.wo='mit';zuruf('folge',tx('hier',nm()));stopp(.3);return}
  A.wild=null;stopp(.2);
- if(st===0){zuruf('welpe',tx('spiel',nm()));if(J.p.x>1200)starte('guck');else starte('stock');return}
+ if(st===0){zuruf('welpe',tx('spiel',nm()));if(drinnen(J.p))starte('guck');else starte('stock');return}
  const v=imVisier();
  if(v){zuruf('fass',tx('fass'));C.S.ton.tier?.('wolf','knurr',H.p);A.auftrag={...v,t:0};return}
  const wund=C.S.tiere.filter(q=>!q.tot&&!q.weg&&q.wund&&(q.meineT||q.dakoT)&&hyp(q.p.x-H.p.x,q.p.z-H.p.z)<190).sort((a,b)=>hyp(a.p.x-H.p.x,a.p.z-H.p.z)-hyp(b.p.x-H.p.x,b.p.z-H.p.z))[0];
@@ -663,7 +664,7 @@ function witterung(k=1,alle=0){
 function gehtJagen(dt,h){const L=h.leib;L.ruteZ=.2;if(!A.wegZ){const a=Math.atan2(h.p.x-C.J.p.x,h.p.z-C.J.p.z);A.wegZ=[h.p.x+S_(a)*90,h.p.z+C_(a)*90]}h.geh(A.wegZ[0],A.wegZ[1],4.6,4);A.wegT=(A.wegT||0)+dt;if(h.d>55||A.wegT>10&&!sichtbar(h.p)||A.wegT>26)raeum()}
 function losJagen(w){w.weg=+zf(4.5,8).toFixed(2);A&&(A.auftrag=null);if(H&&H.d<60&&!C.St?.sprung){A.geht=1;stopp(0);C.meldung(tx('jagtSelbst',nm()))}else{raeum();C.meldung(tx('jagtSelbst',nm()))}C.sichern()}
 function kommtHeim(w){
- w.weg=0;w.satt=heute();const J=C.J,l=lager(),beim=w.wo==='mit'&&J.p.x<1200;const x=beim?J.p.x:l[0]+2,z=beim?J.p.z:l[1]-20;stelle(x,z,0);
+ w.weg=0;w.satt=heute();const J=C.J,l=lager(),beim=w.wo==='mit'&&!drinnen(J.p);const x=beim?J.p.x:l[0]+2,z=beim?J.p.z:l[1]-20;stelle(x,z,0);
  if(beim){if(!hole(H,34))setz(H,...lagerRand(),0);A.auftrag=null;A.gruss=1;if(H.alt>.3&&Math.random()<.5)A.traeg={art:'hase',w:0,b:{p:new V,v:new V,yaw:0,s:1,o:new V,ph:0,t:0,A:0,ex:0,rol:0,pit:0,i:0,z:.5,zu:'tot'}},A.auftrag={typ:'klein',g:{L:[]},t:0};C.meldung(tx('zurueckDa',nm()),'gut')}C.sichern()}
 const lagerRand=()=>{const l=lager();return[l[0]+3,l[1]-19]};
 
@@ -685,7 +686,7 @@ function graeberBauen(){const w=wd(),k=w.graeber.map(g=>g.x).join();if(gebaut===
 // ---------- Fund: hoeren und suchen ----------
 function neuerWelpe(w){const n=w.nr+(w.ort?1:0);Object.assign(w,{st:'ruf',nr:n,ort:bauort(n),gehoert:0,nacht:-1,v:0,am:-9,schreck:0,fl:null,name:'',nieder:null,weg:0,leben:1,wo:'mit',p:null});C.sichern()}
 function horche(w){
- const J=C.J,u=C.S.Uhr.stunde,[x,z]=w.ort,dx=x-J.p.x,dz=z-J.p.z,d=hyp(dx,dz)||1;if(J.p.x>1200||J.schw||C.Lb.rede||C.St?.alarmRest?.()!=null||C.zustand()!=='jagd'||(horchT+=.5)<6)return;
+ const J=C.J,u=C.S.Uhr.stunde,[x,z]=w.ort,dx=x-J.p.x,dz=z-J.p.z,d=hyp(dx,dz)||1;if(drinnen(J.p)||J.schw||C.Lb.rede||C.St?.alarmRest?.()!=null||C.zustand()!=='jagd'||(horchT+=.5)<6)return;
  const von=k=>_m.set(J.p.x+dx/d*k,J.p.y+2,J.p.z+dz/d*k).clone();
  if((u>=20.8||u<4.6)&&w.nacht<0){w.nacht=heute();horchT=-20;ton('welpe_heul',1,von(Math.min(d,15)));C.meldung(tx('heul'));C.sichern();return}
  if(u>=5&&u<12){w.gehoert=1;w.st='bau';ton('welpe_winsel0',1,von(Math.min(d,9)));setTimeout(()=>C&&ton('welpe_winsel1',1,von(Math.min(d,9))),1700);C.meldung(tx(w.nacht<0?'winselErst':'winsel',{richtung:himmel(dx,dz)}),'gut');C.tipp('wolf_fund',tx('tippFund',{richtung:himmel(dx,dz)}));C.sichern();ruehrBau(w)}}
@@ -696,7 +697,7 @@ function ruehrBau(w){// Bau und Welpe stehen, solange der Spieler in der Gegend 
 
 // ---------- Aufpassen: alle halbe Sekunde ----------
 function wache(w){
- const J=C.J,S=C.S,p=H.p,st=art3(H.alt);if(H.liegtNieder||A.geht||p.x>1200)return;
+ const J=C.J,S=C.S,p=H.p,st=art3(H.alt);if(H.liegtNieder||A.geht||drinnen(p))return;
  // Wer greift an? Tiere, die es auf den Spieler oder ihn abgesehen haben, und fremde Kaempfer in der Naehe
  let F=null,fd=26;for(const q of S.tiere){if(q.tot||q.weg||!q.w?.raub&&!/angriff|schlag/.test(q.zu))continue;if(!(q.feind===H||/angriff|sprung|kreisen|schleichen|schlag/.test(q.zu)))continue;const d=Math.min(hyp(q.p.x-J.p.x,q.p.z-J.p.z),hyp(q.p.x-p.x,q.p.z-p.z));if(d<fd){fd=d;F=q}}
  if(!F&&st===2)for(const q of S.kaempfer){if(q.tot||tabu(q))continue;const d=hyp(q.p.x-J.p.x,q.p.z-J.p.z);if(d<Math.min(fd,20)&&hyp(q.p.x-p.x,q.p.z-p.z)<30){fd=d;F=q}}
@@ -749,12 +750,12 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
   if(!A.geht)w.p=w.wo==='dort'&&w.p?w.p:[+H.p.x.toFixed(2),+H.p.z.toFixed(2)];if(w.nieder!=null)w.p=[+H.p.x.toFixed(2),+H.p.z.toFixed(2)];
   // allein gelassen: nach einer Weile laeuft er heim
   const J=C.J,d=hyp(J.p.x-H.p.x,J.p.z-H.p.z),u=C.S.Uhr.stunde;
-  if(w.wo==='dort'&&!H.liegtNieder){A.heimT=d>150||J.p.x>1200&&d>40?(A.heimT||0)+.5:d>45&&(u>21||u<5)?(A.heimT||0)+.5:0;if(A.heimT>20){A.heimT=0;w.wo='lager';C.meldung(tx('heim',nm()))}}
+  if(w.wo==='dort'&&!H.liegtNieder){A.heimT=d>150||drinnen(J.p)&&d>40?(A.heimT||0)+.5:d>45&&(u>21||u<5)?(A.heimT||0)+.5:0;if(A.heimT>20){A.heimT=0;w.wo='lager';C.meldung(tx('heim',nm()))}}
   if(w.wo==='lager'&&!imLager(H.p.x,H.p.z,27)&&d>90&&!sichtbar(H.p)){const l=lager();if(hyp(J.p.x-l[0],J.p.z-l[1])>50){const q=punktBei(l[0],l[1],6,14);setz(H,...(q||lagerRand()))}}
   // Halbwuechsige und Woelfe melden sich an, wenn sie gross geworden sind
   const st=art3(H.alt);if((w.st5??0)<st&&H.d<25&&C.zustand()==='jagd'&&C.St.alarmRest()==null&&!C.Lb.rede){w.st5=st;C.karte(tx('gross')[st-1].replace('{name}',w.name),tx('kann')[st-1]);ton('fund',.7);if(st===1)C.tipp('wolf_v',tx('tippV',nm()));C.sichern()}},
  zeit(h,sprung){
-  const w=wd();if(!w)return;if(w.st==='mit'&&w.weg>0){w.weg=Math.max(0,w.weg-h);if(w.weg===0){if(sprung){w.satt=heute();w.weg=0}else if(C.J.p.x<1200&&!C.J.schw)kommtHeim(w);else w.weg=.1}return}
+  const w=wd();if(!w)return;if(w.st==='mit'&&w.weg>0){w.weg=Math.max(0,w.weg-h);if(w.weg===0){if(sprung){w.satt=heute();w.weg=0}else if(!drinnen(C.J.p)&&!C.J.schw)kommtHeim(w);else w.weg=.1}return}
   if(sprung){if(w.nieder!=null&&(w.nieder-=h*STUNDE)<=0&&H)stirbt();if(w.st==='tot')begrabe(true);if(H&&w.st==='mit'&&w.wo!=='dort'){const l=lager(),q=feuerplatz(H)||punktBei(l[0],l[1],5,12);if(q&&imLager(C.J.p.x,C.J.p.z,40)){setz(H,q[0],q[1],Math.random()*6);A.T=null;A.pause=.5}}if(H)wuchs(true)}
   // wer nicht gefuettert wurde, jagt am Morgen selbst
   const u=C.S.Uhr.stunde;if(w.st==='mit'&&!w.weg&&w.nieder==null&&w.satt<heute()-1&&u>5&&u<10&&!A?.auftrag&&!A?.streich&&C.St?.alarmRest?.()==null&&w.da<zeit()-20)losJagen(w)},
@@ -762,7 +763,7 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
   const w=wd();if(!w)return;w.schreck=0;
   if(w.st==='bau'&&w.v>0&&n-w.am>2){w.v--;w.am=n-1;C.meldung(tx('gewartet'),'boese')}},
  suche(p){
-  const w=wd();if(!w||!H&&!w.graeber.length)return null;const J=C.J;if(J.p.x<1200)for(const g of w.graeber)if(vorMir(g.x,g.z,2.4,.8))return{art:'wolfgrab',text:tx('hierLiegt',{name:g.name}),rang:85};
+  const w=wd();if(!w||!H&&!w.graeber.length)return null;const J=C.J;if(!drinnen(J.p))for(const g of w.graeber)if(vorMir(g.x,g.z,2.4,.8))return{art:'wolfgrab',text:tx('hierLiegt',{name:g.name}),rang:85};
   if(!H)return null;if(w.st==='bau')return sucheBau(w,p);
   const q=H.p;
   if(w.st==='tot')return vorMir(q.x,q.z,2.4,1.1)?{art:'wolfgrab',text:tx('tu.begrabe',{name:w.name}),halten:2.2,tu:()=>begrabe(),rang:12}:null;

@@ -1,0 +1,47 @@
+// Weites Land: Wild in der ganzen Welt. Jede Zelle von 330 m hat aus Ort und Saat ihre feste Herde oder keine.
+// Sie erscheint weit vor dem Spieler, verschwindet hinter ihm und merkt sich, wie viele erlegt wurden (st.v5.weit.wild)
+import {hz,GEGEND} from './land.js';import {drinnen} from './modus.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {T} from './kern.js';
+const ZE=330,TAL=800,DA=[215,455],WEG=640,HOECHST=30,ERHOLT=4;// Meter, Meter, Meter, Tiere zugleich, Spieltage
+// Art, Zahl von bis, Streuung, Gewicht
+const REVIER={
+ wiese:[['pferd',5,9,1.4,3],['rentier',5,9,1.3,3],['hirsch',3,5,1,2],['wisent',4,7,1.3,2],['wolf',2,4,1.3,1]],
+ urwald:[['hirsch',2,5,1,5],['baer',1,1,1,1.4],['wolf',3,5,1.3,2],['wisent',3,5,1.2,1]],
+ felsenmeer:[['hirsch',2,4,1,3],['loewe',1,2,1,1.4],['wolf',3,5,1.3,2],['rentier',4,6,1.2,2]],
+ hochland:[['rentier',6,11,1.4,4],['mammut',3,5,1.5,2],['nashorn',1,2,1.4,1.3],['pferd',4,7,1.4,2]],
+ moor:[['hirsch',2,4,1,3],['wisent',3,6,1.3,2],['baer',1,1,1,1],['rentier',4,7,1.3,2]],
+ see:[['hirsch',2,5,1,3],['wisent',4,6,1.3,2],['rentier',4,8,1.3,2],['pferd',4,7,1.4,1.5]],
+ steppe:[['pferd',6,11,1.5,5],['wisent',5,9,1.4,3],['mammut',3,6,1.6,2.4],['nashorn',1,2,1.4,1.4],['loewe',1,2,1,1.2]],
+ schlucht:[['hirsch',2,4,1,3],['loewe',1,1,1,1.3],['wolf',2,4,1.2,2],['baer',1,1,1,1]],
+ gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]]};
+const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36};
+let C=null,an=false,da=new Map,bau=[];
+const w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
+// was in einer Zelle lebt: {k,x,z,art,n,s} oder null
+export function herdeIn(W,i,j){
+ const x=(i+.18+.64*hz(i,j,302))*ZE,z=(j+.18+.64*hz(i,j,303))*ZE;if(Math.max(Math.abs(x),Math.abs(z))<TAL)return null;
+ const g=GEGEND[W.gegend(x,z).g];if(hz(i,j,301)>DICHTE[g])return null;
+ const L=REVIER[g];let r=hz(i,j,304)*L.reduce((s,q)=>s+q[4],0),q=L[0];for(const a of L){q=a;if((r-=a[4])<0)break}
+ return{k:i+','+j,x,z,art:q[0],n:q[1]+Math.floor(hz(i,j,305)*(q[2]-q[1]+.999)),s:q[3]}}
+const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);
+function fort(e){const S=C.S;for(const w of lebend(e.h))C.Lb.raus(w);C.Lb.ohne(e.h);da.delete(e.q.k)}
+// wie viele heute noch da sind
+function rest(q){const m=w5().wild?.[q.k];if(!m)return q.n;if(heute()-m[0]>=ERHOLT){delete w5().wild[q.k];return q.n}return Math.min(q.n,m[1])}
+function sichtbar(x,z){const c=C.S.K.C,e=c.matrixWorld.elements,dx=x-c.position.x,dz=z-c.position.z,d=Math.hypot(dx,dz)||1;return(dx*-e[8]+dz*-e[10])/d>.45}
+export const wildnis={name:'wildnis',da:()=>da,
+ bereit(ctx){C=ctx},
+ auf(){an=true;da=new Map;bau=[]},ab(){an=false},leere(){da=new Map;bau=[]},
+ // je Bild hoechstens ein Tier aufstellen, sonst stockt es
+ bild(){const e=an&&bau[0];if(!e)return;if(!da.has(e.q.k)||e.noch<=0){bau.shift();return}e.noch--;
+  const S=C.S,q=e.q,r=3+q.n*1.7;let x,z,k=0;do{const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r*q.s;x=e.x+Math.sin(a)*d;z=e.z+Math.cos(a)*d;k++}while(k<24&&(S.W.hw(x,z)<.2||S.tiere.some(b=>Math.hypot(b.p.x-x,b.p.z-z)<2.6)));
+  S.tiere.push(new Wesen(S,q.art,x,z,undefined,e.h))},
+ selten(){if(!an)return;const{S,J}=C,W=S.W,p=J.p;if(drinnen(p))return;
+  for(const e of[...da.values()]){const m=e.h.mitte,L=e.h.L;if(bau.includes(e))continue;
+   const tot=L.filter(w=>w.tot).length;if(tot!==e.tot){e.tot=tot;(w5().wild??={})[e.q.k]=[heute(),Math.max(0,e.n-tot-(e.minus||0))]}
+   if(Math.hypot(m.x-p.x,m.z-p.z)>WEG&&!L.some(w=>w.verhalten))fort(e)}
+  if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST)return;
+  const R=Math.ceil(DA[1]/ZE),ci=Math.floor(p.x/ZE),cj=Math.floor(p.z/ZE);let b=null,bd=1e9;
+  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(da.has(i+','+j))continue;const q=herdeIn(W,i,j);if(!q)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);
+   if(d>DA[1]||d<(sichtbar(q.x,q.z)?DA[0]:110)||d>=bd||!rest(q))continue;b=q;bd=d}
+  if(!b)return;const[x,z]=S.platz(b.x,b.z,46);if(W.hw(x,z)<.35||W.normale(x,z).y<.86){const m=da;m.set(b.k,{q:b,h:{L:[],mitte:new T.Vector3(b.x,0,b.z)},n:0,tot:0});return}
+  const n=rest(b),h=S.herde(b.art,0,x,z,{weit:b.s});const e={q:b,h,n,tot:0,noch:n,x,z};da.set(b.k,e);bau.push(e)},
+ tag(n){const w=w5().wild;if(w)for(const k in w)if(n-w[k][0]>=ERHOLT)delete w[k]}};

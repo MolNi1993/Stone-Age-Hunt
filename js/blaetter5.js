@@ -9,7 +9,7 @@ import * as F from './familie.js';
 import * as R from './rang.js';
 import {kundeText,imSatz,STAEMME,TAL} from './staemme.js';
 import {ordne,MASS} from './stammbaum5.js';
-import {talkarte} from './talkarte5.js';
+import {talkarte} from './talkarte5.js';import {WEIT} from './modus.js';
 import {feste} from './feste5.js';
 import {kinder} from './kinder5.js';
 import {faden} from './faden5.js';
@@ -27,8 +27,8 @@ const AMT_BILD={aelteste:'horn',heilkunde:'kraut',steinschlag:'klinge',jagd:'bog
 const AEMTER=['heilkunde','steinschlag','jagd','feuer','kampf','sammeln'],NEIGUNG={jagd:'speer',pirsch:'tatze',sippe:'leute'};
 const bild=n=>Z[n]||Z.leute;
 // vier Blaetter, eine Leiste. Das Blatt der Sippe steht in index.html, dort kommt sie unter die Kopfzeile
-const LEISTE=[['sippe','leute'],['familie','stammbaum'],['rang','kette'],['staemme','clan']];
-const leiste=an=>`<div class="bl-leiste">${LEISTE.map(([id,z])=>`<button data-blatt="${id}" ${id===an?'class="an" aria-current="page"':''}>${bild(z)}<span>${T('leiste.'+id)}</span></button>`).join('')}</div>`;
+const LEISTE=[['sippe','leute'],...WEIT?[['landkarte','karte']]:[],['familie','stammbaum'],['rang','kette'],['staemme','clan'],['siedlungen','zelt']];
+export const leiste=an=>`<div class="bl-leiste">${LEISTE.map(([id,z])=>`<button data-blatt="${id}" ${id===an?'class="an" aria-current="page"':''}>${bild(z)}<span>${id==='landkarte'?t('v7.karte.titel'):id==='siedlungen'?t('v7.siedlung.blatt.titel'):T('leiste.'+id)}</span></button>`).join('')}</div>`;
 
 export const blaetter5={
  name:'blaetter5',ctx:null,
@@ -52,6 +52,7 @@ export const blaetter5={
 
  // Wer gerade nicht da ist: auf einem Zug, auf dem Heimweg oder im Zelt
  fort(d){
+  if(d.heim&&!d.tot)return t('v7.siedlung.ort.'+d.heim);
   const{Si}=this.ctx,z=d.stamm==='clan'&&!d.tot&&this.v.zuege.find(z=>z.zu!=='sammeln'&&!z.spieler&&z.leute.includes(d.id)),P=d.stamm==='clan'&&!d.tot&&Si.von(d.id);
   if(z)return z.zu==='heim'?T('fort.heim'):imSatz(t,'v5.blaetter.fort.hin',z.ziel);
   return P?.t?.weit&&P.zu==='fort'?t('v5.blaetter.fort.schlaf'):''},
@@ -160,7 +161,7 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
   const{Lb,St,S,W}=this.ctx,v=this.v,U_=St.uebersicht(),p=S.Orte.ort(),text=e=>kundeText(e,t,v,this.ctx.name),an=this.offen;
   const zuege=v.zuege.filter(z=>z.zu!=='sammeln'&&!z.spieler&&(z.von==='clan'||z.horn||St.bez('clan',z.von)>TAL.frieden)).map(z=>({z,o:St.zugOrt(z)})).filter(q=>q.o).map(({z,o})=>{const[zx,zz]=(z.zu==='heim'?U_.find(s=>s.id===z.von)?.ort:z.ziel==='clan'?[W.lager[0],W.lager[1]]:U_.find(s=>s.id===z.ziel)?.ort)||[W.lager[0],W.lager[1]];return{von:z.von,x:o.x,z:o.z,zx,zz,text:t('v5.staemme.name.'+z.von)}});
   const karte=talkarte({W,titel:T('karte.titel'),hoehle:T('karte.hoehle'),linien:St.linien(),zuege,ich:an?{x:p.x,z:p.z,yaw:this.ctx.J.yaw}:null,
-   lager:[{id:'clan',name:T('karte.wir')},...U_.map(s=>({id:s.id,name:t('v5.staemme.name.'+s.id),zerfallen:s.zerfallen}))]});
+   lager:[{id:'clan',name:T('karte.wir')},...U_.map(s=>({id:s.id,name:t('v5.staemme.name.'+s.id),zerfallen:s.zerfallen}))],siedlungen:this.ctx.Sl?.liste()});
   const legende=['krieg','feind','kuehl','frieden','bund'].map(l=>`<span class="bl-l-${l}"><i></i>${t('v5.staemme.lage.'+l)}</span>`).join('');
   const letzte=s=>v.kunde.findLast(e=>e.w.some(w=>w==='s:'+s||typeof w==='string'&&w.startsWith('p:')&&v.leute[w.slice(2)]?.stamm===s));
   const stamm=s=>{

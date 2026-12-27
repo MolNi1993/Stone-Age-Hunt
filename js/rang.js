@@ -18,7 +18,7 @@ export const HOECHST=RAENGE.length-1;
 // n: Ansehen je Einheit, tag: hoechstens so viel an einem Tag aus dieser Quelle
 export const QUELLEN={
  beute:{n:.6,tag:12},fuelle:{n:3,tag:3},auftrag:{n:12,tag:24},jagd:{n:15,tag:30},erlegt:{n:1,tag:20},
- abwehr:{n:35,tag:70},kampf:{n:25,tag:50},rettung:{n:20,tag:60},heilung:{n:6,tag:12},
+ siedlung:{n:40,tag:80},abwehr:{n:35,tag:70},kampf:{n:25,tag:50},rettung:{n:20,tag:60},heilung:{n:6,tag:12},
  frieden:{n:60,tag:120},buendnis:{n:60,tag:120},geeint:{n:150,tag:150},verschont:{n:12,tag:36},
  handel:{n:2,tag:6},gabe:{n:3,tag:6},malerei:{n:3,tag:9},
  bund:{n:20,tag:20},geburt:{n:10,tag:20},findel:{n:15,tag:15},gross:{n:30,tag:60},
@@ -55,7 +55,7 @@ export function gebracht(v5,mahlzeiten){
 
 // Zustimmung der Sippe fuer den letzten Schritt
 export function zustimmung(v5){
- const L=Object.values(v5.leute).filter(d=>d.id!=='du'&&d.stamm==='clan'&&!d.tot&&istErwachsen(d));
+ const L=Object.values(v5.leute).filter(d=>d.id!=='du'&&d.stamm==='clan'&&!d.heim&&!d.tot&&istErwachsen(d));
  const ja=L.filter(d=>d.zu>=SIPPE.mag).length,anteil=L.length?ja/L.length:0;
  // Nur die erste Aelteste hat ein Wort mitzureden, nach ihrem Tod gilt ihr Platz als Zustimmung
  const a=v5.leute.oruna,aelteste=!a||!!a.tot||a.zu>=SIPPE.aelteste;

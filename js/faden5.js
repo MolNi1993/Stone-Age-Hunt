@@ -32,7 +32,7 @@ export const faden={
  stand(){return this.v.faden??={reihe:Object.keys(SCHRITTE),akt:null,fertig:{},war:this.v.willkommen?{geschenk:1}:{},ab:0,dank:null}},
  // Wer die Bitte vortraegt; null: es ist niemand da
  geber(id){
-  const v=this.v,amt=SCHRITTE[id].amt,L=Object.values(v.leute).filter(d=>d.stamm==='clan'&&!d.tot&&d.id!=='du');
+  const v=this.v,amt=SCHRITTE[id].amt,L=Object.values(v.leute).filter(d=>d.stamm==='clan'&&!d.heim&&!d.tot&&d.id!=='du');
   if(amt==='kind'){const K=L.filter(d=>stufe(d)==='kind'||stufe(d)==='jugend');if(K.length)return(K.find(d=>d.id==='lumi')||K[0]).id}
   return dienste(v)[amt]||L.find(istErwachsen)?.id||null},
  // hat das Spiel schon richtig begonnen? Erst kommen die ersten Schritte aus V4

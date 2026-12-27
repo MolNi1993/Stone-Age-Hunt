@@ -1,5 +1,6 @@
 // Grundriss der Hoehle als reine Rechnung, laeuft in node. Aus dem Plan entsteht ein Abstandsfeld;
 // Fels, Boden, Wandabstand, Wege und Tropfsteine kommen alle daraus, darum passen Bild und Kollision zusammen.
+import {HX} from './modus.js';
 import {rausch,smin} from './netz.js';
 const kl=(x,a,b)=>x<a?a:x>b?b:x;
 const sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -16,7 +17,7 @@ export const RAS=.25;
 //  feuer      alte Feuerstellen [x, z, Helligkeit]
 //  zonen      [x, z, Umkreis, Zahl der Tropfsteine, Groesse]
 // zapfen (Ergebnis): {x, z, y Ansatz, l Laenge, r Halbmesser, art 0 haengt, 1 steht, 2 verwachsen, 3 loser Stein, s Saat}
-export const HOEHLE={mitte:[1300,0],hoch:10,aus:'tor',
+export const HOEHLE={mitte:[HX,0],hoch:10,aus:'tor',
  knoten:{
   ende:[-54,-1.5,.1,1.7,2.7],tor:[-47,0,0,1.65,2.7],
   g1:[-39,2.4,-.2,1.6,2.6],g2:[-29,-1.6,-.8,1.9,3.0],g3:[-19,1.2,-1.2,2.3,3.6],

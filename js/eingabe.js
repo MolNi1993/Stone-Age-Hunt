@@ -4,7 +4,7 @@
 // Ein.binde(G)      einmal beim Start; G ist der Zugang zum Spiel (spiel.js)
 // Ein.schritt(echt) je Bild, ganz vorn in schritt(), auch in Pause und Menue: Gamepad, Daumenstick, Zustandswechsel
 // sperren(), entsperren() Maus fangen und freigeben; mit Fingern geht es stattdessen ins Vollbild
-import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
+import {jagdtrupp} from './jagdtrupp.js';import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
 import {t,satz,taste,tastenBild,knopfBild,nimmGeraet,padZeichen} from './sprache.js';
 
 const $=s=>document.querySelector(s),kl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -86,7 +86,8 @@ const TAT={
  tun(an){const J=G.J;J.greif=an?1:0;if(!an)return;if(G.tat?.art==='heim')G.ende(true);else if(G.jagd.d.frei)G.Lb.greife()},
  instinkt(an){G.J.instinkt=an?1:0},
  heil(an){if(an)G.Lb.heile()},
- treiben(an){if(an&&G.jagd.d.frei)G.Lb.treib()},
+ treiben(an){if(an&&(G.jagd.d.frei||jagdtrupp.leute.length))jagdtrupp.taste()},
+ befehl(an,w){if(an)jagdtrupp.nimm(+w)},
  // wie die Taste 1: erst der Bogen, dann die Pfeile
  pfeile(an){const J=G.J;if(!an)return;if(J.waffe==='bogen'&&!J.wneu&&!J.schw)G.Lb.pfeilwahl();else J.nimm('bogen')},
  waffe(an,w){if(!an)return;if(w==='bogen')TAT.pfeile(1);else G.J.nimm(w)},
@@ -115,7 +116,7 @@ function binde(g){
  addEventListener('keydown',tasteAn);addEventListener('keyup',tasteAus);addEventListener('blur',loslassen);
  addEventListener('mousemove',mausZieht);addEventListener('mousedown',mausDrueckt);addEventListener('mouseup',mausLaesst);
  addEventListener('contextmenu',e=>{if((G.zustand==='jagd'||G.zustand==='pause')&&!textfeld(e.target))e.preventDefault()});
- addEventListener('wheel',e=>{if(G.zustand!=='jagd')return;if(G.Lb.rede)G.Lb.rad(e.deltaY);else blaettern(e.deltaY)},{passive:true});
+ addEventListener('wheel',e=>{if(G.zustand!=='jagd')return;if(G.Lb.rede)G.Lb.rad(e.deltaY);else if(jagdtrupp.offen)jagdtrupp.rad(e.deltaY);else blaettern(e.deltaY)},{passive:true});
  for(const[n,f]of[['pointerdown',fingerAuf],['pointermove',fingerZieht],['pointerup',e=>fingerAb(e,0)],['pointercancel',e=>fingerAb(e,1)],['click',schluck]])addEventListener(n,f,{capture:true,passive:n!=='click'});
  addEventListener('gamepaddisconnected',()=>{if(modus==='pad')G.pause()});
  // Bildschirmtastatur: das Feld darueber holen
@@ -138,7 +139,10 @@ function tasteAn(e){
   else if(c==='KeyQ')J.instinkt=1;
   else if(c==='KeyE'){J.greif=1;if(!e.repeat&&jagd.d.frei)Lb.greife()}
   else if(c==='KeyH'&&!e.repeat)Lb.heile();
-  else if(c==='KeyT'&&!e.repeat)Lb.treib();
+  else if(c==='KeyT'&&!e.repeat){if(jagd.d.frei||jagdtrupp.leute.length)jagdtrupp.taste()}
+  else if(jagdtrupp.offen&&/^Digit[1-9]$/.test(c)){if(!e.repeat)jagdtrupp.nimm(+c[5]-1)}
+  else if(jagdtrupp.offen&&c==='Enter')jagdtrupp.taste();
+  else if(jagdtrupp.offen&&c==='Escape'&&!e.repeat)jagdtrupp.zu();
   else if((c==='Tab'||c==='KeyK')&&!e.repeat){tabHalt=c==='Tab';G.blatt(tabHalt?'sippe':'faehig');e.preventDefault()}
   else if(c==='Digit1'){if(J.waffe==='bogen'&&!J.wneu&&!J.schw){if(!e.repeat)Lb.pfeilwahl()}else J.nimm('bogen')}
   else if(c==='Digit2')J.nimm('speer');
@@ -165,6 +169,7 @@ function mausDrueckt(e){
  if(!zu()&&!freie){sperren();return}
  if(freie&&fehl<4)sperren();
  const J=G.J;if(J.schneid>0)return;
+ if(jagdtrupp.offen){if(e.button===0)jagdtrupp.taste();else jagdtrupp.zu();return}
  if(e.button===0)J.druck(true);if(e.button===2)J.druck2(true)}
 function mausLaesst(e){
  if(modus!=='maus'||!G.J)return;
@@ -188,8 +193,9 @@ function fingerAuf(e){
  nachT=-1e4;if(e.pointerType==='mouse'){setze('maus');return}
  unten.add(e.pointerId);setze('touch');
  imSpiel=spielt();if(!imSpiel){const b=knopfBei(e.target);if(b)getippt.set(e.pointerId,{b,x:e.clientX,y:e.clientY});return}
- const el=e.target.closest?.('[data-ei],#waffen>div,#tu,#bl-wort button'),x=e.clientX,y=e.clientY,f={x,y,x0:x,y0:y,el,seit:performance.now()};
+ const el=e.target.closest?.('[data-ei],[data-befehl],#waffen>div,#tu,#bl-wort button'),x=e.clientX,y=e.clientY,f={x,y,x0:x,y0:y,el,seit:performance.now()};
  if(el?.dataset.ei)f.name=el.dataset.ei;
+ else if(el?.dataset.befehl){f.name='befehl';f.w=el.dataset.befehl}
  else if(el?.id==='tu'||el?.dataset.blWeiter)f.name='tun';
  else if(el){f.name=el.dataset.w?'waffe':'heil';f.w=el.dataset.w}
  else{
@@ -287,7 +293,7 @@ function pad(echt){
  const[lx,ly,ll]=zone(a[0],a[1]),[rx,ry,rl]=zone(a[2]||0,a[3]||0);
  if(!spielt()){if(neu.length)tonAn();if(G.zustand==='jagd'&&G.Lb.rede)redePad(neu,lx,ly,echt);else if(document.body.dataset.blatt)blattPad(neu,lx,ly,ry,echt);return}
  const J=G.J;
- for(let i=0;i<16;i++)if(an[i]!==!!alt[i]&&!stummP.has(i)){let n=SPIELKNOPF[i];if(i===15)n=an[i]&&angebot.some(q=>q.code==='KeyR')||codes.has('KeyR')?'KeyR':'treiben';if(n&&spielt())tat(n,an[i])}
+ for(let i=0;i<16;i++)if(an[i]!==!!alt[i]&&!stummP.has(i)){let n=SPIELKNOPF[i];if(i===15)n=an[i]&&angebot.some(q=>q.code==='KeyR')||codes.has('KeyR')?'KeyR':'treiben';if(i===14&&(an[5]&&an[i]&&kennt('KeyX')||codes.has('KeyX')))n='KeyX';if(jagdtrupp.offen&&an[i]){if(i===14||i===15){jagdtrupp.rad(i===15?1:-1);continue}if(i===0){jagdtrupp.taste();stummP.add(0);continue}if(i===1){jagdtrupp.zu();stummP.add(1);continue}}if(n&&spielt())tat(n,an[i])}
  if(!spielt())return;
  if(neu.includes(10))padRennt=!padRennt;if(ll<.5||ly>-.2)padRennt=false;
  stock=ll?[lx,ly]:null;rennt=padRennt||!!an[5];atem=!!an[5];
@@ -388,7 +394,8 @@ function knoepfeNeu(){
 function hilfe(g=modus){
  const E=k=>t('v5.eingabe.'+k),{Lb}=G,da=z=>!z[2]||kennt('Key'+z[2]);
  const zeile=([a,b])=>`<div><dt>${satz(a,'kbd',g)}</dt><dd>${satz(!Lb||Lb.passt(b)?b:t('v5.personen.treiben'),'b',g)}</dd></div>`;
- const R=[...g==='maus'?t('tasten'):[],...E('hilfe.'+g).filter(da)],h=Math.ceil(R.length/2);
+ const trupp=E('hilfe.pad').find(z=>z[0]==='[T]');
+ const R=[...g==='maus'?t('tasten').map(z=>z[0]==='[T]'?trupp:z):[],...E('hilfe.'+g).filter(da)],h=Math.ceil(R.length/2);
  $('#steuerung .tasten').dataset.g=g;
  $('#steuerung .tasten').innerHTML=`<div class="ei-geraete">${['maus','touch','pad'].map((k,i)=>`<button data-geraet="${k}" class="${k===g?'an':''}">${E('geraete')[i]}</button>`).join('')}</div><dl>${R.slice(0,h).map(zeile).join('')}</dl><dl>${R.slice(h).map(zeile).join('')}</dl>`}
 // Einstellungen des Geraets in der Hand; r Regler und w Wahl aus optionenBlatt()

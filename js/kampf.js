@@ -198,8 +198,9 @@ export class Kaempfer{
   // Auge in Auge ist der Kopf selten frei: nur Geschosse treffen ihn mit voller Wirkung
   const f=ZONE_MENSCH[zone]??1,nah=wer?.p&&Math.hypot(wer.p.x-this.p.x,wer.p.z-this.p.z)<3.6;
   // Wer kaempft, haelt Arme und Waffe vor der Brust. Den Stoss des Spielers aus der Naehe haelt der Arm nur halb auf, sonst blieben zwei von drei Stoessen auf die Brust fast ohne Wirkung
-  const n=schaden*(nah?zone==='Arm'&&wer===this.S.J?.8:Math.min(f,1.2):f)*(1-(this.K?.schutz(this.winkel(wer))||0));
-  this.zone=zone;
+  const n0=schaden*(nah?zone==='Arm'&&wer===this.S.J?.8:Math.min(f,1.2):f)*(1-(this.K?.schutz(this.winkel(wer))||0));
+  const n=(wer===this.S.J?Math.min(n0,this.max*(info?.typ==='speer'?/Kopf|Hals|Herz/.test(zone)?9:.8:.62)):n0)*(wer===this.S.J&&this.panzer&&/Brust|Rücken|Bauch|Herz/.test(zone)?this.panzer:1);
+  this.zone=zone;if(zone==='Arm')this.armBis=this.S.J.t+14;
   this.T.ruck(d,kl((info?.wucht??.6)*(1.5+2.6*n/this.max),.3,2.4),!/Bauch|Keule/.test(zone));
   if(info?.p&&this.S.blutAn!==false)this.wu=this.T.wunde(info.p,info.k,.055*(info.typ==='speer'?1.4:1)*WERTE.jaeger.wunde);
   if(zone==='Bein')this.lahm=Math.max(this.lahm||0,.35);

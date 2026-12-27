@@ -1,7 +1,7 @@
 // Menschen, die der Teil krieger fuehrt: Laeufer (wer nur geht: Kinder und Alte auf dem Weg ins Zelt) und Streiter (wer kaempft).
 // Ein Streiter hat einen Koerper, eine Huelle (Kaempfer), eine Bewegung (Kampfart) und einen Zustand zu; jeder Zustand ist eine Methode.
 // Gefecht (gefecht.js) entscheidet, wer wen angreifen darf und wann es vorbei ist. Hier steht, was einer daraus macht.
-import {T,U} from './kern.js';
+import {istErwachsen} from './personen.js';import {ruestSchmuck} from './schmuck.js';import {T,U} from './kern.js';
 import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH} from './kampf.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a);
 export const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -206,6 +206,7 @@ export class Streiter extends Laeufer{
   this.geuebt=!clan||d.amt==='kampf'||d.amt==='jagd';
   this.kraft=(.7+.6*(d.kraft??.5))*this.stil.kraft*(this.geuebt?1.06:.86);
   this.zielP=()=>this.F?this.F.p:null;
+  if(!clan&&d.amt==='kampf'&&istErwachsen(d)){if(!t.ruest?.length)ruestSchmuck(t,'leder',S.mat);h.panzer=.78}
   S.kaempfer.push(h)}
  // Waffe in die Hand; was die Person vorher trug, kommt bei los() zurueck
  ruest(art){
@@ -394,7 +395,7 @@ export class Streiter extends Laeufer{
   const{K,S,t}=this,J=S.J;
   if(K.art==='stich'||K.art==='keule'){
    const X=this.hieb,F=this.F;if(!F)return;
-   const n=X.schaden*this.kraft*(F===J?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
+   const n=X.schaden*this.kraft*(this.h.armBis>S.J.t?.6:1)*(F===J?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
    if(!r)S.ton.spiel('schwung',.5,this.p,zf(.85,1));
    else{const zu=r.w.K?.art==='block';S.ton.spiel(zu?'schild':X.ton,zu?.8:.7,r.p,zf(.94,1.06))}}
   else if(K.art==='bogen')this.schiesse(0);
