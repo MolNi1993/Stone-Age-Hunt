@@ -1,12 +1,6 @@
 // Wasser: Oberflaeche von oben und von unten, Unterwasserbild, Lichtnetz (Kaustik), Becken im Flussbett
 import {T,U,Q,LICHT,material} from './kern.js';
-export const fluss=z=>70*Math.sin(z/310)+38*Math.sin(z/137+1.1)-40;
-// Tiefe Stellen im Fluss: [z, Laenge, Vertiefung]
-export const BECKEN=[[62,24,3.1],[196,26,3.3],[-306,28,3.4],[-486,26,3.2],[-806,28,3.2],[722,28,3.3]];
-export const SEE=[-215,470];
-export const imSee=(x,z)=>Math.hypot((x-SEE[0])/1.25,z-SEE[1])<165;
-// vertieft das Hoehenfeld (1024 x 1024, 2 m), bevor es zur Textur wird
-export function vertiefe(H){const N=1024;for(const[zc,l,k]of BECKEN)for(let j=0;j<N;j++){const z=(j-511.5)*2,g=Math.exp(-(((z-zc)/l)**2));if(g<.02)continue;const x0=fluss(z);for(let x=x0-34;x<=x0+34;x+=2){const i=Math.round(x/2+511.5),q=j*N+i,h=H[q];if(h<-.75)H[q]=-.75+(h+.75)*(1+k*g)}}}
+import {fluss,BECKEN,SEE,imSee} from './plaetze.js';export {fluss,BECKEN,SEE,imSee};
 const AB='vec3(.245,.128,.122)',STREU='vec3(.0077,.0130,.0116)';
 // Wellennormale; see: 0 Fluss, 1 See
 const WELLE=/*glsl*/`uniform vec4 uRing[6];
@@ -55,7 +49,7 @@ void main(){float d=texture2D(tT,u).r;vec4 a=iPV*vec4(u*2.-1.,-1.,1.),b=iPV*vec4
  c+=sum*${STREU}*AB_*1.25;gl_FragColor=vec4(c,1.);}`,{...U,t:{value:null},tT:{value:null},iPV:uw.iPV,kp:{value:new T.Vector3},nS:{value:12}});
  const g=new T.PlaneGeometry(2040,2040,24,24);W.wS=new T.Scene;const M=new T.Mesh(g,W.wM);M.frustumCulled=false;W.wS.add(M);W.wP=[];for(let z=-860;z<=860;z+=24)W.wP.push(new T.Vector3(fluss(z),0,z));for(let a=0;a<6.28;a+=.6)W.wP.push(new T.Vector3(-215+130*Math.cos(a),0,470+110*Math.sin(a)));
  const sk=W.spK=new T.PerspectiveCamera;sk.layers.disableAll();sk.layers.enable(3);
- K.spiegelBild=()=>{const C=K.C,p=C.position;const s=new T.Sphere;const bei=W.hoehe(p.x,p.z)<-.03;K.unter=p.y<.0&&bei;K.halb=p.y<.22&&bei;K.wasserAn=K.unter||p.y>.0&&W.wP.some(q=>{s.center.copy(q);s.radius=22;return q.distanceToSquared(p)<1.2e6&&W.fr.intersectsSphere(s)});K.seite(K.wasserAn?K.unter?1:-1:0);if(!K.wasserAn||K.unter)return;
+ K.spiegelBild=()=>{const C=K.C,p=C.position;const s=new T.Sphere;const bei=W.hoehe(p.x,p.z)<-.03;K.unter=p.y<.0&&bei;K.halb=p.y<.22&&bei;K.wasserAn=!K.innen&&(K.unter||p.y>.0&&W.wP.some(q=>{s.center.copy(q);s.radius=22;return q.distanceToSquared(p)<1.2e6&&W.fr.intersectsSphere(s)}));K.seite(K.wasserAn?K.unter?1:-1:0);if(!K.wasserAn||K.unter)return;
   const f=new T.Vector3;C.getWorldDirection(f);sk.fov=C.fov;sk.aspect=C.aspect;sk.near=.1;sk.far=9500;sk.position.set(p.x,-p.y,p.z);sk.up.set(0,1,0).applyQuaternion(C.quaternion);sk.up.y*=-1;sk.lookAt(p.x+f.x,-(p.y+f.y),p.z+f.z);sk.updateMatrixWorld();sk.projectionMatrix.copy(C.projectionMatrix);
   const B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);uw.spM.value.copy(B).multiply(sk.projectionMatrix).multiply(sk.matrixWorldInverse);
   const pl=new T.Plane(new T.Vector3(0,1,0),-.02).applyMatrix4(sk.matrixWorldInverse);const cp=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const m=sk.projectionMatrix.elements,q=new T.Vector4((Math.sign(cp.x)+m[8])/m[0],(Math.sign(cp.y)+m[9])/m[5],-1,(1+m[10])/m[14]);cp.multiplyScalar(2/cp.dot(q));m[2]=cp.x;m[6]=cp.y;m[10]=cp.z+1;m[14]=cp.w;sk.projectionMatrixInverse.copy(sk.projectionMatrix).invert();

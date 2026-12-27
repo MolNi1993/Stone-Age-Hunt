@@ -3,6 +3,8 @@ import {T,U,material} from './kern.js';import {lagen} from './welt.js';
 const V=T.Vector3;export const v3=(x,y,z)=>new V(x,y,z);
 export const zufall=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(Math.imul(s,2654435761)>>>0)/4294967296);
 // Stoffe: 0 Holz, 1 Leder, 2 Knochen, 3 Feuerstein, 4 Sehne, 5 Feder, 6 Kohle/Glut, 10+n Foto-Textur n
+// Kohle: Farbe = [Staerke der Glut, Lage, Breite]. Lage 1 Glutbett (flach), .5 brennendes Scheit (vom kalten zum heissen Ende), .25 sonst;
+// Breite: Umfang des Rohrs in m durch sein uv, damit die Risse in beiden Richtungen gleich gross sind
 export const C={holz:[.30,.19,.10],hell:[.42,.29,.17],dunkel:[.13,.08,.05],leder:[.20,.12,.07],sehne:[.50,.40,.27],stein:[.085,.085,.09],knochen:[.62,.54,.40],feder:[.52,.48,.42],feder2:[.10,.09,.08],ocker:[.36,.10,.04],weiss:[1,1,1]};
 export class Form{
  constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[];this.z=0}
@@ -26,12 +28,19 @@ void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
  float k=uBieg,L=p.y;float a=k*L*(.55+.75*abs(L));float s=sign(L),m=abs(L);float dy=0.,dz=0.;for(int i=0;i<6;i++){float t=m*(float(i)+.5)/6.;float w=k*t*(.55+.75*t);dy+=cos(w)*m/6.;dz+=sin(w)*m/6.;}
  float c=cos(a),q=sin(a);p=vec3(p.x,s*dy-p.z*q,dz+p.z*c);n=vec3(n.x,n.y*c-n.z*q,n.y*q+n.z*c);
 #endif
+ // Quaste am Speer: dreht sich um ihr Band, bis sie nach unten haengt, liegt dabei aussen am Schaft und weht ein wenig
+ if(abs(fract(farbe.a)-.2)<.05){vec3 h=normalize((vec3(0.,-1.,0.)+vec3(uWind.x,0.,uWind.y)*uWind.z*(.10+.05*sin(uZeit*3.1+p.x*90.)))*mat3(modelMatrix));vec2 s=h.xy+vec2(0.,-.3)*(1.-smoothstep(.15,.5,length(h.xy)));s/=max(length(s),.05);h=normalize(h+vec3(s*.14,0.));
+  float c=-h.y;vec3 a=vec3(-h.z,0.,h.x),v=p-vec3(0.,-.012,-.933);v.xz*=mix(.2,1.,smoothstep(0.,.05,-v.y));p=vec3(s*.0128,-.933)+v*c+cross(a,v)+a*dot(a,v)/max(1.+c,.05);n=n*c+cross(a,n)+a*dot(a,n)/max(1.+c,.05);
+   // die Schnuere sind keine 2 mm dick und verschwinden ab ein paar Metern, dann schweben die Federn: mit dem Abstand etwas dicker
+   if(farbe.a<4.5)p+=n*clamp(distance((modelMatrix*vec4(p,1.)).xyz,cameraPosition)*.0005-.0009,0.,.0035);}
  vec4 w=modelMatrix*vec4(p,1.);
 #if FLATTER
  w.xyz+=vec3(uWind.x,.0,uWind.y)*uWind.z*.05*farbe.a*0.+normalize(mat3(modelMatrix)*n)*sin(uZeit*2.1+p.y*3.+p.x*4.)*.012*uWind.z;
 #endif
  vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
  f:`precision highp sampler2DArray;uniform sampler2DArray tDF,tDN;uniform float uBlut;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;
+// Kohlestuecke: x Abstand zum naechsten Riss, y Kennzahl des Stuecks, zw Richtung zu seiner Mitte
+vec4 kohle(vec2 q){vec2 g=floor(q),f=q-g,m=vec2(0.);float a=9.,b=9.,h=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 i=vec2(x,y),o=hash2(g+i),r=i+.1+.8*o-f;float d=dot(r,r);if(d<a){b=a;a=d;m=r;h=o.x;}else if(d<b)b=d;}return vec4(sqrt(b)-sqrt(a),h,m);}
 void main(){float m=vC.a;if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 V=normalize(cameraPosition-vP),n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC.rgb;float r=.6,ao=1.,al=1.;vec3 f0=vec3(.035);vec3 gl=vec3(0.),durch=vec3(0.);float sh=schatten(vP,n);
 if(m>9.5){float l=floor(m-10.+.5);vec4 t=texture(tDF,vec3(vU,l));if(abs(l-20.)<.5)t.rgb=vec3(dot(t.rgb,vec3(.45,.35,.2)))*vec3(1.42,1.05,.74)*1.7;vec4 q=texture(tDN,vec3(vU,l));c*=t.rgb;n=stoerNormal(n,vP,vU,nrm(q.rg));r=max(q.b,.45);ao=.7+.3*t.a;}
 else if(m<.5){vec4 a=texture(uRausch,vec2(vU.x*1.0,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;c=mix(c,c*vec3(.45,.38,.32),smoothstep(.62,.80,a.r)*.8);n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.35);r=.42+.25*k;}
@@ -40,7 +49,15 @@ else if(m<2.5){vec4 a=texture(uRausch,vL.xy*3.+vL.zz*2.);c*=.75+.5*a.g;c=mix(c,c
 else if(m<3.5){vec4 a=texture(uRausch,vL.xy*11.+vL.zy*7.),b=texture(uRausch,vL.yz*37.);c*=.6+.8*a.r;c=mix(c,vec3(.24,.21,.17),smoothstep(.66,.8,a.g)*.55);n=normalize(n+(vec3(a.b,b.r,b.g)-.5)*.16);r=.24+.14*b.b;f0=vec3(.045);float e=pow(1.-sat(abs(dot(n,V))),2.);durch=vec3(.10,.065,.035)*e*uSonneF*sat(dot(-V,uSonne)*.5+.5)*sh*.5;}
 else if(m<4.5){float w=.5+.5*sin(vU.y*2600.+vU.x*6.283);c*=.55+.6*w;n=normalize(n+vec3(w-.5)*.2);r=.5;}
 else if(m<5.5){float w=.5+.5*sin((vU.y*1.0-vU.x*.016)*2100.);float j=texture(uRausch,vec2(vU.y*9.,vU.x*.3)).b;if(vU.x>.86+.14*j||(j>.80&&vU.x>.35))discard;c*=.7+.35*w;c=mix(c,vec3(.07,.06,.05),smoothstep(.55,.62,sin(vU.y*170.+j*2.)*.5+.5)*.75);durch=c*uSonneF*sat(dot(-V,uSonne))*sh*.12;r=.7;}
-else{vec4 a=texture(uRausch,vL.xz*5.+vL.y*3.+uZeit*.012);float g=smoothstep(.42,.72,a.g+.22*a.b);c=vec3(.018)*(1.+a.r);gl=vec3(7.,1.7,.22)*g*g*(.75+.25*sin(uZeit*3.+a.r*20.))*vC.r;r=.95;}
+// Kohle: schwarz und rissig, die Glut sitzt in den Rissen und an der Unterseite. Weit weg, wo Risse kleiner als ein Bildpunkt sind, ihr Mittelwert
+else{bool bett=vC.g>.75,scheit=vC.g>.4&&!bett;vec2 q=bett?vL.xz*vec2(21.,19.):vec2(vU.x*vC.b*34.,vU.y*19.);vec4 a=texture(uRausch,bett?vL.xz*1.7:vL.xz*1.3+vL.y*1.9),b=texture(uRausch,bett?vL.xz*9.:vec2(vU.x*vC.b*13.,vU.y*3.));
+ float s=length(vec2(length(dFdx(q)),length(dFdy(q)))),w=smoothstep(.35,1.1,s);q+=(vec2(a.b,b.g)-.5)*.9;vec4 z=vec4(.3,.5,0.,0.);if(w<1.)z=mix(kohle(q),z,w);
+ float weit=bett?mix(.07,.34,smoothstep(.30,.72,a.g*.6+b.g*.4)):.26,riss=mix(smoothstep(weit+s*.4,.0,z.x),.30,w),saum=mix(smoothstep(.75,.0,z.x),.35,w),unten=smoothstep(.45,-.65,vN.y);
+ if(!bett&&abs(vU.x-vU.y)<1e-5)riss=0.;// Stirnseite: ihre uv laufen zur Mitte zusammen, Risse wuerden dort zu Ringen
+ float h=bett?smoothstep(.10,.75,vC.r*(.55+.9*a.r)):scheit?smoothstep(.02,.20,vU.y)*smoothstep(.62,.24,vU.y+(a.r-.5)*.25)*(.10+.90*unten)*step(1e-5,abs(vU.x-vU.y)):vC.r*(.45+.4*a.r+.4*unten);
+ float t=h*(riss*(.55+.75*b.r)+(bett?.30*saum*b.r+.34*smoothstep(.36,.0,z.y+(b.g-.5)*.5):.20*unten))*(.86+.14*sin(uZeit*(1.1+z.y)+z.y*37.+a.g*9.))*min(1.,vC.r*1.6);
+ float asche=smoothstep(.55,.95,z.y+(b.g-.5)*.7)*(bett?.8:.45)*sat(vC.r*1.5)*sat(n.y+.2)*(1.-riss);c=mix(vec3(.013,.012,.011)*(.7+1.1*b.g),vec3(.20,.185,.17)*(.5+b.r),asche*.75);
+ gl=mix(vec3(2.4,.20,.012),vec3(8.5,2.3,.26),smoothstep(.15,.95,t))*t;ao=mix(1.,.45,riss*(1.-w));r=.92;if(bett){n=normalize(n-vec3(z.z,0.,z.w)*.9*(1.-w));}else n=normalize(n+(b.rgb-.5)*.5);}
 if(uBlut>0.){float b=smoothstep(.45,.6,texture(uRausch,vL.xy*8.+vL.zz*3.).g+uBlut*.4-vL.y*0.);c=mix(c,vec3(.12,.006,.004),b*step(m,3.6)*step(2.5,m));r=mix(r,.25,b*.6);}
 vec3 o=beleuchte(c,r,f0,n,V,vP,ao,sh)+durch+gl;gl_FragColor=vec4(nebel(o,vP),al);}`})}
 export function teil(form,mat,...l){const m=new T.Mesh(form.geo?form.geo():form,mat);lagen(m,...(l.length?l:[0,1,3]));m.frustumCulled=false;return m}
@@ -49,8 +66,28 @@ export function pfeilForm(){const f=new Form,L=.80;f.rohr([v3(0,0,.0),v3(.0008,.
  for(let i=0;i<3;i++){const a=i*2.0944+Math.PI/2;f.feder(v3(Math.cos(a)*.004,Math.sin(a)*.004,-.155),v3(0,0,1),v3(Math.cos(a),Math.sin(a),0),.115,.013,i?C.feder:C.feder2)}f.wickel(v3(0,0,-.162),v3(0,0,-.148),.0048,5,.0007);f.wickel(v3(0,0,-.036),v3(0,0,-.022),.0048,5,.0007);return f}
 // abgebrochene Schaefte: Spitze mit kurzem, zersplittertem Rest (r: Laenge ausserhalb der Spitze)
 export function stumpfForm(typ){const f=new Form,sp=typ==='speer',L=sp?1.075:.80,l=sp?.62:.40,r=sp?.0145:.0045,c=sp?C.holz:C.hell;f.rohr([v3(0,0,-L+l),v3(0,0,-L+l*.5),v3(0,0,-L)],[r,r,r*.85],c,0,{seg:9,sub:4,deckel:0});for(let i=0;i<7;i++){const a=i*.9,k=r*(.35+.6*((i*37)%10)/10);f.rohr([v3(Math.cos(a)*k,Math.sin(a)*k,-L+l-.004),v3(Math.cos(a)*k*1.5,Math.sin(a)*k*1.5,-L+l+r*(1.5+((i*53)%10)*.45))],[r*.34,r*.05],C.hell,0,{seg:4})}if(sp)f.klinge(v3(0,0,-L+.05),v3(0,0,-1),v3(1,0,0),.165,.052,.013,9);else f.klinge(v3(0,0,-L+.012),v3(0,0,-1),v3(1,0,0),.052,.021,.006,5);return f}
+// Stoff + HAENGT: Diese Ecken der Quaste haengen im Bild nach unten, gleich wie der Speer steht (Eckenprogramm in werkstoff)
+const HAENGT=.2;
 export function speerForm(){const f=new Form,L=2.15;f.rohr([v3(0,0,L*.5),v3(.004,.006,L*.18),v3(-.003,-.004,-L*.18),v3(0,0,-L*.5)],[.0105,.0148,.0152,.0118],C.holz,0,{seg:12,sub:8,rau:.03});f.klinge(v3(0,0,-L*.5+.05),v3(0,0,-1),v3(1,0,0),.165,.052,.013,9);f.wickel(v3(0,0,-L*.5+.105),v3(0,0,-L*.5-.012),t=>.0136-t*.0008+.002*Math.sin(t*3),19,.0013);f.wickel(v3(0,0,.10),v3(0,0,-.10),.0158,26,.0022,C.leder);
- const R=zufall(4);for(let i=0;i<3;i++){const a=-.9+i*.55;const o=v3(.012*(i-1),-.012,-L*.5+.13+i*.012);f.rohr([o,v3(o.x*1.6,-.05,o.z+.006),v3(o.x*2.2,-.085,o.z+.018)],.0009,C.sehne,4,{seg:4,sub:3});f.feder(v3(o.x*2.2,-.085,o.z+.018),v3(.12*(i-1),-1,.18).normalize(),v3(Math.cos(a),0,Math.sin(a)),.10+.03*R(),.014,i===1?C.ocker:C.feder)}return f}
+ const R=zufall(4);for(let i=0;i<3;i++){const a=-.9+i*.55;const o=v3(.012*(i-1),-.012,-L*.5+.13+i*.012);f.rohr([o,v3(o.x*1.6,-.05,o.z+.006),v3(o.x*2.2,-.085,o.z+.018)],.0009,C.sehne,4+HAENGT,{seg:4,sub:3});f.feder(v3(o.x*2.2,-.085,o.z+.018),v3(.12*(i-1),-1,.18).normalize(),v3(Math.cos(a),0,Math.sin(a)),.10+.03*R(),.014,i===1?C.ocker:C.feder);for(let k=f.z-18;k<f.z;k++)f.c[k*4+3]+=HAENGT}return f}
+// Hiebwaffen: Griff im Ursprung, Schaft nach -z, die Schneide zeigt nach -y
+export function keulenForm(){
+ const f=new Form;
+ f.rohr([v3(0,0,.13),v3(.003,.002,-.05),v3(-.004,.004,-.26),v3(.003,-.004,-.42),v3(0,-.012,-.53),v3(.002,-.010,-.60)],[.0165,.0150,.0175,.0260,.0430,.0300],C.holz,0,{seg:14,sub:7,rau:.07});
+ for(const[x,y,z,r]of[[.034,.012,-.50,.017],[-.030,-.030,-.54,.019],[.006,.036,-.55,.015],[-.022,.022,-.47,.013]])
+  f.rohr([v3(x*.5,y*.5-.008,z+.006),v3(x*1.15,y*1.15-.010,z-.004)],[r,r*.55],C.holz,0,{seg:9,sub:3,rau:.10});
+ f.wickel(v3(0,0,.085),v3(0,0,-.075),.0172,30,.0021,C.leder);
+ f.wickel(v3(0,.004,-.335),v3(0,.002,-.365),.0225,9,.0014,C.sehne);
+ return f}
+export function beilForm(){
+ const f=new Form,H=-.44;
+ f.rohr([v3(0,0,.14),v3(.002,.004,-.06),v3(-.002,-.003,-.24),v3(0,.002,H),v3(0,.004,-.525)],[.0160,.0145,.0155,.0205,.0175],C.holz,0,{seg:12,sub:7,flach:.86,rau:.04});
+ f.klinge(v3(0,.055,H),v3(0,-1,0),v3(0,0,1),.185,.074,.030,21,C.stein,t=>t<.25?.58+t*.8:t>.93?.80:.78+.32*(t-.25));
+ for(const s of[-1,1]){
+  f.wickel(v3(s*.004,.020,H-.034),v3(-s*.004,-.020,H+.034),.0245,8,.0019,C.sehne);
+  f.wickel(v3(0,0,H+s*.046),v3(0,0,H+s*.026),.0225,8,.0018,C.sehne)}
+ f.wickel(v3(0,0,.09),v3(0,0,-.07),.0166,28,.0021,C.leder);
+ return f}
 export function schleuderForm(){const f=new Form;f.rohr([v3(0,.0,.0),v3(0,-.006,.22),v3(0,.0,.46),v3(0,.010,.56)],[.011,.013,.010,.007],C.hell,0,{seg:10,sub:6,flach:.75});f.rohr([v3(0,.008,.555),v3(0,.030,.548)],[.006,.002],C.knochen,2,{seg:7});f.wickel(v3(0,0,.03),v3(0,-.003,.13),.0145,14,.002,C.leder);return f}
 export function bogenForm(){const f=new Form,H=.80;f.rohr([v3(0,-H,0),v3(0,-H*.6,0),v3(0,-H*.2,0),v3(0,0,0),v3(0,H*.2,0),v3(0,H*.6,0),v3(0,H,0)],t=>{const y=Math.abs(t*2-1);return y<.10?.0158:.0152+.0055*Math.exp(-Math.pow((y-.32)/.22,2))-.0105*Math.pow(y,2.2)},C.holz,0,{seg:12,sub:6,flach:.72,w0:0});f.wickel(v3(0,-.062,0),v3(0,.062,0),.0166,28,.0021,C.leder);for(const s of[-1,1]){f.wickel(v3(0,s*(H-.055),0),v3(0,s*(H-.012),0),t=>.0068-.0016*t,10,.001);f.wickel(v3(0,s*.33,0),v3(0,s*.37,0),t=>.0190,9,.001,C.ocker)}return f}
-export function fackelForm(){const f=new Form;f.rohr([v3(0,-.26,0),v3(.004,.0,.003),v3(-.003,.30,-.002)],[.0135,.0155,.0145],C.dunkel,0,{seg:10,sub:7,rau:.06});f.rohr([v3(0,.27,0),v3(0,.33,0),v3(.002,.40,0),v3(0,.455,0)],[.020,.036,.037,.020],[.9,1,1],6,{seg:12,sub:4,rau:.12});f.wickel(v3(0,.275,0),v3(0,.43,0),t=>.024+.015*Math.sin(t*3),12,.0028,C.dunkel);return f}
+export function fackelForm(){const f=new Form;f.rohr([v3(0,-.26,0),v3(.004,.0,.003),v3(-.003,.30,-.002)],[.0135,.0155,.0145],C.dunkel,0,{seg:10,sub:7,rau:.06});f.rohr([v3(0,.27,0),v3(0,.33,0),v3(.002,.40,0),v3(0,.455,0)],[.020,.036,.037,.020],[.9,.25,.23],6,{seg:12,sub:4,rau:.12});f.wickel(v3(0,.275,0),v3(0,.43,0),t=>.024+.015*Math.sin(t*3),12,.0028,C.dunkel);return f}

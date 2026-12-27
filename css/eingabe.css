@@ -1,0 +1,131 @@
+/* Eingabe: Knoepfe und Anzeige fuer Finger, Zeichen des Gamepads, Fokusrahmen, Hinweis zum Drehen */
+
+/* ---- Zeichen von Knoepfen im Text ---- */
+.ei-t{display:inline-grid;place-items:center;width:1.8em;height:1.8em;min-width:0;padding:0;margin:0 .12em;border:0;vertical-align:-.52em;color:#ffd08a}
+.ei-zs{white-space:nowrap}
+.ei-t .bild,#hud .ei-t .bild,#karte1 .ei-t .bild{width:100%;height:100%;margin:0}
+.ei-t-touch{padding:.24em;border:1.5px solid #e9dcc06b;border-radius:50%;background:#120b07a6}
+.tasten dt .ei-t{width:2.1em;height:2.1em}
+.tasten:not([data-g=maus]) dl>div{grid-template-columns:7.6em 1fr;gap:.8em}
+#angebot .ei-t,#waffen .ei-t{width:2.1em;height:2.1em}
+.ei-geraete{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.8em}
+.ei-geraete button{padding:.35em .95em;border:1.5px solid #e9dcc044;border-radius:6px 9px 5px 10px/9px 5px 10px 6px}
+.ei-geraete .an{background:var(--ocker);border-color:var(--ocker);color:#1c120b;font-weight:700}
+
+/* ---- Gamepad ---- */
+body[data-modus=pad]{cursor:none}
+body[data-modus=pad] :focus{outline:3px solid #ffd08a;outline-offset:3px}
+body[data-modus=pad] nav button:focus{transform:translateX(8px);outline:0;color:#ffd08a}
+/* Aufdruck der Knoepfe, gesetzt von eingabe.js: --zur zurueck, --vor und --nach durch die Reiter, --anders zwischen Sippe und Faehigkeiten */
+body[data-modus=pad] .zur::after{content:var(--zur);display:inline-grid;place-items:center;width:1.55em;height:1.55em;margin:-.3em -.35em -.3em .6em;border:1.5px solid #ffd08a;border-radius:50%;font-size:.8em;font-weight:700;color:#ffd08a}
+body[data-modus=pad] :is(#sippe,#faehig)>header h2{display:flex;align-items:center;gap:1.4rem}
+body[data-modus=pad] #sippe>header h2::after{content:var(--anders) "  " var(--faehig);font-size:1rem;color:#ffd08a}body[data-modus=pad] #faehig>header h2::after{content:var(--anders) "  " var(--sippe);font-size:1rem;color:#ffd08a}
+body[data-modus=pad] .bl-leiste::before,body[data-modus=pad] .bl-leiste::after{content:var(--vor);align-self:center;padding:.15em .5em;border:1.5px solid #ffd08a;border-radius:6px 9px 5px 10px/9px 5px 10px 6px;font-size:.85em;font-weight:700;color:#ffd08a}body[data-modus=pad] .bl-leiste::after{content:var(--nach)}
+body[data-modus=pad] nav button:focus::before{transform:scaleX(1)}
+body[data-modus=pad] fieldset label input:focus+span{outline:3px solid #ffd08a;outline-offset:3px}
+body[data-modus=pad] :is(button,input,select){scroll-margin:84px 0 30px}
+/* der naechste in der Reihe zeigt den Wechselknopf, der Bogen in der Hand den fuer die Pfeile */
+body[data-modus=pad] #waffen [data-w] kbd{visibility:hidden}
+body[data-modus=pad] #waffen :is(.an+[data-w] kbd,[data-w=bogen].an:has(#art:not(:empty)) kbd){visibility:visible}
+body[data-modus=pad] #rede .wahl kbd{display:none}
+
+/* ---- Finger ---- */
+#ei,#drehen{display:none}
+body[data-modus=touch]{
+ --u:clamp(46px,12.8vh,66px);--l:max(14px,var(--sl));--r:max(14px,var(--sr));--o:max(10px,var(--so));--b:max(12px,var(--su));
+ --seite:clamp(176px,29vw,330px);--hoch:0px}
+@media(min-height:700px){body[data-modus=touch]{--hoch:4.500vh}}
+body[data-modus=touch] #ei{display:block}
+body[data-modus=touch] #hud.rede #ei{display:none}
+.ei-k{position:absolute;display:grid;place-items:center;width:var(--u);height:var(--u);padding:0;pointer-events:auto;touch-action:none;color:var(--bein);
+ background:#120b0785;border:1.5px solid #e9dcc073;border-radius:47% 53% 55% 45%/52% 46% 54% 48%;transition:transform .09s,background .12s,color .12s}
+.ei-k .bild{width:58%;height:58%;filter:drop-shadow(0 1px 3px #000a)}
+.ei-k.an{color:#ffd08a;border-color:#ffd08a;background:#4a2c10b8}
+.ei-k.druck{transform:scale(.92);background:#a8401fd9;border-color:#ffd08a}
+.ei-k[hidden]{display:none}
+/* rechte Hand: --x und --y in Knopfbreiten vom Rand */
+.ei-r{position:absolute;right:var(--r);bottom:calc(var(--b) + var(--hoch))}
+.ei-r .ei-k{right:calc(var(--x)*var(--u));bottom:calc(var(--y)*var(--u))}
+.ei-schuss{--x:.1;--y:.55;width:calc(var(--u)*1.55);height:calc(var(--u)*1.55);border-width:2px;background:#4a1c0d8c}
+.ei-sprung{--x:1.85;--y:0}.ei-ducken{--x:3;--y:.05}.ei-zweit{--x:1.9;--y:1.15}.ei-instinkt{--x:.1;--y:2.35}
+.ei-tun{--x:1.3;--y:2.3;color:#1c120b;background:#ffd08ae0;border-color:#ffd08a}
+.ei-tun.druck{color:var(--bein)}
+/* linke Hand */
+.ei-l{position:absolute;left:var(--l);bottom:calc(var(--b) + var(--hoch) + 124px);display:flex;gap:10px}
+.ei-l .ei-k{position:static}
+.ei-atem,.ei-abbruch{order:-1;margin-top:0}
+.ei-stock{position:absolute;left:calc(var(--l) + 74px);bottom:calc(var(--b) + var(--hoch) + 58px);width:0;height:0;opacity:.34;transition:opacity .2s}
+.ei-stock i,.ei-stock b,.ei-stock::before{position:absolute;border-radius:49% 51% 52% 48%/51% 48% 52% 49%}
+.ei-stock i{width:112px;height:112px;margin:-56px;border:2px solid #e9dcc0b0;background:radial-gradient(#120b0700,#120b0766)}
+.ei-stock b{width:50px;height:50px;margin:-25px;background:#e9dcc0c9;box-shadow:0 1px 8px #0008}
+.ei-stock::before{content:"";width:168px;height:168px;margin:-84px;border:2px dashed #ffd08a;opacity:0;clip-path:polygon(0 0,100% 0,72% 38%,28% 38%);transition:opacity .15s}
+.ei-stock.an{opacity:.85}.ei-stock.an::before{opacity:.55}.ei-stock.rennt::before{opacity:1;border-style:solid}.ei-stock.rennt b{background:#ffd08a}
+/* oben */
+.ei-o{position:absolute;right:var(--r);top:var(--o);display:flex;gap:6px}
+.ei-o .ei-k{position:relative;width:46px;height:46px;background:#120b0766;border-color:#e9dcc04d}
+.ei-faehig.neu::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#ffd08a}
+/* Linkshaender: gespiegelt */
+[data-hand=links] .ei-r{right:auto;left:var(--l)}[data-hand=links] .ei-r .ei-k{right:auto;left:calc(var(--x)*var(--u))}
+[data-hand=links] .ei-l{left:auto;right:var(--r);flex-direction:row-reverse}
+[data-hand=links] .ei-stock{left:auto;right:calc(var(--r) + 74px)}
+
+/* Anzeige: Zustand nach oben, damit unten Platz fuer die Daumen ist */
+/* der Fokusrahmen gehoert zu Tasten und Gamepad, ein Finger braucht ihn nicht */
+body[data-modus=touch] :focus-visible:not(input[type=text],textarea),body[data-modus=touch] fieldset label input:focus-visible+span{outline:0}
+body[data-modus=touch] nav button:focus-visible{transform:none}
+body[data-modus=touch] nav button:focus-visible:not(:active)::before{transform:scaleX(0)}
+/* dafuer antwortet jeder Knopf sofort auf den Druck */
+body[data-modus=touch] nav button:active::before{transform:scaleX(1);transition:none}
+body[data-modus=touch] .blatt :is(button,label):active{filter:brightness(1.3)}
+body[data-modus=touch] #hud kbd,body[data-modus=touch] #sinne small,body[data-modus=touch] #angebot{display:none}
+body[data-modus=touch] #hud #tu kbd{display:inline-grid}
+body[data-modus=touch] #hud #tu.nur kbd{display:none}
+body[data-modus=touch] #kompass{top:var(--o);width:min(560px,calc(100vw - 2*var(--r) - 440px));min-width:190px;max-width:none}
+body[data-modus=touch] #koerper{left:var(--l);top:var(--o);bottom:auto;width:138px;gap:4px}
+body[data-modus=touch] #koerper .bild{width:1.15em;height:1.15em}
+body[data-modus=touch] #koerper .reihe{gap:7px}
+body[data-modus=touch] #koerper .leben .strich{height:10px}body[data-modus=touch] #koerper .kraft .strich,body[data-modus=touch] #koerper .luft .strich{height:7px}
+body[data-modus=touch] #koerper:not(.taucht) .luft{display:none}
+body[data-modus=touch] #sinne{left:calc(var(--l) + 1px);top:calc(var(--o) + 44px);bottom:auto;gap:14px;align-items:center}
+body[data-modus=touch] #sinne .bild{width:1.6em;height:1.6em}
+body[data-modus=touch] .lm{width:44px}body[data-modus=touch] .lm i{height:6px;margin:0}
+body[data-modus=touch] #ziel{left:var(--l);top:calc(var(--o) + 78px);max-width:calc(var(--seite) - 6px);gap:0}
+body[data-modus=touch] #ziel strong{font-size:1.02rem}body[data-modus=touch] #ziel :is(span,li){font-size:.9rem;line-height:1.3}
+body[data-modus=touch] #waffen{right:auto;left:50%;bottom:var(--b);transform:translateX(-50%);gap:6px}
+body[data-modus=touch] #waffen>div{pointer-events:auto;touch-action:none;min-width:52px;min-height:60px;padding:7px 4px 3px;justify-items:center;align-content:center;background:#120b0799;opacity:.82;border-radius:9px 14px 8px 15px/14px 8px 15px 9px}
+body[data-modus=touch] #waffen .bild{width:2em;height:2em}
+body[data-modus=touch] #waffen b{font-size:1rem;min-height:0;line-height:1.15}
+body[data-modus=touch] #waffen [data-w=fackel]{padding-bottom:3px}
+body[data-modus=touch] #waffen .an{transform:none;opacity:1;background:#4a2c10b8}
+body[data-modus=touch] #waffen .druck{background:#a8401fd9}
+body[data-modus=touch] #waffen .heil{margin-right:6px}
+body[data-modus=touch] #art{top:.2em;right:.1em}
+body[data-modus=touch] #tu{pointer-events:auto;touch-action:none;top:calc(50% + 34px);min-height:46px;max-width:calc(100vw - 2*var(--seite) + 40px);white-space:nowrap}
+body[data-modus=touch] #zone{top:max(50% - 74px,var(--o) + 52px + var(--tipp,0px))}
+body[data-modus=touch] #meldung{right:var(--r);top:calc(var(--o) + 56px);max-width:var(--seite);text-align:right;font-size:.95rem;line-height:1.25;text-shadow:0 1px 2px #000,0 0 9px #000c}
+body[data-modus=touch] #tipp{bottom:auto;top:calc(var(--o) + 50px);max-width:max(250px,calc(100vw - 2*var(--seite) - 24px));padding:.55em .9em;transform:translate(-50%,10px)}
+body[data-modus=touch] #tipp.an{transform:translate(-50%,0)}
+body[data-modus=touch] #rede .wahl kbd{display:none}
+body[data-modus=touch] .bl-leiste button{min-height:44px}
+body[data-modus=touch] #rede .wahl button{min-height:44px;padding:.4em .7em}
+body[data-modus=touch] #rede .wahl{gap:4px 1em}
+/* Listen, Meldungen und Handlung auf flachen Bildschirmen: css/ordnung.css */
+
+/* grosse Schrift in der Mitte rueckt unter den Hinweis */
+body[data-modus=touch] #karte1{top:calc(var(--o) + 66px + var(--tipp,0px))}
+
+/* Menues mit dem Finger */
+body[data-modus=touch] :is(.zur,.knopf,fieldset label span,.ei-geraete button,#wahl select){min-height:44px;display:inline-flex;align-items:center}
+body[data-modus=touch] nav button{min-height:46px}
+body[data-modus=touch] :is(.bl-chip,.wo-liste button,.wo-name .gross,#bl-wort button){min-height:44px}
+body[data-modus=touch] button.bl-chip{min-width:44px}
+body[data-modus=touch] .breit{backdrop-filter:none;background:rgba(17,11,8,.93)}
+body[data-modus=touch] input[type=range]{height:44px}
+#finger{display:none}
+@media(orientation:portrait){body[data-modus=touch] #finger{display:block;color:#ffc66b;margin:-1.200em 0 1.4em}}
+
+/* Hochkant */
+body[data-modus=touch] #drehen:not([hidden]){position:fixed;inset:0;z-index:15;display:grid;place-content:center;justify-items:center;gap:1.4em;padding:30px;text-align:center;font-size:1.25rem;background:#17110dee}
+#drehen .bild{width:6em;height:6em;color:#ffd08a;animation:ei-dreh 2.6s ease-in-out infinite}
+@keyframes ei-dreh{0%,25%,100%{transform:none}55%,85%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#drehen .bild{animation:none}}

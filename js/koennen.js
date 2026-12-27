@@ -15,4 +15,4 @@ export function lerne(v,id){if(lage(v,id)!=='frei')return false;v.punkte-=KNOTEN
 export function wirke(k,J,S){const w=J.werte;
  if(k.hand)w.ruhe=.6;if(k.zug){w.zugT*=1.25;w.bogenV*=1.06}if(k.wurf){w.speerS*=1.2;w.speerV*=1.08}if(k.doppel)w.doppel=1;w.herz=k.herz?1.35:1;
  if(k.tritt)w.leise*=.65;w.faehrte=k.faehrte?1:0;if(k.atem){w.luftT=1.6;w.atemT=1.6}if(k.wind)w.nase=.6;if(k.schatten)w.duck=.35;
- w.klinge=k.klinge?1.6:1;w.gift=k.kraut?1.6:1;w.heil=k.kraut?1.5:1;S.Ga.bonus=k.garten?1.35:1;S.Ga.mehr=k.garten?1:0;const D=S.Si.von('dako');if(D?.fo)D.fo.fest=!!k.rudel}
+ w.klinge=k.klinge?1.6:1;w.gift=k.kraut?1.6:1;w.heil=k.kraut?1.5:1;S.Ga.bonus=k.garten?1.35:1;S.Ga.mehr=k.garten?1:0;for(const P of S.Si.L)if(P.fo)P.fo.fest=!!k.rudel}

@@ -1,6 +1,5 @@
 // Ausbau des Lagers in vier Stufen: Arbeitsplaetze, Kochstelle, Zaun, viertes Zelt, Fackeln
-import {T,U} from './kern.js';import {Form,C,v3,teil,zufall,speerForm} from './form.js';
-const LE=30,RI=31,RI2=29;
+import {T,U} from './kern.js';import {Form,C,v3,teil,zufall,speerForm,werkstoff} from './form.js';import {bausatz,kleinkram,LE,RI,RI2} from './lager.js';import {Orte} from './orte.js';
 // Beete: Mitte (relativ zum Lager), halbe Breite und Tiefe
 export const BEETE=[];for(let j=0;j<4;j++)for(let i=0;i<2;i++)BEETE.push([12.7+i*2.9,3.3+j*2.35]);export const BB=[.98,.62];
 // Zaunlinie auf Rastermitte der Wegsuche, sonst fehlt die Spur zwischen Zaun und Beet
@@ -8,11 +7,19 @@ export const GARTEN={x0:10.75,x1:17.75,z0:1.9,z1:11.8};
 // Sitzplaetze auf den drei Staemmen: Mitte, Richtung des Stamms
 const STAMM=[[-2.4,1.0,1.9],[1.4,2.5,.55],[2.7,-.9,-1.25]];
 export const SITZE=STAMM.flatMap(([x,z,r])=>[-1,1].map(s=>{const px=x+Math.cos(r)*.50*s,pz=z+Math.sin(r)*.50*s;let nx=-Math.sin(r),nz=Math.cos(r);if(nx*-px+nz*-pz<0){nx=-nx;nz=-nz}return{x:px,z:pz,ax:px+nx*.52,az:pz+nz*.52,yaw:Math.atan2(nx,nz),h:.505}}));
+// ---- Platz fuer bis zu 32 Menschen ----
+// Felle am Boden fuer alle, die auf keinem Stamm mehr Platz finden: erst die Reihe am Feuer, dann die dahinter. sippe.js setzt die Leute darauf
+export const FELLE=[[-.80,2.30],[2.25,.85],[-2.35,-.40],[.10,-2.45],[-2.55,2.85],[.20,3.70],[3.15,2.10],[3.75,.45],[3.05,-2.60],[-3.35,1.70],
+ [-1.5,3.0],[3.6,-.6],[1.2,3.6],[-4.2,1.1],[2.8,3.1],[2.2,-3.3],[-1.2,4.2],[-3.6,2.7],[2.3,4.2],[-2.1,-3.6],[4.0,2.7],[1.5,5.1],[3.5,-3.5],[3.7,3.9],[-4.1,3.8],[3.2,5.1]];
+// Neuer Ort fuer ORT in sippe.js: Eingang des Familienzelts (ab Stufe 2)
+const vorm=(cx,cz,r,w)=>({x:cx+Math.cos(w)*(r+.45),z:cz+Math.sin(w)*(r+.45),yaw:Math.atan2(-Math.cos(w),-Math.sin(w)),tuer:[cx+Math.cos(w)*r*.5,cz+Math.sin(w)*r*.5]});
+const Z5=[7.1,-8.2,2.35,3.6,2.18];
+export const ORTE5={zelt5:vorm(Z5[0],Z5[1],Z5[2],Z5[4])};
+// Schlafplaetze: [ab Lagerstufe, wie viele]. Zusammen 17
+export const SCHLAF={zelt1:[0,3],zelt2:[0,4],zelt3:[0,3],zelt5:[2,4],zelt4:[3,3]};
 export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,mat=S.mat,y=(x,z)=>W.hoehe(lx+x,lz+z);const R=zufall(311);const A={stufe:-1,G:[],sp:[[],[],[],[]]};
  const neu=()=>{const f=new Form;f.stange=(a,b,r,m=RI,c=[1.1,1,.9])=>f.rohr([a,a.clone().lerp(b,.5).add(v3((R()-.5)*.04,(R()-.5)*.03,(R()-.5)*.04)),b],[r*1.1,r,r*.85],c,m,{seg:7,sub:3,rau:.05,uv:.18});return f};
- const matte=(f,x,z,rx,rz,yaw,c=[1,.85,.68])=>{const cs=Math.cos(yaw),sn=Math.sin(yaw);f.platte((u,v)=>{const a=(u-.5)*2,b=(v-.5)*2,q=1-.10*Math.sin(a*5+b*3)-.08*Math.cos(b*7-a*2);const l=Math.max(Math.abs(a),Math.abs(b))||1e-6,n=Math.hypot(a,b)||1e-6,k=(.55+.45*l/n)*q;const px=a*rx*k,pz=b*rz*k;const X=x+px*cs+pz*sn,Z=z-px*sn+pz*cs;const p=v3(X,y(X,Z)+.022+.012*Math.sin(X*9)*Math.sin(Z*8),Z);p.tu=u*rx*.9;p.tv=v*rz*.9;return p},14,14,(u,v)=>{const r=Math.max(Math.abs(u-.5),Math.abs(v-.5))*2;return c.map(e=>e*(.85+.3*R())*(1-.35*Math.pow(r,6)))},LE)};
- const klotz=(f,x,z,r,h)=>f.rohr([v3(x,y(x,z)-.05,z),v3(x+.01,y(x,z)+h,z)],[r*1.05,r*.96],[1,1,1],RI,{seg:14,sub:9,uv:.5,rau:.05});
- const korb=(f,x,z,r,h,c=[.42,.29,.15])=>{const g=y(x,z);for(let i=0;i<9;i++){const t=i/8,q=r*(.78+.30*Math.sin(t*2.2));f.rohr(Array.from({length:13},(_,k)=>{const a=k/12*6.2832;return v3(x+Math.cos(a)*q,g+.02+t*h+.006*(k%2?1:-1),z+Math.sin(a)*q)}),.013,c.map(e=>e*(.75+.5*R())),0,{seg:5,sub:1,deckel:0})}for(let k=0;k<12;k++){const a=k/12*6.2832;f.rohr([0,.5,1].map(t=>{const q=r*(.78+.30*Math.sin(t*2.2))+.004;return v3(x+Math.cos(a)*q,g+.01+t*h,z+Math.sin(a)*q)}),.009,c,0,{seg:4,sub:3,deckel:0})}f.rohr([v3(x,g+.01,z),v3(x,g+h*.72,z)],[r*.7,r*.9],[.05,.035,.025],1,{seg:12,sub:2})};
+ const{matte,klotz,korb}=kleinkram({R,y});
  // ---- Grundausstattung (immer) ----
  {const f=neu();// Tork: Sitzklotz, Leder mit Abschlaegen
   klotz(f,-1.60,-2.62,.20,.40);matte(f,-1.45,-1.95,.62,.50,.4,[.80,.66,.52]);for(let i=0;i<34;i++){const a=R()*6.283,r=Math.sqrt(R())*.55,x=-1.45+Math.cos(a)*r,z=-1.95+Math.sin(a)*r*.8,l=.025+R()*.055;f.klinge(v3(x,y(x,z)+.030,z),v3(Math.cos(a*3),.05,Math.sin(a*3)).normalize(),v3(-Math.sin(a*3),0,Math.cos(a*3)),l,l*.55,.010,i+3)}for(let i=0;i<4;i++){const x=-2.0+R()*.25,z=-2.2+i*.13;f.klinge(v3(x,y(x,z)+.05,z),v3(1,.1,.3).normalize(),v3(-.3,0,1).normalize(),.16,.12,.09,60+i)}A.sp[0].push([-1.6,-2.62,.42]);
@@ -41,10 +48,22 @@ export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,mat=S.mat,y=(x,z
   // Pfahl mit Hirschgeweih und Fellstreifen
   {const x=-4.4,z=6.7,g=y(x,z);f.rohr([v3(x,g-.2,z),v3(x+.02,g+1.2,z),v3(x,g+2.35,z)],[.085,.075,.06],[1.2,1.05,.9],RI,{seg:11,sub:5,uv:.4,rau:.05});for(const s of[-1,1]){const b=v3(x+s*.05,g+2.22,z);const st=[b,v3(x+s*.30,g+2.42,z+.05),v3(x+s*.62,g+2.86,z+.02),v3(x+s*.60,g+3.30,z-.05)];f.rohr(st,[.034,.030,.022,.006],C.knochen,2,{seg:8,sub:5});for(const[t,l]of[[1,.26],[1.6,.34],[2.2,.30]]){const i=t|0,p=st[i].clone().lerp(st[Math.min(3,i+1)],t-i);f.rohr([p,p.clone().add(v3(s*.10,l*.6,.10)),p.clone().add(v3(s*.10,l,.16))],[.019,.014,.004],C.knochen,2,{seg:7,sub:4})}}f.rohr([v3(x,g+2.18,z+.02),v3(x,g+2.28,z+.12),v3(x,g+2.18,z+.30),v3(x,g+2.10,z+.44)],[.075,.105,.075,.035],C.knochen,2,{seg:11,sub:5,flach:.85});for(let i=0;i<9;i++){const a=i*.7,l=.35+R()*.35;f.platte((u,v)=>v3(x+Math.cos(a)*(.085+.02*v)+(u-.5)*.05*Math.sin(a),g+1.92-v*l+.02*Math.sin(v*6+i),z+Math.sin(a)*(.085+.02*v)-(u-.5)*.05*Math.cos(a)),2,6,()=>i%3?[.30,.10,.05]:[.42,.36,.28],1)}for(let k=0;k<4;k++)f.wickel(v3(x,g+.7+k*.32,z),v3(x,g+.78+k*.32,z),.083-k*.004,5,.006,k%2?C.ocker:C.sehne);A.sp[3].push([x,z,.35])}
   // Fackeln
-  A.fackeln=[];const fg=neu();for(const[x,z]of[[-2.75,8.9],[2.75,8.9],[10.42,8.5]]){const g=y(x,z);f.stange(v3(x,g-.15,z),v3(x,g+1.55,z),.026);f.rohr([v3(x,g+1.48,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.78,z)],[.03,.052,.050,.025],[.11,.075,.055],RI,{seg:11,sub:4,rau:.12,uv:.4});/* Glut: nur im Dunkeln zu sehen */fg.rohr([v3(x,g+1.475,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.785,z)],[.031,.0545,.0525,.026],[.9,1,1],6,{seg:11,sub:4,rau:.12});A.fackeln.push([lx+x,g+1.74,lz+z]);A.sp[3].push([x,z,.22])}
-  A.G[3]=[teil(f,mat,0,1,3)];const m=A.glut=teil(fg,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;K.S.add(m)}
- for(const L of A.G)for(const m of L){m.position.x+=lx;m.position.z+=lz;m.visible=false;K.S.add(m)}
- A.setze=n=>{if(n===A.stufe)return;A.stufe=n;A.G.forEach((L,i)=>L.forEach(m=>m.visible=i<=n));W.sperren=(W.sperren||[]).filter(q=>!q.aus);A.sp.forEach((L,i)=>{if(i<=n)for(const[x,z,r]of L){const q=[lx+x,lz+z,r];q.aus=1;W.sperren.push(q)}});K.fernNeu=true;A.neu?.()};
+  A.fackeln=[];const fg=neu();for(const[x,z]of[[-2.75,8.9],[2.75,8.9],[10.42,8.5]]){const g=y(x,z);f.stange(v3(x,g-.15,z),v3(x,g+1.55,z),.026);f.rohr([v3(x,g+1.48,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.78,z)],[.03,.052,.050,.025],[.11,.075,.055],RI,{seg:11,sub:4,rau:.12,uv:.4});/* Glut: nur im Dunkeln zu sehen */fg.rohr([v3(x,g+1.475,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.785,z)],[.031,.0545,.0525,.026],[.9,.25,.33],6,{seg:11,sub:4,rau:.12});A.fackeln.push([lx+x,g+1.74,lz+z]);A.sp[3].push([x,z,.22])}
+  A.G[3]=[teil(f,mat,0,1,3)];const m=A.glut=teil(fg,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;K.D.add(m)}
+ mehrPlatz();
+ for(const L of A.G)for(const m of L){m.position.x+=lx;m.position.z+=lz;m.visible=false;K.D.add(m)}
+ // eigene Zufallsreihe, damit alles Bisherige gleich bleibt
+ function mehrPlatz(){
+  const R=zufall(517),f=new Form,h=new Form,b=bausatz(W,{lx,lz,R,f,h,stein:W.felsNeu,kreis:(x,z,r)=>A.sp[2].push([x,z,r])}),k=kleinkram({R,y}),[cx,cz,r,ho,tuer]=Z5;
+  b.zelt(cx,cz,r,ho,tuer,.90);k.korb(f,cx+Math.cos(tuer+.75)*(r+.35),cz+Math.sin(tuer+.75)*(r+.35),.18,.24);k.matte(f,cx+Math.cos(tuer)*(r+.6),cz+Math.sin(tuer)*(r+.6),.62,.5,-tuer);
+  A.G[2].push(teil(f,mat,0,1,3),teil(h,S.matWind??=werkstoff(W,{wind:1}),0,1,3));
+  const s=new Form;A.bis=[0];
+  for(const[x,z]of FELLE){k.matte(s,x,z,.58,.50,Math.atan2(-x,-z)+.6*(R()-.5),[.85+.35*R(),.62+.2*R(),.44+.15*R()]);A.bis.push(s.i.length)}
+  const m=A.fell=teil(s,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;K.D.add(m)}
+ // die ersten n Felle liegen aus
+ A.felle=n=>{n=Math.min(n,FELLE.length);if(n===A.liegt)return;A.liegt=n;A.fell.visible=n>0;A.fell.geometry.setDrawRange(0,A.bis[n]);K.fernNeu=true};
+ A.setze=n=>{if(n===A.stufe)return;A.stufe=n;W.kahl('familie',n>1?[[lx+Z5[0],lz+Z5[1],Z5[2]]]:[]);A.G.forEach((L,i)=>L.forEach(m=>m.visible=i<=n));W.sperren=(W.sperren||[]).filter(q=>!q.aus);A.sp.forEach((L,i)=>{if(i<=n)for(const[x,z,r]of L){const q=[lx+x,lz+z,r];q.aus=1;W.sperren.push(q)}});K.fernNeu=true;A.neu?.()};
  A.sicht=an=>A.G.forEach((L,i)=>L.forEach(m=>m.visible=an&&i<=A.stufe));
- A.schritt=(dt,dunkel,C)=>{const an=A.stufe>2&&dunkel>.25;A.glut.visible=an;if(!an)return;A.ft=(A.ft||0)+dt*34;while(A.ft>1){A.ft--;for(const[x,Y,z]of A.fackeln){if(Math.hypot(x-C.x,z-C.z)>45)continue;const s=.14+Math.random()*.14;S.P.neu({art:5,x:x+(Math.random()-.5)*.05,y:Y+s*.4,z:z+(Math.random()-.5)*.05,vy:.3,s0:s,s1:s*.5,l:.22+Math.random()*.18,a:.55,ein:.2});if(Math.random()<.04)S.P.neu({art:1,x,y:Y+.1,z,vx:(Math.random()-.5)*.4,vy:.9,vz:(Math.random()-.5)*.4,br:.6,w:.3,tr:.6,s0:.0035,s1:.001,l:1.2,c:[14,4.4,.8]})}}};
+ const O=S.Orte=new Orte(S);
+ A.schritt=(dt,dunkel,C)=>{O.schritt(dt);if(S.Si?.an){let n=0;for(const P of S.Si.L)if(P.platz?.startsWith('boden'))n=Math.max(n,+P.platz.slice(5)+1);A.felle(n)}const an=A.stufe>2&&dunkel>.25;A.glut.visible=an;if(!an)return;A.ft=(A.ft||0)+dt*34;while(A.ft>1){A.ft--;for(const[x,Y,z]of A.fackeln){if(Math.hypot(x-C.x,z-C.z)>45)continue;const s=.14+Math.random()*.14;S.P.neu({art:5,x:x+(Math.random()-.5)*.05,y:Y+s*.4,z:z+(Math.random()-.5)*.05,vy:.3,s0:s,s1:s*.5,l:.22+Math.random()*.18,a:.55,ein:.2});if(Math.random()<.04)S.P.neu({art:1,x,y:Y+.1,z,vx:(Math.random()-.5)*.4,vy:.9,vz:(Math.random()-.5)*.4,br:.6,w:.3,tr:.6,s0:.0035,s1:.001,l:1.2,c:[14,4.4,.8]})}}};
  return A}

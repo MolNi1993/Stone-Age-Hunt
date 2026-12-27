@@ -1,0 +1,32 @@
+// Rufnamen aus personen.js in den Schriften von Hindi, Japanisch und Chinesisch, nach dem Klang geschrieben.
+// Gespeichert bleibt immer die lateinische Form; was der Spieler selbst eintippt, steht nicht in der Liste und bleibt, wie es ist
+import {sprache} from './sprache.js';
+
+const SPALTE={hi:0,ja:1,zh:2};
+const LISTE=`
+Aila ऐला アイラ 艾拉|Runi रूनी ルニ 鲁妮|Sela सेला セラ 塞拉|Taja ताइया タヤ 塔娅|Ivra इव्रा イヴラ 伊芙拉|Nuka नूका ヌーカ 努卡|Yelu येलू イェル 耶露|Edra एद्रा エドラ 埃德拉|Hanu हानू ハヌ 哈努
+Lovi लोवी ロヴィ 洛薇|Rivu रीवू リヴ 莉芙|Mirin मीरिन ミーリン 米琳|Solu सोलू ソル 索露|Tamra तामरा タマラ 塔姆拉|Vela वेला ヴェラ 薇拉|Nalu नालू ナル 娜露|Olin ओलिन オリン 奥琳|Kesa केसा ケーサ 克莎
+Fena फ़ेना フェナ 菲娜|Junu यूनू ユヌ 尤努|Tilu तिलू ティル 蒂露|Ruma रूमा ルマ 鲁玛|Elun एलुन エルン 埃伦|Dalin दालिन ダリン 达琳|Wena वेना ヴェナ 维娜|Asra अस्रा アズラ 阿丝拉
+Bero बेरो ベーロ 贝罗|Karo कारो カロ 卡罗|Joruk योरुक ヨルク 约鲁克|Alvo आल्वो アルヴォ 阿尔沃|Mikor मिकोर ミコル 米科尔|Tarno तार्नो タルノ 塔尔诺|Urko उर्को ウルコ 乌尔科|Halvo हाल्वो ハルヴォ 哈尔沃|Enok एनोक エノク 埃诺克
+Rasko रास्को ラスコ 拉斯科|Siro सीरो シーロ 西罗|Timko तिम्को ティムコ 蒂姆科|Brano ब्रानो ブラノ 布拉诺|Dorin दोरिन ドリン 多林|Falko फ़ाल्को ファルコ 法尔科|Garo गारो ガロ 加罗|Ilko इल्को イルコ 伊尔科|Jarun यारुन ヤルン 亚鲁恩
+Lorno लोर्नो ロルノ 洛尔诺|Marun मारुन マルン 马伦|Nerok नेरोक ネロク 内罗克|Orvo ओर्वो オルヴォ 奥尔沃|Pello पेल्लो ペッロ 佩洛|Rokan रोकान ロカン 罗坎|Sarno सार्नो サールノ 萨尔诺|Tovin तोविन トヴィン 托文
+Skara स्कारा スカラ 斯卡拉|Korva कोर्वा コルヴァ 科尔娃|Nyra नायरा ナイラ 奈拉|Zira त्सीरा ジーラ 齐拉|Ravka राव्का ラヴカ 拉芙卡|Isra इस्रा イスラ 伊丝拉|Tikra तिक्रा ティクラ 蒂克拉|Sena सेन्ना セナ 塞娜|Marka मर्का マルカ 玛尔卡
+Kesra केस्रा ケスラ 凯丝拉|Vesra वेस्रा ヴェスラ 薇丝拉|Karis कारिस カリス 卡丽丝|Zorina ज़ोरीना ゾリナ 佐丽娜|Irka इर्का イールカ 伊尔卡|Nokra नोक्रा ノクラ 诺克拉|Sirka सीर्का シルカ 希尔卡|Tenka तेन्का テンカ 滕卡|Ulka उल्का ウルカ 乌尔卡
+Vaska वास्का ヴァスカ 瓦丝卡|Kirra किर्रा キーラ 琪拉|Dresa द्रेसा ドレサ 德蕾莎|Eskra एस्क्रा エスクラ 埃丝克拉|Akra आक्रा アクラ 阿克拉|Jeska येस्का イェスカ 耶丝卡|Morra मोर्रा モッラ 莫拉|Orska ओर्स्का オルスカ 奥尔丝卡
+Varok वारोक ヴァロク 瓦罗克|Drun द्रुन ドルン 德伦|Korun कोरुन コルン 科伦|Ralko राल्को ラルコ 拉尔科|Zerko ज़ेर्को ツェルコ 泽尔科|Rukan रुकान ルカン 鲁坎|Sarko सार्को サルコ 萨尔科|Skiro स्कीरो スキロ 斯基罗|Tasko तास्को タスコ 塔斯科
+Vorik वोरिक ヴォリク 沃里克|Nakor नाकोर ナコル 纳科尔|Kerak केराक ケラク 克拉克|Dravo द्रावो ドラヴォ 德拉沃|Grivo ग्रीवो グリヴォ 格里沃|Izrak इज़राक イズラク 伊兹拉克|Jarko यार्को ヤルコ 亚尔科|Krelo क्रेलो クレロ 克雷洛|Morvan मोर्वान モルヴァン 莫尔万
+Noruk नोरुक ノルク 诺鲁克|Orik ओरिक オリク 奥里克|Raskan रास्कान ラスカン 拉斯坎|Sivor सीवोर シヴォル 西沃尔|Torvik तोर्विक トルヴィク 托尔维克|Ulrak उल्राक ウルラク 乌尔拉克|Yakor याकोर ヤコル 雅科尔|Zadro ज़ाद्रो ザドロ 扎德罗
+Borga बोर्गा ボルガ 博尔加|Hulda हुल्दा フルダ 胡尔达|Marga मार्गा マルガ 玛尔加|Tarra तार्रा タッラ 塔拉|Grima ग्रीमा グリマ 格丽玛|Olda ओल्दा オルダ 奥尔达|Senga सेंगा センガ 森加|Brana ब्राना ブラナ 布拉娜|Wulka वुल्का ヴルカ 武尔卡
+Dorra दोर्रा ドッラ 多拉|Torga तोर्गा トルガ 托尔加|Ursa उर्सा ウルサ 乌尔莎|Barka बार्का バルカ 芭尔卡|Gorna गोर्ना ゴルナ 戈尔娜|Holma होल्मा ホルマ 霍尔玛|Jorda योर्दा ヨルダ 约尔达|Landa लान्दा ランダ 兰达|Morna मोर्ना モルナ 莫尔娜
+Norga नोर्गा ノルガ 诺尔加|Rodna रोद्ना ロドナ 罗德娜|Sunda सुन्दा スンダ 松达|Tolma तोल्मा トルマ 托尔玛|Ulma उल्मा ウルマ 乌尔玛|Varga वार्गा ヴァルガ 瓦尔加|Warda वार्दा ヴァルダ 瓦尔达|Zolda ज़ोल्दा ゾルダ 佐尔达
+Urs उर्स ウルス 乌尔斯|Gorm गोर्म ゴルム 戈尔姆|Brok ब्रोक ブロク 布罗克|Balor बालोर バロル 巴洛尔|Morgo मोर्गो モルゴ 莫尔戈|Rurik रूरिक ルリク 鲁里克|Odo ओदो オド 奥多|Bork बोर्क ボルク 博尔克|Dolgo दोल्गो ドルゴ 多尔戈
+Gundo गुन्दो グンド 贡多|Hadro हाद्रो ハドロ 哈德罗|Holgo होल्गो ホルゴ 霍尔戈|Jorgo योर्गो ヨルゴ 约尔戈|Kolbo कोल्बो コルボ 科尔博|Lomar लोमार ロマル 洛马尔|Magno माग्नो マグノ 马格诺|Norbo नोर्बो ノルボ 诺尔博|Osko ओस्को オスコ 奥斯科
+Ragor रागोर ラゴル 拉戈尔|Sturo स्तूरो ストゥロ 斯图罗|Tolgo तोल्गो トルゴ 托尔戈|Ulbo उल्बो ウルボ 乌尔博|Varn वार्न ヴァルン 瓦恩|Wolmo वोल्मो ヴォルモ 沃尔莫|Yorg योर्ग ヨルグ 约格|Dagor दागोर ダゴル 达戈尔
+Liva लीवा リヴァ 莉娃|Sanni सान्नी サンニ 珊妮|Marei मारेई マレイ 玛蕾|Onda ओन्दा オンダ 昂达|Welina वेलीना ヴェリナ 薇莉娜|Finia फ़ीनिया フィニア 菲妮娅|Alva आल्वा アルヴァ 阿尔娃|Nerea नेरेआ ネレア 内蕾娅|Tuli तूली トゥリ 图莉
+Suvi सूवी スヴィ 苏薇|Luma लूमा ルーマ 露玛|Nila नीला ニーラ 妮拉|Ilva इल्वा イルヴァ 伊尔娃|Malia मालिया マーリア 玛莉娅|Osia ओसिया オシア 奥西娅|Peli पैली ペリ 佩莉|Ronia रोनिया ロニア 罗妮娅|Selva सेल्वा セルヴァ 塞尔娃
+Tisa तिसा ティサ 蒂莎|Ulia उलिया ウリア 乌莉娅|Vianu वियानू ヴィアヌ 维娅努|Yola योला ヨラ 约拉|Zelia ज़ेलिया ゼリア 泽莉娅|Dela देला デラ 黛拉|Halia हालीया ハリア 哈莉娅|Inea इनेआ イネア 伊内娅
+Lauro लाउरो ラウロ 劳罗|Nilo नीलो ニロ 尼洛|Joki योकी ヨキ 约基|Pelio पैलियो ペーリオ 佩利奥|Arvo आर्वो アールヴォ 阿沃|Olli ओल्ली オッリ 奥利|Kalo कालो カーロ 卡洛|Sielo सिएलो シエロ 谢洛|Tarmo तार्मो タルモ 塔尔莫
+Veli वेली ヴェリ 韦利|Aro आरो アロ 阿罗|Bilo बीलो ビロ 比洛|Delo देलो デロ 德洛|Elio एलियो エリオ 埃利奥|Filo फ़ीलो フィロ 菲洛|Ivo ईवो イヴォ 伊沃|Jaro जारो ヤーロ 亚罗|Luvo लूवो ルヴォ 卢沃
+Milo मीलो ミロ 米洛|Novi नोवी ノヴィ 诺维|Omeo ओमेओ オメオ 奥梅奥|Runo रूनो ルノ 鲁诺|Sulo सूलो スーロ 苏洛|Toivo तोइवो トイヴォ 托伊沃|Usko ऊस्को ウスコ 乌斯科|Vilo वीलो ヴィロ 维洛|Wilmo विल्मो ヴィルモ 维尔莫`;
+const N=new Map(LISTE.trim().split(/[|\n]/).map(z=>z.split(' ')).map(([name,...L])=>[name,L]));
+export const nameIn=name=>N.get(name)?.[SPALTE[sprache()]]??name;

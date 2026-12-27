@@ -1,0 +1,77 @@
+// Orte im Tal: Fluss, tiefe Stellen, Lager der Staemme, Hoehle, Furt. Ohne three.js, laeuft auch in node
+export const fluss=z=>70*Math.sin(z/310)+38*Math.sin(z/137+1.1)-40;
+// Tiefe Stellen im Fluss: [z, Laenge, Vertiefung]
+export const BECKEN=[[62,24,3.1],[196,26,3.3],[-306,28,3.4],[-486,26,3.2],[-806,28,3.2],[722,28,3.3]];
+export const SEE=[-215,470];
+export const imSee=(x,z)=>Math.hypot((x-SEE[0])/1.25,z-SEE[1])<165;
+const N=1024;
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+
+// Rand der begehbaren Welt
+export const RAND=880;
+// tor: Richtung, in die das Lager offen ist (0 = Sueden, +z). r0/r1: ganz eben / wie vorher.
+// kahl: Trampelflaeche. frei: keine Baeume und Felsen. weit: Umkreis, der als Lager zaehlt.
+export const PLAETZE=[
+ {id:'raben',stamm:'raben',x:-242,z:-170,r0:15,r1:38,kahl:[10,17],frei:24,weit:24,tor:.95},
+ {id:'baeren',stamm:'baeren',x:376,z:-158,r0:14,r1:24,kahl:[10,17],frei:24,weit:24,tor:-1.05},
+ {id:'otter',stamm:'otter',x:34,z:562,r0:14,r1:24,kahl:[10,17],frei:24,weit:24,tor:-1.45},
+ {id:'hoehle',stamm:null,x:455,z:-15,r0:0,r1:0,kahl:[4,11],frei:15,weit:20,tor:-1.18}];
+// Eingang der Hoehle: Fusspunkt der Wand, Richtung in den Berg
+export const PORTAL={x:455,z:-15,rx:.924,rz:-.383};
+// Kiesbank quer durch den Fluss
+export const FURT={x:-69,z:-142,tief:.45,lx:17,lz:5.5};
+
+// vertieft das Hoehenfeld (1024 x 1024, 2 m), bevor es zur Textur wird
+export function vertiefe(H){for(const[zc,l,k]of BECKEN)for(let j=0;j<N;j++){const z=(j-511.5)*2,g=Math.exp(-(((z-zc)/l)**2));if(g<.02)continue;const x0=fluss(z);for(let x=x0-34;x<=x0+34;x+=2){const i=Math.round(x/2+511.5),q=j*N+i,h=H[q];if(h<-.75)H[q]=-.75+(h+.75)*(1+k*g)}}}
+
+// Hoehe zwischen den Rasterpunkten der inneren Karte
+export function hoeheIn(H,x,z){
+ const u=Math.max(0,Math.min(1022.99,x/2+511.5)),v=Math.max(0,Math.min(1022.99,z/2+511.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*N+i;
+ return(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+N]*(1-a)+H[k+N+1]*a)*b}
+// ruft f(Index, x, z, Abstand) fuer alle Rasterpunkte im Kreis
+function kreis(cx,cz,r,f){
+ const i0=Math.max(0,Math.ceil((cx-r)/2+511.5)),i1=Math.min(N-1,Math.floor((cx+r)/2+511.5));
+ const j0=Math.max(0,Math.ceil((cz-r)/2+511.5)),j1=Math.min(N-1,Math.floor((cz+r)/2+511.5));
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=(i-511.5)*2,z=(j-511.5)*2,d=Math.hypot(x-cx,z-cz);if(d<=r)f(j*N+i,x,z,d)}}
+// sanftes Rauschen, damit Raender nicht wie mit dem Zirkel gezogen aussehen
+const welle=(x,z)=>Math.sin(x*.41+z*.23)*.5+Math.sin(z*.57-x*.19+1.7)*.35+Math.sin(x*.93+z*.71+.6)*.15;
+
+// ebnet die Lagerplaetze und hebt die Furt. H: Hoehen, MI: Masken (Wald, Pfad, Kies, Verschattung)
+export function ebne(H,MI,plaetze=PLAETZE){
+ for(const p of plaetze){
+  if(p.r1){
+   const L=[];
+   kreis(p.x,p.z,15,o=>L.push(H[o]));
+   L.sort((a,b)=>a-b);
+   p.h=L[L.length>>1];
+   kreis(p.x,p.z,p.r1,(o,x,z,d)=>{H[o]+=(p.h-H[o])*(1-sm(p.r0,p.r1,d))});
+  }else p.h=hoeheIn(H,p.x,p.z);
+  // Trampelflaeche, dazu ein Stueck Weg vor dem Tor
+  const tx=Math.sin(p.tor),tz=Math.cos(p.tor);
+  if(MI)kreis(p.x,p.z,44,(o,x,z,d)=>{
+   const w=welle(x,z)*1.8,l=(x-p.x)*tx+(z-p.z)*tz,q=Math.abs((x-p.x)*tz-(z-p.z)*tx+2.2*Math.sin(l*.13));
+   const weg=l>0?(1-sm(1.1,3.4,q))*(1-sm(26,42,l)):0,k=Math.max(1-sm(p.kahl[0],p.kahl[1],d+w),weg*.85);
+   MI[o*4+1]=Math.max(MI[o*4+1],255*k);
+   if(p.stamm)MI[o*4]*=sm(17,30,d+w)});
+ }
+ // Kerbe im Hang: der Hoehleneingang fuehrt ein Stueck in den Berg
+ const E=PORTAL,he=hoeheIn(H,E.x,E.z);
+ kreis(E.x,E.z,9,(o,x,z)=>{
+  const l=(x-E.x)*E.rx+(z-E.z)*E.rz,q=Math.abs((z-E.z)*E.rx-(x-E.x)*E.rz);
+  H[o]+=(he-H[o])*(1-sm(2.9,4.9,q))*(1-sm(5.2,7.4,l))*sm(-4,-1,l)});
+ const F=FURT;
+ kreis(F.x,F.z,F.lx+8,(o,x,z)=>{
+  // die Bank liegt leicht schraeg und ist unterschiedlich breit
+  const dz=z-F.z-(x-F.x)*.16+1.4*Math.sin(x*.29),b=F.lz+1.3*Math.sin(x*.41+2);
+  const k=(1-sm(b-2.2,b+4.2,Math.abs(dz)))*(1-sm(F.lx-4,F.lx+4,Math.abs(x-F.x)));
+  const soll=-F.tief+.09*welle(x*1.7,z*1.7);
+  if(k>0&&H[o]<soll)H[o]+=(soll-H[o])*k;
+  if(MI&&k>.3)MI[o*4+2]=Math.max(MI[o*4+2],235*k)});
+}
+// naechster Platz, sein Abstand steht in `d`
+export function naechster(x,z,plaetze=PLAETZE){
+ let b=null,d=1e9;
+ for(const p of plaetze){const e=Math.hypot(x-p.x,z-p.z);if(e<d){d=e;b=p}}
+ return{p:b,d}}
+// steht hier ein Lagerplatz, der frei bleiben muss?
+export const belegt=(x,z,rand=0)=>PLAETZE.some(p=>p.stamm&&Math.hypot(x-p.x,z-p.z)<p.frei+rand);

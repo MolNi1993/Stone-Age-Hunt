@@ -1,0 +1,26 @@
+/* Fremde Staemme: Rufe ueber den Koepfen, Frist, Gespraech, Tauschblatt */
+.fr-rufe{position:absolute;inset:0;overflow:hidden}
+.fr-ruf{position:absolute;left:0;top:0;margin:0;max-width:min(17em,44vw);padding:.35em .8em .4em;background:#140c07cc;border-radius:9px 14px 8px 15px/14px 8px 15px 9px;color:var(--bein);font-size:1.05rem;line-height:1.3;text-align:center;width:max-content}
+.fr-ruf::after{content:'';position:absolute;left:50%;top:100%;margin-left:-.4em;border:.45em solid transparent;border-top-color:#140c07cc;border-bottom:0}
+.fr-laut{background:#7d2a12e0;font-weight:700}.fr-laut::after{border-top-color:#7d2a12e0}
+.fr-aus::after{display:none}
+.fr-band{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(500px,62vw);display:grid;grid-template-columns:auto 1fr;gap:.25em .8em;align-items:center;padding:.6em 1.1em .7em .9em;background:#140c07ee;border-radius:9px 15px 8px 16px/15px 8px 16px 9px;animation:auf .25s ease both}
+.fr-band[hidden]{display:none}
+.fr-band .fr-zeichen{grid-row:1/3;color:#ffd08a}.fr-band .fr-zeichen .bild{width:2.5em;height:2.5em;display:block}
+.fr-band>span{text-wrap:balance}.fr-band kbd{margin:0 .15em;vertical-align:.08em}.fr-band .strich{height:9px}.fr-band .strich i{background:var(--ocker);transition:transform .25s linear}
+.fr-boese .fr-zeichen{color:#ff8a5c}.fr-boese .strich i{background:linear-gradient(90deg,#8d2a14,#dc5b33)}
+.fr-bez{float:right;display:inline-flex;align-items:center;gap:.35em;color:var(--asche)}.fr-bez .bild{width:1.35em;height:1.35em}
+.fr-bez.fr-frieden,.fr-bez.fr-bund{color:#ffd08a}.fr-bez.fr-feind,.fr-bez.fr-krieg{color:#ff8a5c}
+.fr-bez em{font-style:normal;color:var(--asche);margin-right:.5em}
+.fr-fehlt{opacity:.55}
+.fr-kopf{display:flex;align-items:center;gap:1.1em;flex-wrap:wrap;margin-bottom:1.3em}.fr-kopf>.bild{width:3.2em;height:3.2em;color:var(--ocker)}
+.fr-kopf>div{min-width:min(17em,60vw)}.fr-kopf strong{display:block;font-size:1.2rem}.fr-kopf small{color:var(--asche)}.fr-kopf p{margin:0 0 0 auto;color:var(--asche)}
+.fr-waage{height:9px;margin-top:.35em;background:#e9dcc022}.fr-waage i{background:linear-gradient(90deg,#a8401f,var(--ocker))}
+.fr-markt{display:grid;gap:8px;max-width:860px;margin-bottom:1em}
+.fr-zeile{display:grid;grid-template-columns:1fr auto 1fr 9.5em;gap:1.2em;align-items:center;padding:.55em 1em;background:#e9dcc00d;border-bottom:1.5px solid #e9dcc026;border-radius:8px 13px 7px 14px/13px 7px 14px 8px}
+.fr-zeile em{display:block;font-style:normal;color:var(--asche);font-size:.92rem}.fr-zeile small{display:block;color:var(--asche)}
+.fr-zeile b{display:inline-flex;align-items:center;gap:.3em;font-size:1.35rem;margin-right:.45em;font-variant-numeric:tabular-nums}.fr-zeile .bild{width:1.35em;height:1.35em;color:var(--ocker)}
+.fr-zeile .fehlt,.fr-zeile .fehlt .bild{color:#dd7753}.fr-zu .fr-nimm{opacity:.6}
+.fr-pfeil{width:2.4em;height:1.1em;background:var(--ocker);clip-path:polygon(0 38%,62% 34%,58% 4%,100% 52%,57% 98%,62% 66%,0 62%)}.fr-zu .fr-pfeil{opacity:.4}
+@media(max-width:760px){.fr-zeile{grid-template-columns:1fr auto 1fr}.fr-zeile .knopf{grid-column:1/-1}.fr-kopf p{margin-left:0}.fr-band{top:76px}}
+/* wer dem Band weicht und wo es auf kleinen Bildschirmen steht: css/ordnung.css */

@@ -1,20 +1,42 @@
-// Das Lager: Zelte, Feuerstelle, Gestelle, Stosszahn-Tor
-import {T,U} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
-const LE=30,RI=31,RI2=29;// Foto-Texturen: Leder, Rinden
-export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=werkstoff(W),matF=werkstoff(W,{wind:1});const y=(x,z)=>W.hoehe(lx+x,lz+z);W.sperren=W.sperren||[];const f=new Form,h=new Form;const R=zufall(77);
+// Das Lager: Zelte, Feuerstelle, Gestelle, Stosszahn-Tor; dazu der Bausatz, aus dem auch die fremden Lager entstehen
+import {T,U,Q} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
+export const LE=30,RI=31,RI2=29;// Foto-Texturen: Leder, Rinden
+const eins=[1,1,1];
+// schneidet eine Platte (nu x nv, zuletzt an f angefuegt, ab Dreieck i0 und Punkt z0) entlang g(u,v)=0 ab; behalten wird g<0
+export function schneide(f,i0,z0,nu,g){
+ const I=f.i.splice(i0),nv=(f.z-z0)/(nu+1)-1,G=[];for(let k=z0;k<f.z;k++){const q=k-z0;G.push(g(q%(nu+1)/nu,(q/(nu+1)|0)/nv))}
+ const misch=(a,b)=>{const t=G[a-z0]/(G[a-z0]-G[b-z0]);for(const[A,n]of[[f.p,3],[f.n,3],[f.u,2],[f.c,4]])for(let k=0;k<n;k++)A.push(A[a*n+k]+(A[b*n+k]-A[a*n+k])*t);G.push(0);return f.z++};
+ for(let q=0;q<I.length;q+=3){const D=[I[q],I[q+1],I[q+2]],P=[];
+  D.forEach((a,k)=>{const b=D[(k+1)%3],x=G[a-z0]<0,y=G[b-z0]<0;if(x)P.push(a);if(x!==y)P.push(misch(a,b))});
+  for(let k=2;k<P.length;k++)f.i.push(P[0],P[k-1],P[k])}}
+// Stangen und Zelte rund um (lx,lz). f: Holz, h: Haeute, R: Zufall, stein: setzt einen Stein (Weltkoordinaten),
+// kreis: Hindernis (relativ). muster(u,v,q): Bemalung der Haut, u rundum, v nach oben, q Farbe des Fells
+export function bausatz(W,{lx,lz,R,f,h,stein,kreis}){const y=(x,z)=>W.hoehe(lx+x,lz+z);
  const stange=(a,b,r,m=RI,c=[1.1,1,.9])=>f.rohr([a,a.clone().lerp(b,.5).add(v3((R()-.5)*.05,(R()-.5)*.04,(R()-.5)*.05)),b],[r*1.1,r,r*.8],c,m,{seg:8,sub:4,rau:.05,uv:.18});
- // Zelte
- const zelt=(cx,cz,r,ho,tuer,ton)=>{const y0=y(cx,cz),n=11,ob=.30;const sp=v3(cx,y0+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29;const u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const d=sp.clone().sub(u);stange(u.clone().addScaledVector(v3(Math.cos(a),0,Math.sin(a)),-.05),u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.032)}
-  const farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map(q=>q*ton));const o=.17,sw=(u)=>u*(6.283-o*2)+o+tuer;const fn=(u,v)=>{const a=sw(u);const k=1-v*.90;const falt=1-.045*Math.abs(Math.cos((a-tuer-.29)*n/2))*k*(1.2-v)+.012*Math.sin(a*23+v*9);const rr=r*k*falt+.03;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const yb=y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)-.04;const p=v3(x,yb+(y0+ho*.93-yb)*v+.03*Math.sin(a*7)*(1-v),z);p.tu=a*r*.55;p.tv=v*ho*.62;return p};
-  h.platte(fn,120,26,(u,v)=>{const i=Math.floor(u*5+(v>.42?.5:0)),j=v>.42?1:0;const q=farb[(i*3+j*5)%8];const na=Math.min(Math.abs(u*5+(j?.5:0)-Math.round(u*5+(j?.5:0)))*r*1.2,Math.abs(v-.42)*ho);const s=(.62+.38*Math.min(1,na/.06))*(1-.55*Math.pow(v,5))*(.75+.25*Math.min(1,v*8));return q.map(e=>e*s)},LE);
+ // stangen(i): [Laenge, Farbe] oder null (fehlt); loch(u,v): ueber 0 fehlt hier Haut; form(p,u,v): verschiebt die Haut
+ const zelt=(cx,cz,r,ho,tuer,ton,{farbe=eins,muster=null,nu=120,nv=26,stangen=null,loch=null,form=null}={})=>{const y0=y(cx,cz),n=11,ob=.30;const sp=v3(cx,y0+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29;const u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const st=stangen?.(i);if(stangen&&!st)continue;const d=sp.clone().sub(u).multiplyScalar(st?.[0]??1);stange(u.clone().addScaledVector(v3(Math.cos(a),0,Math.sin(a)),-.05),u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.032,...(st?.[1]?[RI,st[1]]:[]))}
+  const farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map((q,k)=>q*ton*farbe[k]));const o=.17,sw=(u)=>u*(6.283-o*2)+o+tuer;const fn=(u,v)=>{const a=sw(u);const k=1-v*.90;const falt=1-.045*Math.abs(Math.cos((a-tuer-.29)*n/2))*k*(1.2-v)+.012*Math.sin(a*23+v*9);const rr=r*k*falt+.03;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const yb=y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)-.04;const p=v3(x,yb+(y0+ho*.93-yb)*v+.03*Math.sin(a*7)*(1-v),z);p.tu=a*r*.55;p.tv=v*ho*.62;form?.(p,u,v);return p};const i0=h.i.length,z0=h.z;
+  h.platte(fn,nu,nv,(u,v)=>{const i=Math.floor(u*5+(v>.42?.5:0)),j=v>.42?1:0;const q=farb[(i*3+j*5)%8];const na=Math.min(Math.abs(u*5+(j?.5:0)-Math.round(u*5+(j?.5:0)))*r*1.2,Math.abs(v-.42)*ho);const s=(.62+.38*Math.min(1,na/.06))*(1-.55*Math.pow(v,5))*(.75+.25*Math.min(1,v*8));const c=q.map(e=>e*s);return muster?muster(u,v,c):c},LE);
+  if(loch)schneide(h,i0,z0,nu,loch);else{
   for(let i=1;i<5;i++){const P_=[];for(let v=0;v<=.42;v+=.03){const p=fn(i/5,v);const a=sw(i/5);P_.push(p.add(v3(Math.cos(a)*.012,0,Math.sin(a)*.012)))}f.rohr(P_,t=>.004+.003*Math.abs(Math.sin(t*70)),C.sehne,4,{seg:4,sub:4})}
   // Klappe
-  const ta=v=>sw(v);h.platte((u,v)=>{const a=tuer-.05-u*.42;const k=1-v*.75;const rr=r*k+.05+u*.28;const p=v3(cx+Math.cos(a)*rr,y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)+v*ho*.62,cz+Math.sin(a)*rr);p.tu=u*1.2;p.tv=v*1.5;return p},8,10,()=>[1.1*ton,.95*ton,.8*ton],LE);
-  f.rohr(Array.from({length:14},(_,i)=>{const a=i/13*6.283;return v3(cx+Math.cos(a)*r*.135,y0+ho*.905,cz+Math.sin(a)*r*.135)}),.011,C.sehne,4,{seg:5,sub:2});for(let i=0;i<15;i++){const a=tuer+.35+i/15*5.6;W.felsNeu('fels'+(i%2),lx+cx+Math.cos(a)*(r+.12),lz+cz+Math.sin(a)*(r+.12),.13+R()*.06,R()*6,.05,.9)}W.sperren.push([lx+cx,lz+cz,r+.25])};
+  const ta=v=>sw(v);h.platte((u,v)=>{const a=tuer-.05-u*.42;const k=1-v*.75;const rr=r*k+.05+u*.28;const p=v3(cx+Math.cos(a)*rr,y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)+v*ho*.62,cz+Math.sin(a)*rr);p.tu=u*1.2;p.tv=v*1.5;return p},8,10,()=>[1.1*ton*farbe[0],.95*ton*farbe[1],.8*ton*farbe[2]],LE);
+  f.rohr(Array.from({length:14},(_,i)=>{const a=i/13*6.283;return v3(cx+Math.cos(a)*r*.135,y0+ho*.905,cz+Math.sin(a)*r*.135)}),.011,C.sehne,4,{seg:5,sub:2})}
+  for(let i=0;i<15;i++){const a=tuer+.35+i/15*5.6;stein('fels'+(i%2),lx+cx+Math.cos(a)*(r+.12),lz+cz+Math.sin(a)*(r+.12),.13+R()*.06,R()*6,.05,.9)}kreis(cx,cz,r+.25)};
+ return{y,stange,zelt}}
+export const FEUERFARBE=[9,3.6,1.0];
+// Matten, Sitzkloetze, Koerbe. Die Reihenfolge der Zufallszahlen gehoert dem Aufrufer
+export function kleinkram({R,y}){
+ const matte=(f,x,z,rx,rz,yaw,c=[1,.85,.68])=>{const cs=Math.cos(yaw),sn=Math.sin(yaw);f.platte((u,v)=>{const a=(u-.5)*2,b=(v-.5)*2,q=1-.10*Math.sin(a*5+b*3)-.08*Math.cos(b*7-a*2);const l=Math.max(Math.abs(a),Math.abs(b))||1e-6,n=Math.hypot(a,b)||1e-6,k=(.55+.45*l/n)*q;const px=a*rx*k,pz=b*rz*k;const X=x+px*cs+pz*sn,Z=z-px*sn+pz*cs;const p=v3(X,y(X,Z)+.022+.012*Math.sin(X*9)*Math.sin(Z*8),Z);p.tu=u*rx*.9;p.tv=v*rz*.9;return p},14,14,(u,v)=>{const r=Math.max(Math.abs(u-.5),Math.abs(v-.5))*2;return c.map(e=>e*(.85+.3*R())*(1-.35*Math.pow(r,6)))},LE)};
+ const klotz=(f,x,z,r,h)=>f.rohr([v3(x,y(x,z)-.05,z),v3(x+.01,y(x,z)+h,z)],[r*1.05,r*.96],[1,1,1],RI,{seg:14,sub:9,uv:.5,rau:.05});
+ const korb=(f,x,z,r,h,c=[.42,.29,.15])=>{const g=y(x,z);for(let i=0;i<9;i++){const t=i/8,q=r*(.78+.30*Math.sin(t*2.2));f.rohr(Array.from({length:13},(_,k)=>{const a=k/12*6.2832;return v3(x+Math.cos(a)*q,g+.02+t*h+.006*(k%2?1:-1),z+Math.sin(a)*q)}),.013,c.map(e=>e*(.75+.5*R())),0,{seg:5,sub:1,deckel:0})}for(let k=0;k<12;k++){const a=k/12*6.2832;f.rohr([0,.5,1].map(t=>{const q=r*(.78+.30*Math.sin(t*2.2))+.004;return v3(x+Math.cos(a)*q,g+.01+t*h,z+Math.sin(a)*q)}),.009,c,0,{seg:4,sub:3,deckel:0})}f.rohr([v3(x,g+.01,z),v3(x,g+h*.72,z)],[r*.7,r*.9],[.05,.035,.025],1,{seg:12,sub:2})};
+ return{matte,klotz,korb}}
+export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=werkstoff(W),matF=werkstoff(W,{wind:1});W.sperren=W.sperren||[];const f=new Form,h=new Form;const R=zufall(77);
+ const{y,stange,zelt}=bausatz(W,{lx,lz,R,f,h,stein:W.felsNeu,kreis:(x,z,r)=>W.sperren.push([lx+x,lz+z,r])});
  zelt(-5.2,-3.4,2.3,3.5,.55,.95);zelt(1.2,-7.0,2.6,3.9,1.60,.78);zelt(6.8,-2.6,2.2,3.4,2.75,1.05);
  // Feuerstelle
  const fy=y(0,0);for(let i=0;i<13;i++){const a=i/13*6.283;W.felsNeu('fels'+(i%3===0?1:0),lx+Math.cos(a)*.74,lz+Math.sin(a)*.74,.135+R()*.07,R()*6,.05,.9)}f.platte((u,v)=>{const a=u*6.283,r=v*.62;return v3(Math.cos(a)*r,fy+.09*(1-v*v)+.02,Math.sin(a)*r)},24,6,(u,v)=>[1.4*(1-v*v),1,1],6);
- for(let i=0;i<8;i++){const a=i/8*6.283+R()*.4;f.rohr([v3(Math.cos(a)*.62,fy+.03,Math.sin(a)*.62),v3(Math.cos(a+.1)*.12,fy+.34+R()*.12,Math.sin(a+.1)*.12)],[.055,.045],[.9,.9,.9],i%3?RI:6,{seg:9,sub:9,uv:.3,rau:.06})}W.sperren.push([lx,lz,.95]);
+ for(let i=0;i<8;i++){const a=i/8*6.283+R()*.4;f.rohr([v3(Math.cos(a)*.62,fy+.03,Math.sin(a)*.62),v3(Math.cos(a+.1)*.12,fy+.34+R()*.12,Math.sin(a+.1)*.12)],[.055,.045],i%3?[.9,.9,.9]:[.9,.5,1],i%3?RI:6,{seg:9,sub:9,uv:.3,rau:.06})}W.sperren.push([lx,lz,.95]);
  // Sitzstaemme
  for(const[x,z,r]of[[-2.4,1.0,1.9],[1.4,2.5,.55],[2.7,-.9,-1.25]]){const dx=Math.cos(r),dz=Math.sin(r);const L=.95;f.rohr([v3(x-dx*L,y(x-dx*L,z-dz*L)+.18,z-dz*L),v3(x,y(x,z)+.19,z),v3(x+dx*L,y(x+dx*L,z+dz*L)+.18,z+dz*L)],[.21,.20,.19],[1,1,1],RI,{seg:16,sub:8,uv:.6,rau:.03})}
  // Trockengestell mit Fleisch
@@ -27,6 +49,12 @@ export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=we
  for(let i=0;i<14;i++){const r=i<6?0:i<11?1:2,k=i<6?i:i<11?i-6+.5:i-11+1;const x=-1.9+k*.17,z=-4.0,g=y(-1.5,-4);f.rohr([v3(x,g+.08+r*.15,z-.42-R()*.08),v3(x+.01,g+.08+r*.15,z+.42+R()*.08)],.08,[1,1,1],i%2?RI:RI2,{seg:10,sub:9,uv:.35,rau:.04})}
  // Speerstaender
  {const sf=speerForm().geo();for(let i=0;i<4;i++){const x=3.4+i*.16,z=-4.2+i*.05,m=new T.Mesh(sf,mat);m.position.set(x,y(x,z)+1.02,z);m.rotation.set(Math.PI/2-.22-i*.03,0,(i-1.5)*.05,'YXZ');G.add(m)}stange(v3(3.1,y(3.1,-4.5)-.1,-4.55),v3(3.1,y(3.1,-4.5)+1.35,-4.55),.03);stange(v3(4.2,y(4.2,-4.5)-.1,-4.5),v3(4.2,y(4.2,-4.5)+1.35,-4.5),.03);stange(v3(2.95,y(3.1,-4.5)+1.28,-4.55),v3(4.35,y(4.2,-4.5)+1.28,-4.5),.025)}
- G.add(teil(f,mat,0,1,3),teil(h,matF,0,1,3));G.position.set(lx,0,lz);G.traverse(o=>{if(o.isMesh){o.layers.enable(1)}});K.S.add(G);
- const L={G,x:lx,z:lz,y:fy,an:1};U.uFeuer.value[0].set(lx,fy+.65,lz,1);U.uFeuerF.value.setRGB(9,3.6,1.0);
- L.zuendeAn=()=>{if(P&&!P.sys.some(s=>s.st===L.f))L.f=P.feuer(lx,fy+.10,lz,1)};L.schritt=(t,nacht)=>{const fl=.82+.12*Math.sin(t*11)+.10*Math.sin(t*17.3+1)+.07*Math.sin(t*29+2);U.uFeuer.value[0].w=fl*(1+.6*nacht);U.uFeuer.value[0].x=lx+Math.sin(t*9)*.03};return L}
+ G.add(teil(f,mat,0,1,3),teil(h,matF,0,1,3));G.position.set(lx,0,lz);G.traverse(o=>{if(o.isMesh){o.layers.enable(1)}});K.D.add(G);
+ const L={G,x:lx,z:lz,y:fy,an:1};U.uFeuer.value[0].set(lx,fy+.65,lz,1);U.uFeuerF.value.setRGB(...FEUERFARBE);const eig={x:lx,y:fy+.65,z:lz,k:1,an:true};W.feuer=[eig];
+ L.zuendeAn=()=>{if(P&&!P.sys.some(s=>s.st===L.f))L.f=P.feuer(lx,fy+.10,lz,1)};
+ // Alle Feuerstellen der Welt stehen in W.feuer {x,y,z,k,an}. Das naechste brennende leuchtet in uFeuer[0], mit vier Lichtern die zwei folgenden in [2] und [3]
+ L.schritt=(t,nacht)=>{eig.an=!!L.an;const F=U.uFeuer.value,c=K.C.position,ab=q=>(q.x-c.x)**2+(q.z-c.z)**2;
+  const nah=W.feuer.length>1?W.feuer.filter(q=>q.an&&q.k>0).sort((a,b)=>ab(a)-ab(b)):W.feuer.filter(q=>q.an);
+  const setze=(v,q,p)=>{if(!q){v.set(0,-99,0,0);return}const fl=.82+.12*Math.sin(t*11+p)+.10*Math.sin(t*17.3+1+p)+.07*Math.sin(t*29+2+p);v.set(q.x+Math.sin(t*9+p)*.03,q.y,q.z,fl*q.k*(1+.6*nacht))};
+  setze(F[0],nah[0],0);if(Q.feuer>2){setze(F[2],nah[1],2.1);setze(F[3],nah[2],4.4)}};
+ return L}

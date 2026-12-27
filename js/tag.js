@@ -26,7 +26,7 @@ export class Uhr{
  constructor(S){this.S=S;const K=this.K=S.K;this.R=schleier(K);this.an=false;this.tag=1;this.stunde=8;this.schnee=0;this.nass=0;this.w=[0,0,0,0];this.zug=new T.Vector2;this.laeuft=1;this.tempo=1;
   this.rt=new T.WebGLRenderTarget(512,144,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.ClampToEdgeWrapping});
   const n=S.H.uni;this.mat=K.fsq(`uniform sampler2D uTA,uTB,uRausch;uniform vec4 uA,uB,uGrau;uniform vec2 uZug;${HIMMEL_Q}void main(){vec2 a=himmelUV(u,uA);vec3 c=textureLod(uTA,vec2(a.x,min(a.y,.985)),0.).rgb*uA.y;if(uB.y>0.){a=himmelUV(u,uB);c+=textureLod(uTB,vec2(a.x,min(a.y,.985)),0.).rgb*uB.y;}float th=u.y*.56*3.14159265,p=(u.x-.5)*6.2831853;vec3 e=vec3(-sin(p)*sin(th),max(cos(th),.002),-cos(p)*sin(th));gl_FragColor=vec4(decke(c,e,uGrau,uRausch,uZug),1.);}`,{uTA:n.uTA,uTB:n.uTB,uA:n.uA,uB:n.uB,uGrau:n.uGrau,uZug:n.uZug,uRausch:U.uRausch});
-  K.vorBild.push(()=>{const m=this.R.menge;m.value=this.an?this.w[1]:0;this.R.visible=m.value>.03&&!K.unter;if(this.an&&this.backe){this.backe=0;K.voll(this.mat,this.rt)}})}
+  K.vorBild.push(()=>{const m=this.R.menge;m.value=this.an?this.w[1]:0;this.R.visible=m.value>.03&&!K.unter&&!K.innen;if(this.an&&this.backe){this.backe=0;K.voll(this.mat,this.rt)}})}
  get zeit(){return this.tag*24+this.stunde}
  // hart setzen (Laden, Schlafen, Szenenwechsel)
  setze(o={}){Object.assign(this,o);this.an=true;this.sEl=null;this.wetterLage();if(o.schnee===undefined&&this.w[3]<.1&&!o.halt)this.schnee=0;if(o.nass===undefined)this.nass=this.w[1]*.8;this.rechne(1);this.K.lumNeu=true;this.K.fernNeu=true}
@@ -61,5 +61,6 @@ export class Uhr{
   const wind=mi(a.wind,b.wind,t)*(1+.7*reg+.5*sch-.4*neb),lo=K.look,A=a.look,B=b.look,df={belicht:1,saett:1.08,kontrast:1.06,min:.1,max:4};for(const x of LK)lo[x]=mi(A[x]??df[x],B[x]??df[x],t);lo.warm=mv(mv(A.warm,B.warm,t),[1,1,1],bed*.6);lo.saett*=1-.10*bed;lo.anpass=.75;if(sn>.3)lo.belicht*=1+.22*gl(sn,.3,.8);
   const nz=nacht>.55?1:0;H.zeit=nz?'nacht':sn>.5?'schnee':L[i-(t<.5?1:0)][1];const alt=H.z;H.z={wind,nacht:nz,schnee:sn>.45?1:0,nebel:nb,look:{...lo,warm:lo.warm},hell:l};H.wind=wind;
   S.nacht=!!nz;S.kalt=sn>.25||h<8||h>20.5;S.dunkel=tags?1-gl(this.sEl,1,9):1;S.art=sch>.3?'schnee':reg>.12?'regen':nz?null:h>9&&h<17?'laub':'pollen';S.menge=S.art==='schnee'?300*sch:S.art==='regen'?230*reg:S.art==='laub'?1.4:bed>.5?6:26;
-  const u=`${nz}${sn>.45?1:0}${Math.round(wind*8)}${Math.round(reg*5)}`;if(u!==this.uk||hart){this.uk=u;S.ton.umgebung({wind,nacht:nz,schnee:sn>.45,regen:reg,feuer:{x:S.L.x,y:S.L.y,z:S.L.z}})}}
+  const u=K.innen?'innen':`${nz}${sn>.45?1:0}${Math.round(wind*8)}${Math.round(reg*5)}`;if(u!==this.uk||hart){this.uk=u;S.ton.umgebung(K.innen?{wind:0,nacht:0,schnee:1,regen:0,innen:1}:{wind,nacht:nz,schnee:sn>.45,regen:reg,feuer:{x:S.L.x,y:S.L.y,z:S.L.z}})}
+  if(K.innen)S.W.raum.licht(S)}
 }

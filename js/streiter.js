@@ -1,0 +1,483 @@
+// Menschen, die der Teil krieger fuehrt: Laeufer (wer nur geht: Kinder und Alte auf dem Weg ins Zelt) und Streiter (wer kaempft).
+// Ein Streiter hat einen Koerper, eine Huelle (Kaempfer), eine Bewegung (Kampfart) und einen Zustand zu; jeder Zustand ist eine Methode.
+// Gefecht (gefecht.js) entscheidet, wer wen angreifen darf und wann es vorbei ist. Hier steht, was einer daraus macht.
+import {T,U} from './kern.js';
+import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH} from './kampf.js';
+const V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a);
+export const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+export const weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+// weite: Reichweite des Hiebs, ab: von hier an wird ausgeholt, ring: Abstand beim Umkreisen
+export const WAFFEN={
+ speer:{art:'stich',weite:2.6,ab:2.2,ring:3.6,schaden:26,typ:'speer',wucht:.7,ton:'stich_speer'},
+ keule:{art:'keule',weite:1.9,ab:1.55,ring:3.1,schaden:29,typ:'keule',wucht:1,ton:'hieb_keule'},
+ axt:{art:'keule',weite:1.8,ab:1.45,ring:3.1,schaden:27,typ:'axt',wucht:.8,ton:'hieb_keule'}};
+const PFEIL=23,WURF=36,FERN=[18,30];
+// Eigenart der Staemme: kraft Faktor auf jeden Treffer, lauf Tempo, pause zwischen Angriffen, block Neigung zum Abwehren, fern Schussweite,
+// ruf Kriegsruf beim Ansturm, ich Faktor auf Treffer gegen den Spieler, raub derselbe beim Ueberfall auf das Lager der Sippe. kraft und pause sind so gemessen, dass Kaempfe mit Koerpern ausgehen wie die gerechneten (kriegermass5.js)
+const STIL={
+ clan:{kraft:1.12,lauf:5.0,pause:[1.4,2.6],block:.42,fern:FERN,ruf:.25,ring:0},
+ raben:{kraft:1.06,lauf:5.1,pause:[1.4,2.6],block:.26,fern:[20,30],ruf:.15,ring:0,ich:1.45},
+ baeren:{kraft:1,lauf:5.4,pause:[1.7,2.9],block:.36,fern:FERN,ruf:.75,ring:-.2,sturm:1,ich:1.55},
+ otter:{kraft:.84,lauf:5.0,pause:[1.9,3.2],block:.44,fern:FERN,ruf:.2,ring:.8,wurf:1,ich:.82,raub:.95}};
+// Schwierigkeit 0..2: Schaden am Spieler, Streuung der Pfeile auf ihn, Pausen, Tempo des Ausholens
+export const GRAD=[{schaden:.40,streu:.050,pause:1.5,holt:.68,zugleich:1},{schaden:.60,streu:.032,pause:1,holt:.84,zugleich:2},{schaden:.62,streu:.026,pause:.92,holt:.94,zugleich:3}];
+
+export const zahlAus=id=>parseInt(id.replace(/\D/g,''))||id.length*7+id.charCodeAt(0);
+// Welche Waffe jemand nimmt; i: Platz in der Gruppe, damit nie alle dasselbe tragen
+export function waffeFuer(d,i=zahlAus(d.id)){
+ if(d.stamm==='raben')return i%3===2?'axt':'bogen';
+ if(d.stamm==='baeren')return i%3===2?'axt':'keule';
+ if(d.stamm==='otter')return'speer';
+ if(d.amt==='jagd')return'bogen';
+ if(d.amt==='kampf')return'speer';
+ if(d.amt==='steinschlag')return'axt';
+ return['speer','keule','bogen'][i%3]}
+
+// ---------- Ausweichen: gemeinsame Zwischenwerte statt neuer Objekte je Bild ----------
+const R={ax:0,az:0,x:0,z:0,vor:0,p:null,r:0};
+function weiche(x,z,r){
+ const ex=x-R.x,ez=z-R.z,l=Math.hypot(ex,ez)+.01;
+ if((ex*R.ax+ez*R.az)/l<.1)return;
+ const q=ex*R.az-ez*R.ax;
+ if(Math.abs(q)>r+.5)return;
+ const k=1.5*(1.3-Math.min(1.2,Math.max(0,l-r)/(R.vor+.8)))*(q>0?-1:1),a=R.ax;
+ R.ax+=R.az*k;R.az-=a*k}
+const weicheFels=q=>{if(q.r>.55)weiche(q.x,q.z,q.r*.74)};
+function raus(x,z,r){
+ const p=R.p,ex=p.x-x,ez=p.z-z,l=Math.hypot(ex,ez),e=r+R.r;
+ if(l<e&&l>1e-4){p.x=x+ex/l*e;p.z=z+ez/l*e}}
+const rausFels=q=>{if(q.r>.55)raus(q.x,q.z,q.r*.74)};
+const B={ax:0,az:0,ux:0,uz:0,l:0,frei:true};
+const baum=(x,z,r)=>{const s=(x-B.ax)*B.ux+(z-B.az)*B.uz;if(s>.4&&s<B.l-.3&&Math.abs((x-B.ax)*B.uz-(z-B.az)*B.ux)<r+.12)B.frei=false};
+// freie Schusslinie von a nach b (Punkte mit x und z)?
+export function freieBahn(S,a,b,wer){
+ B.ax=a.x;B.az=a.z;const dx=b.x-a.x,dz=b.z-a.z,l=B.l=Math.hypot(dx,dz)||1;B.ux=dx/l;B.uz=dz/l;B.frei=true;
+ for(let s=2;s<l&&B.frei;s+=4)S.W.stamm(a.x+B.ux*s,a.z+B.uz*s,2.6,baum);
+ for(const q of S.W.sperren)if(B.frei&&!q.pers&&q[2]>.7&&Math.abs(q[0]-a.x)<l+4&&Math.abs(q[1]-a.z)<l+4)baum(q[0],q[1],q[2]-.1);
+ if(B.frei&&wer){
+  for(const w of S.kaempfer)if(w!==wer&&w.partei===wer.partei&&!w.tot)baum(w.p.x,w.p.z,.42);
+  if(wer.partei==='clan'&&S.J.an)baum(S.J.p.x,S.J.p.z,.65)}
+ return B.frei}
+
+const _z=new V;
+export class Laeufer{
+ // K_: der Teil krieger; P: Person der Sippe oder k: Koerper aus S.Ko
+ constructor(K_,d,t,{P=null,k=null}={}){
+  Object.assign(this,{K_,S:K_.ctx.S,d,t,P,k,id:d.id,zu:'steh',zt:0,vz:0,schub:0,durch:false,fest:false,yaw:t.g.rotation.y,denkT:Math.random()*.3,weg:null,wegN:0,wx:0,wz:0,hinaus:0,zx:null,zz:0,tempo:0,blick:{blick:null},bl:new V,takt:Math.random()*9});
+  t.wq=null;t.nach=null;t.pol=undefined;t.sitzH=null;t.hoch=0;
+  if(P)this.S.Si.dienst(P,(_,dt)=>this.schritt(dt));else{t.lodA=1;t.tu=dt=>this.schritt(dt)}
+  t.nach=null;t.o=this.blick}
+ get p(){return this.t.g.position}
+ setze(zu){
+  if(this.zu===zu)return this;
+  // noch im Eingang zurueckgerufen: wieder verwundbar
+  if(this.zu==='insZelt'&&zu!=='drin'){this.rein=0;if(this.h&&this.h.nurVon===this.h)this.h.nurVon=null}
+  this.zu=zu;this.zt=0;this.zx=null;this.weg=null;this.durch=false;this.fest=false;return this}
+ schritt(dt){
+  this.zt+=dt;this.takt+=dt;
+  if((this.denkT-=dt)<=0){this.denkT=zf(.2,.32);this.denke()}
+  this.vz=0;
+  if(this.hinaus>0)this.tritt(dt);else this[this.zu](dt);
+  this.ruecke(dt)}
+ denke(){if(this.zx!==null)this.bahn(this.zx,this.zz)}
+ // Umweg ueber das Raster des Lagers, sobald etwas im Weg steht
+ bahn(x,z){
+  const p=this.p,A=this.K_.raster(p.x,p.z);
+  if(!A||!A.in(p.x,p.z)||!A.in(x,z)||A.sicht(A.z(p.x,p.z),A.z(x,z))){this.weg=null;return}
+  if(!this.weg||Math.hypot(x-this.wx,z-this.wz)>2.2||--this.wegN<0){this.weg=A.suche(p.x,p.z,x,z);this.wx=x;this.wz=z;this.wegN=7}}
+ // auf der Stelle drehen
+ wende(dt,w,v=4.5){const d=dw(this.yaw,w);this.yaw+=kl(d,-dt*v,dt*v);return Math.abs(d)}
+ // hoechstens mit Tempo vm auf (x,z) zu, um alles herum, was im Weg steht. Liefert den Abstand
+ lenke(dt,x,z,vm,halt=.25){
+  const S=this.S,p=this.p,W=S.W,e=Math.hypot(x-p.x,z-p.z);
+  this.zx=x;this.zz=z;
+  if(e<halt)return e;
+  let tx=x,tz=z,rest=e;const L=this.weg;
+  if(L){
+   while(L.length>1&&Math.hypot(L[0][0]-p.x,L[0][1]-p.z)<.75)L.shift();
+   if(L.length>1){tx=L[0][0];tz=L[0][1];rest=9}}
+  const l=Math.hypot(tx-p.x,tz-p.z)||1;
+  R.ax=(tx-p.x)/l;R.az=(tz-p.z)/l;R.x=p.x;R.z=p.z;R.vor=1.1+this.tempo*.4;
+  const fx=Math.sin(this.yaw),fz=Math.cos(this.yaw);
+  W.stamm(p.x+fx*R.vor*.6,p.z+fz*R.vor*.6,R.vor+.8,weiche);
+  W.felsNah(p.x,p.z,6,weicheFels);
+  if(!L)for(const q of W.sperren)if(!q.pers&&Math.abs(q[0]-p.x)<5&&Math.abs(q[1]-p.z)<5&&Math.hypot(q[0]-x,q[1]-z)>q[2]+.2)weiche(q[0],q[1],q[2]);
+  // die eigenen Leute kennen die Fallen
+  if(this.P){const f=this.K_.falleNah(p);if(f&&f.d<6&&Math.hypot(f.x-x,f.z-z)>f.r+.2)weiche(f.x,f.z,f.r)}
+  // um andere Leute, Liegende und den Spieler herum
+  let eng=1;
+  for(const q of S.leute){
+   if(q===this.t||q.weit)continue;
+   const o=q.g.position,ex=o.x-p.x,ez=o.z-p.z,d=Math.hypot(ex,ez);
+   if(d<1.5&&d>.01){weiche(o.x,o.z,q.lieg!=null?.5:.28);if(q.lieg==null&&(ex*fx+ez*fz)/d>.6)eng=Math.min(eng,kl((d-.5)/.7,.15,1))}}
+  if(S.J.an&&weit(S.J.p,p)<1.7)weiche(S.J.p.x,S.J.p.z,.35);
+  const a=Math.atan2(R.ax,R.az),dy=dw(this.yaw,a);
+  this.yaw+=kl(dy,-dt*6.2,dt*6.2);
+  let v=vm*kl(1.3-Math.abs(dy)*.9,.12,1)*eng;
+  v=Math.min(v,(rest-halt*.6)*2.6+.35);
+  const n=W.normale(p.x,p.z,_z);v*=kl(1+(n.x*fx+n.z*fz)*.5,.6,1.05);
+  this.vz=v*this.lahm();
+  return e}
+ lahm(){return 1}
+ // Tempo angleichen, schieben, nicht durch Staemme, Felsen, Zelte und Leute
+ ruecke(dt){
+  const{t,S}=this,p=this.p,W=S.W,h=W.hoehe(p.x,p.z),nass=kl(-h/1.1,0,1);
+  const z=this.vz*(1-.55*nass);
+  t.v+=kl(z-t.v,-12*dt,8*dt);if(!z&&Math.abs(t.v)<.03)t.v=0;
+  this.tempo=t.v;
+  const v=t.v+this.schub,x0=p.x,z0=p.z;this.schub=0;
+  p.x+=Math.sin(this.yaw)*v*dt;p.z+=Math.cos(this.yaw)*v*dt;
+  if(!this.durch){
+   R.p=p;R.r=0;if(S.J.an&&!S.J.schw&&S.J.leben>0)raus(S.J.p.x,S.J.p.z,this.F===S.J?1:.72);
+   // Gegner bleiben eine Armlaenge auseinander, sonst stecken sie beim Hieb ineinander
+   const g=this.F?.T;
+   for(const q of S.leute)if(q!==t&&!q.weit&&q.lieg==null){
+    const o=q.g.position,ex=p.x-o.x,ez=p.z-o.z,l=Math.hypot(ex,ez);
+    const m=q===g?1.05:.62;
+    if(l<m&&l>1e-3){const s=(m-l)*Math.min(1,dt*(q===g?16:9));p.x+=ex/l*s;p.z+=ez/l*s}}
+   // Festes zuletzt, sonst schieben Leute einander in Zelt oder Baum
+   R.r=.26;W.stamm(p.x,p.z,2,raus);R.r=.24;W.felsNah(p.x,p.z,6,rausFels);R.r=.04;
+   for(const q of W.sperren)if(!q.pers&&Math.abs(q[0]-p.x)<5&&Math.abs(q[1]-p.z)<5)raus(q[0],q[1],q[2]);
+   W.halte(p)}
+  // steht er trotz Vorsatz still, sucht er einen neuen Weg
+  this.stau=this.vz>.8&&Math.hypot(p.x-x0,p.z-z0)<this.vz*dt*.25?(this.stau||0)+dt:0;
+  if(this.stau>.7){this.stau=0;this.wegN=0;this.yaw+=(Math.random()<.5?-1:1)*.9}
+  t.hoch=Math.max(0,-1.08-W.hoehe(p.x,p.z));
+  t.g.rotation.y=this.yaw}
+ seh(q,h=1.5){
+  if(!q){this.blick.blick=null;return}
+  const p=this.p;this.blick.blick=this.bl.set(q.x-p.x,(q.y??p.y)+h-(p.y+1.55),q.z-p.z).normalize()}
+
+ // ---- Zustaende, die auch Kinder und Alte brauchen ----
+ steh(){}
+ // zur Tuer, hinein, weg. tuer: {x,z,innen:[x,z]} in der Welt
+ insZelt(dt){
+  const o=this.tuer;
+  if(!this.rein){
+   // im Eingang trifft ihn nichts mehr, sonst laege er mitten in der Zeltwand
+   if(this.lenke(dt,o.x,o.z,this.eile??3,.35)<.6){this.rein=.01;if(this.h)this.h.nurVon=this.h}
+   return}
+  this.durch=true;this.rein+=dt;
+  this.wende(dt,Math.atan2(o.innen[0]-this.p.x,o.innen[1]-this.p.z),6);this.vz=1.1;this.t.hocke=Math.min(.5,this.rein);
+  if(this.rein>1.15||weit(this.p,{x:o.innen[0],z:o.innen[1]})<.35)this.verschwinde()}
+ verschwinde(){
+  const t=this.t;this.rein=0;t.hocke=0;t.v=0;t.weit=true;t.g.visible=false;if(t.w)t.w.visible=false;
+  this.setze('drin')}
+ drin(){}
+ // wieder heraus: tritt geduckt durch die Oeffnung. gleich: steht schon davor, weil der Koerper zurueckgegeben wird
+ heraus(gleich=false){
+  const t=this.t,o=this.tuer;
+  if(!t.weit||!o)return;
+  this.hinaus=gleich?0:1.5;
+  this.p.x=gleich?o.x:o.innen[0];this.p.z=gleich?o.z:o.innen[1];this.yaw=Math.atan2(o.x-o.innen[0],o.z-o.innen[1]);t.g.rotation.y=this.yaw;
+  t.weit=false;t.g.visible=true;if(t.w)t.w.visible=true;
+  if(this.h&&this.h.nurVon===this.h)this.h.nurVon=null;
+  this.setze('steh')}
+ // erst durch die Oeffnung, dann das, was der Zustand verlangt
+ tritt(dt){
+  const o=this.tuer;
+  this.durch=true;this.hinaus-=dt;this.wende(dt,Math.atan2(o.x-o.innen[0],o.z-o.innen[1]),6);this.vz=2;this.t.hocke=Math.min(.45,weit(this.p,o)*.5);
+  if(weit(this.p,o)<.25||this.hinaus<=0){this.hinaus=0;this.durch=false;this.t.hocke=0}}
+ // wohin: {x,z} oder pfad {ort(s),s}: rueckwaerts den Weg hinauf bis s=0
+ zieleWeg(){
+  const w=this.pfad;if(!w){this.wohin??={x:this.p.x+40,z:this.p.z};return}
+  this.wohin??={x:0,z:0};
+  let o=w.ort(Math.max(0,w.s));
+  for(let i=0;i<8&&Math.hypot(o.x-this.p.x,o.z-this.p.z)<5&&w.s>0;i++){w.s-=2.5;o=w.ort(Math.max(0,w.s))}
+  this.wohin.x=o.x;this.wohin.z=o.z}
+ // gerettet: langsam ans Feuer
+ humpelt(dt){this.seh(null);this.zieleWeg();this.lenke(dt,this.wohin.x,this.wohin.z,.95,.5)}
+ // fuehrt den Koerper nicht mehr
+ los(){
+  const{t,P}=this;t.o={};t.hocke=0;t.wq=null;
+  if(P)this.S.Si.frei(P);else if(t.tu)t.tu=null}}
+
+export class Streiter extends Laeufer{
+ constructor(K_,d,t,o={}){
+  super(K_,d,t,o);
+  const S=this.S,clan=d.stamm==='clan';
+  Object.assign(this,{stil:STIL[d.stamm]||STIL.clan,G:null,s:null,dabei:false,F:null,marke:null,mT:0,pause:zf(.4,1.6),dreh:Math.random()<.5?-1:1,kreisT:0,rueckT:0,weichT:0,blindT:0,duckT:0,deckT:0,huete:false,frei:false,seitT:0,neu:null,wurf:0,um:0,alt:null,bogner:false,stueck:null,ruhigT:0});
+  const h=this.h=new Kaempfer(S,{t,d,partei:o.partei||d.stamm,leben:Math.max(1,d.leben),nieder:clan?1:0,
+   beiTreffer:(w,n,zone,von)=>K_.getroffen(this,n,zone,von),beiTod:(w,zone,von)=>K_.faellt(this,von)});
+  this.vorWa=t.wa||null;
+  h.max=d.max||100;h.kopf=this;h.K=this.K=new Kampfart(t);
+  // wer sonst Haeute schabt oder Steine schlaegt, kaempft nicht wie eine Kriegerin
+  this.geuebt=!clan||d.amt==='kampf'||d.amt==='jagd';
+  this.kraft=(.7+.6*(d.kraft??.5))*this.stil.kraft*(this.geuebt?1.06:.86);
+  this.zielP=()=>this.F?this.F.p:null;
+  S.kaempfer.push(h)}
+ // Waffe in die Hand; was die Person vorher trug, kommt bei los() zurueck
+ ruest(art){
+  const{t,S}=this;
+  if(this.P&&!this.alt){this.alt={w:t.w,wa:t.wa,sehne:t.sehne};if(t.w)t.w.visible=false;t.w=null;t.wa=null;t.sehne=null}
+  if(t.wa!==art)S.bewaffne(t,art);
+  if(art==='bogen')this.bogner=true;
+  if(this.stil.wurf&&art==='speer')this.wurf=1}
+ zieh(art){this.neu=art;this.K.beginne('griff')}
+ lahm(){return this.h.lahm?.66:1}
+ lebt(){return this.h.leben/this.h.max}
+ schritt(dt){
+  const{K,t,h}=this;
+  this.pause-=dt;
+  const war=K.art,was=K.schritt(dt);
+  if(was==='wirkt')this.wirkt();else if(was==='fertig')this.fertig(war);
+  super.schritt(dt);
+  h.v=Math.abs(t.v)}
+ denke(){
+  super.denke();
+  if(this.dabei&&this.G&&!this.G.aus){if(this.zu!=='stellt')this.waehle();this.duck()}
+  else if(this.F&&(this.F.tot||this.F.leben<=0||weit(this.F.p,this.p)>40))this.F=null}
+ bereit(){if(!this.K.art&&this.t.wa)this.K.beginne('bereit',{ziel:this.zielP,hoch:1.15})}
+ locker(){if(this.K.art==='bereit')this.K.ende()}
+
+ // ---- Ziel ----
+ waehle(){
+  const{G,S}=this,J=S.J,p=this.p;let b=null,bs=1e9;
+  const fern=this.t.wa==='bogen';
+  for(const o of G.L){
+   if(o.s===this.s||!o.dabei||o.t.weit)continue;
+   // wer die Zelte huetet, laeuft nicht hinaus, solange vorn noch jemand steht
+   if(this.huete&&G.vorn&&o.F!==this.h&&weit(o.p,this.post)>5.5)continue;
+   const d=weit(o.p,p);let q=d+(o.um-(o.h===this.F?1:0))*(fern?1:2.4)-(o.h===this.F?2.2:0);
+   // wer einen Bedraengten der eigenen Seite angreift, geht vor
+   if(o.F?.kopf&&o.F.kopf.lebt()<.4&&d<12)q-=3.5;
+   // im eigenen Lager gilt das auch fuer den Spieler, sobald ihn zwei bedraengen oder er verletzt ist
+   if(G.heim&&this.s===G.ich&&o.F===J&&d<18&&(G.ichUm>1||J.leben<J.maxLeben*.7))q-=5;
+   if(fern&&d<5)q-=4;
+   if(G.nahBei&&this.s===G.ich&&weit(o.p,J.p)>10)continue;
+   if(q<bs){bs=q;b=o.h}}
+  if(G.gegenIch(this)){
+   const d=weit(J.p,p),q=d+G.ichUm*(fern?1.2:2.4)-(this.F===J?2.4+G.zugleich:0)-(this.sauer>0?5:this.sauer<0?-7:0)-1.5;
+   if(q<bs){bs=q;b=J}}
+  if(this.sauer)this.sauer=this.sauer>0?Math.max(0,this.sauer-.26):Math.min(0,this.sauer+.26);
+  // Raubtiere im Lager oder am Zug
+  if(this.h.partei==='clan')for(const w of S.tiere)if(!w.tot&&/angriff|sprung|schlag|kreisen/.test(w.zu)){const d=weit(w.p,p);if(d<14&&d-3<bs){bs=d-3;b=w}}
+  if(b!==this.F){this.lass();this.F=b;if(this.K.art==='bogen')this.K.ende()}
+  const F=this.F;
+  if(!F)return;
+  const d=weit(F.p,p);
+  if(this.t.wa==='bogen'){
+   this.frei=d<44&&freieBahn(S,p,F.p,this.h);
+   // zu nah fuer den Bogen: Beil
+   if(this.K.art!=='griff'&&(d<(F===J?3.2:4.2)||this.weichT>2.4&&d<9)){this.K.ende();this.zieh('axt')}
+   this.setzeKampf('fern')}
+  else if(this.bogner&&d>13&&this.pause<=0&&(!this.K.art||this.K.art==='bereit')){this.lass();this.zieh('bogen')}
+  else if(this.wurf&&d>8.5&&d<17&&F.art!=='wolf'&&freieBahn(S,p,F.p,this.h)){this.frei=true;this.setzeKampf('fern')}
+  else this.setzeKampf('nah')}
+ setzeKampf(zu){if(this.zu!=='nah'&&this.zu!=='fern'||this.zu!==zu)this.setze(zu)}
+ lass(){if(this.marke){this.G?.gib(this);this.marke=null}}
+
+ // ---- Nahkampf: im Ring kreisen, mit Marke hinein, ausholen, treffen, zurueck ----
+ nah(dt){
+  const F=this.F,K=this.K,p=this.p;
+  if(!F){this.sammle(dt);return}
+  const e=weit(F.p,p),w=Math.atan2(F.p.x-p.x,F.p.z-p.z),X=WAFFEN[this.t.wa]||WAFFEN.keule;
+  this.seh(F.p,F.T?1.5:1.6);
+  if(K.art&&K.art!=='bereit'){this.imHieb(dt,w,e);return}
+  this.bereit();
+  if(this.rueckT>0){this.rueckT-=dt;this.wende(dt,w,5);this.vz=-1.55;return}
+  if(this.marke){
+   this.mT+=dt;
+   // kommen beide aufeinander zu, frueher ausholen
+   if(e<X.ab+Math.max(0,this.t.v-1)*.16){
+    if(this.wende(dt,w,7)<.45)this.holeAus(X,F);
+    return}
+   if(this.mT>5.5){this.lass();this.pause=1;return}
+   this.lenke(dt,F.p.x,F.p.z,e<3.6?3.5:this.stil.lauf,.2);return}
+  const r=X.ring+this.stil.ring;
+  // gegen den Spieler immer wieder die Waffe quer vor den Koerper: er muss auf die Luecke warten
+  if(F===this.S.J&&e<3.9&&(this.deckT-=dt)<0){
+   this.deckT=zf(.45,1.1)/this.stil.block*.42;this.blockT=zf(.6,1.25);K.beginne('block',{ziel:this.zielP});return}
+  if(this.pause<=0&&e<r+8&&this.G.nimmMarke(this,F)){
+   this.mT=0;
+   if(e>4&&Math.random()<this.stil.ruf)this.ruf(.9);
+   return}
+  if(e>8){
+   // im Lauf leicht hin und her, damit nicht jeder Pfeil sitzt
+   const a=w+Math.sin(this.takt*2.4)*.32;this.lenke(dt,p.x+Math.sin(a)*6,p.z+Math.cos(a)*6,this.stil.lauf,.2)}
+  else if(e>r+1.5)this.lenke(dt,F.p.x,F.p.z,3.0,.2);
+  else if(e<r-1){this.wende(dt,w,5);this.vz=-1.4}
+  else this.kreise(dt,F,w,r)}
+ // ein paar Schritte seitlich, dann wieder stehen und lauern
+ kreise(dt,F,w,r){
+  const p=this.p;
+  if((this.kreisT-=dt)<-zf(.8,1.7)){this.kreisT=zf(.9,2.2);if(Math.random()<.3)this.dreh=-this.dreh}
+  if(this.kreisT>0){
+   const a=w+Math.PI+this.dreh*.5;
+   this.lenke(dt,F.p.x+Math.sin(a)*r,F.p.z+Math.cos(a)*r,1.25,.2);
+   if(this.stau>.4)this.dreh=-this.dreh}
+  else if(Math.abs(dw(this.yaw,w))>.5||this.eck){this.eck=this.wende(dt,w,3.2)>.12}}
+ holeAus(X,F){
+  const J=this.S.J,g=GRAD[this.K_.grad()];
+  this.K.beginne(X.art,{ziel:this.zielP,hoch:F.T&&F.art!=='jaeger'?F.T.A.gr*.6:F===J&&J.hock>.5?.75:1.15,tempo:F===J?g.holt:.92});
+  this.hieb=X;
+  if(Math.random()<.6)this.S.ton.spiel('muehe_'+this.d.w,.5,this.p,zf(.94,1.06));
+  F.kopf?.droht(this,BEWEGUNG[X.art].wirkt/this.K.tempo)}
+ imHieb(dt,w,e){
+  const K=this.K,b=BEWEGUNG[K.art];
+  if(K.art==='stich'||K.art==='keule'){
+   if(K.zeit<b.wirkt)this.wende(dt,w,3.4);
+   if(e<1.15&&K.zeit<b.wirkt)this.vz=-1.2;
+   else if(K.zeit>b.wirkt*.45&&K.zeit<b.wirkt+.03&&e>1.3)this.schub=this.stil.sturm?2.7:1.7;
+   return}
+  if(K.art==='jubel'||K.art==='gruss')return;
+  if(K.art==='block'){if((this.blockT-=dt)<0)K.ende();if(this.rueckT>0){this.rueckT-=dt;this.vz=-1.7}}
+  this.wende(dt,w,4)}
+ // der Spieler zielt auf ihn: manchmal duckt er sich weg
+ duck(){
+  const J=this.S.J,K=this.K;
+  if(!J.ziel||this.duckT>this.takt||this.G.ich===this.s||K.art&&K.art!=='bereit')return;
+  const x=this.p.x-J.p.x,z=this.p.z-J.p.z,l=Math.hypot(x,z);
+  if(l<6||l>38||Math.abs(dw(J.yaw+Math.PI,Math.atan2(x,z)))>.07||Math.random()>.22*(.6+.8*(this.d.mut??.5)))return;
+  this.duckT=this.takt+2.2;K.beginne('ducken')}
+ // vom Spieler getroffen. Pariert: gleich zurueckschlagen, und der Stoss hat Kraft gekostet. Sonst einen Schritt zurueck, Deckung hoch
+ wehre(){
+  const K=this.K,J=this.S.J;
+  if(!this.dabei||this.h.unten||this.t.wa==='bogen'||weit(this.p,J.p)>4.5)return;
+  if(K.art==='block'){this.blockT=.1;this.pause=0;this.F=J;J.kraft=Math.max(0,J.kraft-9);this.S.ton.spiel('schild',.7,this.p);return}
+  if((K.art==='stich'||K.art==='keule')&&K.zeit>BEWEGUNG[K.art].wirkt*.5)return;
+  this.lass();this.rueckT=.5;
+  if(Math.random()<.55+this.stil.block){K.ende();K.beginne('block',{ziel:()=>J.p});this.blockT=zf(.8,1.3)}}
+ // jemand holt gegen ihn aus: vielleicht blockt er rechtzeitig
+ droht(wer,in_){
+  const K=this.K;
+  if(!this.dabei||K.art&&K.art!=='bereit'||this.h.unten||Math.random()>this.stil.block*(.6+.8*(this.d.mut??.5)))return;
+  this.F??=wer.h;
+  K.beginne('block',{ziel:()=>wer.h.p});this.blockT=in_+.35}
+ // ---- Fernkampf ----
+ fern(dt){
+  const F=this.F,K=this.K,p=this.p;
+  if(!F){this.sammle(dt);return}
+  const e=weit(F.p,p),w=Math.atan2(F.p.x-p.x,F.p.z-p.z),bogen=this.t.wa==='bogen';
+  this.seh(F.p);
+  if(K.art&&K.art!=='bereit'){this.wende(dt,K.art==='bogen'?w-BOGENDREH:w,K.art==='bogen'?6:4);return}
+  const[n0,n1]=bogen?this.stil.fern:[8.5,16];
+  if(e>n0*.7)this.weichT=Math.max(0,this.weichT-dt*.5);
+  if(bogen&&e<n0*.55&&this.zt>.3&&this.weichT<2.4){
+   this.weichT+=dt;
+   // Abstand gewinnen, quer weg vom Gegner; wer in die Enge kommt, greift in waehle() zum Beil. Lange davonlaufen hilft nicht: der andere ist genauso schnell
+   if(!this.fx||(this.fT-=dt)<0||Math.hypot(this.fx-p.x,this.fz-p.z)<1){this.fT=1.6;const a=w+Math.PI+this.dreh*zf(.2,.9),r=n0-e+2;this.fx=p.x+Math.sin(a)*r;this.fz=p.z+Math.cos(a)*r}
+   this.locker();this.lenke(dt,this.fx,this.fz,this.stil.lauf);this.pause=Math.max(this.pause,.35);return}
+  this.fx=0;
+  if(e>n1){this.lenke(dt,F.p.x,F.p.z,this.stil.lauf,.2);return}
+  this.bereit();
+  if(!this.frei){
+   // zur Seite, bis die Linie frei ist. Hilft das nicht, naeher heran
+   if((this.blindT+=dt)>3){this.lenke(dt,F.p.x,F.p.z,3.2,.2);return}
+   if((this.seitT-=dt)<0){this.seitT=zf(1.4,2.6);if(Math.random()<.5)this.dreh=-this.dreh}
+   const a=w+this.dreh*1.35;this.lenke(dt,p.x+Math.sin(a)*3,p.z+Math.cos(a)*3,2.4);return}
+  this.blindT=0;
+  if(this.pause<=0&&Math.abs(this.t.v)<.2){
+   const J=this.S.J;
+   if(F!==J||this.G.darfSchiessen(this)){
+    if(bogen){if(this.wende(dt,w-BOGENDREH,6)<1.2)K.beginne('bogen',{ziel:this.zielP,hoch:F===J&&J.hock>.5?.8:1.2,tempo:F===J?1:1.12})}
+    else if(this.wende(dt,w,6)<.3)K.beginne('wurf',{ziel:this.zielP,hoch:1.2});
+    return}}
+  if(Math.abs(dw(this.yaw,w))>.7)this.wende(dt,w,3)}
+ schiesse(speer){
+  const F=this.F,S=this.S,J=S.J;
+  if(!F||F.tot)return;
+  const l=weit(F.p,this.p),ti=l/(speer?19:45)*1.09,ich=F===J,g=GRAD[this.K_.grad()];
+  const vx=ich?J.v.x*.7:Math.sin(F.yaw)*(F.v||0),vz=ich?J.v.z*.7:Math.cos(F.yaw)*(F.v||0);
+  const h=F.T&&F.art!=='jaeger'?F.T.A.gr*(F.gr||1)*.6:ich&&J.hock>.5?.75:1.16;
+  _z.set(F.p.x+vx*ti,F.p.y+h,F.p.z+vz*ti);
+  const nacht=S.nacht&&this.d.stamm!=='raben'?1.35:1;
+  S.schiesse(this.h,{ziel:_z,streu:(ich?g.streu:.031-.010*(this.kraft-.7))*nacht,schaden:(speer?WURF:PFEIL)*this.kraft*(ich?g.schaden*this.ich():this.wut())})}
+
+ // Angreifer im Lager der Sippe schlagen haerter zu, siehe gefecht.js. Den Spieler schuetzt die Schwierigkeit davor
+ wut(){return this.G&&this.s==='a'?this.G.wut:1}
+ ich(){return this.G?.heim&&this.stil.raub||this.stil.ich||1}
+
+ // ---- Was die Bewegung ausloest ----
+ wirkt(){
+  const{K,S,t}=this,J=S.J;
+  if(K.art==='stich'||K.art==='keule'){
+   const X=this.hieb,F=this.F;if(!F)return;
+   const n=X.schaden*this.kraft*(F===J?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
+   if(!r)S.ton.spiel('schwung',.5,this.p,zf(.85,1));
+   else{const zu=r.w.K?.art==='block';S.ton.spiel(zu?'schild':X.ton,zu?.8:.7,r.p,zf(.94,1.06))}}
+  else if(K.art==='bogen')this.schiesse(0);
+  else if(K.art==='wurf'){this.schiesse(1);this.wurf=0}
+  else if(K.art==='griff'){S.bewaffne(t,this.neu);if(this.neu==='bogen')this.bogner=true}
+  else if(K.art==='ergeben')t.ding=S.waffeWeg(t);
+  else if(K.art==='jubel'&&this.laut){this.laut=0;S.ton.spiel('jubel',.55,this.p)}
+  else if(K.art==='packen')S.ton.spiel('schaben',.4,this.p)}
+ fertig(art){
+  const g=this.F===this.S.J?GRAD[this.K_.grad()].pause:1;
+  if(art==='stich'||art==='keule'){this.lass();this.pause=zf(...this.stil.pause)*g*(this.geuebt?1:1.25);this.rueckT=zf(.5,1.0)}
+  else if(art==='bogen')this.pause=zf(1.3,2.7)*g;
+  else if(art==='wurf')this.zieh('speer');
+  else if(art==='packen')this.gepackt=1}
+ ruf(v=.8){this.S.ton.spiel('kriegsruf_'+this.d.w,v,this.p,zf(.93,1.07))}
+
+ // ---- Ohne Gegner im Kampf: beim Spieler sammeln oder am Platz warten ----
+ sammle(dt){
+  const{G,S}=this,J=S.J;
+  this.seh(null);this.bereit();
+  if(this.huete){this.wache(dt);return}
+  if(G&&this.s===G.ich&&G.nahBei){
+   const i=G.L.indexOf(this),a=J.yaw+(i%2?1:-1)*(1.2+.5*(i>>1)),r=2.6+.4*(i%3);
+   this.lenke(dt,J.p.x+Math.sin(a)*r,J.p.z+Math.cos(a)*r,this.stil.lauf,.8);return}
+  if(G&&weit(this.p,G.ort)>9)this.lenke(dt,G.ort.x,G.ort.z,3.2,6)}
+
+ // ---- Aufgeben, fliehen, heimgehen ----
+ flieht(dt){
+  const K=this.K;this.seh(null);
+  if(K.art!=='flucht'&&this.zt<9)K.beginne('flucht');else if(this.zt>9)this.K.ende();
+  this.zieleWeg();
+  this.lenke(dt,this.wohin.x,this.wohin.z,this.zt>9?3.0:this.stil.lauf*1.12,.3)}
+ geht(dt){
+  this.K.ende();this.zieleWeg();
+  this.seh(this.S.J.an&&weit(this.S.J.p,this.p)<9&&this.zt<4?this.S.J.p:null);
+  this.lenke(dt,this.wohin.x,this.wohin.z,2.0,.3)}
+ ergibt(){
+  this.K.beginne('ergeben');
+  this.seh(this.S.J.an&&weit(this.S.J.p,this.p)<14?this.S.J.p:null)}
+ // von der Suche nach einem Gegner frei: jubeln, danach stehen
+ jubelt(dt){
+  if(this.K.art!=='jubel'&&this.zt<2.4&&!this.gejubelt){this.gejubelt=1;this.laut=1;this.K.beginne('jubel',{tempo:zf(.9,1.1)})}
+  else if(this.zt>2.6){this.gejubelt=0;this.setze('steh')}}
+ // Waffe holen und auf den Platz stellen: post {x,z,yaw,hole:[x,z],waffe}
+ holt(dt){
+  const o=this.post;
+  if(this.K.art==='griff')return;
+  if(this.t.wa===o.waffe){this.setze('wache');return}
+  if(this.lenke(dt,o.hole[0],o.hole[1],4.2,.4)<.7||this.zt>14)this.zieh(o.waffe)}
+ wache(dt){
+  const o=this.post,e=this.lenke(dt,o.x,o.z,weit(this.p,o)>4?4.2:2.2,.35);
+  if(e<.6){this.wende(dt,o.yaw,3);this.bereit();this.seh(null)}else if(e>2)this.locker()}
+ // ein Stueck vom Weg eines Zugs: marsch liefert den Punkt
+ marsch(dt){
+  const m=this.zug.punkt(this);
+  this.K.art==='bereit'&&!this.zug.wach&&this.locker();
+  this.t.hocke+=((this.zug.still?.55:0)-this.t.hocke)*Math.min(1,dt*3);
+  const v=m.v+(m.vor-(this.zug.wach?0:.2))*.9;
+  this.lenke(dt,m.x,m.z,kl(v,0,5.8),.2);
+  if(this.zug.wach)this.seh(this.S.J.p);else this.seh(null)}
+ // vor dem Ansturm in die Reihe
+ stellt(dt){
+  const o=this.reihe??=this.G.reihe(this),e=this.lenke(dt,o.x,o.z,4.4,.4);
+  this.seh(null);this.steht_=e<1||this.zt>8;
+  if(e<1){this.wende(dt,o.yaw,4);this.bereit()}}
+ // Beute: zum Gestell, zupacken, dann fort
+ beute(dt){
+  const o=this.post;
+  if(this.K.art==='packen'){this.wende(dt,o.yaw,4);return}
+  if(this.gepackt)return;
+  if(this.lenke(dt,o.x,o.z,3.4,.4)<.8||this.zt>16)this.K.beginne('packen',{tempo:zf(.8,1)})}
+ // hinter dem Spieler her
+ folgt(dt){this.K_.schar?.fuehre(this,dt)}
+
+ // ---- Abgeben ----
+ los(){
+  const{t,S,h}=this,i=S.kaempfer.indexOf(h);
+  this.lass();this.G=null;this.dabei=false;
+  if(i>=0)S.kaempfer.splice(i,1);
+  if(this.K.art&&t.lieg==null)this.K.raeume();
+  if(t.huelle===h)t.huelle=null;
+  if(this.P){
+   S.bewaffne(t,null);
+   const a=this.alt;if(a){t.w=a.w;t.wa=a.wa;t.sehne=a.sehne;if(t.w)t.w.visible=true}}
+  else if(t.lieg==null&&(t.wa||null)!==this.vorWa)S.bewaffne(t,this.vorWa);
+  super.los()}}

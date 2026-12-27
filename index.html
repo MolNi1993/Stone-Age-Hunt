@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>Stone Age Hunt</title>
-<meta name="version" content="4.0">
+<meta name="version" content="5.0">
 <link rel="icon" type="image/png" href="docs/icon.png">
-<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: live with your clan in an Alpine valley, hunt with bow, spear and torch, gather, plant, cook and learn new skills through day, night and weather.">
+<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow, spear and torch, start a family, raise a wolf pup and share an Alpine valley with three rival tribes.">
 <meta property="og:title" content="Stone Age Hunt">
-<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: live with your clan in an Alpine valley, hunt with bow, spear and torch, gather, plant, cook and learn new skills through day, night and weather.">
+<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow, spear and torch, start a family, raise a wolf pup and share an Alpine valley with three rival tribes.">
 <meta property="og:type" content="website">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17110d">
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="css/fremde.css">
+<link rel="stylesheet" href="css/krieger.css">
+<link rel="stylesheet" href="css/blaetter5.css">
+<link rel="stylesheet" href="css/wolf.css">
+<link rel="stylesheet" href="css/fallen.css">
+<link rel="stylesheet" href="css/hoehle.css">
+<link rel="stylesheet" href="css/eingabe.css">
+<link rel="stylesheet" href="css/ordnung.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -22,7 +34,7 @@
  <div id="ziel" role="status"></div>
  <div id="kreuz" aria-hidden="true"><i></i><i></i><i></i><i></i><u></u><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" pathLength="1"/></svg></div>
  <div id="zone"></div>
- <div id="tu" hidden><kbd>E</kbd><span></span></div>
+ <div id="tu" hidden><kbd data-taste="E">E</kbd><span></span></div>
  <div id="koerper">
   <div class="reihe luft"><i class="z"></i><div class="strich"><i></i></div></div>
   <div class="reihe leben"><i class="z"></i><div class="strich"><i></i></div></div>
@@ -34,14 +46,17 @@
   <div class="lm"><i id="laerm"></i><small data-t="laerm"></small></div>
  </div>
  <div id="waffen">
-  <div class="heil" hidden><kbd>H</kbd><i class="z"></i><b>0</b></div>
-  <div data-w="bogen"><kbd>1</kbd><i class="z"></i><b>12</b><u id="art"></u></div>
-  <div data-w="speer"><kbd>2</kbd><i class="z"></i><b>3</b></div>
-  <div data-w="fackel"><kbd>3</kbd><i class="z"></i></div>
+  <div class="heil" hidden><kbd data-taste="H">H</kbd><i class="z"></i><b>0</b></div>
+  <div data-w="bogen"><kbd data-taste="1">1</kbd><i class="z"></i><b>12</b><u id="art"></u></div>
+  <div data-w="speer"><kbd data-taste="2">2</kbd><i class="z"></i><b>3</b></div>
+  <div data-w="fackel"><kbd data-taste="3">3</kbd><i class="z"></i></div>
  </div>
+ <div id="angebot"></div>
+ <div id="ei"></div>
  <div id="wunde"></div>
 </div>
 <div id="rede" role="dialog" aria-live="polite" hidden><p class="wer"></p><p class="wort"></p><ol class="wahl"></ol></div>
+<div id="drehen" hidden><i></i><p data-t="v5.eingabe.drehen"></p><button class="zur" data-tu="pause" data-t="v5.eingabe.menue"></button></div>
 <div id="tipp" role="status"></div>
 <div id="meldung" role="log"></div>
 <div id="karte1"></div>
@@ -51,7 +66,7 @@
 <section id="menue" class="blatt" hidden>
  <h1 id="logo"></h1>
  <p class="unter" data-t="unter"></p>
-  <p id="finger" data-t="finger" hidden></p>
+ <p id="finger" data-t="v5.eingabe.quer"></p>
  <nav>
   <button id="weiter" data-tu="weiter"><span></span></button>
   <button data-tu="jagden" data-t="jagden"></button>
@@ -89,6 +104,7 @@
 <section id="pause" class="blatt" hidden>
  <h2 data-ritz="pause"></h2>
  <p class="info"></p>
+ <p class="stand boese"></p>
  <nav></nav>
 </section>
 
@@ -100,7 +116,7 @@
 
 <section id="sippe" class="blatt breit" hidden>
  <header><h2 data-ritz="sippe"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
- <div class="spalten"><div class="leute"></div><div><div class="lage"></div><h3 data-t="blatt.beutel"></h3><div class="beutel"></div></div></div>
+ <ul class="ziele"></ul><div class="spalten"><div class="leute"></div><div><div class="lage"></div><h3 data-t="blatt.beutel"></h3><div class="beutel"></div></div></div>
 </section>
 
 <section id="feuer" class="blatt breit" hidden>
@@ -121,6 +137,18 @@
 </section>
 
 <section id="ergebnis" class="blatt" hidden></section>
+
+<section id="verloren" class="blatt klein" hidden>
+ <h3 data-t="v5.eingabe.verloren"></h3>
+ <p data-t="v5.eingabe.verlorenText"></p>
+ <nav><button data-tu="neuladen" data-t="jetztLaden"></button></nav>
+</section>
+
+<section id="anderswo" class="blatt klein" hidden>
+ <h3 data-t="v5.anzeige.anderswo.titel"></h3>
+ <p data-t="v5.anzeige.anderswo.text"></p>
+ <nav><button data-tu="neuladen" data-t="jetztLaden"></button></nav>
+</section>
 </main>
 
 <div id="lade">

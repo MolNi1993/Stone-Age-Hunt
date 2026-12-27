@@ -1,0 +1,149 @@
+/* Ordnung der Anzeige: wer wo steht und wer sich fuer wen verbirgt, fuer alle Geraete und Groessen.
+   Die Rangfolge steht in js/anzeige.js; body[data-lage] nennt, was gerade los ist: kampf frist liegt tier tot tafel szene rede karte.
+   Regeln, nach denen ein Teil einem anderen weicht, gehoeren hierher und nicht in die Datei des Teils */
+
+/* ---- 1 Gefahr: dunkle Platte, fett, mit Zeichen. Ueber Schnee und Himmel lesbar ---- */
+#ziel :is(li,span).boese,#meldung .m.boese,.kr-liste .kr-liegt{color:#ffb59a;font-weight:700;background:#120b07d6;border-radius:5px 9px 4px 10px/9px 5px 10px 4px}
+#ziel :is(li,span).boese,#meldung .m.boese{padding:.2em .65em .24em .55em;justify-self:start;text-shadow:none}
+#ziel li.boese b{color:#ffd9c9}
+#ziel li.boese::before{content:"";display:inline-block;width:.72em;height:.68em;margin-right:.45em;background:#ff8a5c;clip-path:polygon(47% 0,100% 92%,3% 100%)}
+.kr-liste .kr-liegt :is(b,small){color:#ffb59a}
+#meldung .m.boese{justify-self:end}
+/* was sonst links und rechts steht, bekommt einen dunklen Hauch statt einer Platte */
+#ziel,#angebot,#meldung,.kr-liste{text-shadow:0 1px 2px #000,0 0 3px #000,0 0 9px #000d}
+#ziel,#angebot{isolation:isolate}
+#angebot:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-14px -30px -14px -34px;background:radial-gradient(farthest-side at 78% 50%,#120b0799,#120b0700)}
+#ziel::before{content:"";position:absolute;z-index:-1;inset:-12px -34px -12px -30px;background:linear-gradient(90deg,#120b078f,#120b0773 62%,#120b0700);border-radius:0 40px 40px 0;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
+#ziel span,#ziel li{color:#f3e8d0}
+#meldung{max-width:34vw}
+/* solange die Karte steht, machen ihr beide Spalten Platz */
+@media(min-width:601px){[data-lage~=karte] #meldung{max-width:25vw}body:not([data-modus=touch])[data-lage~=karte] #ziel{max-width:calc(29vw - 42px)}#karte1{max-width:42vw}#karte1 svg{max-width:100%}}
+#karte1 p{text-wrap:balance}
+/* die drei Nachbarn: ein Zeichen, ein Name, ein kurzer Satz */
+.nachbarn{display:grid;gap:.5em;width:max-content;max-width:100%;margin:auto;padding:.7em 1.1em .75em .9em;text-align:left;background:#120b0799;border-radius:9px 15px 8px 16px/15px 8px 16px 9px}
+.nachbarn>span{display:grid;grid-template-columns:auto 1fr;gap:.75em;align-items:center;line-height:1.3}
+.nachbarn b{display:block;color:#ffd08a}
+#karte1 .nachbarn .bild{width:2.1em;height:2.1em;margin:0;color:#ffd08a}
+#karte1:has(.nachbarn){top:20%}
+@media(max-width:1180px),(max-height:640px){.nachbarn{font-size:.98rem;gap:.4em}#karte1:has(.nachbarn){top:max(66px,14%)}}
+#meldung .m{overflow-wrap:break-word;text-align:right}
+#ziel .mehr{color:#e9dcc0;font-weight:600}
+#ziel .mehr :is(b,.ei-t){margin-left:.3em}
+
+/* ---- 5 Mitkaempfer unter den Zielen ---- */
+.kr-liste{top:var(--unter,200px);padding:.35em .7em .4em .6em;margin-left:-.6em;background:#120b0780;border-radius:7px 12px 6px 13px/12px 7px 13px 6px}
+.kr-liste .kr-liegt{margin:0 -.25em;padding:0 .25em}
+.kr-mehr{color:#e9dcc0}
+
+/* ---- Fadenkreuz: Freund und Feind auch an der Form zu erkennen ---- */
+#kreuz.kr-freund>u{width:13px;height:13px;margin:-6.5px;background:none;border:2px solid #9fd8b4;box-shadow:0 0 3px #000,inset 0 0 3px #000}
+#kreuz.kr-feind>u{width:9px;height:9px;margin:-4.5px;border-radius:0;transform:rotate(45deg);box-shadow:0 0 0 1px #1208,0 0 4px #000}
+/* Treffer: die Zeichen sind groesser als der Punkt sonst, sechsfach vergroessert deckte die Raute das halbe Ziel zu. Sie springt als offene Raute nach innen und bleibt dabei gedreht */
+#kreuz.kr-feind:is(.hit,.tod)>u{animation-name:hitFeind}
+#kreuz.kr-freund:is(.hit,.tod)>u{animation-name:hitFreund}
+@keyframes hitFeind{0%{transform:rotate(45deg) scale(2.6);background:none;box-shadow:0 0 0 1.4px #ffb08c}55%{background:none;box-shadow:0 0 0 1.4px #ffb08c}100%{transform:rotate(45deg)}}
+@keyframes hitFreund{0%{transform:scale(2);opacity:1}100%{transform:none}}
+
+/* ---- wer sich verbirgt ---- */
+/* kommt Gefahr, geht die Karte sofort und nicht langsam */
+:is([data-lage~=kampf],[data-lage~=frist],[data-lage~=tafel]) #karte1:not(.an){transition-duration:.15s}
+/* wer eine Feier ueberspringt, sieht ihre Karte wie in der Szene unten: oben sind die Gesichter. Wo sie nicht zwischen Leben und Waffen passt, warten die */
+#karte1:has(.feier){top:auto;bottom:9vh;width:max-content;max-width:min(94vw,max(540px,100vw - 680px))}
+/* dahinter ein ruhiger dunkler Verlauf ohne Kante: ihre kleine Schrift laege sonst auf hellen Fellsaeumen */
+#karte1:has(.feier)::before{content:"";position:absolute;z-index:-1;inset:.2em -.2em -.2em;border-radius:3em;background:#120b0796;box-shadow:0 0 3.4em 2.4em #120b0796}
+@media(max-width:1180px),(max-height:500px){body:has(#karte1.an .feier) :is(#koerper,#sinne,#waffen,#angebot,#tu){opacity:0}}
+body[data-modus=touch] #karte1:has(.feier){max-width:calc(100vw - 2*var(--seite))}
+/* Blaetter, die weitergehen: schmaler Rollbalken in den Farben des Spiels statt des grauen vom Browser */
+.blatt,#rede{scrollbar-width:thin;scrollbar-color:#c98a3cd9 #2b1c1199}
+@supports not (scrollbar-color:auto){:is(.blatt,#rede)::-webkit-scrollbar{width:10px;height:10px;background:#2b1c1199}:is(.blatt,#rede)::-webkit-scrollbar-thumb{background:#c98a3cd9;border-radius:5px}}
+/* unter einem Blatt schimmert keine Meldung durch, im Hauptmenue liegt sie obenauf (etwa: das Tal liess sich nicht betreten) */
+body[data-blatt=menue] #meldung{z-index:30}
+body[data-blatt]:not([data-blatt='']):not([data-blatt=menue]) #meldung{visibility:hidden}
+/* eine Szene oder die Karte einer Hoehle: nur sie */
+.bl-szene :is(.kr-liste,.fr-band,.fa-tafel){visibility:hidden}
+/* mit dem Finger bleiben die Pause und der Knopf der Szene */
+body[data-modus=touch].bl-szene #hud.rede #ei{display:block}
+.bl-szene #ei :is(.ei-l,.ei-r,.ei-stock,.ei-o .ei-k:not(.ei-pause)),body[data-modus=touch].bl-szene #waffen{visibility:hidden}
+/* Tafel zum Aussuchen: Karte und Hinweis warten (js), die Zeile darunter sagt schon, was die Taste tut */
+body:not([data-modus=touch]) #hud:has(.fa-karten):has(.fa-tafel:not([hidden])) #tu{visibility:hidden}
+/* die Frist am fremden Lager: das Band braucht den Platz der Listen */
+@media(max-width:1180px),(max-height:500px){
+[data-lage~=frist] :is(#ziel,.kr-liste){visibility:hidden}
+[data-lage~=frist] .fr-band{left:30px;transform:none;width:min(430px,54vw)}
+[data-lage~=frist] #meldung{max-width:calc(46vw - 80px)}}
+@media(min-width:1181px) and (min-height:501px){
+[data-lage~=frist] #ziel{max-width:calc(50vw - 300px)}
+[data-lage~=frist] #meldung{max-width:calc(50vw - 300px)}}
+
+/* ---- flache Fenster ohne Finger ---- */
+@media(max-height:640px){.kr-liste{gap:2px;font-size:.85rem}#tipp{bottom:auto;top:78px;max-width:min(36em,44vw - 64px)}}
+@media(max-width:1180px){#ziel,#meldung{max-width:28vw}}
+
+/* ---- Handy: flach, mit Finger, Gamepad oder Maus ---- */
+@media(max-height:500px){
+.kr-liste{gap:1px;font-size:.8rem;padding:.25em .55em .3em}
+.kr-liste li{grid-template-columns:minmax(3.4em,auto) 38px;gap:.5em}
+.kr-liste b{max-width:5.4em}.kr-liste small{display:none}
+.kr-liste .kr-liegt{grid-template-columns:auto auto}.kr-liste .kr-liegt i{display:none}.kr-liste .kr-liegt small{display:block}
+#zone{top:calc(50% + 26px)}
+body:not([data-modus=touch]) #tu{top:calc(50% + 58px)}
+[data-lage~=karte] #angebot{visibility:hidden}
+.nachbarn{font-size:.85rem;gap:.3em;padding:.5em .9em}
+#karte1:has(.nachbarn){max-width:52vw}
+body:not([data-modus=touch]):has(#karte1.an .nachbarn) #tu{top:calc(50% + 76px)}
+#ziel :is(li,span){font-size:.86rem;line-height:1.28}
+#meldung .m{font-size:.9rem;line-height:1.25}
+#tipp{font-size:.88rem}
+/* im Kampf zaehlen nur die Gefahr und wer an deiner Seite steht */
+:is([data-lage~=kampf],[data-lage~=liegt]) #ziel>:is(strong,span){display:none}
+:is([data-lage~=kampf],[data-lage~=liegt]) #ziel ul{margin-top:0}
+body:not([data-modus=touch]) #ziel{top:16px;left:max(20px,env(safe-area-inset-left))}
+body:not([data-modus=touch]) .kr-liste{left:max(20px,env(safe-area-inset-left))}
+body:not([data-modus=touch]) #sinne small{display:none}
+body:not([data-modus=touch]) #meldung{right:20px;max-width:26vw}
+/* mit dem Finger: die Mitkaempfer zu zweit nebeneinander, und wer sie fuehrt, sieht statt des Tages nur das naechste Ziel */
+body[data-modus=touch] .kr-liste{grid-template-columns:auto auto;column-gap:10px}
+body[data-modus=touch] .kr-liste li{grid-template-columns:minmax(3em,auto) 26px}body[data-modus=touch] .kr-liste b{max-width:4.4em}
+body[data-modus=touch] #hud:has(.kr-liste:not([hidden])) #ziel>:is(strong,span){display:none}
+body[data-modus=touch] #hud:has(.kr-liste:not([hidden])) #ziel ul{margin-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:.1em .5em}
+body[data-modus=touch]:not([data-lage~=kampf]):not([data-lage~=liegt]) #hud:has(.kr-liste:not([hidden])) #ziel .mehr{display:none}
+/* mit dem Finger steht die Gefahr mitten unter dem Kompass, links bleibt Platz fuer die Mitkaempfer */
+body[data-modus=touch]:is([data-lage~=kampf],[data-lage~=liegt]) #ziel{left:50%;top:calc(var(--o) + 50px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 2*var(--seite) - 2*var(--r) - 10px);justify-items:center}
+body[data-modus=touch]:is([data-lage~=kampf],[data-lage~=liegt]) #ziel::before{display:none}
+body[data-modus=touch]:is([data-lage~=kampf],[data-lage~=liegt]) #ziel ul{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em .5em}
+body[data-modus=touch]:is([data-lage~=kampf],[data-lage~=liegt]) .kr-liste{top:calc(var(--o) + 78px)}
+body[data-modus=touch]:is([data-lage~=kampf],[data-lage~=liegt]) #tipp{top:calc(var(--o) + 56px + var(--gefahr,0px))}
+/* die Handlung steht ueber den Waffen, neben dem Fadenkreuz ist kein Platz */
+body[data-modus=touch] #tu{top:auto;bottom:calc(var(--b) + 68px)}
+body[data-modus=touch] #zone{top:calc(50% + 26px)}
+body[data-modus=touch] .fa-karte{width:7.6rem}}
+body[data-modus=touch] .fa-tafel{bottom:auto;top:calc(var(--o) + 50px)}
+body[data-modus=touch] .kr-liste{left:var(--l);margin-left:0}
+body[data-modus=touch] #meldung{max-width:var(--seite)}
+body[data-modus=touch][data-lage~=karte] #meldung{max-width:min(25vw,var(--seite))}
+body[data-modus=touch] .fa-tasten kbd{display:inline-grid!important}
+@media(max-width:1180px),(max-height:500px){
+body[data-modus=touch][data-lage~=frist] .fr-band{left:var(--l);top:calc(var(--o) + 78px);width:min(430px,calc(100vw - var(--seite) - var(--l) - var(--r) - 16px))}
+body[data-modus=touch][data-lage~=frist] #meldung{max-width:var(--seite)}}
+/* klein: die Fallentafel steht oben, damit Leben, Waffen, Handlung und Daumen frei bleiben */
+@media(max-height:640px),(max-width:1000px){
+.fa-tafel{bottom:auto;top:76px}
+body:has(.fa-tafel:not([hidden])) :is(#ziel,.kr-liste,#angebot,#meldung .m:not(.boese)){visibility:hidden}}
+
+/* ---- hochkant und schmal, mit Maus oder Gamepad ---- */
+@media(max-width:600px){
+body:not([data-modus=touch]) #kompass{width:calc(100vw - 28px);max-width:none}
+body:not([data-modus=touch]) #ziel{left:14px;top:76px;max-width:56vw}
+body:not([data-modus=touch]) .kr-liste{left:14px;margin-left:0}
+body:not([data-modus=touch]) #meldung{right:14px;top:76px;max-width:calc(44vw - 40px)}
+body:not([data-modus=touch]) #tipp{top:auto;bottom:282px;width:max-content;max-width:88vw}
+#tu{top:calc(50% + 14px)}
+body:not([data-modus=touch]) #angebot{bottom:190px}
+#karte1{top:43%;width:90vw}
+#karte1:has(.nachbarn){top:26%}.nachbarn{font-size:.9rem}
+[data-lage~=karte] #tu{top:calc(50% + 70px)}
+[data-lage~=frist] .fr-band{left:14px;top:76px;width:calc(100vw - 28px)}
+body:not([data-modus=touch])[data-lage~=frist] #meldung{top:230px;max-width:80vw}
+body:not([data-modus=touch]):has(.fa-tafel:not([hidden])) #meldung{top:290px}}
+/* sehr niedriges Fenster: eine lange Aufforderung (wem beim Verbinden etwas fehlt) bricht um, statt ueber den Balken und dem Bogen zu liegen. Die Balken enden bei 30px + 30vw */
+@media(max-height:400px){body:not([data-modus=touch]) #tu{max-width:calc(40vw - 76px)}}

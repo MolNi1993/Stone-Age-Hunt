@@ -1,15 +1,23 @@
-// Die Sippe: sechs Leute mit Tageslauf, Wegen, Taetigkeiten; Dako als Jagdgefaehrte
-import {T,U} from './kern.js';import {Form,C,v3,teil,pfeilForm} from './form.js';import {SITZE,BEETE} from './ausbau.js';import * as Gf from './gefaehrte.js';
+// Die Sippe: Leute mit Tageslauf nach Amt und Alter, Wegen, Taetigkeiten; wer mitkommt, ist Jagdgefaehrte
+import {T,U} from './kern.js';import {figur,wachse,bildArt} from './aussehen.js';import {Form,C,v3,teil,pfeilForm} from './form.js';import {SITZE,BEETE,ORTE5,FELLE} from './ausbau.js';import {LagerWege} from './wege.js';import * as Gf from './gefaehrte.js';import {leute,rolle,stufe,istErwachsen,dienste,begleiter,SECHS,NEU5} from './personen.js';
+// Weg der Huefte beim Hinsetzen und Aufstehen, im Takt der Knie (sitzW in tier.js): sonst steht man erst im Stamm und gleitet dann heraus
+export const huefte=k=>(1-Math.exp(-3.6*k))/.9727;
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a),S_=Math.sin,PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
-export const NAMEN=['oruna','suni','tork','dako','neva','lumi'];
-const PERSON={oruna:{modell:'aelteste',gr:.955,v:.95},suni:{modell:'jaegerin',gr:.97,v:1.3},tork:{modell:'alter',gr:1.02,v:1.15},dako:{modell:'jaeger',gr:1,v:1.4,waffe:'bogen'},neva:{modell:'jaegerin',haar:[.27,.25,.30,1.45],leder:[.74,.58,.48],gr:.985,v:1.3},lumi:{modell:'kind',gr:.72,v:1.7}};
+const tempo=d=>({kind:1.7,jugend:1.5,alt:.95})[stufe(d)]||(d.amt==='jagd'||d.amt==='kampf'?1.4:d.amt==='steinschlag'?1.15:1.3);
 // Orte (relativ zum Lager): x,z Platz; yaw Blick; h Sitzhoehe (Klotz, Stamm); ax,az Zugang
 const blick=(x,z,X,Z)=>Math.atan2(X-x,Z-z);
 const klotz=(x,z,yaw,h)=>({x,z,yaw,h,ax:x+Math.sin(yaw)*.52,az:z+Math.cos(yaw)*.52});
-const ORT={werk:klotz(-1.60,-2.62,blick(-1.6,-2.62,-.9,-.4),.53),schnitz:klotz(3.25,6.55,blick(3.25,6.55,1.2,5.2),.52),topf:{x:1.34,z:-1.83,yaw:blick(1.34,-1.83,.98,-1.22)},spiess:{x:-1.36,z:1.02,yaw:blick(-1.36,1.02,-.8,.55)},rahmen:{x:-4.93,z:2.47,yaw:blick(-4.93,2.47,-5.6,3.0)},matte:{x:4.62,z:.42,yaw:blick(4.62,.42,1.5,.9)},kraut:{x:-4.42,z:.10,yaw:blick(-4.42,.10,-3.75,.62)},wache:{x:-2.95,z:9.6,yaw:0},holz:{x:-1.35,z:-3.05,yaw:PI},gestell:{x:4.75,z:2.0,yaw:blick(4.75,2,5.5,2.6)},spiel0:{x:-2.6,z:4.9,yaw:2.2},spiel1:{x:.6,z:5.5,yaw:-2.6},spiel2:{x:8.4,z:5.2,yaw:1.4},spiel3:{x:-6.8,z:5.6,yaw:.6},spiel4:{x:7.6,z:9.0,yaw:-.6},rund0:{x:-8.2,z:-6.4,yaw:-2.4},rund1:{x:4.6,z:-9.6,yaw:PI},rund2:{x:10.2,z:-4.4,yaw:1.9},rund3:{x:9.4,z:12.6,yaw:.7},rund4:{x:-7.2,z:9.4,yaw:-.7},
- zelt1:{x:-2.95,z:-2.05,yaw:blick(-2.95,-2.05,-5.2,-3.4),tuer:[-4.2,-2.8]},zelt2:{x:1.15,z:-3.95,yaw:PI,tuer:[1.2,-5.4]},zelt3:{x:4.35,z:-1.60,yaw:blick(4.35,-1.6,6.8,-2.6),tuer:[5.6,-2.1]}};
+const ORT={werk:klotz(-1.60,-2.62,blick(-1.6,-2.62,-.9,-.4),.53),schnitz:klotz(3.25,6.55,blick(3.25,6.55,1.2,5.2),.52),topf:{x:1.34,z:-1.83,yaw:blick(1.34,-1.83,.98,-1.22)},spiess:{x:-1.36,z:1.02,yaw:blick(-1.36,1.02,-.8,.55)},rahmen:{x:-4.93,z:2.47,yaw:blick(-4.93,2.47,-5.6,3.0)},matte:{x:4.62,z:.42,yaw:blick(4.62,.42,1.5,.9)},kraut:{x:-4.42,z:.10,yaw:blick(-4.42,.10,-3.75,.62)},wache:{x:-2.95,z:9.6,yaw:0},holz:{x:-1.15,z:-3.35,yaw:PI},gestell:{x:4.75,z:2.0,yaw:blick(4.75,2,5.5,2.6)},spiel0:{x:-2.6,z:4.9,yaw:2.2},spiel1:{x:.6,z:5.5,yaw:-2.6},spiel2:{x:8.4,z:5.2,yaw:1.4},spiel3:{x:-6.8,z:5.6,yaw:.6},spiel4:{x:7.6,z:9.0,yaw:-.6},rund0:{x:-8.2,z:-6.4,yaw:-2.4},rund1:{x:4.6,z:-9.6,yaw:PI},rund2:{x:10.2,z:-4.4,yaw:1.9},rund3:{x:9.4,z:12.6,yaw:.7},rund4:{x:-7.2,z:9.4,yaw:-.7},wache2:{x:2.95,z:9.6,yaw:0},holz2:{x:-.45,z:-3.05,yaw:PI},
+ zelt1:{x:-2.95,z:-2.05,yaw:blick(-2.95,-2.05,-5.2,-3.4),tuer:[-4.2,-2.8]},zelt2:{x:1.15,z:-3.95,yaw:PI,tuer:[1.2,-5.4]},zelt3:{x:4.35,z:-1.60,yaw:blick(4.35,-1.6,6.8,-2.6),tuer:[5.6,-2.1]},zelt4:{x:-6.70,z:1.34,yaw:blick(-6.7,1.34,-9.3,1.6),tuer:[-8.14,1.48]}};
+// Plaetze am Boden: am Feuer (die Felle, ausbau.js), wenn die sechs Sitze voll sind, und fuer stille Arbeit, wenn der eigene Platz besetzt ist.
+// Alle liegen einen Schritt auseinander, vor keinem Zelt und nicht auf dem Weg vom Tor: s2_lager.mjs prueft das mit 25 Leuten
+const BODEN=[...FELLE],GRUND=[[-.60,6.60],[-3.10,3.90],[6.30,4.40],[-1.30,-4.70],[5.60,.90],[-4.60,-.75],[-6.6,-.6],[4.6,4.9],[-2.2,-6.2],[-5.2,4.5],[7.5,1.3],[3.8,-4.8],[-2.2,5.8]];
+Object.assign(ORT,ORTE5);BODEN.forEach(([x,z],i)=>ORT['boden'+i]={x,z,yaw:blick(x,z,0,0)});GRUND.forEach(([x,z],i)=>ORT['grund'+i]={x,z,yaw:blick(x,z,0,0)+(i%2?.5:-.5)});
 SITZE.forEach((s,i)=>ORT['sitz'+i]=s);BEETE.forEach(([x,z],i)=>{const s=i%2?1:-1;ORT['beet'+i]={x:x+s*1.36,z,yaw:-s*PI/2}});
-const PLATZ={oruna:3,suni:0,tork:1,dako:5,neva:4,lumi:2},ZELT={oruna:'zelt3',suni:'zelt1',tork:'zelt2',dako:'zelt2',neva:'zelt3',lumi:'zelt3'};
+// angestammter Sitz und angestammtes Zelt je Amt
+const PLATZ={aelteste:3,heilkunde:0,steinschlag:1,jagd:5,feuer:4,kind:2},ZELT={aelteste:'zelt3',heilkunde:'zelt1',steinschlag:'zelt2',jagd:'zelt2',feuer:'zelt3',kind:'zelt3'};
+// Ausweichplaetze, wenn am Ort schon jemand arbeitet
+const reihe=(n,k)=>Array.from({length:k},(_,i)=>n+i),STATT=[[/^beet/,reihe('beet',8)],[/^(rund|wache)/,['wache2',...reihe('rund',5)]],[/^spiel/,reihe('spiel',5)]];
 // Bein ueber Huefte, Knie und Knoechel: Huefthoehe h, Fuss zf vor dem Becken
 function bein(h,zf_,yf=.10,tilt=0){const l1=.421,l2=.405,dy=yf-h,d=Math.min(l1+l2-.004,Math.hypot(zf_,dy)),a=Math.atan2(zf_,-dy),k=Math.acos(kl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),kn=PI-Math.acos(kl((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1)),t=a+k;return[-t-tilt,kn,t-kn]}
 const beine=(p,h,zl,zr,sp=.10,tilt=0,yl=.10,yr=.10)=>{const a=bein(h,zl,yl,tilt),b=bein(h,zr,yr,tilt);p.hAL=[a[0],0,sp];p.hBL=[a[1],0,0];p.hCL=[a[2],0,-sp*.6];p.hAR=[b[0],0,-sp];p.hBR=[b[1],0,0];p.hCR=[b[2],0,sp*.6]};
@@ -25,6 +33,9 @@ const TAT={
  schnitz(P,p,H){const t=P.t0,c=(t*.62)%1,q=ss(c,0,.45)*(1-ss(c,.55,.95));p.becken=[-.03,0,0];beine(p,P.h-.03,.40,.44,.18,-.03);p.lende=[.22,0,0];p.brust=[.16,0,0];p.kopf=[.24,0,0];H.L.set(.15,P.h+.16,.25);H.R.set(.03-.10*q,P.h+.20-.03*q,.33+.17*q);P.nutz.L=P.nutz.R=1;P.halt(P,'L','stock',[-.42,-.12,.9]);P.halt(P,'R','schaber',[0,-.4,1]);if(c>.4&&!P.schl){P.schl=1;P.S.beiSchab?.(P,.10,1.35)}if(c<.3)P.schl=0},
  schab(P,p,H){const t=P.t0,c=(t*.55)%1,q=ss(c,0,.5)*(1-ss(c,.6,1)),x=.10*S_(t*.21);p.becken=[.10,0,0];p.hAL=[-.26,0,.08];p.hBL=[.20,0,0];p.hCL=[-.03,0,0];p.hAR=[.10,0,-.10];p.hBR=[.12,0,0];p.hCR=[-.30,0,0];p.lende=[.12+.14*q,0,0];p.brust=[.10+.06*q,0,0];p.kopf=[.10,0,0];H.L.set(.05+x,1.42-.40*q,.50);H.R.set(-.07+x,1.40-.40*q,.50);P.nutz.L=P.nutz.R=1;P.halt(P,'R','schaber',[.3,.1,1]);if(c>.12&&c<.5&&!P.schl){P.schl=1;P.S.beiSchab?.(P,.32,1)}if(c>.6)P.schl=0},
  ruehr(P,p,H){const t=P.t0*2.3;P.sitz=.47;p.becken=[.05,0,0];const a=bein(.44,.36,.10,.05);p.hAL=[a[0],0,.16];p.hBL=[a[1],0,0];p.hCL=[a[2],0,-.1];p.hAR=[-.42,0,-.10];p.hBR=[1.95,0,0];p.hCR=[.55,0,0];p.lende=[.16,0,0];p.brust=[.12,0,0];p.kopf=[.18,0,0];H.R.set(-.02+.045*Math.cos(t),1.06+.012*S_(t*.5),.64+.045*S_(t));H.L.set(.16,.62,.32);P.nutz.L=P.nutz.R=1;P.halt(P,'R','loeffel',[.02+.10*Math.cos(t),-1,.12+.10*S_(t)])},
+ // am Boden sitzen, auf den Fersen: ruhen und essen
+ boden(P,p,H){const t=P.t0,q=ss(S_(t*.19+P.s*2),.25,.6);P.sitz=.275;knie(p,.245,.13);p.lende=[.10+.06*q,.05*S_(t*.13+P.s),0];p.brust=[.10,.05*S_(t*.17),0];const f=.012*S_(t*2.1);H.L.set(.13-.03*q,.40+.18*q+f*q,.24+.20*q);H.R.set(-.13+.03*q,.40+.19*q-f*q,.25+.19*q);P.nutz.L=P.nutz.R=1},
+ bodenEss(P,p,H){TAT.boden(P,p,H);const c=(P.t0*.23+P.s)%1,q=ss(c,.30,.42)*(1-ss(c,.58,.70));H.R.set(-.10+.03*q,.42+q*.38,.27+.02*q);H.L.set(.07,.43,.26);p.lende=[.12,0,0];p.kopf=[.10*q,0,0]},
  spiess(P,p,H){const t=P.t0,c=(t*.11)%1,q=ss(c,.1,.2)*(1-ss(c,.5,.6));P.sitz=.45;p.becken=[.04,0,0];knie(p,.42);p.lende=[.16+.16*q,0,0];p.brust=[.10,0,0];p.kopf=[.14,0,0];H.R.set(-.08+.02*S_(t*3)*q,.50+.16*q,.32+.22*q);H.L.set(.13,.50,.26);P.nutz.L=P.nutz.R=1},
  jaet(P,p,H){const t=P.t0*1.5,a=S_(t),b=S_(t+PI);P.sitz=.44;p.becken=[.30,0,0];knie(p,.41);p.hAL[0]-=.30;p.hAR[0]-=.30;p.lende=[.46+.04*a,.06*a,0];p.brust=[.26,.05*a,0];p.kopf=[-.05,0,0];H.L.set(.13,.10+.10*Math.max(0,a),.62+.07*a);H.R.set(-.13,.10+.10*Math.max(0,b),.62+.07*b);P.nutz.L=P.nutz.R=1;if(a>.95&&!P.schl){P.schl=1;if(Math.random()<.5)P.S.beiZupf?.(P)}if(a<0)P.schl=0},
  reib(P,p,H){const t=P.t0,q=S_(t*3.1);P.sitz=.42;p.becken=[.22,0,0];knie(p,.39);p.hAL[0]-=.22;p.hAR[0]-=.22;p.lende=[.40+.05*q,0,0];p.brust=[.22,0,0];p.kopf=[.05,0,0];H.L.set(.045,.21,.55+.06*q);H.R.set(-.045,.21,.55+.06*q);P.nutz.L=P.nutz.R=1;if(q>.9&&!P.schl){P.schl=1;P.S.beiSchab?.(P,.14,.8)}if(q<0)P.schl=0},
@@ -34,77 +45,157 @@ const TAT={
  huepf(P,p,H){const t=P.t0*5.2,q=Math.abs(S_(t));P.t.hoch=.20*q;p.hAL=[-.25*q,0,.06];p.hBL=[.5*q,0,0];p.hAR=[-.25*q,0,-.06];p.hBR=[.5*q,0,0];H.L.set(.42,1.25+.35*q,.05);H.R.set(-.42,1.25+.35*q,.05);P.nutz.L=P.nutz.R=1},
  haeng(P,p,H){const t=P.t0,c=(t*.16)%1,q=ss(c,.1,.3)*(1-ss(c,.6,.8));p.hAL=[-.04,0,.08];p.hAR=[-.02,0,-.08];p.lende=[.10*(1-q),0,0];H.L.set(.10,1.05+.50*q,.36);H.R.set(-.10,1.05+.52*q,.36);p.kopf=[-.12*q,0,0];P.nutz.L=P.nutz.R=1},
  leg(P,p,H){const t=P.t0,c=(t*.2)%1,q=ss(c,0,.35)*(1-ss(c,.55,.9));p.lende=[.75*q,0,0];p.brust=[.3*q,0,0];P.hocke=.35*q;H.L.set(.14,.85-.40*q,.38);H.R.set(-.14,.85-.40*q,.38);P.nutz.L=P.nutz.R=1}};
-const SITZT={sitz:1,ess:1,erzaehl:1,schlag:1,schnitz:1};
+const SITZT={sitz:1,ess:1,erzaehl:1,schlag:1,schnitz:1},UNTEN={naeh:1,boden:1,bodenEss:1};
+// ---- Ansprechen: wer angesprochen wird, wendet sich weich dem Spieler zu, danach ebenso zurueck (auch fremdleute.js) ----
+// fest: Richtung des Platzes; zu: Richtung zum Spieler, undefined heisst zurueck; raum [von,bis]: so weit darf der Koerper gegen fest, ohne raum ganz herum.
+// Was dem Koerper fehlt, machen Ruecken (P.kehr) und Kopf. P.wen ist der Rest der Drehung, 0 heisst: sitzt wieder wie vorher
+export const AMSTAMM=[-.85,.85];
+export function zuwenden(P,fest,zu,raum,dt,eil){
+ let q,rest;const voll=PI*2;
+ if(raum){const[a,b]=raum,auf=x=>a-.2+((x-a+.2)%voll+voll)%voll,e=auf(zu===undefined?0:dw(fest,zu)),ist=auf(dw(fest,P.yaw)),um=e>b&&e-b-(ist>(a+b)/2?.4:-.4)>=a+voll-e;q=(um||e<a?a:Math.min(e,b))-ist;rest=(um?e-voll:e)-ist}
+ else q=rest=dw(P.yaw,zu??fest);
+ P.wv=(P.wv||0)+(kl(q*4.5,-eil,eil)-(P.wv||0))*(1-Math.exp(-dt*12));P.yaw+=P.wv*dt;P.rest=rest;
+ const r=Math.abs(rest-q)>.01?.85:.35;P.kehr=(P.kehr||0)+(kl(zu===undefined?0:rest,-r,r)-(P.kehr||0))*(1-Math.exp(-dt*5));
+ P.wen=Math.max(.001,Math.abs(q));if(zu===undefined&&P.wen<.012&&Math.abs(P.kehr)<.01)P.wen=P.wv=P.kehr=0}
+// Ruecken mitdrehen, die redende Hand mit; geht die rechte Schulter zurueck, rutscht die Hand auf dem Schenkel nach
+export function kehre(P,p,H,dt){if(P.kehr&&P.zu!=='tat'&&P.zu!=='tut'){P.kehr*=Math.exp(-dt*5);if(Math.abs(P.kehr)<.01)P.kehr=0}const k=P.kehr;if(!k)return;(p.lende??=[.02,0,0])[1]+=k*.45;(p.brust??=[.03,0,0])[1]+=k*.55;const h=H.L,c=Math.cos(k),s=S_(k),x=h.x;h.x=x*c+h.z*s;h.z=h.z*c-x*s;if(k<0)H.R.z+=k*.2}
+// auf dem Baumstamm bleiben die Beine vorn ueber der Kante, nur Huefte und Ruecken drehen sich: sonst stuende ein Unterschenkel im Holz
+export function beinevorn(P,p,fest){const e=dw(fest,P.yaw),s=e>0?'L':'R',b=.12*Math.min(1,Math.abs(e)/.85);if(!p.hAL)return;p.hAL[2]-=e;p.hAR[2]-=e;/* die Seite, die zuruecksteht, stellt den Fuss etwas vor */p['hB'+s][0]-=b;p['hC'+s][0]+=b}
+// auf den Knien dreht sich niemand im Sitzen: kurz von den Fersen hoch und wieder nieder
+export function kniehub(P,p,dt){P.hub=(P.hub||0)+(ss(Math.abs(P.wv||0),.2,1.1)-(P.hub||0))*(1-Math.exp(-dt*5));P.sitz=.275+.12*P.hub;knie(p,.245+.12*P.hub,.13)}
+// Wechselt die Geste, gleiten die Haende von der letzten Stelle zur neuen, statt in einem Bild zu springen: tier.js zieht nur das Gewicht der Haende weich nach, nicht ihr Ziel
+export function gleite(P,art,dt){const w=P.t.hw,h=P.ha??={art:'',z:1,L:new V,R:new V,dL:new V,dR:new V,m:new T.Matrix4};if(h.art!==art){h.neu=!h.art;if(!h.art&&P.t.hz)for(const s of'LR')h[s].copy(P.t.hz[s]);h.art=art;h.z=0;for(const s of'LR')if(P.nutz[s]){/* eine Hand, die bisher hing, beginnt dort, wo sie haengt */if(!((w?.[s]||0)>.04))h.neu?h[s].copy(P.H[s]):h[s].setFromMatrixPosition(P.t.B['vC'+s].matrixWorld).applyMatrix4(h.m.copy(P.t.g.matrixWorld).invert());h['d'+s].subVectors(h[s],P.H[s])}else h['d'+s].set(0,0,0)}
+ h.z=Math.min(1,h.z+dt/.55);const k=1-ss(h.z,0,1);for(const s of'LR')if(P.nutz[s])h[s].copy(P.H[s].addScaledVector(h['d'+s],k))}
+// Blick zum Spieler (Welt), um den gedrehten Ruecken berichtigt; hinter dem Ruecken schaut man zuerst ueber die Schulter, zu der man sich dreht
+export function blickzu(P,e){const h=Math.hypot(e.x,e.z),w=P.yaw+kl(P.rest??0,-2.2,2.2)-(P.kehr||0);if(P.wen){e.x=S_(w)*h;e.z=Math.cos(w)*h}return e}
+// Wen sieht der Spieler an? Kleiner ist besser: erst der Winkel zur Blickrichtung, dann die Entfernung; wer gerade genannt ist (J.meint), bleibt es bei Gleichstand
+export function gemeint(J,P,weit){const p=P.t.g.position,dx=p.x-J.p.x,dz=p.z-J.p.z,d=Math.hypot(dx,dz),w=Math.abs(dw(Math.atan2(-S_(J.yaw),-Math.cos(J.yaw)),Math.atan2(dx,dz)));return d>weit||w>=.55+.35*(1-d/weit)?9:w+.05*d-(J.meint===P?.08:0)}
 // ---- Dinge in der Hand (Griff im Ursprung, Laenge entlang -z) ----
 const DING={kern:f=>{f.klinge(v3(0,-.05,0),v3(0,1,0),v3(1,0,0),.13,.12,.085,41)},schlaegel:f=>f.rohr([v3(0,0,.05),v3(.004,.01,-.06),v3(0,.0,-.17)],[.014,.017,.026],C.knochen,2,{seg:9,sub:5}),schaber:f=>f.klinge(v3(0,0,.02),v3(0,0,-1),v3(1,0,0),.085,.055,.014,17),stock:f=>f.rohr([v3(0,0,.35),v3(.01,.005,-.1),v3(0,0,-.75)],[.013,.014,.012],C.hell,0,{seg:9,sub:6,rau:.04}),loeffel:f=>{f.rohr([v3(0,0,.12),v3(0,.004,-.15),v3(0,0,-.42)],[.010,.011,.012],C.hell,0,{seg:8,sub:5});f.rohr([v3(0,0,-.40),v3(0,0,-.44),v3(0,0,-.50)],[.012,.033,.014],C.holz,0,{seg:9,sub:4,flach:.5})},schlauch:f=>f.rohr([v3(0,.0,.16),v3(0,-.02,.05),v3(0,-.03,-.08),v3(0,-.01,-.20),v3(0,0,-.26)],[.03,.085,.095,.035,.018],[.95,.70,.50],30,{seg:14,sub:6,uv:.5}),zweig:f=>f.rohr([v3(0,0,.12),v3(.008,.004,-.2),v3(0,0,-.55)],[.006,.007,.003],C.holz,0,{seg:6,sub:4}),figur:f=>{/* kleines Mammut, aus Knochen geschnitzt: steht auf y=0, Kopf nach -z */const K=C.knochen,D=[.30,.22,.13],r=(P,q,c=K,o={})=>f.rohr(P,q,c,2,{seg:10,sub:5,...o});r([v3(0,.040,.052),v3(0,.052,.030),v3(0,.061,.002),v3(0,.066,-.022),v3(0,.058,-.038)],[.010,.024,.027,.026,.014]);r([v3(0,.060,-.026),v3(0,.084,-.040),v3(0,.070,-.058),v3(0,.052,-.064)],[.016,.019,.017,.009]);r([v3(0,.060,-.062),v3(0,.040,-.074),v3(0,.018,-.074),v3(0,.008,-.064)],[.0085,.0068,.0052,.0036]);for(const s of[-1,1]){r([v3(s*.010,.054,-.062),v3(s*.020,.034,-.078),v3(s*.022,.030,-.100),v3(s*.011,.044,-.112)],[.0040,.0042,.0036,.0014],[.80,.76,.66],{seg:7});for(const z of[-.022,.034])r([v3(s*.013,.046,z),v3(s*.015,.022,z),v3(s*.015,0,z)],[.0125,.0095,.0110]);f.rohr([v3(s*.015,.066,-.036),v3(s*.021,.060,-.033),v3(s*.022,.050,-.031)],[.0040,.0085,.0040],K,2,{seg:8,sub:4,flach:.45});f.rohr([v3(s*.0135,.070,-.052),v3(s*.0175,.070,-.053)],[.0022,.0018],D,2,{seg:6})}r([v3(0,.050,.055),v3(0,.036,.064)],[.0034,.0018],K,{seg:6});for(let i=0;i<5;i++)f.rohr([v3(-.0262,.069,.022-.010*i),v3(-.0266,.056,.025-.010*i)],[.0012,.0009],D,2,{seg:5});for(let i=0;i<5;i++)f.rohr([v3(.0262,.069,.022-.010*i),v3(.0266,.056,.025-.010*i)],[.0012,.0009],D,2,{seg:5})}};
-// ---- Wegenetz: Raster um das Lager, kuerzester Weg um alle Hindernisse ----
-class Wege{
- constructor(W){this.W=W;this.h=.5;this.n=108;this.x0=W.lager[0]-27;this.z0=W.lager[1]-27;this.baue()}
- baue(){const{W,n,h}=this,F=this.F=new Uint8Array(n*n),sp=(x,z,r)=>{const i0=Math.max(0,Math.floor((x-r-this.x0)/h)),i1=Math.min(n-1,Math.ceil((x+r-this.x0)/h)),j0=Math.max(0,Math.floor((z-r-this.z0)/h)),j1=Math.min(n-1,Math.ceil((z+r-this.z0)/h));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(this.x0+(i+.5)*h-x,this.z0+(j+.5)*h-z)<r)F[j*n+i]=1};
-  for(const q of W.sperren||[])if(!q.pers)sp(q[0],q[1],q[2]+.12);const[lx,lz]=W.lager;W.stamm(lx,lz,40,(x,z,r)=>sp(x,z,r+.35));W.felsNah(lx,lz,40,q=>{if(q.r>.55)sp(q.x,q.z,q.r*.74+.3)});for(const[x,z]of BEETE)for(const d of[-.6,-.2,.2,.6])sp(lx+x+d,lz+z,.68);for(const s of SITZE)sp(lx+s.x,lz+s.z,.38)}
- z(x,z){return[kl(Math.floor((x-this.x0)/this.h),0,this.n-1),kl(Math.floor((z-this.z0)/this.h),0,this.n-1)]}
- in(x,z){return x>this.x0+1&&z>this.z0+1&&x<this.x0+this.n*this.h-1&&z<this.z0+this.n*this.h-1}
- frei(i,j){if(!this.F[j*this.n+i])return[i,j];for(let r=1;r<9;r++){let b=null,bd=99;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(Math.max(Math.abs(a),Math.abs(c))!==r)continue;const x=i+a,y=j+c;if(x<0||y<0||x>=this.n||y>=this.n||this.F[y*this.n+x])continue;const d=Math.hypot(a,c);if(d<bd){bd=d;b=[x,y]}}if(b)return b}return[i,j]}
- sicht(a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L*2.5);for(let k=0;k<=n;k++){const t=k/n,i=Math.round(a[0]+(b[0]-a[0])*t),j=Math.round(a[1]+(b[1]-a[1])*t);if(this.F[j*this.n+i])return false}return true}
- suche(ax,az,bx,bz){const n=this.n,a=this.frei(...this.z(ax,az)),b=this.frei(...this.z(bx,bz)),s=a[1]*n+a[0],z=b[1]*n+b[0];if(s===z)return[[bx,bz]];const g=new Float32Array(n*n).fill(1e9),v=new Int32Array(n*n).fill(-1),H=[];const hw=k=>Math.hypot(k%n-b[0],(k/n|0)-b[1]);const rein=(k,f)=>{let i=H.length;H.push([f,k]);while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}},raus=()=>{const o=H[0],e=H.pop();if(H.length){H[0]=e;let i=0;for(;;){let c=2*i+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[i][0]<=H[c][0])break;[H[c],H[i]]=[H[i],H[c]];i=c}}return o[1]};g[s]=0;rein(s,hw(s));let ok=0;while(H.length){const k=raus();if(k===z){ok=1;break}const x=k%n,y=k/n|0;for(let q=0;q<8;q++){const dx=[1,-1,0,0,1,1,-1,-1][q],dy=[0,0,1,-1,1,-1,1,-1][q],X=x+dx,Y=y+dy;if(X<0||Y<0||X>=n||Y>=n)continue;const m=Y*n+X;if(this.F[m]||q>3&&(this.F[y*n+X]||this.F[Y*n+x]))continue;const c=g[k]+(q>3?1.414:1);if(c<g[m]-1e-4){g[m]=c;v[m]=k;rein(m,c+hw(m))}}}
-  if(!ok)return[[bx,bz]];const P=[];for(let k=z;k!==-1;k=v[k])P.push([k%n,k/n|0]);P.reverse();const o=[P[0]];let i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!this.sicht(P[i],P[j]))j--;o.push(P[j]);i=j}const L=o.slice(1).map(([x,y])=>[this.x0+(x+.5)*this.h,this.z0+(y+.5)*this.h]);L[L.length-1]=[bx,bz];return L}}
 export class Sippe{
- constructor(S){this.S=S;this.L=[];this.dm={};this.stufe=1;this.nT=0}
+ // L: Lebende mit Koerper {name:Kennung,d:Datensatz,t:Figur,…}; tote: liegende Koerper bis zur Bestattung
+ // stand(): liefert st.v5 und kommt vom Spiel, ohne Spiel (Filmskripte) stehen die sechs da; folgeMax: so viele koennen mitkommen
+ constructor(S){this.S=S;this.L=[];this.tote=[];this.ab_=[];this.dm={};this.folgeMax=1;let v=null;this.stand=()=>v??=NEU5()}
  get wach(){return this.L.filter(p=>!p.t.weit)}
  von(n){return this.L.find(p=>p.name===n)}
+ // wer ein Amt ausuebt oder vertritt, null wenn niemand da ist
+ mit(amt){return this.von(dienste(this.stand())[amt])||this.L.find(P=>P.d.amt===amt)||null}
+ // wer mitgeht oder als Naechster mitginge
+ gefaehrte(){const F=this.L.filter(P=>P.folge);return F.find(P=>P.fo.zu!=='heim')||F[0]||this.von(begleiter(this.stand())[0]?.id)||null}
+ // Die sechs haben ihr festes Aussehen; nur Lumi waechst zwischen Kind und Frau ueber figur() mit den Koerpermassen ihres Alters
+ bau(d){const S=this.S,W=S.W,[lx,lz]=W.lager,i=Object.keys(SECHS).indexOf(d.id),art=i>=0?i:6+(parseInt(d.id.replace(/\D/g,''))||0)%97,t=i>=0&&(d.modell==='kind'||istErwachsen(d))?S.mensch(lx,lz,0,null,d.modell,{haut:S.haeute?.[d.haut]||(d.haut==='haut_neva'?S.hautNeva:null),haar:d.haar,leder:d.leder,gr:d.gr}):figur(S,d,lx,lz);t.lodA=1;t.hand={L:null,R:null};t.posenTempo=11;
+  const P={name:d.id,d,t,art,s:art*1.7,S:this,o:{gr:t.bild?.gr??d.gr,v:tempo(d)},dgr:d.gr,bild:t.bild?bildArt(d):d.modell+d.haut,yaw:0,t0:Math.random()*20,zu:'tat',tat:'steh',ort:null,nutz:{},H:{L:new V,R:new V},hand:{L:new V,R:new V},halt:halte,dg:{},nah:99,v:0,warm:1,sp:[0,-9999,.36]};
+  P.sp.pers=1;W.sperren.push(P.sp);t.tu=(dt)=>this.person(P,dt);t.nach=()=>this.dinge(P);t.P=P;const w0=t.weg;t.weg=()=>{for(const k in P.dg)S.K.S.remove(P.dg[k]);w0()};this.beiBau?.(P);return P}
+ // Sitz am Feuer und Zelt vergeben: angestammte zuerst, dann freie, dann der Boden; Familien teilen ein Zelt
+ plaetze(){const L=this.L,sz=new Set(L.map(P=>P.platz)),frei=(n,k)=>reihe(n,k).find(x=>!sz.has(x)),gib=(P,x)=>{P.platz=x;sz.add(x)};
+  for(const P of L){const w='sitz'+PLATZ[rolle(P.d)];if(!P.platz&&ORT[w]&&!sz.has(w))gib(P,w)}
+  for(const P of[...L].sort((a,b)=>b.d.alter-a.d.alter))if(!P.platz)gib(P,frei('sitz',6)||frei('boden',BODEN.length)||this.weiter());
+  const Z=['zelt1','zelt2','zelt3',...this.S.A?.stufe>1?['zelt5']:[],...this.S.A?.stufe>2?['zelt4']:[]],wer=z=>L.filter(P=>P.zelt===z).length;
+  for(const P of L)if(!P.zelt&&SECHS[P.name])P.zelt=ZELT[rolle(P.d)];
+  for(const P of L)if(!P.zelt){const nah=[P.d.partner,...P.d.eltern,...P.d.pflege||[]].map(id=>id&&this.von(id)?.zelt).find(Boolean);P.zelt=nah||Z.reduce((a,b)=>wer(b)<wer(a)?b:a)}}
+ // Selbst die Felle reichen nicht: der naechste freie Fleck um das Feuer herum, einen Schritt von allem weg
+ weiter(){const W=this.S.W,[lx,lz]=W.lager,A=this.wege,voll=Object.values(ORT);let p=null;
+  for(let r=6;r<16&&!p;r+=.7)for(let i=0;i<40&&!p;i++){const w=i/40*PI*2,x=S_(w)*r,z=Math.cos(w)*r;if(z>3.5&&Math.abs(x)<1.1||x>9&&z>1)continue;const[a,b]=A?A.z(lx+x,lz+z):[0,0];
+   if(!(A&&A.F[b*A.n+a])&&W.sperren.every(q=>q.pers||Math.hypot(q[0]-lx-x,q[1]-lz-z)>q[2]+.45)&&voll.every(o=>Math.hypot(o.x-x,o.z-z)>1))p=[x,z]}
+  const[x,z]=p||[0,14+BODEN.length*.1],n='boden'+BODEN.length;BODEN.push([x,z]);ORT[n]={x,z,yaw:blick(x,z,0,0)};return n}
  // alle auf ihre Plaetze stellen (nach S.leere())
- auf({fest=null,nur=null}={}){const S=this.S,W=S.W;this.wege??=new Wege(W);this.wege.baue();W.sperren=W.sperren.filter(q=>!q.pers);this.L=NAMEN.filter(n=>!nur||nur.includes(n)).map(name=>{const i=NAMEN.indexOf(name);const o=PERSON[name],t=S.mensch(W.lager[0],W.lager[1],0,null,o.modell,{haut:name==='neva'?S.hautNeva:null,haar:o.haar,leder:o.leder,gr:o.gr});t.lodA=1;t.hand={L:null,R:null};t.posenTempo=11;const P={name,t,art:i,s:i*1.7,S:this,o,yaw:0,t0:Math.random()*20,zu:'tat',tat:'steh',ort:null,nutz:{},H:{L:new V,R:new V},hand:{L:new V,R:new V},halt:halte,dg:{},nah:99,v:0,warm:1,sp:[0,-9999,.36]};P.sp.pers=1;W.sperren.push(P.sp);t.tu=(dt)=>this.person(P,dt);t.nach=()=>this.dinge(P);t.P=P;const w0=t.weg;t.weg=()=>{for(const k in P.dg)S.K.S.remove(P.dg[k]);w0()};return P});
-  for(const P of this.L){const z=fest?.[P.name]||this.plan(P);this.stelle(P,z)}this.an=true}
- ab(){this.an=false;this.S.W.sperren=(this.S.W.sperren||[]).filter(q=>!q.pers);this.L=[]}
+ // fest: feste Plaetze, {Kennung:{ort,tat}} oder Funktion P→{ort,tat}; nur: nur diese Kennungen
+ auf({fest=null,nur=null}={}){const W=this.S.W;this.wege??=new LagerWege(W,{mehr:sp=>{const[lx,lz]=W.lager;for(const[x,z]of BEETE)for(const d of[-.6,-.2,.2,.6])sp(lx+x+d,lz+z,.68);SITZE.forEach((s,i)=>{sp(lx+s.x,lz+s.z,.38);const a=SITZE[i^1];/* Mitte und Ende des Stamms */for(const k of[.5,-.45])sp(lx+s.x+(a.x-s.x)*k,lz+s.z+(a.z-s.z)*k,.38)})}});this.wege.baue();W.sperren=W.sperren.filter(q=>!q.pers);this.tote=[];this.ab_=[];this.alle=!nur;
+  this.L=leute(this.stand(),'clan').filter(d=>stufe(d)!=='saeugling'&&(!nur||nur.includes(d.id))).map(d=>this.bau(d));this.plaetze();
+  for(const P of this.L){const z=typeof fest==='function'?fest(P):fest?.[P.name];if(z)P.fest=z;this.stelle(P,z||this.plan(P))}this.an=true}
+ ab(){this.an=false;this.S.W.sperren=(this.S.W.sperren||[]).filter(q=>!q.pers);this.L=[];this.tote=[];this.ab_=[]}
+ // ---- Kommen und Gehen ----
+ // eine Person der Sippe bekommt einen Koerper; ort: 'zelt' oder [x,z] relativ zum Lager, von dort geht sie an ihre Arbeit
+ dazu(d,{ort=null}={}){if(!this.an||d.tot||stufe(d)==='saeugling')return null;const da=this.von(d.id);if(da)return da;const P=this.bau(d),[lx,lz]=this.S.W.lager;this.L=[...this.L,P];this.plaetze();const z=this.plan(P);this.stelle(P,z);if(ort&&z.tat!=='schlaf'){const p=P.t.g.position,[x,y]=ort==='zelt'?[ORT[P.zelt].x,ORT[P.zelt].z]:ort;p.x=lx+x;p.z=lz+y;P.neu=z;P.t.sitzW=0;this.los(P)}return P}
+ // Koerper entfernen. Darf auch aus der Schleife der Leute gerufen werden: weggeraeumt wird erst in raeume()
+ fort(P){if(!P||this.ab_.includes(P))return;if(P.folge&&P.fo?.h)P.fo.h.von=null;P.folge=0;this.L=this.L.filter(q=>q!==P);this.tote=this.tote.filter(q=>q!==P);this.S.W.sperren=this.S.W.sperren.filter(q=>q!==P.sp);P.t.tu=null;P.t.weit=true;P.t.g.visible=false;if(P.t.w)P.t.w.visible=false;for(const k in P.dg)P.dg[k].visible=false;this.ab_.push(P)}
+ // vor S.schritt gerufen, nie waehrend leuteSchritt
+ raeume(){if(!this.ab_.length)return;const S=this.S;for(const P of this.ab_){for(const g of[...S.Ge.L])if(g.halt&&(g.halt===P||g.halt.P===P))S.Ge.weg(g);const i=S.leute.indexOf(P.t);if(i>=0){S.leute.splice(i,1);P.t.weg()}}this.ab_=[]}
+ // aus Lebenden wird ein liegender Koerper: kein Plan, kein Gespraech, kein Hindernis; das Fallen macht leuteSchritt ueber t.lieg
+ falle(P){this.L=this.L.filter(q=>q!==P);this.S.W.sperren=this.S.W.sperren.filter(q=>q!==P.sp);if(P.folge&&P.fo?.h)P.fo.h.von=null;P.folge=0;P.rede=0;P.weg=null;if(P.t.weit){this.fort(P);return}const t=P.t,v=t.v;t.tu=null;t.nach=null;t.sitzH=null;t.pol=null;t.hocke=0;t.hoch=0;for(const k in P.dg)P.dg[k].visible=false;if(this.S.falle)this.S.falle(t,{v});else{t.lieg??=0;if(t.w)t.w.visible=false}t.hand={};t.v=0;t.pose={};this.tote.push(P);while(this.tote.length>8)this.fort(this.tote[0])}
+ // Koerper an die Datensaetze angleichen: wer neu dabei ist, kommt; wer fort ist, geht; wer waechst, bekommt einen neuen Koerper.
+ // Hoechstens ein neuer Koerper je Aufruf
+ gleiche(){if(!this.an||!this.alle)return;for(const P of this.L)if((P.d.tot||P.d.stamm!=='clan')&&!P.rede)this.fort(P);
+  for(const d of leute(this.stand(),'clan')){if(stufe(d)==='saeugling')continue;const P=this.von(d.id);if(!P){this.dazu(d,{ort:istErwachsen(d)?[0,12.5]:'zelt'});return}P.o.v=tempo(d);if(P.dgr!==d.gr){P.dgr=d.gr;if(P.t.bild)P.o.gr=wachse(P.t,d);else{P.o.gr=d.gr;P.t.g.scale.setScalar(d.gr)}}
+   if(P.bild!==(P.t.bild?bildArt(d):d.modell+d.haut)&&!P.folge&&!P.rede&&(P.zu==='fort'||P.nah>25)){const{platz,zelt}=P;this.fort(P);const Q=this.bau(d);Q.platz=platz;Q.zelt=zelt;this.L=[...this.L,Q];this.stelle(Q,this.plan(Q));return}}}
  // ---- Tagesplan ----
- plan(P){const U_=this.S.Uhr,h=U_.stunde,reg=U_.w[1]>.45||U_.w[3]>.6,n=P.name,sz='sitz'+PLATZ[n],k=Math.floor(h*2+P.art*.37);
-  const z=(ort,tat,o={})=>({ort,tat,...o}),schlaf=z(ZELT[n],'schlaf');
-  if(n==='oruna'){if(h<5.8||h>=21.7)return schlaf;if(h<8||h>=12&&h<13)return z(sz,h>=12?'ess':'sitz');if(h<17)return reg?schlaf:z('matte','naeh');return z(sz,h>18.5?'erzaehl':'sitz')}
-  if(n==='suni'){if(h<6||h>=21.9)return schlaf;if(h<6.6)return z(sz,'sitz');if(h<8.2)return z('beet'+(k%8),'giess');if(h<12)return z('beet'+((k*3)%8),'jaet');if(h<13)return z(sz,'ess');if(h<16)return z('kraut','reib');if(h<18)return z('beet'+((k*5)%8),k%2?'giess':'jaet');return z(sz,'sitz')}
-  if(n==='tork'){if(h<6.4||h>=22)return schlaf;if(h<7.4)return z(sz,'sitz');if(h>=12&&h<13)return z(sz,'ess');if(h<18)return h>10&&h<10.6?z('holz','leg'):z('werk','schlag');return z(sz,h<19.2?'ess':'sitz')}
-  if(n==='dako'){if(h>=1.5&&h<6.2)return schlaf;if(h<1.5||h>=20.4)return z('wache','wache');if(h<7.2)return z(sz,'sitz');if(h<9.5)return z('rund'+(Math.floor(h*4)%5),'wache');if(h<12)return z('schnitz','schnitz');if(h<13)return z(sz,'ess');if(h<15)return z('gestell','haeng');if(h<18)return z('rund'+(Math.floor(h*4)%5),'wache');return z(sz,h<19.2?'ess':'sitz')}
-  if(n==='neva'){if(h<5.4||h>=22)return schlaf;if(h<8)return z('topf','ruehr');if(h<11)return z('rahmen','schab');if(h<12.2)return z('topf','ruehr');if(h<13)return z(sz,'ess');if(h<14.5)return z('holz','leg');if(h<16.5)return z('rahmen','schab');if(h<17.4)return z('spiess','spiess');if(h<18.8)return z('topf','ruehr');return z(sz,h<20?'ess':'sitz')}
-  if(h<7.3||h>=20.6)return schlaf;if(h>=12&&h<13||h>=18)return z(sz,h>=19.6||h<13&&h>12.6?'sitz':'ess');if(reg)return schlaf;return z('spiel'+(Math.floor(h*3)%5),Math.floor(h*3)%4===1?'huepf':'spiel')}
+ plan(P){return this.verteile().get(P)||this.tagesplan(P)}
+ // still: Trauertag, gesetzt von graeber.js
+ // Vorhaben aller: Wollen zwei an denselben Ort, weicht der Spaetere in der Liste aus.
+ // Haengt nur an Uhr und Liste, nicht daran, wer gerade wo steht: sonst liefe man hin und her
+ verteile(){const M=new Map,weg=new Set,rest=[];
+  for(const P of this.L){if(P.folge||P.dienst)continue;const z=this.tagesplan(P);if(z.tat!=='schlaf'&&weg.has(z.ort))rest.push([P,z]);else{weg.add(z.ort);M.set(P,z)}}
+  for(const[P,z]of rest){const L=STATT.find(([r])=>r.test(z.ort))?.[1],sitz={ort:P.platz,tat:P.platz.startsWith('sitz')?'sitz':'boden'};
+   const frei=[...L?L.map(ort=>({ort,tat:z.tat})):reihe('grund',GRUND.length).map(ort=>({ort,tat:'naeh'})),sitz].filter(a=>!weg.has(a.ort)),a=frei.find(a=>this.gl(a,P.neu||P.ziel))||frei[0]||sitz;
+   weg.add(a.ort);M.set(P,a)}
+  return M}
+ tagesplan(P){const U_=this.S.Uhr,h=U_.stunde,reg=U_.w[1]>.45||U_.w[3]>.6,n=rolle(P.d),sz=P.platz,unten=!sz.startsWith('sitz'),k=Math.floor(h*2+P.art*.37);
+  const z=(ort,tat)=>{if(this.still){if(tat==='erzaehl')tat='sitz';if(tat==='spiel'||tat==='huepf'){ort=sz;tat='sitz'}}return{ort,tat:unten&&ort===sz?tat==='ess'?'bodenEss':'boden':tat}},schlaf=z(P.zelt,'schlaf');
+  if(n==='aelteste'){if(h<5.8||h>=21.7)return schlaf;if(h<8||h>=12&&h<13)return z(sz,h>=12?'ess':'sitz');if(h<17)return reg?schlaf:z('matte','naeh');return z(sz,h>18.5?'erzaehl':'sitz')}
+  if(n==='heilkunde'){if(h<6||h>=21.9)return schlaf;if(h<6.6)return z(sz,'sitz');if(h<8.2)return z('beet'+(k%8),'giess');if(h<12)return z('beet'+((k*3)%8),'jaet');if(h<13)return z(sz,'ess');if(h<16)return z('kraut','reib');if(h<18)return z('beet'+((k*5)%8),k%2?'giess':'jaet');return z(sz,'sitz')}
+  if(n==='steinschlag'){if(h<6.4||h>=22)return schlaf;if(h<7.4)return z(sz,'sitz');if(h>=12&&h<13)return z(sz,'ess');if(h<18)return h>10&&h<10.6?z('holz','leg'):z('werk','schlag');return z(sz,h<19.2?'ess':'sitz')}
+  if(n==='jagd'){if(h>=1.5&&h<6.2)return schlaf;if(h<1.5||h>=20.4)return z('wache','wache');if(h<7.2)return z(sz,'sitz');if(h<9.5)return z('rund'+(Math.floor(h*4)%5),'wache');if(h<12)return z('schnitz','schnitz');if(h<13)return z(sz,'ess');if(h<15)return z('gestell','haeng');if(h<18)return z('rund'+(Math.floor(h*4)%5),'wache');return z(sz,h<19.2?'ess':'sitz')}
+  if(n==='feuer'){if(h<5.4||h>=22)return schlaf;if(h<8)return z('topf','ruehr');if(h<11)return z('rahmen','schab');if(h<12.2)return z('topf','ruehr');if(h<13)return z(sz,'ess');if(h<14.5)return z('holz','leg');if(h<16.5)return z('rahmen','schab');if(h<17.4)return z('spiess','spiess');if(h<18.8)return z('topf','ruehr');return z(sz,h<20?'ess':'sitz')}
+  if(n==='kampf'){if(h<5.6||h>=22)return schlaf;if(h<7)return z(sz,'sitz');if(h<10)return z('rund'+((Math.floor(h*3)+P.art)%5),'wache');if(h<12)return z('holz2','leg');if(h<13)return z(sz,'ess');if(h<15)return z('gestell','haeng');if(h<18)return z('wache2','wache');return z(sz,h<19.2?'ess':'sitz')}
+  if(n==='sammeln'){if(h<6||h>=(stufe(P.d)==='alt'?21.2:22))return schlaf;if(h<6.8)return z(sz,'sitz');if(h<9)return z('beet'+((k*5+P.art)%8),'giess');if(h<12)return stufe(P.d)==='alt'?z('grund0','naeh'):z('gestell','haeng');if(h<13)return z(sz,'ess');if(h<15.5)return z('kraut','reib');if(h<18)return z('beet'+((k*3+P.art)%8),'jaet');return z(sz,h<19.2?'ess':'sitz')}
+  if(n==='jugend'){if(h<6.5||h>=21.3)return schlaf;if(h<7.3)return z(sz,'sitz');if(h<9)return z('beet'+((k+P.art)%8),'giess');if(h<10.5)return z('holz2','leg');if(h>=12&&h<13||h>=18)return z(sz,h<13||h<19.2?'ess':'sitz');if(reg)return schlaf;if(h<12||h>=15&&h<16.5)return z('spiel'+((Math.floor(h*2)+P.art)%5),'spiel');return h<15?z('beet'+((k*3+P.art)%8),'jaet'):z('holz2','leg')}
+  if(h<7.3||h>=20.6)return schlaf;if(h>=12&&h<13||h>=18)return z(sz,h>=19.6||h<13&&h>12.6?'sitz':'ess');if(reg)return schlaf;return z('spiel'+((Math.floor(h*3)+Math.max(0,P.art-5))%5),Math.floor(h*3)%4===1?'huepf':'spiel')}
  gl(a,b){return a&&b&&a.ort===b.ort&&a.tat===b.tat}
  // sofort hinstellen
  stelle(P,z){const[lx,lz]=this.S.W.lager,o=ORT[z.ort],sz=SITZT[z.tat]&&o.h;P.ziel=z;P.ort=o;P.tat=z.tat;P.weg=null;const p=P.t.g.position;p.x=lx+o.x;p.z=lz+o.z;P.yaw=o.yaw;P.t.g.rotation.y=o.yaw;P.zu=z.tat==='schlaf'?'fort':'tat';P.t.weit=z.tat==='schlaf';P.t.g.visible=!P.t.weit;P.h=o.h||.5;P.t.sitzH=sz?o.h:null;if(sz)P.t.sitzW=1;P.v=0;P.tatT=0}
- geh(P,z){P.neu=z;if(P.zu==='tat'){P.zu='auf';P.zT=0}else if(P.zu==='fort'){const[lx,lz]=this.S.W.lager,o=ORT[ZELT[P.name]];P.t.g.position.x=lx+o.x;P.t.g.position.z=lz+o.z;P.yaw=o.yaw+PI;P.t.weit=false;P.t.g.visible=true;this.los(P)}else this.los(P)}
+ geh(P,z){P.neu=z;if(P.zu==='tat'){P.zu='auf';P.zT=0}else if(P.zu==='fort'){const[lx,lz]=this.S.W.lager,o=ORT[P.zelt];P.t.g.position.x=lx+o.x;P.t.g.position.z=lz+o.z;P.yaw=o.yaw+PI;P.t.weit=false;P.t.g.visible=true;this.los(P)}else this.los(P)}
  los(P){const z=P.neu||P.ziel,o=ORT[z.ort],[lx,lz]=this.S.W.lager,p=P.t.g.position;P.ziel=z;P.neu=null;P.ort=o;P.weg=this.wege.suche(p.x,p.z,lx+(o.ax??o.x),lz+(o.az??o.z));P.zu='geh';P.t.sitzH=null;P.zT=0}
  // Hand haelt ein Ding; d: Richtung im Raum der Figur
  dinge(P){const t=P.t;for(const s of['L','R']){const h=P.hand[s];t.punkt('vC'+s,h,.85)}for(const k in P.dg)P.dg[k].visible=false;if(t.weit)return;for(const s of['L','R']){const e=P.greif?.[s];if(!e||(t.hw?.[s]??0)<.5)continue;const m=P.dg[e[0]]??=this.ding(e[0]);m.visible=P.nah<40;m.position.copy(P.hand[s]);m.scale.setScalar(P.o.gr);const d=a_.set(...e[1]).applyAxisAngle(OBEN,P.yaw).normalize();m.quaternion.setFromUnitVectors(VORN,d)}
   if(t.wa&&t.w){t.w.visible=!t.weit&&P.nah<170;Gf.lage(P)}}
  ding(n){const S=this.S;let g=this.dm[n];if(!g){if(n==='speer')g=S.Ge.sp;else if(n==='pfeil')g=S.Ge.pf;else{const f=new Form;DING[n](f);g=f.geo()}this.dm[n]=g}const m=teil(g,S.mat,0,1,3);S.K.S.add(m);return m}
  // ---- je Person und Bild ----
- person(P,dt){const S=this.S,t=P.t,[lx,lz]=S.W.lager,p=t.g.position,J=S.J,C=S.K.C.position;P.t0+=dt;P.nah=Math.hypot(p.x-C.x,p.z-C.z);if(P.folge){this.folge(P,dt);P.sp[0]=0;P.sp[1]=-9999;return}
+ person(P,dt){const S=this.S,t=P.t,[lx,lz]=S.W.lager,p=t.g.position,J=S.J,C=S.K.C.position;P.t0+=dt;P.nah=Math.hypot(p.x-C.x,p.z-C.z);if(P.dienst){P.dienst(P,dt);P.sp[0]=p.x;P.sp[1]=p.z;return}if(P.folge){this.folge(P,dt);P.sp[0]=0;P.sp[1]=-9999;return}
   // Aufgabe nach der Uhr
   P.pT=(P.pT??Math.random())-dt;if(P.pT<0&&!P.rede){P.pT=.8+Math.random()*.6;const z=P.fest||this.plan(P);if(!this.gl(z,P.neu||P.ziel)&&(P.tatT>6||P.zu==='fort'||P.zu==='geh'))this.geh(P,z)}
   const pose={},H=P.H;P.nutz={};P.greif={};P.sitz=null;P.hocke=0;t.hoch=0;let vz=0;const o=P.ort;
   if(P.zu==='fort'){P.tatT+=dt;P.sp[1]=-9999;return}
-  if(P.zu==='auf'){P.zT+=dt;const D=o.ax!==undefined?.9:.7,k=Math.min(1,P.zT/D);t.sitzH=null;if(o.ax!==undefined){const q=k*k*(3-2*k);p.x=lx+o.x+(o.ax-o.x)*q;p.z=lz+o.z+(o.az-o.z)*q}if(k>=1)this.los(P)}
+  if(P.zu==='auf'){P.zT+=dt;const D=o.ax!==undefined?.9:.7,k=Math.min(1,P.zT/D);t.sitzH=null;if(o.ax!==undefined){const q=huefte(k);p.x=lx+o.x+(o.ax-o.x)*q;p.z=lz+o.z+(o.az-o.z)*q}if(k>=1)P.rede?this.halt_(P):this.los(P)}
   else if(P.zu==='geh'){const w=P.weg[0];if(!w){P.zu='dreh'}else{const dx=w[0]-p.x,dz=w[1]-p.z,d=Math.hypot(dx,dz),letz=P.weg.length===1;if(d<(letz?.10:.35)){P.weg.shift()}else{const a=Math.atan2(dx,dz),dy=dw(P.yaw,a);P.yaw+=kl(dy,-dt*4.2,dt*4.2);vz=P.o.v*(P.eile||1)*kl(1.25-Math.abs(dy)*.9,.12,1);if(letz)vz=Math.min(vz,d*2.6+.25);
-     // dem Spieler und den anderen ausweichen
-     let aus=0;const wei=(x,z,r)=>{const ex=x-p.x,ez=z-p.z,e=Math.hypot(ex,ez);if(e<r&&e>1e-3){const vor=(ex*S_(P.yaw)+ez*Math.cos(P.yaw))/e;if(vor>.2){aus+=(1-e/r)*(ex*Math.cos(P.yaw)-ez*S_(P.yaw)>0?-1:1);vz*=kl((e-.55)/.6,0,1)}}};if(J.an)wei(J.p.x,J.p.z,1.3);for(const q of this.L)if(q!==P&&!q.t.weit)wei(q.t.g.position.x,q.t.g.position.z,.95);P.stau=vz<.12?(P.stau||0)+dt:0;if(P.stau>1.6){P.stau=0;aus=1;vz=.6}
+     // dem Spieler und den anderen ausweichen; wer sich gegenseitig aufhaelt, geht nach 1,6 s am anderen vorbei
+     let aus=0;P.vorbei=(P.vorbei||0)-dt;const wei=(x,z,r,vorbei)=>{const ex=x-p.x,ez=z-p.z,e=Math.hypot(ex,ez);if(e<r&&e>1e-3){const vor=(ex*S_(P.yaw)+ez*Math.cos(P.yaw))/e;if(vor>.2){aus+=(1-e/r)*(ex*Math.cos(P.yaw)-ez*S_(P.yaw)>0?-1:1);vz*=vorbei?.8:kl((e-.55)/.6,0,1)}}};if(J.an)wei(J.p.x,J.p.z,1.3);for(const q of this.L)if(q!==P&&!q.t.weit)wei(q.t.g.position.x,q.t.g.position.z,.95,P.vorbei>0);P.stau=vz<.12?(P.stau||0)+dt:0;if(P.stau>1.6){P.stau=0;P.vorbei=.9;aus=1;vz=.6}
      p.x+=(S_(P.yaw)*vz+Math.cos(P.yaw)*aus*.8)*dt;p.z+=(Math.cos(P.yaw)*vz-S_(P.yaw)*aus*.8)*dt}}}
   if(P.zu==='dreh'){const dy=dw(P.yaw,o.yaw);P.yaw+=kl(dy,-dt*4,dt*4);if(P.ziel.tat==='schlaf'){const q=P.zT+=dt,tr=o.tuer;p.x+=(lx+tr[0]-p.x)*dt*1.2;p.z+=(lz+tr[1]-p.z)*dt*1.2;vz=.6;if(q>1.1){P.zu='fort';P.tatT=0;t.weit=true;t.g.visible=false;for(const k in P.dg)P.dg[k].visible=false;return}}else if(Math.abs(dy)<.10){P.zu='hin';P.zT=0;P.h=o.h||.5}}
-  if(P.zu==='hin'){P.zT+=dt;if(o.ax!==undefined){const k=Math.min(1,P.zT/.9),q=k*k*(3-2*k);t.sitzH=o.h;p.x=lx+o.ax+(o.x-o.ax)*q;p.z=lz+o.az+(o.z-o.az)*q;TAT.sitz(P,pose,H);if(k>=1)P.zu='tat'}else P.zu='tat';P.tat=P.ziel.tat;P.tatT=0}
-  if(P.zu==='tat'){P.tatT+=dt;P.yaw+=kl(dw(P.yaw,P.redeYaw??o.yaw),-dt*3,dt*3);const T_=P.rede&&!SITZT[P.tat]&&P.tat!=='naeh'?'steh':P.rede&&SITZT[P.tat]?'sitz':P.tat;TAT[T_](P,pose,H,dt);t.sitzH=SITZT[P.tat]&&o.h?o.h:P.sitz}
+  if(P.zu==='hin'){P.zT+=dt;if(o.ax!==undefined){const k=Math.min(1,P.zT/.9),q=huefte(k);t.sitzH=o.h;p.x=lx+o.ax+(o.x-o.ax)*q;p.z=lz+o.az+(o.z-o.az)*q;TAT.sitz(P,pose,H);if(k>=1)P.zu='tat'}else P.zu='tat';P.tat=P.ziel.tat;P.tatT=0}
+  if(P.zu==='tat'){P.tatT+=dt;const st=SITZT[P.tat],un=UNTEN[P.tat];if(P.wen)zuwenden(P,o.yaw,P.rede?Math.atan2(J.p.x-p.x,J.p.z-p.z):undefined,st&&/^sitz/.test(P.ziel.ort)?AMSTAMM:null,dt,un?2.3:st?1.9:3);else P.yaw+=kl(dw(P.yaw,o.yaw),-dt*3,dt*3);TAT[P.rede||P.wen>.5?st?'sitz':un?'boden':'steh':P.tat](P,pose,H,dt);if(un&&P.wen)kniehub(P,pose,dt);if(P.wen&&st&&/^sitz/.test(P.ziel.ort))beinevorn(P,pose,o.yaw);t.sitzH=st&&o.h?o.h:P.sitz}
   // Gruss und Gesten im Gespraech
   if(P.gruss>0){P.gruss-=dt;const q=ss(P.gruss,0,.3)*(1-ss(P.gruss,1.3,1.6)),h=(t.sitzW>.5?(t.sitzH||.5)-.95:0);H.R.set(-.30,1.45+h+.02*S_(P.t0*9),.26);if(q>.1)P.nutz.R=1;P.greif.R=null}
-  if(P.rede){const w=P.t0*1.3,h=(t.sitzW>.5?(t.sitzH||.5)-.95:0),a=.5+.5*S_(w*.6);H.L.set(.19+.05*S_(w),1.08+h+.10*a,.30+.05*S_(w*.8));P.nutz.L=1;P.greif={};pose.kopf=[0,0,0];if(P.tat==='naeh'){pose.lende=[.05,0,0];pose.brust=[.06,0,0]}}
+  if(P.rede){const w=P.t0*1.3,h=(t.sitzW>.5?(t.sitzH||.5)-.95:0),a=.5+.5*S_(w*.6);H.L.set(.19+.05*S_(w),1.08+h+.10*a,.30+.05*S_(w*.8));P.nutz.L=1;P.greif={};pose.kopf=[0,0,0];if(UNTEN[P.tat]){pose.lende=[.05,0,0];pose.brust=[.06,0,0]}}
+  kehre(P,pose,H,dt);gleite(P,P.gruss>0?'gruss':P.rede?'rede':P.zu+P.tat,dt);
   // Blick
-  const dJ=J.an?Math.hypot(J.p.x-p.x,J.p.z-p.z):99;let bl=null;const vw=Math.abs(dw(P.yaw,Math.atan2(J.p.x-p.x,J.p.z-p.z)));if(J.an&&dJ<(P.rede?6:3.4)&&vw<2){const e=b_.set(J.p.x-p.x,(J.p.y+1.62-.66*J.hock)-(p.y+(t.sitzW>.4?1.12:1.6)*P.o.gr),J.p.z-p.z).normalize();bl=e;if(!P.gsehn&&dJ<3.2&&vw<1.2&&!P.rede&&P.zu==='tat'){P.gsehn=1;P.gruss=1.6;this.beiGruss?.(P)}}else if(dJ>14)P.gsehn=0;
-  if(!bl&&P.zu==='tat'&&(P.tat==='sitz'||P.tat==='ess')){const e=this.von('oruna');if(e&&e!==P&&e.tat==='erzaehl'&&e.zu==='tat'){const q=e.t.g.position;bl=b_.set(q.x-p.x,.1,q.z-p.z).normalize()}else bl=b_.set(lx-p.x+zf(0,0),-.35,lz-p.z).normalize()}
-  t.o={blick:bl};P.v=vz;t.v+=(vz-t.v)*(1-Math.exp(-dt*7));t.pose=pose;t.hocke=(t.hocke||0)+((P.hocke||0)-(t.hocke||0))*(1-Math.exp(-dt*5));t.hand.L=P.nutz.L?H.L:null;t.hand.R=P.nutz.R?H.R:null;t.g.rotation.y=P.yaw;P.sp[0]=p.x;P.sp[1]=p.z}
- // ---- Dako begleitet den Jaeger ----
+  const dJ=J.an?Math.hypot(J.p.x-p.x,J.p.z-p.z):99;let bl=null;const vw=Math.abs(dw(P.yaw,Math.atan2(J.p.x-p.x,J.p.z-p.z)));if(J.an&&dJ<(P.rede?6:Math.max(3.4,this.ehre||0))&&(vw<2||P.rede)){const e=b_.set(J.p.x-p.x,(J.p.y+1.62-.66*J.hock)-(p.y+(t.sitzW>.4?1.12:1.6)*P.o.gr),J.p.z-p.z).normalize();bl=e;if(!P.gsehn&&dJ<(this.ehre||3.2)&&vw<(this.ehre?1.8:1.2)&&!P.rede&&P.zu==='tat'){P.gsehn=1;P.gruss=1.6;this.beiGruss?.(P)}}else if(dJ>17)P.gsehn=0;
+  if(!bl&&P.zu==='tat'&&/^(sitz|ess|boden)/.test(P.tat)){const e=this.L.find(q=>q.tat==='erzaehl'&&q.zu==='tat');if(e&&e!==P){const q=e.t.g.position;bl=b_.set(q.x-p.x,.1,q.z-p.z).normalize()}else bl=b_.set(lx-p.x+zf(0,0),-.35,lz-p.z).normalize()}
+  if(bl&&P.kehr)P.rede?blickzu(P,bl):bl.applyAxisAngle(OBEN,-P.kehr);t.o={blick:bl};P.v=vz;t.v+=(vz-t.v)*(1-Math.exp(-dt*7));t.pose=pose;t.hocke=(t.hocke||0)+((P.hocke||0)-(t.hocke||0))*(1-Math.exp(-dt*5));t.hand.L=P.nutz.L?H.L:null;t.hand.R=P.nutz.R?H.R:null;t.g.rotation.y=P.yaw;P.sp[0]=p.x;P.sp[1]=p.z}
+ // ---- Begleitung ----
  folge(P,dt){Gf.folge(this,P,dt)}
- komm(P=this.von('dako')){if(P)Gf.komm(this,P)}
- heim(P=this.von('dako')){if(P)Gf.heim(this,P)}
+ // mehr als folgeMax gehen nicht mit: wer am laengsten dabei ist, geht heim. Liefert, wer heimgeht
+ komm(P=this.gefaehrte()){if(!P||!istErwachsen(P.d)||P.d.tot)return[];const F=this.L.filter(q=>q.folge&&q!==P&&q.fo.zu!=='heim').sort((a,b)=>b.fo.t-a.fo.t),weg=F.slice(0,Math.max(0,F.length+1-this.folgeMax));for(const q of weg)Gf.heim(this,q);this.stand().gefaehrte=P.name;Gf.komm(this,P);return weg}
+ heim(P=this.gefaehrte()){if(P)Gf.heim(this,P)}
  da(P){Gf.ende(this,P,true)}
- treibe(P=this.von('dako')){return P?Gf.treibe(this,P):'treibAllein'}
- zumir(P=this.von('dako')){if(P?.folge)Gf.stell(this,P)}
+ treibe(P=this.gefaehrte()){return P?Gf.treibe(this,P):'treibAllein'}
+ // Fuer Kampf, Fest und Trauer: solange tu gesetzt ist, bewegt nur tu(P,dt) die Person, Tagesplan und Begleitung ruhen.
+ // Der eigene Weg geht ueber this.wege oder W; frei() schickt sie von dort, wo sie steht, wieder an ihre Arbeit
+ dienst(P,tu){if(P.dienst){P.dienst=tu;return}if(P.zu==='fort'){const[lx,lz]=this.S.W.lager,o=ORT[P.zelt],p=P.t.g.position;p.x=lx+o.x;p.z=lz+o.z;P.t.weit=false;P.t.g.visible=true}
+  P.dienst=tu;P.weg=null;P.neu=null;P.zuvor=null;P.t.sitzH=null;P.t.hoch=0;P.t.hocke=0;P.t.pose={};P.t.hand={L:null,R:null};P.greif={};for(const k in P.dg)P.dg[k].visible=false}
+ // z={ort,tat}: sie ist schon dort und macht das, von da an gilt wieder der Tagesplan
+ frei(P,z=null){if(!P.dienst)return;P.dienst=null;P.gang_=null;P.t.tu=dt=>this.person(P,dt);P.t.nach=()=>this.dinge(P);P.yaw=P.t.g.rotation.y;if(P.folge)return;if(z){const o=ORT[z.ort];P.ziel=z;P.ort=o;P.tat=z.tat;P.zu='tat';P.tatT=3;P.weg=null;P.neu=null;P.h=o.h||.5;return}P.neu=this.plan(P);this.los(P)}
+ // Fuer Dienste: ein Schritt auf dem Weg nach (x,z), Weltkoordinaten. true, wenn sie angekommen ist (naeher als nah). v: Tempo
+ gang(P,dt,x,z,v=P.o.v,nah=.2){const t=P.t,p=t.g.position,J=this.S.J;let G=P.gang_;if(!G||Math.hypot(G.x-x,G.z-z)>.7&&(G.alt+=dt)>.4)G=P.gang_={x,z,alt:0,L:this.wege.suche(p.x,p.z,x,z)};
+  const da=Math.hypot(x-p.x,z-p.z)<nah;let vz=0;P.yaw=t.g.rotation.y;while(!da&&G.L.length>1&&Math.hypot(G.L[0][0]-p.x,G.L[0][1]-p.z)<.35)G.L.shift();const w=G.L[0];
+  if(!da&&w){const dx=w[0]-p.x,dz=w[1]-p.z,d=Math.hypot(dx,dz);if(d<.12)G.L.shift();else{const dy=dw(P.yaw,Math.atan2(dx,dz));P.yaw+=kl(dy,-dt*4.6,dt*4.6);vz=v*kl(1.25-Math.abs(dy)*.9,.12,1);if(G.L.length===1)vz=Math.min(vz,d*2.6+.25);let aus=0;P.vorbei=(P.vorbei||0)-dt;const wei=(a,b,r,vorbei)=>{const ex=a-p.x,ez=b-p.z,e=Math.hypot(ex,ez);if(e<r&&e>1e-3&&(ex*S_(P.yaw)+ez*Math.cos(P.yaw))/e>.2){aus+=(1-e/r)*(ex*Math.cos(P.yaw)-ez*S_(P.yaw)>0?-1:1);vz*=vorbei?.8:kl((e-.5)/.6,0,1)}};if(J.an)wei(J.p.x,J.p.z,1.2);for(const q of this.L)if(q!==P&&!q.t.weit)wei(q.t.g.position.x,q.t.g.position.z,.9,P.vorbei>0);P.stau=vz<.12?(P.stau||0)+dt:0;if(P.stau>1.6){P.stau=0;P.vorbei=.9;aus=1;vz=.6}
+    p.x+=(S_(P.yaw)*vz+Math.cos(P.yaw)*aus*.8)*dt;p.z+=(Math.cos(P.yaw)*vz-S_(P.yaw)*aus*.8)*dt}}
+  t.sitzH=null;t.hoch=0;t.v+=(vz-t.v)*(1-Math.exp(-dt*7));t.g.rotation.y=P.yaw;return da}
+ zumir(P=this.gefaehrte()){if(P?.folge)Gf.stell(this,P)}
  // naechste Person zum Ansprechen
- naechste(J){let b=null,bd=2.5;for(const P of this.L){if(P.t.weit)continue;const p=P.t.g.position,dx=p.x-J.p.x,dz=p.z-J.p.z,d=Math.hypot(dx,dz);if(d>bd)continue;const w=Math.abs(dw(Math.atan2(-S_(J.yaw),-Math.cos(J.yaw)),Math.atan2(dx,dz)));if(P.zu==='tat'&&P.tat==='schab'&&-(dx*S_(P.yaw)+dz*Math.cos(P.yaw))/d>.45)continue;if(w<.55+.35*(1-d/2.5)){bd=d;b=P}}return b}
- rede(P,an){P.rede=an?1:0;if(an){const J=this.S.J,p=P.t.g.position;P.redeYaw=SITZT[P.tat]&&P.zu==='tat'||P.tat==='naeh'?undefined:Math.atan2(J.p.x-p.x,J.p.z-p.z);if(P.zu==='geh'||P.zu==='dreh'){P.zuvor=P.ziel;P.zu='tat';P.tat='steh';P.ort={...P.ort,x:0,z:0,ax:undefined,h:undefined,yaw:P.yaw};P.weg=null}}else{P.redeYaw=undefined;if(P.zuvor){P.neu=P.zuvor;P.zuvor=null;this.los(P)}}}
+ naechste(J){let b=null,bw=9;for(const P of this.L){if(P.t.weit||P.dienst||P.d.nieder!=null)continue;const w=gemeint(J,P,2.5);if(w>=bw)continue;const p=P.t.g.position,dx=p.x-J.p.x,dz=p.z-J.p.z;if(P.zu==='tat'&&P.tat==='schab'&&-(dx*S_(P.yaw)+dz*Math.cos(P.yaw))/Math.hypot(dx,dz)>.45)continue;bw=w;b=P}return b}
+ // wer gerade aufsteht oder sich setzt, macht das erst fertig (person)
+ rede(P,an){P.rede=an?1:0;if(an){P.wen=1;if(P.zu==='geh'||P.zu==='dreh')this.halt_(P)}else if(P.zuvor){P.neu=P.zuvor;P.zuvor=null;this.los(P)}}
+ halt_(P){P.zuvor=P.neu||P.ziel;P.neu=null;P.zu='tat';P.tat='steh';P.ort={...P.ort,x:0,z:0,ax:undefined,h:undefined,yaw:P.yaw};P.weg=null}
  beiSchlag(P){const S=this.S;if(P.nah<32){S.ton.spiel('stein'+(Math.random()*2|0),.55,P.hand.L,zf(.9,1.12));if(P.nah<16)for(let i=0;i<4;i++)S.P.neu({art:0,x:P.hand.L.x,y:P.hand.L.y,z:P.hand.L.z,vx:zf(-.7,.7),vy:zf(.1,.9),vz:zf(-.7,.7),g:9,s0:.006,s1:.004,l:.4,a:.8,c:[.25,.24,.23]})}}
  beiSchab(P,v,r){if(P.nah<18)this.S.ton.spiel('schaben',v,P.hand.R,r*zf(.92,1.08))}
  beiZupf(P){if(P.nah<16)this.S.ton.spiel('pfluecken'+(Math.random()*2|0),.35,P.hand.R)}

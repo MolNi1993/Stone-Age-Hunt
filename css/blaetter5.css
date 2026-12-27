@@ -1,0 +1,252 @@
+/* Teil blaetter5: Sippe, Person, Familie, Rang, Staemme, Namenswahl, dazu Wort der Szenen und Tafel am Grab */
+
+/* ---- gemeinsame Leiste ---- */
+.bl-leiste{display:flex;flex-wrap:wrap;gap:.35em .5em;margin:0 0 1.5em;border-bottom:1.5px solid #e9dcc026;padding-bottom:.7em}
+.bl-leiste button{display:flex;align-items:center;gap:.5em;padding:.42em .95em;color:var(--asche);border-radius:6px 10px 5px 11px/10px 5px 11px 6px}
+.bl-leiste .bild{width:1.45em;height:1.45em}
+.bl-leiste button:hover{color:var(--bein);background:#d7892e22}
+.bl-leiste button.an{color:#fff3da;background:#a8401fbb}
+.bl-leise{color:var(--asche)}
+.bl-mitte{text-align:center}
+.gut{color:#ffd08a}
+.boese{color:#ff8a5c}
+.bl-mit{display:inline-flex;align-items:center;gap:.5em}
+
+/* ---- Ring mit Zeichen, unregelmaessig wie geritzt ---- */
+.bl-ring{flex:none;display:grid;place-items:center;width:44px;height:44px;border:2px solid #b3a48c99;border-radius:52% 48% 55% 45%/47% 54% 46% 53%;color:var(--asche);background:#0004}
+.bl-ring .bild{width:25px;height:25px}
+.bl-ring.gross{width:62px;height:62px}
+.bl-ring.gross .bild{width:36px;height:36px}
+.bl-ring.herz{border-color:#e0693d;color:#ff9a6b;background:#a8401f3a}
+.bl-ring.mein{border-color:var(--ocker);color:#ffd08a;background:#d7892e24}
+.bl-ring.tot{border-style:dashed;opacity:.75}
+
+/* ---- Sippe ---- */
+#sippe .leute>.bl-wer{display:flex;align-items:center;gap:.9em;width:100%;text-align:left;padding:.5em .5em;border-bottom:1.5px solid #e9dcc022;border-radius:5px 9px 4px 10px/9px 5px 10px 5px}
+.bl-wer>span{min-width:0}
+.bl-wer p{margin:0;overflow-wrap:anywhere}
+.bl-wer em{font-style:normal}
+.bl-wer:hover,.bl-wer:focus-visible{background:#d7892e1f}
+.leute.viele{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;align-content:start}
+.leute.viele .bl-ring{width:36px;height:36px}
+.leute.viele .bl-ring .bild{width:21px;height:21px}
+.leute.viele .bl-wer{padding:.32em .3em;gap:.65em}
+.leute.viele .bl-wer p{font-size:.95rem;line-height:1.25}
+.leute.viele .bl-frage{grid-column:1/-1}
+#sippe .leute>.bl-frage{border:1.5px solid #d7892e88;border-radius:8px 13px 7px 14px/13px 7px 14px 8px;padding:.7em 1em;margin-bottom:.8em;background:#d7892e14}
+.bl-frage p{margin:0 0 .5em}
+.leute .bl-frage small{display:block;margin:0 0 .5em}
+.bl-frage>div,.bl-knoepfe{display:flex;flex-wrap:wrap;gap:.6em}
+
+/* was gerade ansteht, die Gefahr zuerst: hierher fuehrt das +n der Zielanzeige */
+#sippe .ziele:empty,#pause .stand:empty{display:none}#pause .stand{color:#ffb59a;margin-bottom:.9em}
+#sippe .ziele{list-style:none;margin:0 0 1.2em;padding:0;display:grid;gap:.3em}
+#sippe .ziele .boese{color:#ffb59a;font-weight:700}
+
+/* ---- Person ---- */
+.bl-kopf{display:flex;align-items:center;gap:1.1em;margin-bottom:1.1em}
+.bl-kopf strong{font-size:1.25rem;color:#ffd08a}
+.bl-kopf p{margin:.1em 0}
+.bl-person h3{margin:1.15em 0 .45em}
+.bl-person>div>h3:first-child{margin-top:0}
+.bl-strich{width:100%;max-width:430px;position:relative;margin:.2em 0 .35em}
+.bl-strich i{background:var(--ocker)}
+.bl-strich.herz i{background:linear-gradient(90deg,#8d2a14,#dd6a3a)}
+.bl-strich.boese i{background:#c74a25}
+.bl-strich u{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff3da}
+.bl-reihe{display:flex;flex-wrap:wrap;gap:.3em 1.5em;margin:0}
+.bl-reihe span,.bl-satz span{display:inline-flex;align-items:center;gap:.45em}
+.bl-reihe span:first-child{color:#ffd08a}
+.bl-zeilen{list-style:none;padding:0;margin:1.1em 0 0}
+.bl-zeilen li{display:flex;gap:.6em;align-items:center;padding:.18em 0}
+.bl-zeilen .bild{flex:none;color:var(--ocker)}
+.bl-fort{color:#ffd08a;margin:.35em 0 0}
+.bl-chips{display:flex;flex-wrap:wrap;gap:.45em .5em;margin-bottom:.9em}
+.bl-chips p{margin:0}
+.bl-chip{padding:.32em .8em;border:1.5px solid #e9dcc044;border-radius:7px 11px 6px 12px/11px 6px 12px 7px;background:#0003;color:var(--bein)}
+.bl-chip small{color:var(--asche);margin-left:.25em}
+button.bl-chip:not(:disabled):hover{border-color:var(--ocker);color:#ffd08a}
+.bl-chip.an{border-color:var(--ocker);background:#a8401f99;color:#fff3da}
+.bl-chip.tot{border-style:dashed;color:var(--asche)}
+.bl-chip:disabled{opacity:.5}
+.bl-chip.gross{font-size:1.2rem;padding:.45em 1.05em}
+.bl-aemter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-bottom:.4em}
+.bl-amt{display:grid;justify-items:center;gap:.25em;padding:.55em .3em;border:1.5px solid #e9dcc033;border-radius:8px 13px 7px 12px/12px 7px 13px 8px;color:var(--asche)}
+.bl-amt .bild{width:1.9em;height:1.9em}
+/* lange Woerter trennt der Browser an der Silbe, nicht mitten im Wort */
+.bl-amt{min-width:0}.bl-amt span{font-size:clamp(.82rem,1.15vw,.95rem);max-width:100%;overflow-wrap:break-word;hyphens:auto;text-align:center}
+@media(max-width:1100px){.bl-aemter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bl-amt:not(:disabled):hover{border-color:var(--ocker);color:var(--bein)}
+.bl-amt.an{border-color:var(--ocker);background:#a8401f88;color:#ffe4b8}
+
+/* ---- Stammbaum ---- */
+.bl-satz{display:flex;flex-wrap:wrap;gap:.4em 2em;margin-bottom:.9em}
+.bl-satz .bild{color:var(--ocker)}
+.bl-baum{overflow:auto;max-height:max(300px,calc(100vh - 322px));cursor:grab;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d7892e66 #0000;border-radius:10px 16px 9px 17px/16px 9px 17px 10px;background:radial-gradient(#d7892e12,#0000 72%)}
+.bl-baum.passt{cursor:default}
+.bl-baum.zieht{cursor:grabbing}
+.bl-baum.zieht button{pointer-events:none}
+.bl-baum>div{position:relative;margin:auto}
+.bl-baum svg:not(.bild){position:absolute;inset:0;pointer-events:none;fill:none;stroke:#b3a48c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bl-baum path{opacity:.6}
+.bl-baum path.fern{opacity:.24}
+.bl-baum path.paar{stroke:#e0693d;stroke-width:3;opacity:.9}
+.bl-baum path.alt{stroke-dasharray:3 7;opacity:.6}
+.bl-baum path.mein{stroke:var(--ocker);stroke-width:2.8;opacity:1}
+.bl-knoten{position:absolute;width:104px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:3px 2px;text-align:center;line-height:1.15;border-radius:9px 14px 8px 15px/14px 8px 15px 9px;user-select:none}
+.bl-knoten .bl-ring{background:#1a110b}
+.bl-knoten strong{font-size:1.02rem;max-width:100%;overflow:clip visible;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;padding:0 3px;background:#17110dcc;border-radius:4px}
+.bl-knoten small{color:var(--asche);font-size:.86rem;max-width:104px;overflow-wrap:anywhere;text-wrap:balance}
+.bl-knoten:not(.du):hover{background:#d7892e1f}
+.bl-knoten.du{cursor:inherit}
+.bl-knoten.du .bl-ring{border-color:#fff3da;color:#fff3da;background:#a8401f;box-shadow:0 0 0 4px #a8401f55}
+.bl-knoten.du strong{color:#fff3da}
+.bl-knoten.herz .bl-ring{border-color:#e0693d;color:#ff9a6b}
+.bl-knoten.herz strong{color:#ff9a6b}
+.bl-knoten.mein .bl-ring{border-color:var(--ocker);color:#ffd08a}
+.bl-knoten.mein strong{color:#ffd08a}
+.bl-knoten.tot .bl-ring{border-style:dashed;color:#8d806b;border-color:#8d806b}
+.bl-knoten.tot strong{color:#a59880;font-weight:400}
+.bl-zieh{margin:.6em 0 0;font-size:.95rem}
+
+/* ---- Rang ---- */
+.bl-weg{list-style:none;padding:0;margin:0 0 2em;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.bl-weg::before{content:"";position:absolute;left:7%;right:7%;top:14px;height:34px;border:solid #8b6a45;border-width:0 0 3px;border-radius:0 0 50% 50%/0 0 100% 100%}
+.bl-weg li{position:relative;display:grid;justify-items:center;align-content:start;gap:.2em;text-align:center;color:var(--asche)}
+.bl-weg .bl-ring{background:#17110d}
+.bl-weg li:nth-child(1),.bl-weg li:nth-child(7){padding-top:0}
+.bl-weg li:nth-child(2),.bl-weg li:nth-child(6){padding-top:11px}
+.bl-weg li:nth-child(3),.bl-weg li:nth-child(5){padding-top:17px}
+.bl-weg li:nth-child(4){padding-top:20px}
+.bl-weg strong{font-weight:400;line-height:1.2;overflow-wrap:break-word;max-width:100%;hyphens:auto}
+.bl-weg small{font-variant-numeric:tabular-nums}
+.bl-weg .hat{color:var(--bein)}
+.bl-weg .hat .bl-ring{border-color:var(--ocker);color:#ffd08a;background:#3a2110}
+.bl-weg .jetzt{color:#ffd08a}
+.bl-weg .jetzt .bl-ring{background:#a8401f;border-color:#fff3da;color:#fff3da;box-shadow:0 0 0 5px #a8401f44}
+.bl-weg .naechst .bl-ring{border-style:dashed;border-color:var(--ocker)}
+.bl-block h3{margin:1.2em 0 .4em}
+.bl-block h3:first-child{margin-top:0}
+.bl-block small{color:var(--asche)}
+.bl-probe{padding:.1em 0 .1em .9em;border-left:3px solid #d7892e66;margin:.35em 0}
+.bl-probe p{margin:.15em 0;display:flex;gap:.55em}
+.bl-probe b{color:#ffd08a;margin-left:auto;font-variant-numeric:tabular-nums}
+.bl-oder{color:var(--asche);margin:.1em 0 .1em .9em}
+.bl-heute{list-style:none;padding:0;margin:0}
+.bl-heute li{display:flex;justify-content:space-between;gap:1em;padding:.2em 0;border-bottom:1.5px solid #e9dcc01c}
+.bl-heute b{font-variant-numeric:tabular-nums;color:#ffd08a}
+.bl-heute .boese b{color:#ff8a5c}
+.bl-kinder{display:flex;flex-wrap:wrap;gap:.35em;margin:0 0 .3em}
+.bl-kinder .bild{width:2em;height:2em}
+.bl-kinder i{color:#e9dcc02b}
+.bl-kinder .frei{color:#b3a48c}
+.bl-kinder .da{color:#ffb257}
+.bl-rechte{list-style:none;padding:0;margin:0}
+.bl-rechte li{display:flex;align-items:center;gap:.7em;padding:.26em 0;color:#9c8f79}
+.bl-rechte small{margin-left:auto;text-align:right}
+.bl-rechte .hat{color:var(--bein)}
+.bl-rechte .hat .bild{color:var(--ocker)}
+
+/* ---- Staemme ---- */
+.bl-tal{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1.4em clamp(24px,3.4vw,54px);align-items:start}
+.bl-links{position:sticky;top:0}
+.bl-haut{filter:drop-shadow(0 10px 22px #000a)}
+.bl-karte{display:block;width:100%;height:auto;max-height:max(330px,calc(100vh - 285px))}
+.bl-karte text{--g:max(33px,var(--fs,0px));font-size:var(--g);transform:translateY(calc((var(--g) - 33px)*.72));text-anchor:middle;font-family:inherit;paint-order:stroke;stroke:#d9b98a;stroke-width:7px;stroke-linejoin:round}
+.bl-karte text.klein{--g:max(27px,var(--fk,0px))}
+.bl-karte .bl-ort[data-bl-stamm]{cursor:pointer}
+.bl-puls{animation:bl-puls 1.6s ease-in-out infinite alternate}
+@keyframes bl-puls{from{opacity:.65}to{opacity:1}}
+.bl-legende{display:flex;flex-wrap:wrap;gap:.2em 1.3em;margin-top:.6em;color:var(--asche);font-size:.95rem}
+.bl-legende span{display:inline-flex;align-items:center;gap:.5em}
+.bl-legende i{width:30px;height:0;border-top:4px solid}
+.bl-l-krieg i{border-color:#c4472a}
+.bl-l-feind i{border-top-style:dashed;border-color:#c4472a}
+.bl-l-kuehl i{border-top-style:dotted;border-color:#a98d68}
+.bl-l-frieden i{border-color:#f2e6cb}
+.bl-l-bund i{border-top:9px double #f2e6cb}
+.bl-stamm{padding:0 0 1em;margin:0 0 1em;border-bottom:1.5px solid #e9dcc022;scroll-margin:1em}
+.bl-stamm h3{display:flex;align-items:center;gap:.55em;margin:0 0 .45em}
+.bl-stamm h3 em{font-style:normal;font-size:1rem;margin-left:auto}
+.bl-stamm h3 .bild{width:1.7em;height:1.7em;color:var(--ocker)}
+.bl-stamm p{margin:.15em 0}
+.bl-stamm .knopf{margin-top:.5em}
+.bl-stamm.leer{opacity:.6}
+em.bl-l-krieg,em.bl-l-feind{color:#ff8a5c}
+em.bl-l-kuehl{color:var(--asche)}
+em.bl-l-frieden{color:var(--bein)}
+em.bl-l-bund{color:#ffd08a}
+.bl-waage{position:relative;height:8px;margin:.2em 0 .5em;border-radius:5px 7px 4px 8px;background:linear-gradient(90deg,#8d2a14,#5b4128 42%,#6d5a3c 58%,#e9dcc0)}
+.bl-waage i{position:absolute;top:-4px;width:7px;height:16px;margin-left:-3px;border-radius:3px 4px 3px 5px;background:#ffd08a;box-shadow:0 0 0 2px #17110d}
+.bl-zugwahl{margin-top:.6em;padding:.8em 1em;border:1.5px solid #d7892e66;border-radius:8px 13px 7px 14px/13px 7px 14px 8px;background:#d7892e10}
+.bl-zugwahl .knopf{margin-top:0}
+.bl-zugwahl p{margin:0 0 .5em}
+.bl-kunde{list-style:none;padding:0;margin:.3em 0 0}
+.bl-kunde li{display:grid;grid-template-columns:4.3em 1fr;gap:.6em;padding:.22em 0}
+.bl-kunde small{color:var(--asche)}
+
+/* ---- Name ---- */
+.bl-taufe{display:grid;justify-items:center;text-align:center;gap:1.1em;max-width:640px;margin:1vh auto 0}
+.bl-taufe .gross{font-size:1.25rem;margin:0}
+.bl-taufe .bl-chips{justify-content:center;margin:0}
+.bl-taufe .bl-ring.gross{width:104px;height:104px}
+.bl-taufe .bl-ring.gross .bild{width:62px;height:62px}
+.bl-eigen{display:flex;flex-wrap:wrap;gap:.7em;align-items:end;justify-content:center}
+.bl-eigen label{display:grid;gap:.3em;text-align:left;color:var(--asche)}
+.bl-eigen input{font:inherit;font-size:1.25rem;width:12em;max-width:80vw;padding:.35em .7em;color:var(--bein);background:#0006;border:1.5px solid #e9dcc066;border-radius:7px 11px 6px 12px/11px 6px 12px 7px}
+.bl-eigen input:focus{outline:none;border-color:var(--ocker);box-shadow:0 0 0 3px #d7892e44}
+.bl-eigen .knopf{padding:.55em 1.1em}
+.bl-taufe small{color:var(--asche)}
+.bl-fehlt{color:#a59880}
+
+/* ---- Szenen: das gesprochene Wort ---- */
+#bl-wort{position:fixed;left:50%;bottom:clamp(20px,6vh,64px);transform:translateX(-50%);width:min(700px,92vw);z-index:7;padding:1em 1.5em .8em;background:linear-gradient(#150d08d9,#0f0906ee);border-radius:10px 17px 9px 19px/17px 10px 18px 9px;text-shadow:0 1px 4px #000a;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center}
+#bl-wort.neu{opacity:1;pointer-events:auto;animation:auf .4s ease both}
+#bl-wort p{margin:0}
+#bl-wort .wer b{color:#ffd08a;font-size:1.1rem}
+#bl-wort .wort{font-size:1.22rem;line-height:1.42;margin:.15em 0 .25em}
+#bl-wort .wort small{color:var(--asche)}
+#bl-wort button{color:var(--bein);font-size:.95rem;padding:.35em 1em;border:1.5px solid #d7892e88;border-radius:7px 11px 6px 12px/11px 6px 12px 7px;background:#0003}
+.bl-szene :is(#tu,#tipp,#ziel,#kompass,#meldung){opacity:0}
+.bl-szene #karte1{top:auto;bottom:9vh;width:max-content;max-width:94vw}
+.bl-szene::before,.bl-szene::after{content:"";position:fixed;left:0;right:0;height:7vh;background:linear-gradient(#0c0704f0,#0c070400);z-index:3;pointer-events:none;animation:auf .8s ease both}
+.bl-szene::before{top:0}
+.bl-szene::after{bottom:0;transform:scaleY(-1);animation:none}
+
+/* ---- Tafel am Grab ---- */
+#bl-tafel{position:fixed;left:50%;bottom:63vh;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.9em;width:max-content;max-width:min(560px,90vw);padding:.65em 1.3em .7em;color:var(--bein);background:#150d08cc;border-radius:9px 15px 8px 16px/15px 8px 16px 9px;text-shadow:0 1px 4px #000a;animation:auf .3s ease both;pointer-events:none}
+#bl-tafel .bild{flex:none;width:2.1em;height:2.1em;color:var(--asche)}
+#bl-tafel p{margin:0;display:grid}
+#bl-tafel strong{font-size:1.25rem;color:#ffd08a}
+#bl-tafel small{color:var(--asche);font-size:.98rem}
+body:not([data-blatt=""]) #bl-tafel{display:none}
+#karte1.an~#bl-tafel{visibility:hidden}
+
+@media(max-width:1000px){.leute.viele{grid-template-columns:1fr}}
+/* Rang: auf kleinen Bildschirmen zuerst, was zum naechsten fehlt, dann der ganze Weg. Flach steht er in einer Reihe */
+@media(max-width:860px),(max-height:500px){#rang>div:has(.bl-weg){display:flex;flex-direction:column}#rang .bl-weg{order:3;margin:1.4em 0 0}}
+@media(max-height:500px){.bl-weg .bl-ring.gross{width:40px;height:40px}.bl-weg .bl-ring.gross .bild{width:24px;height:24px}.bl-weg strong{font-size:.82rem}.bl-weg li:nth-child(n){padding-top:0}.bl-weg::before{top:19px;height:0;border-radius:0}}
+@media(max-width:860px){
+ .bl-tal{grid-template-columns:1fr}
+ .bl-links{position:static}
+ .bl-karte text{--g:max(42px,var(--fs,0px))}
+ .bl-karte text.klein{--g:max(35px,var(--fk,0px))}
+}
+@media(max-width:860px) and (min-height:501px){
+ .bl-weg{grid-template-columns:1fr;gap:.35em}
+ .bl-weg::before{display:none}
+ .bl-weg li,.bl-weg li:nth-child(n){display:flex;align-items:center;gap:.9em;padding:0;text-align:left}
+ .bl-weg .bl-ring.gross{width:46px;height:46px}
+ .bl-weg .bl-ring.gross .bild{width:27px;height:27px}
+ .bl-weg small{margin-left:auto}
+}
+@media(max-width:560px){
+ .bl-leiste{gap:.25em}
+ .bl-leiste button{flex:1 1 0;flex-direction:column;gap:.15em;padding:.35em .2em;font-size:.95rem}
+ .bl-aemter{grid-template-columns:1fr 1fr}
+ .bl-baum{max-height:max(300px,calc(100vh - 360px))}
+ .bl-kunde li{grid-template-columns:1fr;gap:0}
+}
+.bl-ware{font-style:normal}
+.bl-ware .bild{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.32em;margin-left:.35em}
+@media(prefers-reduced-motion:reduce){.bl-puls,#bl-wort.neu,#bl-tafel{animation:none}}

@@ -1,5 +1,4 @@
 // Kleintiere: Voegel, Fische, Hasen, Lemminge. Alle Exemplare einer Art werden in einem Zug gezeichnet, bewegt wird im Eckenprogramm.
-import {Ein,modell} from './packung.js';
 import {T,U,Q,material,hole,entpacke} from './kern.js';import {lagen,fluss} from './welt.js';import {imSee,BECKEN,SEE} from './wasser.js';
 const V=T.Vector3,zf=(a,b)=>a+Math.random()*(b-a),kl=T.MathUtils.clamp,dw=a=>Math.atan2(Math.sin(a),Math.cos(a)),aus=L=>L[Math.random()*L.length|0];
 // a: 0 Vierbeiner, 1 Vogel sitzend, 2 Vogel fliegend, 3 Fisch. pv: Drehpunkte (vorn y,z; hinten y,z), ho: Hals y,z; Ohr y,z
@@ -7,7 +6,7 @@ const MOD={hase_l:{a:0,pv:[.175,.128,.165,-.140],ho:[.235,.170,.330,.212]},hase_
  rabe_s:{a:1,pv:[.150,-.02,0,0],ho:[.198,.100,0,0]},huhn_s:{a:1,pv:[.072,-.01,0,0],ho:[.087,.072,0,0]},ente_s:{a:1,pv:[0,0,0,0],ho:[.022,.100,0,0]},ammer_s:{a:1,pv:[.032,-.004,0,0],ho:[.041,.030,0,0]},
  rabe_f:{a:2,pv:[.0286,.28,.012,0]},huhn_f:{a:2,pv:[.0264,.126,.012,0]},ente_f:{a:2,pv:[.0385,.21,.012,0]},ammer_f:{a:2,pv:[.0094,.066,.004,0]},kranich_f:{a:2,pv:[.030,.505,.03,0]},adler_f:{a:2,pv:[.0385,.475,.03,0]},
  forelle:{a:3,pv:[.42,0,0,0]},lachs:{a:3,pv:[.86,0,0,0]},hecht:{a:3,pv:[.82,0,0,0]},elritze:{a:3,pv:[.08,0,0,0]}};
-const VS=/*glsl*/`attribute vec4 w4,farbe,iP,iQ,iA;uniform vec4 uPv,uHo;uniform float uGr;varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;
+const VS=/*glsl*/`attribute vec4 w4,farbe,iP,iQ,iA;uniform vec4 uPv,uHo;uniform float uGr;varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;varying float vF;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void rx(inout vec3 p,inout vec3 n,vec2 o,float a){float c=cos(a),s=sin(a);vec2 q=p.yz-o;p.yz=o+vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
 void main(){vec3 p=position.xyz*uGr,n=normal.xyz;vO=p;float ph=iA.x,A=iA.y;
@@ -21,14 +20,16 @@ void main(){vec3 p=position.xyz*uGr,n=normal.xyz;vO=p;float ph=iA.x,A=iA.y;
 #else
  {float u=.5-p.z/uPv.x,e=.10+.90*u*u,k=u*5.2-ph,a=A*uPv.x*(e*sin(k)+.0*u);p.x+=a+w4.x*A*uPv.x*.10*sin(k-.9);float st=A*(1.8*u*sin(k)+e*5.2*cos(k));n=normalize(vec3(n.x,n.y,n.z+st*n.x));if(w4.y>.5)p.y+=w4.x*.05*uPv.x*sin(ph*.8);}
 #endif
- vP=qr(iQ,p*iP.w)+iP.xyz;vN=qr(iQ,n);vC=farbe;vW=iA.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const FS=/*glsl*/`varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;uniform float uGr;
+ vP=qr(iQ,p*iP.w)+iP.xyz;vN=qr(iQ,n);vC=farbe;vW=iA.w;vF=w4.x;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+const FS=/*glsl*/`varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;varying float vF;uniform float uGr;
 vec3 bump(vec3 n,float h){vec3 a=dFdx(vP),b=dFdy(vP);float x=dFdx(h),y=dFdy(h);vec3 r=cross(b,n),s=cross(n,a);float d=dot(a,r);return normalize(abs(d)*n-sign(d)*(x*r+y*s)+n*1e-12);}
-void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vP);if(dot(n,V)<0.)n=-n;vec3 c=vC.rgb*vC.rgb*.80;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86);float ao=vC.a,r=.8;vec3 f0=vec3(.04);float L=distance(cameraPosition,vP),nah=sat(1.4-L/(uGr*26.));vec3 o=vO/uGr;
+void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vP);if(dot(n,V)<0.)n=-n;vec3 c=vC.rgb*vC.rgb*.80;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86);float ao=vC.a,r=.8,al=1.;vec3 f0=vec3(.04);float L=distance(cameraPosition,vP),nah=sat(1.4-L/(uGr*26.));vec3 o=vO/uGr;
 #if ART==0
  float q=texture(uRausch,vec2(o.x*2.3+o.y*2.1,o.z*.42)).g*.6+texture(uRausch,vec2(o.x*6.1-o.y*5.3,o.z*1.1)).b*.4;c*=.62+.76*q;if(vW>.5){float l=dot(c,vec3(.33));c=mix(c,vec3(.80,.81,.84)*(.72+.4*q),smoothstep(.012,.05,l));}n=bump(n,q*uGr*.016*nah);r=.9;
 #elif ART==3
- float sch=sin(o.z*190.+sin(o.y*95.)*1.6)*sin(o.y*150.);float g=sat(1.-abs(n.y)*1.1);float sl=texture(uRausch,o.zy*vec2(3.,5.)).r;c*=.9+.18*sch*nah;n=normalize(n+vec3(0.,1.,0.)*sch*.10*nah);r=.40;c*=.72;f0=mix(vec3(.04),vec3(.17,.17,.15)*(.5+1.*sl),g*.75);
+ // Flossen (vF: 0 am Koerper, nach aussen groesser): duenne Haut mit feinen Strahlen, ohne Schuppen; am Schwanz und an der Brust faechern sie auf
+ if(vF>.004){float x=o.z<-.72?o.y/(-o.z-.65)*96.:abs(o.x)>.03?(abs(o.x)-.08)/(.55-o.z)*58.:(o.z+abs(o.y)*.55)*430.;float st=mix(.5+.5*sin(x),.5,smoothstep(1.1,2.8,fwidth(x))),d=smoothstep(.0,.5,vF);c*=mix(1.,.62+.62*st,.35+.65*d)*mix(1.,1.35,d);r=.5;f0=vec3(.03);al=mix(.97,.46+.22*st,d);}else{
+ float sch=sin(o.z*190.+sin(o.y*95.)*1.6)*sin(o.y*150.);float g=sat(1.-abs(n.y)*1.1);float sl=texture(uRausch,o.zy*vec2(3.,5.)).r;c*=.9+.18*sch*nah;n=normalize(n+vec3(0.,1.,0.)*sch*.10*nah);r=.40;c*=.72;f0=mix(vec3(.04),vec3(.17,.17,.15)*(.5+1.*sl),g*.75);}
 #else
  float q=texture(uRausch,vec2(o.x*3.+o.y*2.6,o.z*.9)).g;float fe=abs(fract(o.z*13.+sin(o.x*38.+o.y*31.)*.35)-.5)*2.;c*=.80+.30*q+.12*fe*nah;if(vW>.5){float l=dot(c,vec3(.33));
  #ifdef WEISS
@@ -46,16 +47,18 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3
  float sh=schatten(vP,n);if(vP.y<-.02)sh=mix(sh,1.,.72);/* unter Wasser streut das Licht */vec3 k=beleuchte(c,r,f0,n,V,vP,ao,sh);
 #if ART==2
  k+=c*uSonneF/PI*sh*sat(-dot(n,uSonne))*.30;
+#elif ART==3
+ if(vF>.004){k+=c/PI*(uSonneF*sh*sat(-dot(n,uSonne))*.55+umgebung(-n)*.35);/* unter Wasser schimmert das Wasser selbst durch: echte Durchsicht zeigte dort das Ufer ohne Truebung */if(vP.y<-.02){k=mix(k,vec3(.0115,.0195,.0174)*(umgebung(vec3(0.,1.,0.))+uSonneF*max(uSonne.y,0.)),(1.-al)*.9);al=1.;}}
 #endif
- gl_FragColor=vec4(nebel(k,vP),1.);}`;
+ gl_FragColor=vec4(nebel(k,vP),al);}`;
 const E=new T.Euler,QQ=new T.Quaternion,a1=new V,a2=new V,a3=new V;
 // Treffergroesse, Beute, Name im Sprachpaket
 const WERT={hase:{r:.19,b:1},lemming:{r:.07,b:0},huhn:{r:.15,b:1},rabe:{r:.20,b:0},ente:{r:.20,b:1},ammer:{r:.07,b:0},forelle:{r:.15,b:1},lachs:{r:.24,b:2},hecht:{r:.22,b:2}};
 export class Kleintiere{
- constructor(S){this.S=S;this.G=[];this.m={};this.zt=0;this.krT=zf(12,40);this.menge=Q.klein??1;this.ref=new V}
- async lade(){const[j,b]=await Promise.all([hole('assets/klein.json','json'),entpacke('assets/klein.bin')]);const XK=new Ein(b,j.l),J=j.m;
-  for(const n in J){const M=MOD[n],D={ART:M.a};if(/huhn/.test(n))D.WEISS=1;if(/rabe/.test(n))D.GLANZ=1;const mat=material({name:'klein_'+n,side:M.a===2||M.a===3||/_s/.test(n)?T.DoubleSide:T.FrontSide,defines:D,uniforms:{uGr:{value:J[n].s},uPv:{value:new T.Vector4(...M.pv)},uHo:{value:new T.Vector4(...M.ho||[0,0,0,0])}},v:VS,f:FS});
-   const max=n==='elritze'?150:n.startsWith('ammer')?48:26;this.m[n]={s:J[n].s,l:J[n].l.map((e,l)=>{const z=modell(XK,e);const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(z.p,4,true));g.setAttribute('normal',new T.BufferAttribute(z.no,4,true));g.setAttribute('farbe',new T.BufferAttribute(z.c,4,true));g.setAttribute('w4',new T.BufferAttribute(z.w,4,true));g.setIndex(new T.BufferAttribute(Uint16Array.from(z.I),1));for(const k of['iP','iQ','iA']){const a=new T.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a)}g.instanceCount=0;const X=lagen(new T.Mesh(g,mat),...(l?[0,3]:[0,1,3]));X.frustumCulled=false;X.visible=false;this.S.K.S.add(X);return{X,g,max,n:0}})}}}
+ constructor(S){this.S=S;this.G=[];this.mehr=[];this.m={};this.zt=0;this.krT=zf(12,40);this.menge=Q.klein??1;this.ref=new V}
+ async lade(){const[j,b]=await Promise.all([hole('assets/klein.json','json'),entpacke('assets/klein.bin')]);let o=0;const nimm=(K,n)=>{const a=new K(b,o,n);o+=a.byteLength+3&~3;return a};
+  for(const n in j){const M=MOD[n],D={ART:M.a};if(/huhn/.test(n))D.WEISS=1;if(/rabe/.test(n))D.GLANZ=1;const mat=material({name:'klein_'+n,a2c:M.a===3/* duenne Flossen lassen Licht durch */,side:M.a===2||M.a===3||/_s/.test(n)?T.DoubleSide:T.FrontSide,defines:D,uniforms:{uGr:{value:j[n].s},uPv:{value:new T.Vector4(...M.pv)},uHo:{value:new T.Vector4(...M.ho||[0,0,0,0])}},v:VS,f:FS});
+   const max=n==='elritze'?150:n.startsWith('ammer')?48:26;this.m[n]={s:j[n].s,l:j[n].l.map(([nv,ni],l)=>{const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(nimm(Int16Array,nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(nimm(Int8Array,nv*4),4,true));g.setAttribute('farbe',new T.BufferAttribute(nimm(Uint8Array,nv*4),4,true));g.setAttribute('w4',new T.BufferAttribute(nimm(Uint8Array,nv*4),4,true));g.setIndex(new T.BufferAttribute(nimm(Uint16Array,ni),1));for(const k of['iP','iQ','iA']){const a=new T.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a)}g.instanceCount=0;const X=lagen(new T.Mesh(g,mat),...(l?[0,3]:[0,1,3]));X.frustumCulled=false;X.visible=false;this.S.K.S.add(X);return{X,g,max,n:0}})}}}
  // ein Exemplar zeichnen
  zeig(n,p,s,yaw,pit,rol,ph,A,ex=0,w=0){const m=this.m[n],d=p.distanceTo(this.S.K.C.position);let L=m.l[d<26*m.s*s+3?0:1];if(L.n>=L.max)L=m.l[1];if(L.n>=L.max)return;const i=L.n++*4,a=L.g.attributes;QQ.setFromEuler(E.set(pit,yaw,rol,'YXZ'));a.iP.array.set([p.x,p.y,p.z,s],i);a.iQ.array.set([QQ.x,QQ.y,QQ.z,QQ.w],i);a.iA.array.set([ph,A,ex,w],i)}
  leer(){this.G=[];this.frisch=1;this.krT=zf(8,30)}
@@ -63,9 +66,9 @@ export class Kleintiere{
  gefahr(p){const S=this.S,J=S.J;let d=99,q=null;if(J.an&&!S.friedlich&&J.leben>0){const m=(J.hock>.5?.60:1)*(.78+.5*Math.min(1,J.tempo/4));d=Math.hypot(p.x-J.p.x,p.z-J.p.z)/m;q=J.p}for(const t of S.tiere)if(!t.tot&&t.v>3.2){const e=Math.hypot(p.x-t.p.x,p.z-t.p.z)+3;if(e<d){d=e;q=t.p}}this.gq=q;return d}
  // Laerm oder Einschlag: scheucht alles im Umkreis auf
  schreck(p,r){for(const g of this.G)if(g.mitte.distanceTo(p)<r)g.schreck=p.clone()}
- suche(min,max,ok,offen){const R=this.ref;for(let i=0;i<34;i++){const a=Math.random()*6.283,q=Math.sqrt(zf(min*min,max*max)),x=R.x+Math.cos(a)*q,z=R.z+Math.sin(a)*q;if(Math.abs(x)>860||Math.abs(z)>860)continue;const h=this.S.W.hoehe(x,z);if(offen&&i<26&&this.S.W.maske(x,z,2)<.35)continue;if(ok(x,z,h))return new V(x,h,z)}return null}
+ suche(min,max,ok,offen){const R=this.ref;for(let i=0;i<34;i++){const a=Math.random()*6.283,q=Math.sqrt(zf(min*min,max*max)),x=R.x+Math.cos(a)*q,z=R.z+Math.sin(a)*q;if(!this.S.W.drin(x,z,860)||this.S.W.fremd(x,z))continue;const h=this.S.W.hoehe(x,z);if(offen&&i<26&&this.S.W.maske(x,z,2)<.35)continue;if(ok(x,z,h))return new V(x,h,z)}return null}
  wiese(x,z,h){const W=this.S.W;return h>.35&&h<120&&W.maske(x,z,0)<.4&&W.maske(x,z,1)<.4&&W.normale(x,z,a3).y>.86&&Math.hypot(x-W.lager[0],z-W.lager[1])>26}
- wasserort(min,max,tief=.7){const R=this.ref,W=this.S.W;for(let i=0;i<26;i++){let x,z;if(Math.hypot(R.x-SEE[0],R.z-SEE[1])<260&&Math.random()<.65){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*150;x=SEE[0]+Math.cos(a)*q*1.2;z=SEE[1]+Math.sin(a)*q}else{z=R.z+zf(-max,max);if(Math.random()<.4){const b=BECKEN.reduce((a,b)=>Math.abs(b[0]-R.z)<Math.abs(a[0]-R.z)?b:a);z=b[0]+zf(-18,18)}x=fluss(z)+zf(-7,7)}const d=Math.hypot(x-R.x,z-R.z);if(d<min||d>max||Math.abs(z)>860)continue;const h=W.hoehe(x,z);if(h<-tief)return new V(x,h,z)}return null}
+ wasserort(min,max,tief=.7){const R=this.ref,W=this.S.W;for(let i=0;i<26;i++){let x,z;if(Math.hypot(R.x-SEE[0],R.z-SEE[1])<260&&Math.random()<.65){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*150;x=SEE[0]+Math.cos(a)*q*1.2;z=SEE[1]+Math.sin(a)*q}else{z=R.z+zf(-max,max);if(Math.random()<.4){const b=BECKEN.reduce((a,b)=>Math.abs(b[0]-R.z)<Math.abs(a[0]-R.z)?b:a);z=b[0]+zf(-18,18)}x=fluss(z)+zf(-7,7)}const d=Math.hypot(x-R.x,z-R.z);if(d<min||d>max||Math.abs(z)>860||W.fremd(x,z))continue;const h=W.hoehe(x,z);if(h<-tief)return new V(x,h,z)}return null}
  fuelle(){const S=this.S,z=S.H.z||{},nacht=S.nacht||S.Uhr?.an&&(S.Uhr.w[1]>.5||S.Uhr.w[3]>.6),schnee=!!z.schnee,k=this.menge,n=a=>this.G.reduce((s,g)=>s+(g.art===a?1:0),0),nah=this.frisch?1:0;const f=(a,x)=>Math.max(x?1:0,Math.round(x*k));
   const W=this.S.W,w=(x,zz,h)=>this.wiese(x,zz,h);let p;
   if(n('huhn')<f('huhn',nacht?1:3)&&(p=this.suche(nah?16:36,85,w,1)))this.gruppe('huhn',p,3+Math.random()*5|0,3.2,{weiss:schnee?1:0});
@@ -87,7 +90,12 @@ export class Kleintiere{
   if((this.zt-=dt)<0||this.frisch){this.zt=.45;for(let i=this.G.length;i--;){const g=this.G[i],d=Math.hypot(g.mitte.x-this.ref.x,g.mitte.z-this.ref.z);if(!g.L.length||d>(MODWEIT[g.art]||150)&&!g.L.some(b=>b.zu==='tot'&&b.p.distanceTo(this.ref)<120))this.G.splice(i,1)}this.fuelle()}
   if(!S.nacht&&!S.H.z?.schnee&&!(S.Uhr?.an&&S.Uhr.w[1]>.4)&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
   for(const g of this.G){g.t-=dt;this[g.art==='kranich'||g.art==='adler'?g.art:FISCH[g.art]?'schwarm':g.art==='ente'?'enten':g.art==='hase'||g.art==='lemming'?'nager':'voegel'](g,dt);g.schreck=null}
+  for(const f of this.mehr)f(dt);
   for(const n in this.m)for(const l of this.m[n].l){l.X.visible=l.n>0;l.g.instanceCount=l.n;if(l.n)for(const k of['iP','iQ','iA']){const a=l.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,l.n*4);a.needsUpdate=true}}}
+ // Hase oder Huhn, das eine Falle fuehrt (mehr: Funktionen, die nach den Gruppen zeichnen): ein ruhiges Tier im Umkreis R aus seiner Gruppe loesen
+ leih(art,x,z,R){let b=null,G=null,bd=R;for(const g of this.G)if(g.art===art)for(const t of g.L){if(t.zu!=='da')continue;const d=Math.hypot(t.p.x-x,t.p.z-z);if(d<bd){bd=d;b=t;G=g}}if(b)G.L.splice(G.L.indexOf(b),1);return b}
+ // und wieder in die Wiese lassen: es flieht
+ gibFrei(art,k){const g=this.gruppe(art,k.p,1,0,{weiss:k.w||0}),b=g.L[0];b.p.copy(k.p);b.yaw=k.yaw;b.s=k.s;g.schreck=(this.gq||this.ref).clone()}
  // ---- tote Kleintiere: fallen, bleiben liegen, treiben ----
  totSchritt(g,b,dt){const W=this.S.W,fi=!!FISCH[g.art],h=W.hoehe(b.p.x,b.p.z),nass=h<-.08;b.tt=(b.tt||0)+dt;const r=fi?.05:.06;/* aufgespiesst: der Fisch haengt am Speer und kommt mit */if(b.sp){const J=this.S.J,d=J.richtung(),a=J.auge(),k=1-Math.exp(-dt*9),w=1.55-.75*kl(b.tt/.9,0,1);b.p.x+=(a.x+d.x*w-b.p.x)*k;b.p.y+=(a.y+d.y*w-.22-b.p.y)*k;b.p.z+=(a.z+d.z*w-b.p.z)*k;b.rol+=(1.2+Math.sin(b.tt*22)*.35*Math.exp(-b.tt*2.5)-b.rol)*k;b.lag=1}else if(fi||nass&&b.p.y<.02){if(!fi&&!b.pl){b.pl=1;this.S.P.spritzer(b.p.x,0,b.p.z,.35);W.ring(b.p.x,b.p.z,1);this.S.ton.spiel('platsch_klein',.6,b.p)}const zi=-.03;b.v.multiplyScalar(Math.exp(-dt*2.5));b.p.addScaledVector(b.v,dt);b.p.y+=kl(zi-b.p.y,-.5,fi?.35:.8)*dt*1.6;b.rol+=((fi?2.7:1.35)-b.rol)*(1-Math.exp(-dt*1.4));b.pit*=Math.exp(-dt*3);b.lag=1}
   else if(!b.lag){b.v.y-=9.8*dt;b.p.addScaledVector(b.v,dt);b.rol+=b.wr*dt;b.pit+=b.wp*dt;if(b.p.y<h+r){b.p.y=h+r;if(b.v.y<-2.2){b.v.y*=-.18;b.v.x*=.4;b.v.z*=.4;b.wr*=.4;b.wp*=.3;this.S.ton.spiel('treffer_boden',.25,b.p)}else{b.lag=1;b.v.set(0,0,0)}}}
