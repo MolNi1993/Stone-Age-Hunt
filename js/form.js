@@ -2,7 +2,7 @@
 import {T,U,material} from './kern.js';import {lagen} from './welt.js';
 const V=T.Vector3;export const v3=(x,y,z)=>new V(x,y,z);
 export const zufall=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(Math.imul(s,2654435761)>>>0)/4294967296);
-// Stoffe: 0 Holz, 1 Leder, 2 Knochen, 3 Feuerstein, 4 Sehne, 5 Feder, 6 Kohle/Glut, 10+n Foto-Textur n
+// Stoffe: 0 Holz, 1 Leder, 2 Knochen, 3 Feuerstein, 4 Sehne, 5 Feder, 6 Kohle/Glut, 8 Zelthaut, 10+n Foto-Textur n
 // Kohle: Farbe = [Staerke der Glut, Lage, Breite]. Lage 1 Glutbett (flach), .5 brennendes Scheit (vom kalten zum heissen Ende), .25 sonst;
 // Breite: Umfang des Rohrs in m durch sein uv, damit die Risse in beiden Richtungen gleich gross sind
 export const C={holz:[.30,.19,.10],hell:[.42,.29,.17],dunkel:[.13,.08,.05],leder:[.20,.12,.07],sehne:[.50,.40,.27],stein:[.085,.085,.09],knochen:[.62,.54,.40],feder:[.52,.48,.42],feder2:[.10,.09,.08],ocker:[.36,.10,.04],weiss:[1,1,1]};
@@ -39,15 +39,59 @@ void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
 #endif
  vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
  f:`precision highp sampler2DArray;uniform sampler2DArray tDF,tDN;uniform float uBlut;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;
+// ---- Zelthaut (Stoff 8): uv.x = Kennzahl des Zelts + Stelle rundum 0..1, uv.y = Hoehe 0..1. Alles in Metern gerechnet, damit sich das Leder am Kegel nicht streckt
+const vec2 ZM=vec2(14.4,4.1);
+float rand1(float a,float b){return hash1(vec2(a*1.37+.7,b*2.11+3.));}
+// Fuge j von n in Ring k: Stelle rundum (in Stuecken), etwas schraeg und ungleich; 0 und n sind die Tuerkanten
+float fuge(float j,float n,float k,float s,float y){return j<=.5||j>=n-.5?j:j+(rand1(j+k*7.,s)-.5)*.55+(rand1(j+k*7.,s+9.)-.5)*.6*(y-(.18+.33*k));}
+void zelthaut(vec2 z,vec3 P,inout vec3 c,inout vec3 n,out float r,out float ao){
+ float s=floor(z.x),u=z.x-s,y=z.y,eng=1.-.9*y;vec2 M=vec2(u*ZM.x*eng,y*ZM.y);vec4 wo=textureLod(uRausch,vec2(u*1.3+s*.137,s*.37),0.);
+ float b1=.35+(wo.r-.5)*.20+(wo.g-.5)*.04,b2=.69+(wo.g-.5)*.12,k=y<b1?0.:y<b2?1.:2.,N=k<.5?6.:k<1.5?5.:4.;
+ float x=u*N,j=floor(x),L=fuge(j,N,k,s,y),R=fuge(j+1.,N,k,s,y);if(x<L){R=L;j-=1.;L=fuge(j,N,k,s,y);}else if(x>R){L=R;j+=1.;R=fuge(j+1.,N,k,s,y);}
+ float e=ZM.x*eng/N,dl=(x-L)*e,dr=(R-x)*e,oben=(k<.5?b1:b2)-y,unten=y-(k<.5?-1.:k<1.5?b1:b2);if(k>1.5)oben=9.;oben*=ZM.y;unten*=ZM.y;
+ float dv=min(dl,dr),dh=min(oben,unten),d=min(dv,dh),lang=dv<dh?M.y:M.x,id=j+k*17.+s*61.;
+ // unter dem Rand des Nachbarn: das obere Stueck liegt auf dem unteren, das linke auf dem rechten
+ float unter=min(dl,oben),drauf=min(dr,unten);
+ vec2 l=vec2((x-(L+R)*.5)*e,M.y-(k<.5?.16:k<1.5?.52:.84)*ZM.y);float w=rand1(id,1.)*6.283;mat2 D=mat2(cos(w),sin(w),-sin(w),cos(w));vec2 h=D*l+hash2(vec2(id,s+2.))*7.;
+ vec2 X=dFdx(vec2(u*ZM.x,y*ZM.y)),Y=dFdy(vec2(u*ZM.x,y*ZM.y));X.x*=eng;Y.x*=eng;float px=max(length(X),length(Y));X=D*X;Y=D*Y;
+ // Flicken: auf etwa jedem zweiten Stueck, mit eigenem Leder und eigener Naht
+ float fl=9.,fa=0.;if(rand1(id,4.)>.45){vec2 g=vec2(.13+.12*rand1(id,5.),.10+.09*rand1(id,6.)),o=(vec2(rand1(id,7.),rand1(id,8.))-.5)*vec2(max(0.,e*.55),.62);vec2 q=mat2(cos(w*.13),sin(w*.13),-sin(w*.13),cos(w*.13))*(l-o);vec2 a=abs(q)-g+.05;fl=length(max(a,0.))+min(max(a.x,a.y),0.)-.05+(textureLod(uRausch,q*.9+id*.1,1.).b-.5)*.05;fa=atan(q.y,q.x)*(g.x+g.y)*.5;}
+ bool flick=fl<0.;if(flick){id+=333.;h=h.yx*1.1+.4;X=X.yx;Y=Y.yx;}
+ vec3 t=textureGrad(tDF,vec3(h*.62,20.),X*.62,Y*.62).rgb;float tl=dot(t,vec3(.45,.35,.2))*24.;vec4 r1=textureGrad(uRausch,h*.21,X*.21,Y*.21),r2=textureGrad(uRausch,h*1.3,X*1.3,Y*1.3);vec4 na=textureGrad(tDN,vec3(h*.62,20.),X*.62,Y*.62);
+ // Ton des Stuecks: Hirsch hell, Ren graubraun, Bison dunkel, geraeuchert rotbraun
+ float to=rand1(id,2.),hell=smoothstep(1.5,1.8,(c.r+c.g+c.b)/3.);vec3 T_=to<.36?vec3(1.42,1.22,.98):to<.62?vec3(1.02,.92,.80):to<.86?vec3(1.00,.75,.55):vec3(.62,.51,.42);T_=mix(T_,vec3(1.36,1.24,1.08)*(.8+.4*to),hell);if(flick)T_=mix(T_,vec3(1.42,1.20,.94),.5);
+ c*=vec3(.098,.0735,.052)*T_*(.86+.28*rand1(id,3.))*(.45+.55*tl)*(.62+.50*r1.r+.26*r2.g);
+ c=mix(c,c*vec3(1.22,1.16,1.10),smoothstep(.52,.72,r1.g)*.6);c=mix(c,c*vec3(.60,.55,.52),smoothstep(.60,.76,r1.b)*.55);
+ // Naht: Stiche quer zum Rand, dazwischen zieht sich das Leder zusammen; weit weg der Mittelwert
+ float nd=min(d,abs(fl)),nl=abs(fl)<d?fa:lang,na_=smoothstep(.022,.005,px),ph=nl/.066+.7*sin(nl*9.+id)+.25*sin(nl*23.+id*2.),sf=abs(fract(ph)-.5);float weit=min(1.,ZM.y*(1.-y));
+ float st=smoothstep(.34+px*7.,.40,sf)*smoothstep(.034,.026,nd)*na_;
+ float ho=-.007*exp(-nd*nd/.0016)*(1.-.75*cos(ph*6.283));ho+=.004*smoothstep(.030,.016,drauf)-.004*smoothstep(.012,.0,unter);if(fl<.03)ho+=.004*smoothstep(.004,-.004,fl);
+ // Falten: lange zwischen den Stangen, kurze an der Tuer und am Boden
+ vec4 f1=texture(uRausch,vec2(z.x*2.9,y*.42+s*.3)),f2=texture(uRausch,vec2(z.x*9.,y*1.6+s*.7));float fz=smoothstep(.10,.0,min(u,1.-u)),falt=(f1.r-.5)*.17+(f1.g-.5)*.075+(f1.b-.5)*.012+(f2.r-.5)*(.030+.03*fz+.03*smoothstep(.2,0.,y));ho+=falt*.62;ho+=st*.004;
+ vec3 a=dFdx(P),b=dFdy(P),gx=cross(b,n),gy=cross(n,a);float dt=dot(a,gx);vec2 g=vec2(dFdx(ho),dFdy(ho));vec3 gr=sign(dt)*(g.x*gx+g.y*gy)/max(abs(dt),1e-9);float gn=length(gr);gr*=min(1.,1.1/max(gn,1e-4));n=normalize(n-gr*smoothstep(.10,.02,px)+(vec3(na.rg-.49,0.).xzy)*.5*na_);
+ float fug=exp(-max(unter,0.)/.016)*.62+exp(-nd/.010)*.35+(fl>0.?exp(-fl/.014)*.5:0.);c*=1.-min(.85,fug*mix(.45,1.,na_));ao=(1.-.35*smoothstep(.0,-.035,falt))*(1.-.4*min(1.,fug));
+ c=mix(c,vec3(.25,.19,.125),st*.85);
+ // Rauch faerbt die Spitze, Regen zieht den Russ in Streifen herunter; unten Erde und Spritzer
+ float ru=smoothstep(.56,.92,y+(f2.r-.5)*.16+(f1.r-.5)*.22+(texture(uRausch,vec2(z.x*8.,y*.35)).g-.5)*.16);c=mix(c,vec3(.016,.0135,.012),ru*.90);
+ float sm=smoothstep(.20,-.01,y+(f2.b-.5)*.12+(r2.r-.5)*.09);c=mix(c,vec3(.062,.046,.030)*(.7+.6*r2.b),sm*.78);
+ c*=1.-.22*smoothstep(.55,.75,texture(uRausch,vec2(z.x*11.,y*.5+.4)).b)*smoothstep(.05,.3,y);
+ r=mix(.74,.92,max(ru,sm));}
+// Umfang eines Rohrs in m, aus dem Verlauf von uv.x um das Rohr
+float umfang(vec3 P,vec3 n,float u){vec3 a=dFdx(P),b=dFdy(P),x=cross(b,n),y=cross(n,a);float d=dot(a,x);return clamp(abs(d)/max(length(x*dFdx(u)+y*dFdy(u)),1e-9),.002,.9);}
 // Kohlestuecke: x Abstand zum naechsten Riss, y Kennzahl des Stuecks, zw Richtung zu seiner Mitte
 vec4 kohle(vec2 q){vec2 g=floor(q),f=q-g,m=vec2(0.);float a=9.,b=9.,h=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 i=vec2(x,y),o=hash2(g+i),r=i+.1+.8*o-f;float d=dot(r,r);if(d<a){b=a;a=d;m=r;h=o.x;}else if(d<b)b=d;}return vec4(sqrt(b)-sqrt(a),h,m);}
 void main(){float m=vC.a;if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 V=normalize(cameraPosition-vP),n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC.rgb;float r=.6,ao=1.,al=1.;vec3 f0=vec3(.035);vec3 gl=vec3(0.),durch=vec3(0.);float sh=schatten(vP,n);
 if(m>9.5){float l=floor(m-10.+.5);vec4 t=texture(tDF,vec3(vU,l));if(abs(l-20.)<.5)t.rgb=vec3(dot(t.rgb,vec3(.45,.35,.2)))*vec3(1.42,1.05,.74)*1.7;vec4 q=texture(tDN,vec3(vU,l));c*=t.rgb;n=stoerNormal(n,vP,vU,nrm(q.rg));r=max(q.b,.45);ao=.7+.3*t.a;}
-else if(m<.5){vec4 a=texture(uRausch,vec2(vU.x*1.0,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;c=mix(c,c*vec3(.45,.38,.32),smoothstep(.62,.80,a.r)*.8);n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.35);r=.42+.25*k;}
+else if(m>7.5)zelthaut(vU,vP,c,n,r,ao);
+else if(m<.5){vec4 a=texture(uRausch,vec2(vU.x*1.0,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;c=mix(c,c*vec3(.45,.38,.32),smoothstep(.62,.80,a.r)*.8);n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.35);r=.42+.25*k;
+ // Maserung laengs, dazu Aeste, um die sie herumlaeuft; nur wo ein Bildpunkt fein genug ist
+ float U=umfang(vP,n,vU.x);vec2 q=vec2(vU.x*U,vU.y),z=q/vec2(.05,.17);vec2 i=floor(z),h=hash2(i+7.),o=(z-i-.25-.5*h)*vec2(.05,.17);float px=length(fwidth(q)),as=h.x>.62?length(o*vec2(1.,.55)):9.;float fas=texture(uRausch,vec2(q.x*7.+.0016/(as+.012)*sign(o.x),q.y*.55+3.*i.x*0.)).b,nah=smoothstep(.004,.0008,px);
+ c*=1.+(smoothstep(.30,.70,fas)-.5)*.62*nah;if(as<1.){float ri=.5+.5*sin(as*1500.);c=mix(c,c*vec3(.40,.33,.28)*(1.+.5*ri),smoothstep(.0085,.0045,as)*nah);}}
 else if(m<1.5){vec4 a=texture(uRausch,vU*1.3+vL.xy*2.),b=texture(uRausch,vL.xy*7.+vL.zx*5.);c*=.55+.9*a.g;c*=.85+.3*b.b;n=normalize(n+(b.rgb-.5)*.45);r=.68;}
 else if(m<2.5){vec4 a=texture(uRausch,vL.xy*3.+vL.zz*2.);c*=.75+.5*a.g;c=mix(c,c*vec3(.5,.36,.2),smoothstep(.5,.8,a.r)*.7);r=.42;f0=vec3(.045);}
 else if(m<3.5){vec4 a=texture(uRausch,vL.xy*11.+vL.zy*7.),b=texture(uRausch,vL.yz*37.);c*=.6+.8*a.r;c=mix(c,vec3(.24,.21,.17),smoothstep(.66,.8,a.g)*.55);n=normalize(n+(vec3(a.b,b.r,b.g)-.5)*.16);r=.24+.14*b.b;f0=vec3(.045);float e=pow(1.-sat(abs(dot(n,V))),2.);durch=vec3(.10,.065,.035)*e*uSonneF*sat(dot(-V,uSonne)*.5+.5)*sh*.5;}
-else if(m<4.5){float w=.5+.5*sin(vU.y*2600.+vU.x*6.283);c*=.55+.6*w;n=normalize(n+vec3(w-.5)*.2);r=.5;}
+else if(m<4.5){// gedrehte Schnur: zwei Straenge, Schlaglaenge nach der Dicke; darueber feine Fasern. Zu weit weg der Mittelwert
+ float U=umfang(vP,n,vU.x),ph=(vU.y/(U*1.15)+vU.x)*2.,f=smoothstep(.75,.25,fwidth(vU.y)/(U*.6)+fwidth(vU.y/(U*1.15))*0.),w=mix(.62,pow(abs(sin(ph*3.14159)),.6),f),fa=texture(uRausch,vec2(ph*.8+vU.x*2.,vU.y*3.)).b;c*=(.36+.80*w)*mix(1.,.70+.6*fa,f);n=normalize(n+vec3(w-.5)*.35*f);ao=mix(1.,.55+.45*w,f);r=.72;}
 else if(m<5.5){float w=.5+.5*sin((vU.y*1.0-vU.x*.016)*2100.);float j=texture(uRausch,vec2(vU.y*9.,vU.x*.3)).b;if(vU.x>.86+.14*j||(j>.80&&vU.x>.35))discard;c*=.7+.35*w;c=mix(c,vec3(.07,.06,.05),smoothstep(.55,.62,sin(vU.y*170.+j*2.)*.5+.5)*.75);durch=c*uSonneF*sat(dot(-V,uSonne))*sh*.12;r=.7;}
 // Kohle: schwarz und rissig, die Glut sitzt in den Rissen und an der Unterseite. Weit weg, wo Risse kleiner als ein Bildpunkt sind, ihr Mittelwert
 else{bool bett=vC.g>.75,scheit=vC.g>.4&&!bett;vec2 q=bett?vL.xz*vec2(21.,19.):vec2(vU.x*vC.b*34.,vU.y*19.);vec4 a=texture(uRausch,bett?vL.xz*1.7:vL.xz*1.3+vL.y*1.9),b=texture(uRausch,bett?vL.xz*9.:vec2(vU.x*vC.b*13.,vU.y*3.));

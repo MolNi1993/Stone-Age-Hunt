@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence : Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 5.0" src="https://img.shields.io/badge/Version-5.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 6.0" src="https://img.shields.io/badge/Version-6.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la vidéo est jointe à la [dernière version](../../releases/latest).
+**Bande-annonce :** la vidéo de la version 5 est jointe à la [version 5.0](../../releases/tag/v5.0). Elle montre encore les anciens graphismes.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
@@ -73,6 +73,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Petite faune :** lièvres, lagopèdes, lemmings, canards, grues, corbeaux, un aigle, truites, saumons et brochets
 - **Nage et plongée** dans le lac et les bassins profonds de la rivière, avec pêche à la lance et réserve d’air limitée
 - **Atelier :** échangez viande, peaux et os contre un meilleur équipement
+- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées et animaux ayant chacun leur allure
 - **Huit langues dans le jeu :** allemand, anglais, français, italien, suédois, chinois (simplifié), hindi et japonais
 
 ## Commandes
@@ -169,7 +170,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, choisissez un niveau graphique plus bas dans les réglages. Le premier démarrage charge environ 140 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, choisissez un niveau graphique plus bas dans les réglages. Le premier démarrage charge environ 165 Mo.
 
 ## L’héberger soi-même
 
@@ -177,7 +178,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 et 4.0 peuvent être poursuivies.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0, 4.0 et 5.0 peuvent être poursuivies.
 
 ## Crédits et licence
 

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 5.0" src="https://img.shields.io/badge/Version-5.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 6.0" src="https://img.shields.io/badge/Version-6.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 视频附在[最新版本](../../releases/latest)中。
+**预告片：** 第 5 版的视频附在 [5.0 版本](../../releases/tag/v5.0)中，展示的仍是之前的画面。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
@@ -73,6 +73,7 @@
 - **小动物：** 野兔、雷鸟、旅鼠、野鸭、鹤、渡鸦、一只鹰、鳟鱼、鲑鱼和狗鱼
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
+- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，以及步态各异的动物
 - **游戏内支持八种语言：** 德语、英语、法语、意大利语、瑞典语、简体中文、印地语和日语
 
 ## 操作
@@ -169,7 +170,7 @@
 - **任何装有 Python 的系统：** 在项目文件夹中运行 `python -m http.server 8000`，然后打开 `http://localhost:8000`。
 - 直接打开 `index.html` 无法运行，因为浏览器会阻止从文件加载模块。
 
-在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中选择较低的画质。首次启动约需加载 140 MB。
+在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中选择较低的画质。首次启动约需加载 165 MB。
 
 ## 自行部署
 
@@ -177,7 +178,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 和 4.0 版本的存档可以继续游玩。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0、4.0 和 5.0 版本的存档可以继续游玩。
 
 ## 素材来源与许可证
 

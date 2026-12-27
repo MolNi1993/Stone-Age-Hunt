@@ -11,7 +11,7 @@ export const ZEITEN={
 // Himmelsbild A oder B: a = Drehung, Helligkeit, Exponent der Hoehenverzerrung; g = Wolkengrau und Bedeckung
 export const HIMMEL_Q=/*glsl*/`
 vec2 himmelUV(vec2 q,vec4 a){float el=90.-100.8*q.y;if(el>0.)el=90.*pow(el/90.,a.z);return vec2(q.x-a.x,(90.-el)/100.8);}
-vec3 decke(vec3 c,vec3 e,vec4 g,sampler2D r,vec2 zug){if(g.a<.004)return c;vec2 q=e.xz/(e.y+.16)*.105;float n=textureLod(r,q+zug,0.).r*.55+textureLod(r,q*2.3+zug*1.7+.3,0.).g*.3+textureLod(r,q*5.1+zug*2.2,0.).b*.15;float o=smoothstep(.62-.75*g.a,.92-.75*g.a,n)*min(1.,g.a*1.6);float m=textureLod(r,q*.5+zug*.6+.7,0.).r;return mix(c,g.rgb*(.62+.40*e.y+.62*(n-.45)+.75*(m-.5)*smoothstep(.0,.25,e.y)),max(o,g.a*g.a*.96));}
+vec3 decke(vec3 c,vec3 e,vec4 g,sampler2D r,vec2 zug){c.g=max(c.g,min(c.r,c.b)*.97);/* kein lila Himmel, siehe klarfarbe in kern.js */if(g.a<.004)return c;vec2 q=e.xz/(e.y+.16)*.105;float n=textureLod(r,q+zug,0.).r*.55+textureLod(r,q*2.3+zug*1.7+.3,0.).g*.3+textureLod(r,q*5.1+zug*2.2,0.).b*.15;float o=smoothstep(.62-.75*g.a,.92-.75*g.a,n)*min(1.,g.a*1.6);float m=textureLod(r,q*.5+zug*.6+.7,0.).r;return mix(c,g.rgb*(.62+.40*e.y+.62*(n-.45)+.75*(m-.5)*smoothstep(.0,.25,e.y)),max(o,g.a*g.a*.96));}
 `;
 export class Himmel{
  constructor(K){this.K=K;this.tief={};this.fein={};

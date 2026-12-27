@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 5.0" src="https://img.shields.io/badge/Version-5.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 6.0" src="https://img.shields.io/badge/Version-6.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video is attached to the [latest release](../../releases/latest).
+**Trailer:** the video from version 5 is attached to [release 5.0](../../releases/tag/v5.0). It still shows the earlier graphics.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -73,6 +73,7 @@ The pictures show the game at its highest graphics level, some of them without t
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
+- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, and animals with their own gaits
 - **Eight languages in the game:** German, English, French, Italian, Swedish, Chinese (simplified), Hindi and Japanese
 
 ## Controls
@@ -169,7 +170,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, choose a lower graphics level in the settings. The first start loads about 140 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, choose a lower graphics level in the settings. The first start loads about 165 MB.
 
 ## Host it yourself
 
@@ -177,7 +178,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 and 4.0 can be continued.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0, 4.0 and 5.0 can be continued.
 
 ## Credits and license
 
