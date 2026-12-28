@@ -1,5 +1,5 @@
 export default {
- name:'Français',html:'fr',titel:'Chasse préhistorique',unter:'Il y a quinze mille ans. Une vallée, un clan, un hiver.',finger:'Il faut une souris et un clavier pour jouer.',ansicht:'Vue du jeu',
+ name:'Français',html:'fr',titel:'Hunt of the Clans',unter:'Une terre sauvage, quatre clans, un rude hiver.',finger:'Il faut une souris et un clavier pour jouer.',ansicht:'Vue du jeu',
  erste:'Commencer la première chasse',weiter:'Continuer : {0}',jagden:'Chasses',werkstatt:'Atelier',steuerung:'Commandes',optionen:'Réglages',vollbild:'Plein écran',zurueck:'Retour',sprache:'Langue',
  pause:'Pause',fortsetzen:'Reprendre la chasse',neu:'Recommencer',abbrechen:'Abandonner la chasse',heim:'Rentrer au camp avec le butin',
  aufmerk:'Vigilance',witter:'Odeur',laerm:'Bruit',

@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="Stone Age Hunt app icon">
+  <img src="docs/icon.png" width="112" alt="Hunt of the Clans app icon">
 </p>
 
-<h1 align="center">Stone Age Hunt</h1>
+<h1 align="center">Hunt of the Clans</h1>
 
 <p align="center">
   <b>A realistic Ice Age survival and hunting game that runs right in your browser</b><br>
-  Two modes · Boats · Close combat · Settlements and palisades · Family · Rival tribes · Horses and a wolf · Eight hunts · Eight languages
+  Two modes · A clan of a hundred · Travelling traders · Boats · Close combat · Settlements and palisades · Family · Rival tribes · Horses and a wolf · Eight hunts · Eight languages
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 8.0" src="https://img.shields.io/badge/Version-8.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 9.0" src="https://img.shields.io/badge/Version-9.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,42 +27,48 @@
 
 ---
 
-Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war. In a second mode, the Wide Land, you ride wild horses through a land without end. You also build rafts and dugouts and cross the lakes, fortify your camp, fight up close with club, stone axe and shield, lead hunting parties, found settlements and get through storms, floods and wildfire.
+Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war. In a second mode, the Wide Land, you ride wild horses through a land without end. You also build rafts and dugouts and cross the lakes, fortify your camp, fight up close with club, stone axe and shield, lead hunting parties, found settlements and get through storms, floods and wildfire. Your camp can grow from a handful of tents into a home for a hundred people, and travelling traders who belong to no clan stop by. Until version 8 the game was called Stone Age Hunt.
 
 **Play in the browser:** the link to the live game is on the [Deployments page](../../deployments/github-pages).
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video for version 8 is attached to the [latest release](../../releases/latest).
+**Trailer:** the video for version 9 is attached to the [latest release](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
-  <img src="docs/screenshots/02-sailing.jpg" width="49%" alt="A raft with a hide sail carries three people and a wolf across the lake">
-  <img src="docs/screenshots/03-duel.jpg" width="49%" alt="A duel with club and shield in front of the palisade at night">
-  <img src="docs/screenshots/04-palisade.jpg" width="49%" alt="A finished palisade with a gate and a ditch around a settlement in the evening light">
-  <img src="docs/screenshots/05-siege.jpg" width="49%" alt="Fire arrows rain down on the camp at night while a warrior raises a wicker shield">
-  <img src="docs/screenshots/06-dugouts.jpg" width="49%" alt="Raven warriors paddle a dugout through the fog">
-  <img src="docs/screenshots/07-appearance.jpg" width="49%" alt="The Appearance sheet with face, hair and face paint">
-  <img src="docs/screenshots/08-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
-  <img src="docs/screenshots/09-settlement.jpg" width="49%" alt="A settlement of your clan in the evening light">
-  <img src="docs/screenshots/10-hunting-party.jpg" width="49%" alt="A hunting party in bone armor walks through tall grass">
-  <img src="docs/screenshots/11-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
-  <img src="docs/screenshots/12-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
-  <img src="docs/screenshots/13-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
-  <img src="docs/screenshots/14-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
-  <img src="docs/screenshots/15-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
-  <img src="docs/screenshots/16-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
-  <img src="docs/screenshots/17-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
-  <img src="docs/screenshots/18-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
-  <img src="docs/screenshots/19-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
-  <img src="docs/screenshots/20-spear-fishing.jpg" width="49%" alt="Spear fishing under water">
+  <img src="docs/screenshots/02-great-camp.jpg" width="49%" alt="A woman looks over the great camp in the morning, smoke rising from eight fires">
+  <img src="docs/screenshots/03-quarter.jpg" width="49%" alt="People sit around a fire between their tents, with more tents of the same camp behind them">
+  <img src="docs/screenshots/04-fields.jpg" width="49%" alt="People at work in a field of ripe grain in front of the great camp">
+  <img src="docs/screenshots/05-trader.jpg" width="49%" alt="A trader walks beside her horse and cart through the morning mist">
+  <img src="docs/screenshots/06-market.jpg" width="49%" alt="A trader’s stall in camp with pots, furs and jewellery on a blanket">
+  <img src="docs/screenshots/07-sailing.jpg" width="49%" alt="A raft with a hide sail carries three people and a wolf across the lake">
+  <img src="docs/screenshots/08-duel.jpg" width="49%" alt="A duel with club and shield in front of the palisade at night">
+  <img src="docs/screenshots/09-palisade.jpg" width="49%" alt="A finished palisade with a gate and a ditch around a settlement in the evening light">
+  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Fire arrows rain down on the camp at night while a warrior raises a wicker shield">
+  <img src="docs/screenshots/11-dugouts.jpg" width="49%" alt="Raven warriors paddle a dugout through the fog">
+  <img src="docs/screenshots/12-appearance.jpg" width="49%" alt="The Appearance sheet with face, hair and face paint">
+  <img src="docs/screenshots/13-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
+  <img src="docs/screenshots/14-settlement.jpg" width="49%" alt="A settlement of your clan in the evening light">
+  <img src="docs/screenshots/15-hunting-party.jpg" width="49%" alt="A hunting party in bone armor walks through tall grass">
+  <img src="docs/screenshots/16-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
+  <img src="docs/screenshots/17-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
+  <img src="docs/screenshots/18-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
+  <img src="docs/screenshots/19-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
+  <img src="docs/screenshots/20-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
+  <img src="docs/screenshots/21-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
+  <img src="docs/screenshots/22-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
+  <img src="docs/screenshots/23-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
+  <img src="docs/screenshots/24-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
 </p>
 
-The pictures show the game at its highest graphics level, some of them without the interface. Five are stills from the trailer. Everything is rendered by the game engine.
+The pictures show the game at its highest graphics level, some of them without the interface. Ten are stills from the trailers. Everything is rendered by the game engine.
 
 ## What is in the game
 
 - **From nobody to clan leader:** seven ranks. Hunting, food for the store, tasks and saved lives earn you standing, every step up has its own trial, and the clan announces your new rank by the fire in the evening. Each one gives you new rights: traps and trade, war parties, handing out tasks, peace, alliances
+- **A camp for a hundred:** your main camp grows in five stages from 16 to 100 people, a settlement in four stages from 6 to 50. With every stage new groups of tents with a fire of their own, more fields and a longer palisade are added, and you can watch your people build them. In a large camp you decide how many hunt, gather, build and keep watch
+- **Travelling traders:** Mirka with her pack dogs, Torvin with his packhorse, Salja with her cart and Ostro in his dugout belong to no tribe and are always on the road. You meet them on the way, they stay overnight in your camp, trade, bring news of the tribes, and each one carries a rare item. Attack one of them, and word gets around
 - **Your own appearance:** figure, build, height, skin, hair, beard, eyes, face paint, scars and clothing, free of charge and as often as you like. You see yourself in the view over the shoulder
 - **Two modes, each with its own saves:** “The Valley” is the original map with the eight great hunts. “The Wide Land” is four times as large, with ancient forest, moor, lakes, steppe, gorges and high mountains, and beyond its edge the land goes on without end
 - **A family over generations:** grow close to another adult, celebrate your bond by the fire, have children or adopt orphans, even from other tribes. Couples of the same sex adopt as well. Children grow up, take on tasks and start families of their own. A family tree shows who belongs together
@@ -211,7 +217,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from version 7 in the mode they belong to.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 and 8 in the mode they belong to.
 
 ## Credits and license
 
@@ -220,4 +226,4 @@ The game loads only its own files and sends nothing anywhere. Progress and setti
 - 3D library: [three.js](https://threejs.org), MIT License
 - Animals, clothing, weapons, camp, lettering, music and all sounds were made for this game.
 
-Stone Age Hunt is released under the [Apache License 2.0](LICENSE). Details on third-party material are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Hunt of the Clans is released under the [Apache License 2.0](LICENSE). Details on third-party material are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

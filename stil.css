@@ -187,6 +187,7 @@ h3{font-size:1.2rem;font-weight:700;color:#ffd08a}
 @media(min-width:640px) and (max-width:1180px){#karte1{max-width:43vw}#karte1 svg{max-width:100%}}
 @media(max-width:1000px){#tipp{bottom:auto;top:72px;max-width:calc(44vw - 60px)}#karte1{top:max(27%,86px + var(--tipp,0px))}}
 @media(max-height:600px){.breit>header{position:sticky;top:calc(max(var(--rv),var(--so))*-1);z-index:2;margin:calc(max(var(--rv),var(--so))*-1) calc(var(--rh)*-1) 1em;padding:12px var(--rh);background:#17110df5}.breit h2 svg{height:1.9rem}}
+@media(max-width:560px) and (min-height:481px){#logo{margin-top:52px}}
 @media(max-height:480px){html,body{font-size:15px}.blatt{--rv:16px}
 #logo svg{width:min(400px,58vw)}.unter{margin:.6em 0 .9em}#menue nav,#pause nav,#ergebnis nav{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:2.6em}#menue #weiter{grid-column:1/3}#menue .beute{margin-top:1em}
 #pause h2 svg,#ergebnis>svg{height:2.6rem}#pause .info{margin:.7em 0 .9em}#ergebnis .haende{margin:.7em 0 .3em}#ergebnis .haende .bild{width:2.2em;height:2.2em}#ergebnis dl{margin:.7em 0 .6em}#ergebnis nav{margin-top:.8em}

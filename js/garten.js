@@ -1,5 +1,5 @@
 // Wildgarten: wilde Pflanzen, Feuerstein und Harz im Tal; acht Beete am Lager mit Wachstum, Wasser und Hasen
-import {T,U,Q,material} from './kern.js';import {lagen,fluss} from './welt.js';import {imSee} from './wasser.js';import {uInst} from './tier.js';import {BEETE,BB} from './ausbau.js';
+import {T,U,Q,material,klon} from './kern.js';import {lagen,fluss} from './welt.js';import {imSee} from './wasser.js';import {uInst} from './tier.js';import {BEETE,BB} from './ausbau.js';import {Form,v3,teil,zufall} from './form.js';import {kleinkram,RI,LE} from './lager.js';import {REIHE} from './viertel.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a);
 const h3=(a,b,c)=>{let q=Math.imul(a+7919,374761393)^Math.imul(b+104729,668265263)^Math.imul(c+31,2147483647);q=Math.imul(q^q>>>13,1274126177);q^=q>>>16;return(q>>>0)/4294967296};
 const zuf=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(Math.imul(s,2654435761)>>>0)/4294967296);
@@ -66,7 +66,7 @@ export class Garten{
  sichern(){const j=this.jetzt;for(const[k,t]of this.weg)if(j-t>NACH)this.weg.delete(k);return{b:this.beete.map(b=>[b.art,+b.w.toFixed(4),+b.f.toFixed(3)]),weg:[...this.weg].slice(-90).map(([k,t])=>[k,+t.toFixed(1)]),wasser:this.wasser}}
  // ---------- Fundstellen ----------
  zelle(i,j){const k=this.S.W.weit?i*2097152+j:i*4096+j;let e=this.Z.get(k);if(e!==undefined)return e;const W=this.S.W,r=h3(i,j,1);let x=(i+.12+.76*h3(i,j,2))*ZELLE,z=(j+.12+.76*h3(i,j,4))*ZELLE,art=null,wk=h3(i,j,5)*6.283,extra=null;const y=W.hoehe(x,z),dl=Math.hypot(x-W.lager[0],z-W.lager[1]);
-  if(y>.3&&y<150&&dl>19&&W.drin(x,z)&&W.lagerBei(x,z).d>17&&W.normale(x,z).y>.84){const w=W.maske(x,z,0),p=W.maske(x,z,1),g=W.maske(x,z,2);if(p<.4){if(g>.45)art=r<.42?'stein':null;else if(w>.42)art=r<.17?'beere':r<.36?'harz':r<.45?'kraut':r<.52?'eisenhut':null;else if(y<3.4&&(Math.abs(x-fluss(z))<60||Math.hypot(x,z)>0&&nahSee(x,z)||W.weit&&Math.max(Math.abs(x),Math.abs(z))>900))art=r<.16?'eisenhut':r<.28?'kraut':r<.38?'beere':r<.44?'wurzel':null;else art=r<.13?'korn':r<.27?'wurzel':r<.37?'kraut':r<.46?'beere':r<.49?'stein':null}}
+  if(y>.3&&y<150&&dl>19&&!W.gerodet?.(x,z)&&W.drin(x,z)&&W.lagerBei(x,z).d>17&&W.normale(x,z).y>.84){const w=W.maske(x,z,0),p=W.maske(x,z,1),g=W.maske(x,z,2);if(p<.4){if(g>.45)art=r<.42?'stein':null;else if(w>.42)art=r<.17?'beere':r<.36?'harz':r<.45?'kraut':r<.52?'eisenhut':null;else if(y<3.4&&(Math.abs(x-fluss(z))<60||Math.hypot(x,z)>0&&nahSee(x,z)||W.weit&&Math.max(Math.abs(x),Math.abs(z))>900))art=r<.16?'eisenhut':r<.28?'kraut':r<.38?'beere':r<.44?'wurzel':null;else art=r<.13?'korn':r<.27?'wurzel':r<.37?'kraut':r<.46?'beere':r<.49?'stein':null}}
   if(art==='harz'){let b=null,bd=7;W.stamm(x,z,7,(tx,tz,tr)=>{const d=Math.hypot(tx-x,tz-z);if(d<bd){bd=d;b=[tx,tz,tr]}});if(b){x=b[0];z=b[1];extra=b[2]}else art=null}
   e=null;if(art){const n=art==='stein'||art==='harz'?1:art==='beere'?1+(h3(i,j,6)<.4?1:0):2+(h3(i,j,6)*2.4|0);e={k,art,x,z,y:W.hoehe(x,z),n,wk,r:extra,p:[]};if(art==='harz')for(let q=0;q<3;q++){const a=wk+q*2.1;e.p.push([x,z,a,.85+.4*h3(i,j,20+q),1.05+q*.23])}else for(let q=0;q<n;q++){const a=wk+q*6.283/n+h3(i,j,10+q)*.9,d=n===1?0:.32+.34*h3(i,j,14+q)*(art==='beere'?2:1);e.p.push([x+Math.cos(a)*d,z+Math.sin(a)*d,h3(i,j,18+q)*6.283,.85+.32*h3(i,j,22+q)])}
    // nicht in Felsen oder Staemme stellen
@@ -108,3 +108,57 @@ export class Garten{
  ernte(i){const b=this.beete[i],A=ANBAU[b.art],n=A.n+this.mehr,art=b.art,p=this.ort(i).add(new V(0,.3,0));this.S.ton.spiel(art==='wurzel'?'graben':'pfluecken'+(Math.random()*2|0),.9,p);this.blaettchen(p,art);if(A.nach)b.w=A.nach;else{b.art=null;b.w=0}this.zt=0;return{art,n}}
 }
 const UP=new V(0,1,0);const nahSee=(x,z)=>imSee(x,z)||imSee(x+30,z)||imSee(x-30,z)||imSee(x,z+30)||imSee(x,z-30);
+
+// ---------- Felder grosser Lager ----------
+// Leichte Pflanzen fuer ganze Felder, je Art nah und fern. Gleicher Stoff wie die Fruechte: ein Teil waechst ab seinem Reifegrad heraus, Korn faerbt sich golden
+let FP=null;
+function feldPflanzen(){if(FP)return FP;FP={};const T2=(x,y,z)=>new V(x,y,z);
+ for(const fern of[0,1]){let R=zuf(101+fern),f=new Teile(.9);const di=fern?2.8:1;
+  for(let k=0,n=fern?6:12;k<n;k++){const a=k*2.4+R(),q=.25*Math.sqrt((k+.5)/n),H=.60+.22*R(),b=T2(Math.cos(a)*q,0,Math.sin(a)*q),e=T2(b.x*1.5+(R()-.5)*.06,H,b.z*1.5+(R()-.5)*.06),d=T2(Math.cos(a)*.42,1,Math.sin(a)*.42).normalize(),g=[.42+.05*R(),.31,.11];f.ansatz(T2(b.x,.04,b.z),.10);f.stiel([b,e],.0042*di,.0030*di,g,3,3);f.ansatz(e,.52);f.korn(e.clone().addScaledVector(d,.045),d,.125,.0125*di,[.50,.35,.11],3,3,4);
+   if(k%2===0){f.ansatz(T2(b.x,.05,b.z),.14);f.blatt(T2(b.x,H*.25,b.z),T2(Math.cos(a+1)*.7,.8,Math.sin(a+1)*.7).normalize(),T2(-Math.sin(a+1),0,Math.cos(a+1)),.24,.016*di,-.45,[.36,.29,.10],3,2)}}
+  FP['korn'+fern]=f.geo();
+  R=zuf(131+fern);f=new Teile(.6);for(let k=0,n=fern?6:11;k<n;k++){const a=k*2.4+R()*.4,h=.45+.5*R(),L=.22+.14*R();f.ansatz(T2(0,.02,0),.06+.02*k);f.blatt(T2(Math.cos(a)*.02,.01,Math.sin(a)*.02),T2(Math.cos(a)*h,1,Math.sin(a)*h).normalize(),T2(-Math.sin(a),0,Math.cos(a)),L,.085*(fern?1.35:1),-.7,k%3?GRUEN:GRUEN2,0,fern?2:4)}
+  for(let k=0;k<2;k++){const a=k*3+R(),e=T2(Math.cos(a)*.06,.44+.10*R(),Math.sin(a)*.06);f.ansatz(T2(0,.08,0),.62);f.stiel([T2(0,.02,0),e],.0042*di,.0030*di,GRUEN2,0,3);f.ansatz(e,.72);f.korn(e,T2(0,1,0),.030,.052,[.50,.42,.08],2,2,fern?5:8)}
+  f.immer();f.korn(T2(0,.004,0),T2(0,1,0),.05,.026,[.48,.38,.22],4,2,6);FP['wurzel'+fern]=f.geo();
+  R=zuf(151+fern);f=new Teile(.6);for(let k=0,n=fern?5:9;k<n;k++){const a=k*2.4+R(),h=.7+.6*R();f.ansatz(T2(0,.02,0),.06+.02*k);f.blatt(T2(Math.cos(a)*.03,.01,Math.sin(a)*.03),T2(Math.cos(a)*h,1,Math.sin(a)*h).normalize(),T2(-Math.sin(a),0,Math.cos(a)),.17+.08*R(),.042*(fern?1.5:1),-.5,GRUEN,0,2)}
+  for(let k=0,n=fern?4:6;k<n;k++){const a=k*1.05+R()*.5,q=.05+.08*R(),e=T2(Math.cos(a)*q,.34+.16*R(),Math.sin(a)*q);f.ansatz(T2(0,.06,0),.40);f.stiel([T2(e.x*.2,0,e.z*.2),e],.0034*di,.0026*di,GRUEN2,0,3);f.ansatz(e,.60);f.korn(e,T2(0,1,0),.022,.046,k%3?[.62,.58,.50]:[.62,.42,.46],2,2,fern?5:8)}
+  FP['kraut'+fern]=f.geo()}
+ return FP}
+const ohneSchwund=m=>{const k=ohneSchwund[m.name]??=((k=>{k.fragmentShader=k.fragmentShader.replace(/if\(D>[\d.]+&&\(D-[\d.]+\)\/6\.>ign\(gl_FragCoord\.xy\)\)discard;/,'');k.uniforms.uInst={value:0};k.name='feld';return k})(klon(m)));return k};
+const ENG={korn:.32,wurzel:.44,kraut:.44},FERN=34;
+// p: Plan aus viertel.js, o: Lagermitte in der Welt
+export class Feld{
+ constructor(S,p,o){
+  const W=S.W,K=S.K,{A,B,c,s}=p;this.S=S;this.p=p;this.x=o.x+p.x;this.z=o.z+p.z;this.y=W.hoehe(this.x,this.z);this.M=[];this.art=null;this.w=this.e=-1;this.r=Math.hypot(A,B);
+  const ort=this.ort=(a,b)=>[this.x+a*c+b*s,this.z-a*s+b*c];
+  // Erde mit Furchen; die Raender laufen unregelmaessig aus
+  const nx=Math.ceil(2*A/REIHE*5),nz=Math.ceil(2*B/.5),P=[],N=[],U_=[],X=[],be=[],hoch=(a,b)=>{const[x,z]=ort(a,b),e=Math.max(Math.abs(a)/A,Math.abs(b)/B),kr=.5+.5*Math.sin(x*7.3+Math.sin(z*6.1)*2)*Math.sin(z*5.7);return[x,W.hoehe(x,z)+(.052+.040*(Math.abs(a)<.42?-.4:Math.cos((a-REIHE/2)/REIHE*6.2832))+.016*kr)*(1-ss(e,.93,1))-.03*ss(e,.95,1),z,kr,Math.pow(Math.pow(Math.abs(a)/A,14)+Math.pow(Math.abs(b)/B,14),1/14)]};
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const a=(i/nx*2-1)*A,b=(j/nz*2-1)*B,q=hoch(a,b),d1=hoch(a+.05,b),d2=hoch(a,b+.05);P.push(q[0],q[1],q[2]);const n=new V(d1[0]-q[0],d1[1]-q[1],d1[2]-q[2]).cross(new V(d2[0]-q[0],d2[1]-q[1],d2[2]-q[2]));if(n.y<0)n.negate();n.normalize();N.push(n.x,n.y,n.z);U_.push(kl(.35+q[3]*.5,0,1),q[4]);be.push(0)}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,e=a+nx+1;X.push(a,e,a+1,a+1,e,e+1)}
+  const g=new T.BufferGeometry,F=(a,n)=>new T.Float32BufferAttribute(a,n);g.setAttribute('position',F(P,3));g.setAttribute('normal',F(N,3));g.setAttribute('uv',F(U_,2));g.setAttribute('beet',F(be,1));g.setIndex(X);g.computeBoundingSphere();
+  const mE=klon(S.Ga.mFeld??=erdStoff(W,{value:new Float32Array(8)}));this.nass=new Float32Array(8);mE.uniforms.uF={value:this.nass};this.erde=lagen(new T.Mesh(g,mE),0);K.D.add(this.erde);
+  // Eckpfosten mit Fellstreifen und die Scheuche in der Gasse
+  const R=zufall(p.nr*77+(p.x*10|0)+4000),f=new Form,y=(x,z)=>W.hoehe(x,z),{korb}=kleinkram({R,y});
+  const stab=(x,z,h,r,nx_=0,nz_=0)=>{const g0=y(x,z);f.rohr([v3(x,g0-.2,z),v3(x+nx_*.5+(R()-.5)*.03,g0+h*.5,z+nz_*.5),v3(x+nx_,g0+h,z+nz_)],[r*1.1,r,r*.8],[1.05,.95,.84],RI,{seg:7,sub:3,rau:.05,uv:.18});return v3(x+nx_,g0+h,z+nz_)};
+  const lappen=(o,dx,dz,b,l,c_)=>f.platte((u,v)=>v3(o.x+dx*(u-.5)*b*(1-.25*v)+Math.sin(v*4+u*3)*.03,o.y-v*l*(1-.18*Math.sin(u*9+b*7)),o.z+dz*(u-.5)*b*(1-.25*v)+Math.cos(v*3+u*4)*.03),7,7,()=>c_,1);
+  for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const[x,z]=ort(a*(A+.1),b*(B+.1)),t=stab(x,z,.95+.25*R(),.030,(R()-.5)*.1,(R()-.5)*.1);lappen(t.add(v3(0,-.05,0)),c,-s,.12,.34,[.22,.09,.045])}
+  if(p.gross){const[x,z]=ort(0,-2.3),t=stab(x,z,2.05,.042,.05,0),h=t.y-.42;f.rohr([v3(x-c*.78,h-.05,z+s*.78),v3(x,h,z),v3(x+c*.80,h+.05,z-s*.80)],[.026,.032,.024],[1.05,.95,.84],RI,{seg:7,sub:3,rau:.05,uv:.18});
+   lappen(v3(x,h+.03,z),c,-s,1.25,.92,[.25,.15,.085]);lappen(v3(x+s*.05,h+.02,z+c*.05),c,-s,.95,.70,[.17,.10,.06]);f.rohr([v3(x+.04,h+.12,z),v3(x+.045,h+.30,z),v3(x+.05,h+.46,z)],[.07,.125,.075],[.52,.42,.22],0,{seg:10,sub:4,rau:.12,uv:.2});f.rohr([v3(x+.045,h+.20,z),v3(x+.045,h+.24,z)],.115,[.22,.12,.07],0,{seg:10,sub:2,deckel:0});
+   for(const q of[-1,1])f.rohr([v3(x+.05+q*c*.05,h+.42,z-q*s*.05),v3(x+.05+q*c*.22,h+.60,z-q*s*.22),v3(x+.05+q*c*.25,h+.84,z-q*s*.25)],[.018,.014,.005],[.62,.54,.40],0,{seg:6,sub:4});
+   const[kx,kz]=ort(.10,B-.5);korb(f,kx,kz,.24,.30);this.stab=[x,z,.16]}
+  this.bau=teil(f,S.mat,0,1);this.bau.frustumCulled=true;K.D.add(this.bau);
+  // Pflanzstellen: [x,z,Drehung,Groesse,Zufall]
+  this.stellen=art=>{const L=[];let i=0;const n=Math.floor((A-.55)/REIHE);for(let o=0;o<2*n;o++){const sg=o<n?-1:1,q=o<n?n-1-o:o-n,a=sg*(REIHE*.5+(q+.5)*REIHE);if(Math.abs(a)>A-.4)continue;for(let b=-B+.55;b<=B-.5;b+=ENG[art]){const r=h3(p.nr*91+q*7+sg,i++,60),r2=h3(p.nr,i,61),r3=h3(p.nr,i,62);if(r3<.03)continue;const[x,z]=ort(a+(r-.5)*.12,b+(r2-.5)*.14);L.push([x,z,r3*6.283,.84+.34*r,r2])}}return L}}
+ // Stand {a,w,e} zeigen; d Abstand der Kamera
+ zeig(st,d,regen,sicht){
+  const an=sicht&&d<340;this.erde.visible=this.bau.visible=an;for(const M of this.M)M.visible=false;if(!an)return;this.nass[0]+=((regen?1:.30)-this.nass[0])*.05;
+  if(this.art!==st.a){this.leer();this.art=st.a;this.L=this.stellen(st.a);const G=feldPflanzen(),m=ohneSchwund(this.S.Ga.F.korn.material);this.M=[0,1].map(l=>{const M=this.S.W.instM(G[st.a+l],this.L.length,m,l?[0]:[0,1],2);M.boundingSphere=new T.Sphere(new V(this.x,this.y+.4,this.z),this.r+1.2);M.frustumCulled=true;return M});this.w=-1}
+  const schnee=U.uSchnee.value>.5?1:0;
+  if(Math.abs(st.w-this.w)>.012||Math.abs(st.e-this.e)>.015||schnee!==this.schnee||st.w>=1&&this.w<1){this.w=st.w;this.e=st.e;this.schnee=schnee;this.fuell(st)}
+  this.M[d<FERN+this.r?0:1].visible=this.M[0].count>0}
+ fuell(st){
+  const W=this.S.W,m=new T.Matrix4,q=new T.Quaternion,p=new V,k=new V,weg=Math.floor(st.e*this.L.length),wu=this.schnee?.5:1;let n=0;
+  for(let i=weg;i<this.L.length;i++){const[x,z,yaw,s,r]=this.L[i],w=kl(st.w*(1.05-.12*r),0,1),e=s*(.26+.74*ss(w,.10,.80))*wu;q.setFromAxisAngle(UP,yaw);p.set(x,W.hoehe(x,z)+.055,z);m.compose(p,q,k.setScalar(e));for(const M of this.M){M.setMatrixAt(n,m);M.iX.setXYZ(n,st.w>=1?1:w,e*.8,2+r)}n++}
+  for(const M of this.M){M.count=n;M.instanceMatrix.needsUpdate=M.iX.needsUpdate=true}}
+ leer(){for(const M of this.M){this.S.K.D.remove(M);M.geometry.dispose();M.dispose()}this.M=[]}
+ weg(){this.leer();for(const m of[this.erde,this.bau]){this.S.K.D.remove(m);m.geometry.dispose()}this.erde.material.dispose()}}

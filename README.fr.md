@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="Icône de Stone Age Hunt">
+  <img src="docs/icon.png" width="112" alt="Icône de Hunt of the Clans">
 </p>
 
-<h1 align="center">Stone Age Hunt</h1>
+<h1 align="center">Hunt of the Clans</h1>
 
 <p align="center">
   <b>Un jeu réaliste de survie et de chasse à l’âge de glace, directement dans le navigateur</b><br>
-  Deux modes · Bateaux · Corps à corps · Colonies et palissades · Famille · Tribus rivales · Chevaux et loup · Huit chasses · Huit langues
+  Deux modes · Un clan de cent personnes · Marchands itinérants · Bateaux · Corps à corps · Colonies et palissades · Famille · Tribus rivales · Chevaux et loup · Huit chasses · Huit langues
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence : Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 8.0" src="https://img.shields.io/badge/Version-8.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 9.0" src="https://img.shields.io/badge/Version-9.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,42 +27,48 @@
 
 ---
 
-Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom dans un petit clan d’une vallée alpine et pouvez devenir chef de clan. Vous traquez rennes, chevaux sauvages, mégacéros, bisons des steppes, mammouths et un ours des cavernes, vous lisez les traces et le vent, vous cueillez, plantez et cuisinez, vous fondez une famille, enterrez vos morts, élevez un louveteau et partagez la vallée avec trois tribus rivales, par le troc, l’alliance ou la guerre. Dans un second mode, les Grandes Terres, vous parcourez à cheval un pays sans fin. Vous construisez aussi des radeaux et des pirogues pour traverser les lacs, fortifiez votre camp, combattez au corps à corps avec massue, hache de pierre et bouclier, menez des groupes de chasse, fondez des colonies et affrontez tempêtes, crues et feux de forêt.
+Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom dans un petit clan d’une vallée alpine et pouvez devenir chef de clan. Vous traquez rennes, chevaux sauvages, mégacéros, bisons des steppes, mammouths et un ours des cavernes, vous lisez les traces et le vent, vous cueillez, plantez et cuisinez, vous fondez une famille, enterrez vos morts, élevez un louveteau et partagez la vallée avec trois tribus rivales, par le troc, l’alliance ou la guerre. Dans un second mode, les Grandes Terres, vous parcourez à cheval un pays sans fin. Vous construisez aussi des radeaux et des pirogues pour traverser les lacs, fortifiez votre camp, combattez au corps à corps avec massue, hache de pierre et bouclier, menez des groupes de chasse, fondez des colonies et affrontez tempêtes, crues et feux de forêt. Votre camp peut passer de quelques tentes à un foyer pour cent personnes, et des marchands itinérants qui n’appartiennent à aucun clan y font halte. Jusqu’à la version 8, le jeu s’appelait Stone Age Hunt.
 
 **Jouer dans le navigateur :** le lien vers le jeu en ligne se trouve sur la [page Deployments](../../deployments/github-pages).
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la vidéo de la version 8 est jointe à la [dernière version](../../releases/latest).
+**Bande-annonce :** la vidéo de la version 9 est jointe à la [dernière version](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
-  <img src="docs/screenshots/02-sailing.jpg" width="49%" alt="Un radeau à voile de peau porte trois personnes et un loup sur le lac">
-  <img src="docs/screenshots/03-duel.jpg" width="49%" alt="Un duel à la massue et au bouclier devant la palissade, la nuit">
-  <img src="docs/screenshots/04-palisade.jpg" width="49%" alt="Une palissade achevée avec porte et fossé autour d’une colonie, dans la lumière du soir">
-  <img src="docs/screenshots/05-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
-  <img src="docs/screenshots/06-dugouts.jpg" width="49%" alt="Des guerriers des Corbeaux pagaient dans une pirogue à travers le brouillard">
-  <img src="docs/screenshots/07-appearance.jpg" width="49%" alt="La page « Apparence » avec visage, cheveux et peinture de visage">
-  <img src="docs/screenshots/08-wide-land.jpg" width="49%" alt="À cheval derrière un troupeau de chevaux sauvages dans les Grandes Terres">
-  <img src="docs/screenshots/09-settlement.jpg" width="49%" alt="Une colonie de votre clan dans la lumière du soir">
-  <img src="docs/screenshots/10-hunting-party.jpg" width="49%" alt="Un groupe de chasse en armure d’os traverse les hautes herbes">
-  <img src="docs/screenshots/11-wildfire.jpg" width="49%" alt="Des rennes fuient un feu dans la prairie">
-  <img src="docs/screenshots/12-raid.jpg" width="49%" alt="Les Corbeaux attaquent le camp la nuit">
-  <img src="docs/screenshots/13-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
-  <img src="docs/screenshots/14-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
-  <img src="docs/screenshots/15-cave-bear.jpg" width="49%" alt="Un ours des cavernes dressé sur ses pattes arrière à la lisière de la forêt au crépuscule">
-  <img src="docs/screenshots/16-cave.jpg" width="49%" alt="Animaux peints sur la paroi de la grotte à la lueur de la torche">
-  <img src="docs/screenshots/17-rank.jpg" width="49%" alt="Le clan annonce un nouveau rang le soir près du feu">
-  <img src="docs/screenshots/18-tribes.jpg" width="49%" alt="Carte de la vallée avec les quatre camps">
-  <img src="docs/screenshots/19-woolly-rhino.jpg" width="49%" alt="Viser un rhinocéros laineux à l’arc dans la steppe">
-  <img src="docs/screenshots/20-spear-fishing.jpg" width="49%" alt="Pêche à la lance sous l’eau">
+  <img src="docs/screenshots/02-great-camp.jpg" width="49%" alt="Une femme contemple le grand camp le matin, la fumée monte de huit feux">
+  <img src="docs/screenshots/03-quarter.jpg" width="49%" alt="Des gens assis autour d’un feu entre leurs tentes, d’autres tentes du même camp derrière eux">
+  <img src="docs/screenshots/04-fields.jpg" width="49%" alt="Des gens au travail dans un champ de céréales mûres devant le grand camp">
+  <img src="docs/screenshots/05-trader.jpg" width="49%" alt="Une marchande marche à côté de son cheval et de sa charrette dans la brume du matin">
+  <img src="docs/screenshots/06-market.jpg" width="49%" alt="L’étal d’une marchande au camp : pots, fourrures et bijoux sur une couverture">
+  <img src="docs/screenshots/07-sailing.jpg" width="49%" alt="Un radeau à voile de peau porte trois personnes et un loup sur le lac">
+  <img src="docs/screenshots/08-duel.jpg" width="49%" alt="Un duel à la massue et au bouclier devant la palissade, la nuit">
+  <img src="docs/screenshots/09-palisade.jpg" width="49%" alt="Une palissade achevée avec porte et fossé autour d’une colonie, dans la lumière du soir">
+  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
+  <img src="docs/screenshots/11-dugouts.jpg" width="49%" alt="Des guerriers des Corbeaux pagaient dans une pirogue à travers le brouillard">
+  <img src="docs/screenshots/12-appearance.jpg" width="49%" alt="La page « Apparence » avec visage, cheveux et peinture de visage">
+  <img src="docs/screenshots/13-wide-land.jpg" width="49%" alt="À cheval derrière un troupeau de chevaux sauvages dans les Grandes Terres">
+  <img src="docs/screenshots/14-settlement.jpg" width="49%" alt="Une colonie de votre clan dans la lumière du soir">
+  <img src="docs/screenshots/15-hunting-party.jpg" width="49%" alt="Un groupe de chasse en armure d’os traverse les hautes herbes">
+  <img src="docs/screenshots/16-wildfire.jpg" width="49%" alt="Des rennes fuient un feu dans la prairie">
+  <img src="docs/screenshots/17-raid.jpg" width="49%" alt="Les Corbeaux attaquent le camp la nuit">
+  <img src="docs/screenshots/18-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
+  <img src="docs/screenshots/19-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
+  <img src="docs/screenshots/20-cave-bear.jpg" width="49%" alt="Un ours des cavernes dressé sur ses pattes arrière à la lisière de la forêt au crépuscule">
+  <img src="docs/screenshots/21-cave.jpg" width="49%" alt="Animaux peints sur la paroi de la grotte à la lueur de la torche">
+  <img src="docs/screenshots/22-rank.jpg" width="49%" alt="Le clan annonce un nouveau rang le soir près du feu">
+  <img src="docs/screenshots/23-tribes.jpg" width="49%" alt="Carte de la vallée avec les quatre camps">
+  <img src="docs/screenshots/24-woolly-rhino.jpg" width="49%" alt="Viser un rhinocéros laineux à l’arc dans la steppe">
 </p>
 
-Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Cinq d’entre elles sont tirées de la bande-annonce. Tout est calculé par le moteur du jeu.
+Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Dix d’entre elles sont tirées des bandes-annonces. Tout est calculé par le moteur du jeu.
 
 ## Contenu du jeu
 
 - **De sans-nom à chef de clan :** sept rangs. La chasse, la nourriture pour les réserves, les tâches et les vies sauvées vous valent du renom, chaque montée en rang a sa propre épreuve, et le clan annonce votre nouveau rang le soir près du feu. Chaque rang vous donne de nouveaux droits : pièges et troc, expéditions guerrières, répartition des tâches, paix, alliances
+- **Un camp pour cent personnes :** votre camp principal grandit en cinq étapes, de 16 à 100 personnes, une colonie en quatre étapes, de 6 à 50. À chaque étape s’ajoutent de nouveaux groupes de tentes avec leur propre feu, d’autres champs et une palissade plus longue, et vous voyez les vôtres les construire. Dans un grand camp, vous décidez combien de personnes chassent, cueillent, construisent et montent la garde
+- **Marchands itinérants :** Mirka et ses chiens de bât, Torvin et son cheval de bât, Salja et sa charrette, Ostro et sa pirogue n’appartiennent à aucune tribu et sont toujours en route. Vous les croisez en chemin, ils passent la nuit dans votre camp, font du troc, apportent des nouvelles des tribus, et chacun transporte un objet rare. Si vous en attaquez un, cela se sait vite
 - **Votre propre apparence :** silhouette, carrure, taille, peau, cheveux, barbe, yeux, peinture de visage, cicatrices et vêtements, gratuitement et aussi souvent que vous voulez. Vous vous voyez dans la vue par-dessus l’épaule
 - **Deux modes, chacun avec ses propres sauvegardes :** « La vallée » est la carte d’origine avec les huit grandes chasses. « Les Grandes Terres » sont quatre fois plus vastes, avec forêt ancienne, tourbière, lacs, steppe, gorges et haute montagne, et au-delà le pays continue sans fin
 - **Une famille sur plusieurs générations :** rapprochez-vous d’une autre personne adulte, célébrez votre union près du feu, ayez des enfants ou adoptez des orphelins, même d’autres tribus. Les couples de même sexe adoptent aussi. Les enfants grandissent, se chargent de tâches et fondent leur propre famille. Un arbre généalogique montre les liens de parenté
@@ -211,7 +217,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles de la version 7 dans leur propre mode.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 et 8 dans leur propre mode.
 
 ## Crédits et licence
 
@@ -220,4 +226,4 @@ Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La prog
 - Bibliothèque 3D : [three.js](https://threejs.org), licence MIT
 - Animaux, vêtements, armes, camp, lettrage, musique et tous les sons ont été créés pour ce jeu.
 
-Stone Age Hunt est publié sous [licence Apache 2.0](LICENSE). Les détails sur les éléments de tiers se trouvent dans [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Hunt of the Clans est publié sous [licence Apache 2.0](LICENSE). Les détails sur les éléments de tiers se trouvent dans [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

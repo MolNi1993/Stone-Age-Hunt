@@ -83,7 +83,7 @@ export const krieger={
   if(o.k)this.ctx.S.Ko.weg(o.k)},
  // S.Ko: jemand anderes hat den Koerper genommen
  nimmt(k){const o=this.L.get(k.id);if(!o)return;this.L.delete(k.id);if(o.t.weit)o.heraus(true);o.k=null;o.los()},
- tuerVon(P){const[lx,lz]=this.ctx.S.W.lager,o=ORT[P.zelt]||ORT.zelt1;return{x:lx+o.x,z:lz+o.z,innen:[lx+o.tuer[0],lz+o.tuer[1]]}},
+ tuerVon(P){const[lx,lz]=this.ctx.S.W.lager,o=ORT[P?.zelt]||ORT.zelt1;/* ohne P: aus einem grossen Lager dazugekommen, ohne dass man ihn vorher sah */return{x:lx+o.x,z:lz+o.z,innen:[lx+o.tuer[0],lz+o.tuer[1]]}},
  // das naechste Zelt in einem fremden Lager
  zeltIn(s,p){
   const L=this.ctx.S.Orte.lager[s];let b=null,bd=1e9;

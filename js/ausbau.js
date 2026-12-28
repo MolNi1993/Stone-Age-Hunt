@@ -28,7 +28,7 @@ export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,mat=S.mat,y=(x,z
   // Fleischspiesse am Feuer
   for(let i=0;i<4;i++){const a=2.55+i*.24,q=1.08,x=Math.cos(a)*q,z=Math.sin(a)*q,g=y(x,z),o=v3(x,g-.08,z),e=v3(Math.cos(a)*.62,g+.72+.05*R(),Math.sin(a)*.62);f.stange(o,e,.010,0,C.hell);const d=e.clone().sub(o).normalize();for(let k=0;k<3;k++){const m=e.clone().addScaledVector(d,-.06-k*.085);f.rohr([m.clone().addScaledVector(d,-.036),m.clone().addScaledVector(d,-.012),m.clone().addScaledVector(d,.012),m.clone().addScaledVector(d,.036)],[.014,.036+.008*R(),.034,.012],[.26+.05*R(),.085,.035],1,{seg:9,sub:3,rau:.18})}}
   // Suni: Matte, Reibstein, Kraeuterbuendel, Korb
-  matte(f,-4.25,.25,.85,.62,-.2);{const x=-3.92,z=.52,g=y(x,z);f.rohr([v3(x,g+.0,z),v3(x,g+.05,z),v3(x,g+.10,z)],[.17,.19,.15],[.20,.185,.165],2,{seg:12,sub:4,rau:.14});f.rohr([v3(x-.05,g+.125,z-.05),v3(x+.05,g+.125,z+.05)],[.045,.04],[.26,.235,.20],2,{seg:9,sub:9,rau:.1})}korb(f,-4.95,.10,.17,.22);
+  matte(f,-4.25,.25,.85,.62,-.2);{const x=-3.92,z=.52,g=y(x,z);f.rohr([v3(x,g-.03,z),v3(x,g+.06,z),v3(x,g+.118,z),v3(x,g+.148,z)],[.18,.205,.20,.15],[.20,.185,.165],2,{seg:14,sub:4,rau:.12});f.rohr([v3(x,g+.144,z),v3(x,g+.151,z)],[.13,.10],[.34,.30,.22],2,{seg:12,sub:1,rau:.05})}korb(f,-4.95,.10,.17,.22);
   // Oruna: Matte mit Fell und Ruecklehne
   matte(f,4.62,.42,.80,.66,.5,[1.2,.98,.78]);
   // Dako: Sitzstein am Tor, Schnitzspaene

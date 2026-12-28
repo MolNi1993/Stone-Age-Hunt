@@ -9,7 +9,7 @@ foreach ($port in 8765..8785) {
 if (-not $h) { Write-Host 'No free port found between 8765 and 8785.'; if (-not $env:STONEAGE_TEST) { Start-Sleep 8 }; exit 1 }
 $url = "http://localhost:$port/"
 Write-Host ''
-Write-Host '  STONE AGE HUNT is running at' $url
+Write-Host '  HUNT OF THE CLANS is running at' $url
 Write-Host '  Keep this window open while you play. Close it to stop.'
 if (-not $env:STONEAGE_TEST) { Start-Process $url }
 while ($h.IsListening) {

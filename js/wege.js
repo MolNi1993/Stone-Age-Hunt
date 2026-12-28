@@ -35,7 +35,7 @@ export function suche(n,s,z,preis){
 // mehr(sp): traegt weitere Hindernisse ein, sp(x,z,r) in Weltkoordinaten (Beete, Sitze)
 export class LagerWege{
  constructor(W,{x=W.lager[0],z=W.lager[1],seite=54,mehr=null}={}){
-  this.W=W;this.x=x;this.z_=z;this.h=.5;this.n=Math.round(seite/this.h);this.mehr=mehr;
+  this.W=W;this.x=x;this.z_=z;this.h=.5;this.seite=seite;this.n=Math.round(seite/this.h);this.mehr=mehr;
   this.x0=x-seite/2;this.z0=z-seite/2;this.baue()}
  baue(){
   const{W,n,h}=this,F=this.F=new Uint8Array(n*n),R=n*h*.75;
@@ -83,7 +83,7 @@ export const vorTor=(p,d=p.stamm?18:9)=>[p.x+Math.sin(p.tor)*d,p.z+Math.cos(p.to
 export class TalWege{
  // H: innere Hoehenkarte, b: Baumliste {n,x,z,s,weg?}, steine: [[x,z,r],...]
  constructor(H,b,steine=[]){
-  this.H=H;this.gemerkt=new Map;
+  this.H=H;this.gemerkt=new Map;this.ring=22.5;
   this.orte={clan:{x:75.64,z:70,tor:0,stamm:'clan',weit:24}};for(const p of PLAETZE)this.orte[p.id]=p;
   // Hindernisse in Zellen zu 8 m
   this.zell=new Map;
@@ -96,6 +96,8 @@ export class TalWege{
   for(let j=0;j<M;j++)for(let i=0;i<M;i++){
    const x=this.mitte(i),z=this.mitte(j),h=hoeheIn(H,x,z),ny=this.neigung(x,z);
    P[j*M+i]=h<TIEF||ny<STEIL?0:(h<-.05?3.2:1)*(ny<.86?2.4:ny<.95?1.25:1)*(1+.4*holz[j*M+i])}}
+ // das eigene Lager ist gewachsen: Wege enden vor dem neuen Ring
+ groesse(r){if(r!==this.ring){this.ring=r;this.gemerkt.clear()}}
  mitte(i){return(i+.5)*S-RAND}
  zelle(x,z){return kl(Math.floor((z+RAND)/S),0,M-1)*M+kl(Math.floor((x+RAND)/S),0,M-1)}
  neigung(x,z){const H=this.H,a=hoeheIn(H,x-1.5,z)-hoeheIn(H,x+1.5,z),b=hoeheIn(H,x,z-1.5)-hoeheIn(H,x,z+1.5);return 3/Math.hypot(a,3,b)}
@@ -121,9 +123,9 @@ export class TalWege{
   if(fest&&this.gemerkt.has(b+'|'+a)){const q=this.gemerkt.get(b+'|'+a);r=q&&{p:[...q.p].reverse(),laenge:q.laenge}}
   else{
    // Das eigene Lager kann eine Palisade haben: der Weg fuehrt um den Ring herum und das letzte Stueck gerade durch das Tor
-   const C=this.orte.clan,ort=q=>q==='clan'?vorTor(C,33.5):typeof q==='string'?vorTor(this.orte[q]):q;
+   const C=this.orte.clan,ort=q=>q==='clan'?vorTor(C,this.ring+11):typeof q==='string'?vorTor(this.orte[q]):q;
    r=this.rechne(ort(a),ort(b));
-   if(r&&(a==='clan'||b==='clan')){const v=vorTor(C);r={p:[...a==='clan'?[v]:[],...r.p,...b==='clan'?[v]:[]],laenge:r.laenge+15.5*((a==='clan')+(b==='clan'))}}
+   if(r&&(a==='clan'||b==='clan')){const v=vorTor(C,Math.max(18,this.ring-4.5));r={p:[...a==='clan'?[v]:[],...r.p,...b==='clan'?[v]:[]],laenge:r.laenge+15.5*((a==='clan')+(b==='clan'))}}
    r??=this.rechne(typeof a==='string'?vorTor(this.orte[a]):a,typeof b==='string'?vorTor(this.orte[b]):b)}
   if(fest)this.gemerkt.set(kn,r);
   return r}

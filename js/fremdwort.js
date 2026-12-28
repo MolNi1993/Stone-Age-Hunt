@@ -5,7 +5,7 @@ import {STAEMME,TAUSCH,GABEN,TAL,WESEN,kundeText,imSatz} from './staemme.js';
 import {RAENGE,RECHTE} from './rang.js';
 import {Z} from './zeichen.js';
 const FISCH='<svg class="bild" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.5 12.200C5 7.200 11.500 6 16.200 10.300l5.800-4.100c-1 4-1 7.800.2 11.800l-6.200-4C11.500 18.200 5 17.200 1.500 12.200z"/><circle cx="6.300" cy="11.300" r="1.100" fill="#17110d"/></svg>';
-const bild=w=>w==='fisch'?FISCH:Z[w==='pfeile'?'pfeil':w]||'';
+export const bild=w=>w==='fisch'?FISCH:Z[w==='pfeile'?'pfeil':w]||'';
 // was sie weitererzaehlen und wie viele Tage lang
 const NEUES=/^(ueberfall|treffen|lage|waffenruhe|zerfall|neubeginn|heirat|anfuehrer)/,TAGE=4;
 

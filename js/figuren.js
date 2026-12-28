@@ -201,12 +201,13 @@ export class Figuren{
 
  // ---- je Bild ----
  schritt(dt){
-  const S=this.S,K=S.K,C=K.C,W=S.W,fk=Math.tan(C.fov*Math.PI/360)/.7,viele=S.leute.length>10;this.i++;
+  const S=this.S,K=S.K,C=K.C,W=S.W,fk=Math.tan(C.fov*Math.PI/360)/.7,viele=S.leute.length>10,menge=S.leute.length>24;this.i++;
   if(viele){this.F.setFromProjectionMatrix(_m.multiplyMatrices(C.projectionMatrix,_m2.copy(C.matrixWorld).invert()));this.verteile()}
   for(const d of this.dinge)if(!d.ruht)this.ding(d,Math.min(dt,.033));
   let nr=0;
   for(const t of[...S.leute]){
    nr++;
+   t.g.ruht=false;
    const st=t.huelle?.stossV;if(st&&(st.x||st.z))this.schiebe(dt,t,st);
    if(t.steht)this.erhebe(dt,t);
    else if(t.lieg==null&&t.tu&&!t.P?.fern)t.tu(dt,t);
@@ -221,9 +222,9 @@ export class Figuren{
     this.stufe(t,fk,viele);this.liege(dt,t);continue}
    t.g.position.y=W.hoehe(p.x,p.z)+(t.hoch||0);
    if(t.lodA)this.stufe(t,fk,viele);
-   // ausserhalb des Bilds reicht jedes dritte Bild
-   let h=dt;
-   if(viele&&!t.sicht&&t.dk>12){t.rest=(t.rest||0)+dt;if((this.i+nr)%3)continue;h=t.rest}
+   // ausserhalb des Bilds reicht jedes dritte Bild; sind viele da, bewegen sich die fernen im Bild jedes zweite, die ganz fernen jedes dritte
+   let h=dt;const takt_=!viele||t.dk<=12?1:!t.sicht?3:!menge||t.dk<18?1:t.dk<42?2:3;
+   if(takt_>1){t.rest=(t.rest||0)+dt;if((this.i+nr)%takt_){t.g.ruht=true;continue}h=t.rest}
    t.rest=0;
    t.animiere(h,W,t.o||{});t.g.updateMatrixWorld(true);t.nach?.(h,t);
    if(t.w)this.halte(t,h)}}

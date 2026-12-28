@@ -566,7 +566,7 @@ function zeige(dt,h,st){
  if(B.s>6.5)A.wild=null}
 // Kampf an der Seite des Spielers. Gross beisst er, halbstark nur Tiere, die nah sind
 // Kinder, wer aufgibt, wer flieht und die eigenen Leute sind nie ein Ziel
-const tabu=F=>geschont(F)||F.nurVon||F.partei==='clan'||/^(ergibt|flieht|geht)$/.test(F.kopf?.zu||'');
+const tabu=F=>geschont(F)||F.nurVon||F.friedlich||F.partei==='clan'||/^(ergibt|flieht|geht)$/.test(F.kopf?.zu||'');
 function wehre(dt,h,st){
  const F=A.feind,J=C.J,L=h.leib,z=L.z;if(!F||F.tot||tabu(F)||!F.p||hyp(F.p.x-J.p.x,F.p.z-J.p.z)>34&&h.d>16){A.feind=null;return}if(A.T)stopp(1);
  const mensch=F.art==='jaeger',e=hyp(F.p.x-h.p.x,F.p.z-h.p.z),mut=h.leben>h.max*.28&&(st===2||!mensch);

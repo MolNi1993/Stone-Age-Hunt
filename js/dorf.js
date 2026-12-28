@@ -26,7 +26,7 @@ const WIEDER={
  kampf:[['jagd','wolf',1],['bring','stein',2],['jagd','wisent',1]],sammeln:[['bring','wurzel',4],['bring','korn',4],['bring','beere',5]],jugend:[['klein','huhn',2],['bring','kraut',3],['klein','fisch',2]]};
 // die sechs aus V4 wechseln wie dort, alle anderen nach der Zahl in ihrer Kennung
 const versatz=id=>SECHS[id]?id.length:parseInt(id.replace(/\D/g,''))||0;
-const MAX=120;
+import {vorratMax} from './gross.js';
 export const NEU=()=>({tag:1,stunde:8,schnee:0,nass:0,vorrat:15,wachs:0,stufe:1,hunger:0,xp:0,rang:0,punkte:0,koennen:{},gut:{},garten:null,auf:{},erl:{},geredet:{},erz:{},anfang:0,letzt:{}});
 export class Dorf{
  constructor(S,st,ruf){this.S=S;this.st=st;this.ruf=ruf;const alt=st.v4,v=st.v4={...NEU(),...(alt||{})};for(const a of[...SACHEN,...GEMACHT])v.gut[a]??=0;
@@ -51,7 +51,7 @@ export class Dorf{
  ep(n,still){const v=this.v;v.xp+=n;let neu=0;while(v.xp>=brauche(v.rang)){v.xp-=brauche(v.rang);v.rang++;v.punkte++;neu++}if(neu&&!still)this.ruf('punkt',neu);return neu}
  // ---- Vorrat ----
  // eine Mahlzeit je Kopf und Tag, Saeuglinge die Haelfte; der Spieler versorgt sich selbst (sechs Leute wie in V4: 6)
- get jeTag(){return Math.max(1,this.sippe.reduce((n,d)=>n+(stufe(d)==='saeugling'?.5:1),0))*(this.v.koennen.vorrat?.7:1)}
+ get jeTag(){return Math.max(1,this.sippe.reduce((n,d)=>n+(stufe(d)==='saeugling'?.5:1),0))*(this.v.koennen.vorrat?.7:1)*(this.v5?.haendler?.hab?.salz?.9:1)}
  get tage(){return this.v.vorrat/this.jeTag}
  // alles Essbare, das man gerade traegt (ohne Braten): [[art,n,mahlzeiten]…]
  essbar(){return Object.keys(SATT).map(a=>[a,this.hab(a),this.hab(a)*SATT[a]]).filter(x=>x[1]>0)}
@@ -60,7 +60,7 @@ export class Dorf{
  rechneAn(x,n){for(const a of this.offene)if(a.k?.[x]>0&&rolle(this.wer(a.p))==='feuer'){const k=Math.min(n,a.k[x]);this.v.auf[a.p].z=(a.z||0)+k;n-=k}}
  // was der Spieler selbst bringt oder kocht
  bringe(m){if(m>0)this.ruf('satt',m);return this.lege(m)}
- lege(m){const v=this.v;v.vorrat=Math.min(MAX,v.vorrat+m);v.wachs+=m/10;this.stufe();return m}
+ lege(m){const v=this.v;v.vorrat=Math.min(vorratMax(this.v5),v.vorrat+m);v.wachs+=m/10;this.stufe();return m}
  vergeht(h){if(!(h>0))return;const v=this.v,q=this.jeTag/24*h;if(v.vorrat>=q){v.vorrat-=q;v.hunger=Math.max(0,v.hunger-h*2);v.wachs+=h/24*.6}else{v.hunger+=h*(1-v.vorrat/q);v.vorrat=0;if(v.hunger>=20){v.hunger=0;v.wachs=Math.max(-1,Math.min(v.wachs,10)-3);this.ruf('hunger')}}this.stufe()}
  // Lagerstufe aus dem Wachstum: 0 karg, 1 Lager, 2 mit Zaun, 3 mit viertem Zelt
  stufe(){const v=this.v,w=v.wachs,s=w<-.5?0:w<4?1:w<10?2:3;if(s!==v.stufe){const auf=s>v.stufe;v.stufe=s;this.ruf(auf?'waechst':'karg',s)}}

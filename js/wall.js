@@ -17,9 +17,13 @@ export const TOR=1.55,HECKE={ab:1.75,b:.5},GRABEN={ab:3.75,b:.9,tief:.95};
 // Was Holz aushaelt, in Schadenspunkten
 export const FEST={palisade:430,tor:340};
 const FLICK=.030,GLUT={an:.12,weg:.030,brand:.020,regen:.22,weiter:.018};
+import {ring} from './gross.js';
 const PI2=Math.PI*2,kl=(x,a,b)=>Math.max(a,Math.min(b,x)),dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),hyp=Math.hypot;
 
-export const platz=(id,x,z,tor)=>({id,x,z,tor,...RING[id]||RING.sonst});
+// v5: der Ring waechst mit dem Lager (gross.js)
+export const platz=(id,x,z,tor,v5=null)=>({id,x,z,tor,...v5?ring(v5,id):RING[id]||RING.sonst});
+// Das Lager ist gewachsen: dieselbe Wand steht weiter aussen, jeder neue Abschnitt uebernimmt den Zustand an seiner Richtung
+export function versetze(w,n0,n1){const um=A=>A.length?Array.from({length:n1},(_,i)=>A[Math.round(i*n0/n1)%n0]):A;w.z=um(Array.from({length:w.z.length?n0:0},(_,i)=>w.z[i]));w.d=um(Array.from({length:w.d.length?n0:0},(_,i)=>w.d[i]));w.g=w.g?Math.min(n1-1,Math.round(w.g*(n1-1)/(n0-1))):0;w.br={};if(w.alt)delete w.alt}
 export const winkel=(p,i)=>p.tor+i*PI2/p.n;
 export const punkt=(p,w,r)=>[p.x+Math.sin(w)*r,p.z+Math.cos(w)*r];
 export const richtung=(p,x,z)=>Math.atan2(x-p.x,z-p.z);
@@ -29,15 +33,17 @@ export const abstand=(p,x,z)=>hyp(x-p.x,z-p.z);
 export const folge=n=>Array.from({length:n},(_,k)=>k?(k%2?(k+1)/2:n-k/2):0);
 
 export const neu=()=>({hat:{},bau:null,z:[],t:1,d:[],g:0,br:{}});
-export const preis=(id,t)=>Object.fromEntries(Object.entries(BAU[t].k).map(([a,n])=>[a,id==='clan'?n:Math.max(1,Math.round(n*.65))]));
-export const stunden=(id,t)=>BAU[t].h*(id==='clan'?1:.7);
+// mal: Laenge des Rings gegen den kleinsten; Tor und Turm kosten immer gleich viel
+const laenge=(id,t,n)=>/tor|turm/.test(t)||!n?1:n/(RING[id]||RING.sonst).n;
+export const preis=(id,t,n=0)=>Object.fromEntries(Object.entries(BAU[t].k).map(([a,k])=>[a,Math.max(1,Math.round(k*(id==='clan'?1:.65)*laenge(id,t,n)))]));
+export const stunden=(id,t,n=0)=>BAU[t].h*(id==='clan'?1:.7)*laenge(id,t,n);
 // null: geht, sonst der Grund
 export const grund=(w,t)=>w.hat[t]?'steht':w.bau?.t===t?'laeuft':w.bau?'anderes':BAU[t].braucht&&!w.hat[BAU[t].braucht]?'braucht':null;
 export function beginne(w,t){if(grund(w,t))return false;w.bau={t,h:0};if(t==='palisade')w.z=[];if(t==='hecke')w.d=[];if(t==='graben')w.g=0;return true}
-export const anteil=(id,w)=>w.bau?kl(w.bau.h/stunden(id,w.bau.t),0,1):0;
+export const anteil=(id,w,n=0)=>w.bau?kl(w.bau.h/stunden(id,w.bau.t,n),0,1):0;
 // h Stunden Arbeit; liefert das fertige Teil oder null
 export function baue(p,w,h){
- const b=w.bau;if(!b)return null;b.h+=h;const q=anteil(p.id,w),k=Math.floor(q*p.n+1e-9),F=folge(p.n);
+ const b=w.bau;if(!b)return null;b.h+=h;const q=anteil(p.id,w,p.n),k=Math.floor(q*p.n+1e-9),F=folge(p.n);
  if(b.t==='palisade')for(let i=0;i<k;i++)w.z[F[i]]??=1;
  if(b.t==='hecke')for(let i=0;i<k;i++)w.d[F[i]]??=1;
  if(b.t==='graben')w.g=Math.max(w.g,Math.min(p.n-1,k));

@@ -24,3 +24,6 @@
 .fr-pfeil{width:2.4em;height:1.1em;background:var(--ocker);clip-path:polygon(0 38%,62% 34%,58% 4%,100% 52%,57% 98%,62% 66%,0 62%)}.fr-zu .fr-pfeil{opacity:.4}
 @media(max-width:760px){.fr-zeile{grid-template-columns:1fr auto 1fr}.fr-zeile .knopf{grid-column:1/-1}.fr-kopf p{margin-left:0}.fr-band{top:76px}}
 /* wer dem Band weicht und wo es auf kleinen Bildschirmen steht: css/ordnung.css */
+/* fahrende Haendler (haendler.js) */
+.hd-rar{margin-top:.5em;background:#e0a85a14;border-color:#e0a85a55}.hd-rar .fr-nimm .hd-name{display:block;font-size:1.15rem;color:var(--ocker);margin:0}.hd-rar.fr-zu .fr-nimm{opacity:.8}
+.hd-liste{margin:.4em 0 1em}.hd-liste h3 .bild{width:1.1em;height:1.1em;vertical-align:-.15em}.hd-liste small{color:var(--asche)}

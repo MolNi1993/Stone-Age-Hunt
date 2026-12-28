@@ -68,7 +68,7 @@ export class Welt{
  // liegt der Punkt in einem fremden Lager?
  fremd(x,z,r=22){const{p,d}=this.lagerBei(x,z);return d<r&&p.stamm!=='clan'}
  // Fernweg durch das Tal: {p:[[x,z],...],laenge} oder null
- wegTal(a,b){return(this.tal??=new TalWege(this.talH||this.H,this.bI)).weg(a,b)}
+ wegTal(a,b){const t=this.tal??=new TalWege(this.talH||this.H,this.bI);t.groesse(this.plaetze[0].ring||22.5);return t.weg(a,b)}
  // ---------- Gelaende (Quadtree) ----------
  gelaende(){const n=32,p=[],ix=[];const s=n+3;for(let j=0;j<s;j++)for(let i=0;i<s;i++){const a=Math.max(0,Math.min(n,i-1)),b=Math.max(0,Math.min(n,j-1));p.push(a/n,(i===0||j===0||i===s-1||j===s-1)?1:0,b/n)}for(let j=0;j<s-1;j++)for(let i=0;i<s-1;i++){const a=j*s+i;ix.push(a,a+s,a+1,a+1,a+s,a+s+1)}
   const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);this.gK=new T.InstancedBufferAttribute(new Float32Array(600*3),3);this.gK.setUsage(T.DynamicDrawUsage);g.setAttribute('iK',this.gK);
@@ -198,17 +198,26 @@ void main(){float k=ign(gl_FragCoord.xy);if(uPass<.5&&vD<uNah&&(vD-uNah+6.)/6.<=
   this.fernQ=q;this.fernGruppen([[this.bI,256],[this.bA,1024]])}
  // Fernansichten in Gruppen von gr Metern. L: [[Liste,gr],...], Nummern von..bis; liefert die Netze
  fernGruppen(L,mats=this.fernMat){const q=this.fernQ,neu=[];
-  const grp=new Map;const fuege=([b,gr,von=0,bis=b.n])=>{for(let i=von;i<bis;i++){if(b.weg?.[i])continue;const t=b.a[i],a=t>>2;const k=gr?a+'_'+Math.floor(b.x[i]/gr)+'_'+Math.floor(b.z[i]/gr):a+'';let e=grp.get(k);if(!e)grp.set(k,e={a,A:[],B:[]});e.A.push(b.x[i],b.y[i]-.08,b.z[i],b.m[i]);e.B.push(b.r[i],this.kippt?.size&&this.kippt.has(kk(b.x[i],b.z[i]))?1:0,h32(b.id?b.id[i]:i,b.t[i]%8>=3?1:0,3),t&3)}};L.forEach(fuege);
+  const grp=new Map;const fuege=([b,gr,von=0,bis=b.n])=>{for(let i=von;i<bis;i++){if(b.weg?.[i]===1)continue;const t=b.a[i],a=t>>2;const k=gr?a+'_'+Math.floor(b.x[i]/gr)+'_'+Math.floor(b.z[i]/gr):a+'';let e=grp.get(k);if(!e)grp.set(k,e={a,A:[],B:[]});e.A.push(b.x[i],b.y[i]-.08,b.z[i],b.m[i]);e.B.push(b.r[i],b.weg?.[i]===2||this.kippt?.size&&this.kippt.has(kk(b.x[i],b.z[i]))?1:0,h32(b.id?b.id[i]:i,b.t[i]%8>=3?1:0,3),t&3)}};L.forEach(fuege);
   for(const e of grp.values()){const g=new T.InstancedBufferGeometry;g.setAttribute('position',q.attributes.position);g.setIndex(q.index);g.setAttribute('iA',new T.InstancedBufferAttribute(new Float32Array(e.A),4));g.setAttribute('iB',new T.InstancedBufferAttribute(new Float32Array(e.B),4));const bx=new T.Box3;for(let i=0;i<e.A.length;i+=4){bx.expandByPoint(new T.Vector3(e.A[i]-5,e.A[i+1]-1,e.A[i+2]-5));bx.expandByPoint(new T.Vector3(e.A[i]+5,e.A[i+1]+24,e.A[i+2]+5))}g.boundingSphere=bx.getBoundingSphere(new T.Sphere);g.boundingBox=bx;const M=lagen(new T.Mesh(g,mats[e.a]),0,1,2,3);M.renderOrder=6;this.K.D.add(M);neu.push(M)}return neu}
  naheBaeume(c){const b=this.bI,Z=this.zelle,R=Q.baum1+4,z={};for(const n of this.nah)if(!n.nd)z[n.t+'_'+n.l]={n,c:0};const x0=Math.floor((c.x-R)/Z),x1=Math.floor((c.x+R)/Z),z0=Math.floor((c.z-R)/Z),z1=Math.floor((c.z+R)/Z);
-  for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=this.bZ.get(bK(i,j));if(!a)continue;for(const k of a){const d=Math.hypot(b.x[k]-c.x,b.y[k]-c.y,b.z[k]-c.z);if(d>R)continue;const t=b.a[k];for(let l=0;l<2;l++){if(l===0?d>Q.baum0+3:d<Q.baum0-9)continue;const e=z[t+'_'+l];if(e.c>=e.n.iA.count)continue;const A=e.n.iA.array,B=e.n.iB.array,o=e.c++*4;A[o]=b.x[k];A[o+1]=b.y[k]-.08;A[o+2]=b.z[k];A[o+3]=b.m[k];B[o]=b.r[k];B[o+1]=this.kippt?.size?this.kippt.get(kk(b.x[k],b.z[k]))||0:0;B[o+2]=h32(b.id?b.id[k]:k,b.t[k]%8>=3?1:0,3);B[o+3]=b.y[k]}}}
+  for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=this.bZ.get(bK(i,j));if(!a)continue;for(const k of a){if(b.weg[k])continue;const d=Math.hypot(b.x[k]-c.x,b.y[k]-c.y,b.z[k]-c.z);if(d>R)continue;const t=b.a[k];for(let l=0;l<2;l++){if(l===0?d>Q.baum0+3:d<Q.baum0-9)continue;const e=z[t+'_'+l];if(e.c>=e.n.iA.count)continue;const A=e.n.iA.array,B=e.n.iB.array,o=e.c++*4;A[o]=b.x[k];A[o+1]=b.y[k]-.08;A[o+2]=b.z[k];A[o+3]=b.m[k];B[o]=b.r[k];B[o+1]=this.kippt?.size?this.kippt.get(kk(b.x[k],b.z[k]))||0:0;B[o+2]=h32(b.id?b.id[k]:k,b.t[k]%8>=3?1:0,3);B[o+3]=b.y[k]}}}
   for(const n of this.nah){n.g.instanceCount=z[n.t+'_'+n.l].c;n.M.visible=n.g.instanceCount>0;n.iA.needsUpdate=n.iB.needsUpdate=true}}
  // Hoehe ueber dem Wasserspiegel (mit Flut)
  hw(x,z){return this.hoehe(x,z)-(this.pegel||0)}
  // Hoehe der Welle an einem Ort und Stroemung dort (see.js)
  welle(x,z){return welle(this,x,z)}
  strom(x,z,o){return strom(this,x,z,o)}
- baumNah(x,z,r,f){const Z=this.zelle,b=this.bI;for(let i=Math.floor((x-r)/Z);i<=Math.floor((x+r)/Z);i++)for(let j=Math.floor((z-r)/Z);j<=Math.floor((z+r)/Z);j++)for(const k of this.bZ.get(bK(i,j))||[]){const d=Math.hypot(b.x[k]-x,b.z[k]-z);if(d<r)f(k,d)}}
+ baumNah(x,z,r,f,alle=0){const Z=this.zelle,b=this.bI;for(let i=Math.floor((x-r)/Z);i<=Math.floor((x+r)/Z);i++)for(let j=Math.floor((z-r)/Z);j<=Math.floor((z+r)/Z);j++)for(const k of this.bZ.get(bK(i,j))||[]){if(b.weg[k]&&!alle)continue;const d=Math.hypot(b.x[k]-x,b.z[k]-z);if(d<r)f(k,d)}}
+ // Rodung: Baeume in den Kreisen [x,z,r] sind fort, solange name sie beansprucht (grosslager.js), [] gibt sie zurueck.
+ // b.weg 1: stand hier nie, 2: gerodet. Kacheln des Weiten Landes fragen beim Entstehen gerodet(x,z)
+ rode(name,L){const R=this.rodung??={},b=this.bI,alt=Object.values(R).flat();if(!L.length&&!R[name])return;if(L.length)R[name]=L;else delete R[name];
+  const neu=Object.values(R).flat(),in_=(x,z)=>neu.some(([a,c,r])=>(x-a)**2+(z-c)**2<r*r),auf=new Set,zu=new Set;this.gerodet=neu.length?in_:null;
+  for(const[x,z,r]of alt)this.baumNah(x,z,r,k=>{if(b.weg[k]===2&&!in_(b.x[k],b.z[k])){b.weg[k]=0;auf.add(kk(b.x[k],b.z[k]))}},1);
+  for(const[x,z,r]of neu)this.baumNah(x,z,r,k=>{if(!b.weg[k]){b.weg[k]=2;zu.add(kk(b.x[k],b.z[k]))}},1);
+  if(auf.size)this.zeigFern(auf,0);if(zu.size)this.zeigFern(zu,1);if(auf.size||zu.size){this.kC?.clear();this.neu=true;this.K.fernNeu=true}}
+ // Fernbilder einzelner Baeume (Schluessel kk) aus- und einblenden
+ zeigFern(S,w){for(const M of this.K.D.children){const a=M.geometry?.attributes,A=a?.iA?.array;if(!A||M.renderOrder!==6||!a.iB)continue;for(let i=0;i<A.length;i+=4)if(S.has(kk(A[i],A[i+2]))){a.iB.array[i+1]=w;a.iB.needsUpdate=true}}}
  // ---------- Felsen und Totholz ----------
  stamm(x,z,R,f){const b=this.bI;this.baumNah(x,z,R,k=>f(b.x[k],b.z[k],.19*b.s[k]+.04,k))}
  felsNah(x,z,R,f){if(!this.fZ||this.fZn!==this.fL.length){this.fZ=new Map;this.fZn=this.fL.length;for(const e of this.fL){const k=bK(Math.floor(e.x/16),Math.floor(e.z/16));(this.fZ.get(k)||this.fZ.set(k,[]).get(k)).push(e)}}for(let i=Math.floor((x-R)/16);i<=Math.floor((x+R)/16);i++)for(let j=Math.floor((z-R)/16);j<=Math.floor((z+R)/16);j++){const k=bK(i,j);for(const e of this.fZ.get(k)||[])f(e);if(this.fW)for(const e of this.fW.get(k)||[])f(e)}}
@@ -231,7 +240,7 @@ void main(){float k=ign(gl_FragCoord.xy);if(uPass<.5&&vD<uNah&&(vD-uNah+6.)/6.<=
  steinSatz(L,lod=2){const nach={};for(const e of L)(nach[e[0]]??=[]).push(e);const up=new T.Vector3(0,1,0),n=new T.Vector3,q=new T.Quaternion,m=new T.Matrix4,qy=new T.Quaternion;
   return Object.entries(nach).map(([k,l])=>{const G=this.G[k],g=G.lod[Math.min(lod,G.lod.length-1)].clone(),x=new Float32Array(l.length*3),M=lagen(new T.InstancedMesh(g,this.mFels,l.length),0,1,3);
    l.forEach(([,X,Z,sc,r=0,ein=.05,neig=.9,hoch=0],i)=>{this.normale(X,Z,n).lerp(up,1-neig).normalize();q.setFromUnitVectors(up,n).multiply(qy.setFromAxisAngle(up,r));M.setMatrixAt(i,m.compose(new T.Vector3(X,this.hoehe(X,Z)-ein+hoch,Z),q,new T.Vector3().setScalar(sc*G.s)));x.set([G.schicht,h32(X*9,Z*9),0],i*3)});
-   g.setAttribute('iX',new T.InstancedBufferAttribute(x,3));M.frustumCulled=false;M.renderOrder=2;return M})}
+   g.setAttribute('iX',new T.InstancedBufferAttribute(x,3));/* Matrizen in Weltkoordinaten: die Kugel fuer die Sichtpruefung auch */M.matrixAutoUpdate=M.matrixWorldAutoUpdate=false;M.computeBoundingSphere();M.boundingSphere.radius+=.3;M.frustumCulled=true;M.renderOrder=2;return M})}
  felsListe(){return this.fL}
  naheFelsen(c,alle){const z={};for(const k in this.fM)for(const M of this.fM[k])M.count=0;for(const e of this.felsListe(c)){const d=Math.hypot(e.x-c.x,e.z-c.z)/Math.max(.8,e.r*.7);const l=alle?2:d<16?0:d<60?1:2;const M=this.fM[e.k][l];if(M.count>=M.iX.count)continue;const i=M.count++;M.setMatrixAt(i,e.m);M.iX.setXYZ(i,e.sch,e.z0,0)}for(const k in this.fM)for(const M of this.fM[k]){M.instanceMatrix.needsUpdate=M.iX.needsUpdate=true;M.visible=M.count>0}}
  // ---------- Unterholz ----------

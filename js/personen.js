@@ -8,8 +8,8 @@ export const paar=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 // ---- Namen: erfunden, kurz, in allen Sprachen sprechbar ----
 const NAMEN={
  clan:{
-  f:'Aila Runi Sela Taja Ivra Nuka Yelu Edra Hanu Lovi Rivu Mirin Solu Tamra Vela Nalu Olin Kesa Fena Junu Tilu Ruma Elun Dalin Wena Asra',
-  m:'Bero Karo Joruk Alvo Mikor Tarno Urko Halvo Enok Rasko Siro Timko Brano Dorin Falko Garo Ilko Jarun Lorno Marun Nerok Orvo Pello Rokan Sarno Tovin'},
+  f:'Aila Runi Sela Taja Ivra Nuka Yelu Edra Hanu Lovi Rivu Mirin Solu Tamra Vela Nalu Olin Kesa Fena Junu Tilu Ruma Elun Dalin Wena Asra Anuri Belna Cesa Eyla Faru Gisa Hesa Ilani Kiru Lenu Nira Odani Palu Sihu Teva Umari Vari Wila Zelu Amri Birani Denu Eluni Haru Imra Kalu Lisu Melu Niru Omi Rasu Sura Tani Veru Winu Yumi Alka Tesna Rilu Savi',
+  m:'Bero Karo Joruk Alvo Mikor Tarno Urko Halvo Enok Rasko Siro Timko Brano Dorin Falko Garo Ilko Jarun Lorno Marun Nerok Orvo Pello Rokan Sarno Tovin Arko Balvo Denno Edrik Farok Gerko Harun Irvo Jalko Kesto Ludok Noro Ordok Parko Rendo Sakon Tibor Ulmo Vando Warko Yaron Zuko Ansgo Birko Dargo Eskil Fendo Gorro Hasko Ivark Jesko Korbo Lasko Mendo Norvo Osmo Rulko Tamko Vesko'},
  raben:{
   f:'Skara Korva Nyra Zira Ravka Isra Tikra Sena Marka Kesra Vesra Karis Zorina Irka Nokra Sirka Tenka Ulka Vaska Kirra Dresa Eskra Akra Jeska Morra Orska',
   m:'Varok Drun Korun Ralko Zerko Rukan Sarko Skiro Tasko Vorik Nakor Kerak Dravo Grivo Izrak Jarko Krelo Morvan Noruk Orik Raskan Sivor Torvik Ulrak Yakor Zadro'},

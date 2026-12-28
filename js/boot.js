@@ -37,7 +37,7 @@ function richte(o){
  const c=C.S.K.C.position,nah=hyp(c.x-o.x,c.z-o.z)<SICHT,w=st().bau[o.id],an_=w||st().L.some(b=>b.ort===o.id)||o.zeig,q=w?Math.min(1,w.h/WERFT[w.art].h):0;
  const k=!nah||!an_?'':'u'+(w?w.art+(w.art==='einbaum'?q<.22?0:q<.62?1:2:w.art==='floss'?1+Math.min(6,Math.floor(q*7)):''):'');if(k===o.k)return;
  raeume(o);o.k=k;if(!k)return;const D=C.S.K.D,s=Math.sin(o.yaw),e=Math.cos(o.yaw);
- D.add(o.m=setze(F.mesh(F.uferForm(),C.S),o.x-e*2.7-s*1.2,o.z+s*2.7-e*1.2,o.yaw,-.02));
+ D.add(o.m=setze(F.mesh(F.uferForm(),C.S),o.x-e*3.5-s*1.2,o.z+s*3.5-e*1.2,o.yaw,-.02));
  if(!w||w.art==='segel')return;const x=o.x-s*1.1,z=o.z-e*1.1,n=+k.at(-1);
  // quer zum Hang, damit alles flach liegt
  o.bm=setze(F.mesh(w.art==='floss'?F.flossForm(n,0):F.rohlingForm(n),C.S),x,z,o.yaw+PI/2,w.art==='floss'?.17:n?.26:0);D.add(o.bm);
@@ -184,6 +184,16 @@ const API={
  // ein herrenloses Boot nehmen (seefahrer.js)
  liege:()=>{const o=O.find(o=>o.id==='clan');return o?[0,1,2,3].map(i=>platz(o,i)):[]},
  kann:()=>an&&st().L.length<HOECHST,
+ // Bauplatz fuer den Tagesplan (sippe.js): wer dort wo steht und was er tut. Der Stamm liegt quer, (s,e) zeigt zum Wasser
+ baustelle(nr){
+  const o=an&&O.find(o=>o.id==='clan'),w=o&&st().bau.clan;if(!w||C.v5().alarm||hyp(o.x-C.W.lager[0],o.z-C.W.lager[1])>190)return null;
+  const s=Math.sin(o.yaw),e=Math.cos(o.yaw),x=o.x-s*1.1,z=o.z-e*1.1,q=w.h/WERFT[w.art].h,b=w.art==='einbaum'?q<.22?0:q<.62?1:2:0;
+  // laengs des Stamms l, Abstand von seiner Mitte d (+ zum Wasser), Blick zum Stamm
+  const da=(l,d,tat,m={})=>{const X=x+e*l+s*d,Z=z-s*l+e*d;return{x:X,z:Z,yaw:d>0?o.yaw+PI:o.yaw,k:'boot'+nr+tat,tat,...m}};
+  if(w.art==='segel')return nr<2?da(nr*1.5-.7,-2.6,'naeh'):null;
+  if(w.art==='floss'){const n=1+Math.min(6,Math.floor(q*7)),d=(4-n)*.302-.15-.40,m={riegel:.34,k:'boot'+nr+'floss'+n};return[da(-.80,d,'knuepf',m),da(.95,d,'knuepf',m),da(2.75,-1.3,'leg')][nr]}
+  const hack=(l,d)=>{const p=da(l,d,'hacken'),y=C.W.hoehe(x,z)-C.W.hoehe(p.x,p.z)+[.62,.46,.32][b];return{...p,ziel:[0,kl(y,.25,.95),.82]}};
+  return[hack(b===1?1.95:1.25,-.84),hack(b===1?-2.1:-.95,.84),b===2?hack(-.55,-.84):da(b?-1.5:-1.9,-1.62,'leg')][nr]},
  // eigene Boote fuer die Karten
  karte:()=>B.filter(b=>b.d).map(b=>({x:b.p.x,z:b.p.z,art:b.art})),
  erbeute(b){const d={id:(st().n=(st().n||0)+1),art:b.art,segel:0,p:[b.p.x,b.p.z],yaw:b.yaw,ort:'clan'};st().L.push(d);b.d=d;b.fremd=0;B.push(b);st().zuletzt=d.id;merke()}};

@@ -1,5 +1,5 @@
 export default {
- name:'日本語',html:'ja',titel:'石器時代の狩り',unter:'一万五千年前。ひとつの谷、ひとつの一族、ひとつの冬。',finger:'プレイにはマウスとキーボードが必要です。',ansicht:'ゲーム画面',
+ name:'日本語',html:'ja',titel:'Hunt of the Clans',unter:'荒々しい大地、四つの一族、厳しい冬。',finger:'プレイにはマウスとキーボードが必要です。',ansicht:'ゲーム画面',
  erste:'最初の狩りを始める',weiter:'続ける：{0}',jagden:'狩り',werkstatt:'工房',steuerung:'操作方法',optionen:'設定',vollbild:'全画面',zurueck:'戻る',sprache:'言語',
  pause:'一時停止',fortsetzen:'狩りを続ける',neu:'最初からやり直す',abbrechen:'狩りをあきらめる',heim:'獲物を持って野営地へ戻る',
  aufmerk:'警戒',witter:'におい',laerm:'物音',

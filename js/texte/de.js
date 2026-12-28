@@ -1,5 +1,5 @@
 export default {
- name:'Deutsch',html:'de',titel:'Steinzeitjagd',unter:'Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter.',finger:'Zum Spielen brauchst du Maus und Tastatur.',ansicht:'Spielansicht',
+ name:'Deutsch',html:'de',titel:'Hunt of the Clans',unter:'Ein wildes Land, vier Clans, ein harter Winter.',finger:'Zum Spielen brauchst du Maus und Tastatur.',ansicht:'Spielansicht',
  erste:'Erste Jagd beginnen',weiter:'Weiter: {0}',jagden:'Jagden',werkstatt:'Werkstatt',steuerung:'Steuerung',optionen:'Einstellungen',vollbild:'Vollbild',zurueck:'Zurück',sprache:'Sprache',
  pause:'Pause',fortsetzen:'Weiterjagen',neu:'Neu beginnen',abbrechen:'Jagd abbrechen',heim:'Mit der Beute ins Lager',
  aufmerk:'Aufmerksamkeit',witter:'Witterung',laerm:'Lärm',

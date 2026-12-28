@@ -1,5 +1,5 @@
 export default {
- name:'हिन्दी',html:'hi',titel:'पाषाण युग का शिकार',unter:'पंद्रह हज़ार साल पहले। एक घाटी, एक कबीला, एक सर्दी।',finger:'खेलने के लिए माउस और कीबोर्ड चाहिए।',ansicht:'खेल का दृश्य',
+ name:'हिन्दी',html:'hi',titel:'Hunt of the Clans',unter:'एक जंगली धरती, चार कबीले, एक कड़ी सर्दी।',finger:'खेलने के लिए माउस और कीबोर्ड चाहिए।',ansicht:'खेल का दृश्य',
  erste:'पहला शिकार शुरू करें',weiter:'जारी रखें: {0}',jagden:'शिकार',werkstatt:'कार्यशाला',steuerung:'नियंत्रण',optionen:'सेटिंग्स',vollbild:'फ़ुल स्क्रीन',zurueck:'वापस',sprache:'भाषा',
  pause:'विराम',fortsetzen:'शिकार जारी रखें',neu:'फिर से शुरू करें',abbrechen:'शिकार छोड़ें',heim:'शिकार लेकर डेरे लौटें',
  aufmerk:'सतर्कता',witter:'गंध',laerm:'आवाज़',

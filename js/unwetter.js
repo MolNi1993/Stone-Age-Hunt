@@ -69,9 +69,9 @@ export const unwetter={name:'unwetter',
  get kalt(){return kalt},set kalt(x){kalt=x},get faelle(){return faelle}};
 const LANG=15,_v=new V,_s=new V,_q=new T.Quaternion,_e=new T.Euler(0,0,0,'YXZ'),_m=new T.Matrix4;
 // gefallener Stamm: Bild, Kollision, Fernbild
-function lege(x,z,wert){const W=C.W;W.kippt.set(kk(x,z),wert);zeigFern(kk(x,z),1);const a=Math.floor(wert)/64*6.2831853;let m=1;W.baumNah(x,z,1,k=>{if(kk(W.bI.x[k],W.bI.z[k])===kk(x,z))m=W.bI.m[k]});W.sperren??=[];for(let q=1;q<LANG*m*.62;q+=.55){const s=[x+Math.sin(a)*q,z+Math.cos(a)*q,.42];s.sturm=kk(x,z);W.sperren.push(s)}W.neu=true}
+function lege(x,z,wert){const W=C.W;if(W.gerodet?.(x,z))return;W.kippt.set(kk(x,z),wert);zeigFern(kk(x,z),1);const a=Math.floor(wert)/64*6.2831853;let m=1;W.baumNah(x,z,1,k=>{if(kk(W.bI.x[k],W.bI.z[k])===kk(x,z))m=W.bI.m[k]});W.sperren??=[];for(let q=1;q<LANG*m*.62;q+=.55){const s=[x+Math.sin(a)*q,z+Math.cos(a)*q,.42];s.sturm=kk(x,z);W.sperren.push(s)}W.neu=true}
 function hebe(x,z){const W=C.W,k=kk(x,z);W.kippt.delete(k);zeigFern(k,0);W.sperren=W.sperren.filter(q=>q.sturm!==k)}
-function zeigFern(k,w){for(const M of C.K.D.children){const a=M.geometry?.attributes,A=a?.iA?.array;if(!A||M.renderOrder!==6||!a.iB)continue;for(let i=0;i<A.length;i+=4)if(kk(A[i],A[i+2])===k){a.iB.array[i+1]=w;a.iB.needsUpdate=true}}}
+function zeigFern(k,w){C.W.zeigFern(new Set([k]),w)}
 function holzWeg(){if(holz){C.K.S.remove(holz);holz.dispose();holz=null}}
 let sG=null;function stammG(){if(sG)return sG;const f=new Form,P=[-2.3,-1.2,0,1.2,2.3].map(z=>v3(.07*Math.sin(z*1.3),.05*Math.cos(z*1.7),z));f.rohr(P,[.25,.23,.215,.19,.15],[.50,.52,.48],RI2,{seg:11,sub:3,uv:.6,rau:.07});
  for(const[z,x,y]of[[-1.1,.55,.25],[.3,-.42,.40],[1.3,.30,.42]])f.rohr([v3(0,0,z),v3(x*.6,y*.7,z+.12),v3(x,y,z+.34)],[.065,.045,.014],[.55,.44,.35],RI2,{seg:7,sub:2,uv:.2});return sG=f.geo()}

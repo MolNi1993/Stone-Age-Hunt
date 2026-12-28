@@ -23,6 +23,7 @@ const alter=d=>istErwachsen(d)?stufeName(d):winter(d);
 const fuge=()=>t('v5.zeichen.fuge');
 const rangName=n=>t('v5.rang.name.'+R.RAENGE[n].id);
 export const abRang=was=>T('abRang',rangName(R.RECHTE[was]));
+const GRUPPE_BILD={jagd:'bogen',sammeln:'korb',bau:'zelt',wache:'schild',kinder:'kind'},GEFALTET=20;// ab so vielen Leuten klappt das Blatt der Sippe den Rest ein
 const AMT_BILD={aelteste:'horn',heilkunde:'kraut',steinschlag:'klinge',jagd:'bogen',feuer:'topf',kampf:'schild',sammeln:'korb',jugend:'kind',kind:'kind',saeugling:'wiege'};
 const AEMTER=['heilkunde','steinschlag','jagd','feuer','kampf','sammeln'],NEIGUNG={jagd:'speer',pirsch:'tatze',sippe:'leute'};
 const bild=n=>Z[n]||Z.leute;
@@ -71,7 +72,13 @@ export const blaetter5={
    const d=v.leute[v.gast.id],g=St?.gastGrund();
    if(d)fragen.push(`<p>${fuell(T('gast.text'),{name:Lb.name(d.id),stamm:t('v5.staemme.name.'+v.gast.von)})}</p>${g?`<small>${t('v5.staemme.grund.'+g)}</small>`:''}<div>${knopf(T('gast.ja'),'data-bl-gast="1"',!g&&this.offen)}${knopf(T('gast.nein'),'data-bl-gast="0"',this.offen)}</div>`)}
   el.querySelector('.leute').classList.toggle('viele',L.length>7);
-  el.querySelector('.leute').innerHTML=fragen.map(x=>`<div class="bl-frage">${x}</div>`).join('')+(L.map(zeile).join('')||`<p>${T('allein')}</p>`)},
+  el.querySelector('.leute').innerHTML=fragen.map(x=>`<div class="bl-frage">${x}</div>`).join('')+(this.gefaltet(L,zeile)||`<p>${T('allein')}</p>`)},
+ // Ein grosser Clan: oben, wer ein Amt, eine Aufgabe oder mit dir zu tun hat oder krank liegt, alle anderen klappt man nach Beruf auf
+ gefaltet(L,zeile){
+  if(L.length<=GEFALTET)return L.map(zeile).join('');
+  const{D}=this.ctx,v=this.v,nah=d=>D.aktiv(d.id)||d.nieder!=null||d.krank||v.partner===d.id||F.elternVon(d).includes('du')||F.elternVon(v.leute.du).includes(d.id)||!['kampf','sammeln','jugend','kind','saeugling'].includes(rolle(d));
+  const oben=L.filter(nah),R=new Map;for(const d of L)if(!oben.includes(d)){const r=istErwachsen(d)?d.arbeit||'sammeln':'kinder';R.has(r)||R.set(r,[]);R.get(r).push(d)}
+  return oben.map(zeile).join('')+(R.size?`<h3 class="bl-mehr">${t('v9.gross.weitere',L.length-oben.length)}</h3>`:'')+[...R].sort((a,b)=>(a[0]==='kinder')-(b[0]==='kinder')||b[1].length-a[1].length).map(([r,G])=>`<details class="bl-gruppe"><summary><i class="bl-ring">${bild(GRUPPE_BILD[r])}</i><strong>${t(r==='kinder'?'v9.gross.kinder':'v9.gross.gruppe.'+r)}</strong> <small>${G.length}</small></summary><div class="leute viele">${G.map(zeile).join('')}</div></details>`).join('')},
 
  // ---------- Person ----------
  personBlatt(el){
@@ -174,7 +181,7 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
 <p>${d?t('v5.staemme.blatt.anfuehrer',`<b>${this.name5(d)}</b>`):''}</p><p>${t('v5.staemme.blatt.leute',s.erwachsene,s.kinder)} · ${t('v5.staemme.blatt.staerke',s.kaempfer)}</p>
 <p>${t('v5.staemme.vorrat')[s.vorrat]}${fuge()}${T('stimmung')[s.stimmung<.3?0:s.stimmung<.65?1:2]}${s.unterwegs?`${fuge()}<span class="boese">${t('v5.staemme.blatt.unterwegs')}</span>`:''}</p>${e?`<p class="bl-leise">${T('tag',e.tag)}${t('v5.zeichen.doppel')}${text(e)}</p>`:''}${eigen}${this.taten(s)}</section>`};
   const K=v.kunde.slice(-7).reverse();
-  el.innerHTML=`${leiste('staemme')}<div class="bl-tal"><div class="bl-links"><div class="bl-haut">${karte}</div><div class="bl-legende">${legende}</div></div><div class="bl-rechts">${U_.map(stamm).join('')}<h3>${t('v5.staemme.blatt.kunde')}</h3>${K.length?`<ul class="bl-kunde">${K.map(e=>`<li><small>${T('tag',e.tag)}</small><span>${text(e)}</span></li>`).join('')}</ul>`:`<p class="bl-leise">${t('v5.staemme.blatt.keine')}</p>`}</div></div>`;
+  el.innerHTML=`${leiste('staemme')}<div class="bl-tal"><div class="bl-links"><div class="bl-haut">${karte}</div><div class="bl-legende">${legende}</div></div><div class="bl-rechts">${U_.map(stamm).join('')}${this.ctx.Hd?.zeile()||''}<h3>${t('v5.staemme.blatt.kunde')}</h3>${K.length?`<ul class="bl-kunde">${K.map(e=>`<li><small>${T('tag',e.tag)}</small><span>${text(e)}</span></li>`).join('')}</ul>`:`<p class="bl-leise">${t('v5.staemme.blatt.keine')}</p>`}</div></div>`;
   // ein Lager auf der Karte antippen: zu seiner Beschreibung
   el.querySelector('.bl-karte').addEventListener('click',e=>{const s=e.target.closest('[data-bl-stamm]');if(s)el.querySelector('#bl-s-'+s.dataset.blStamm)?.scrollIntoView({behavior:'smooth',block:'start'})});
   // Die Karte schrumpft mit dem Fenster, ihre Schrift nur bis 12 und 11 Punkte

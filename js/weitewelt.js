@@ -59,7 +59,7 @@ export class WeiteWelt extends Welt{
    const h=(a+c+d+f)/4;if(h<.5)continue;
    const r=hz(i,j,s+64),jung=hz(i,j,s+65)<q.jung+(w<.6?.2:0),la=hz(i,j,s+66)<q.la,o=von+n++;
    b.x[o]=x;b.y[o]=L.hoeheR(x,z)-Math.min(.5,st*.3);b.z[o]=z;b.t[o]=(jung?3:0)+(r*3|0)+(la?8:0);b.s[o]=(.97+(hz(i,j,s+67)+hz(i,j,s+68)-1)*.3)*q.g*(w<.5?.88:1);b.r[o]=hz(i,j,s+69)*6.283;
-   const[A,m]=baumArt(b.t[o],x,z);b.a[o]=A;b.m[o]=b.s[o]*m;b.weg[o]=0;b.id[o]=Math.imul(i,73856093)^Math.imul(j,19349663);
+   const[A,m]=baumArt(b.t[o],x,z);b.a[o]=A;b.m[o]=b.s[o]*m;b.weg[o]=this.gerodet?.(x,z)?2:0;b.id[o]=Math.imul(i,73856093)^Math.imul(j,19349663);
    const key=bK(Math.floor(x/32),Math.floor(z/32));let l=this.bZ.get(key);if(!l||!l.w){this.bZ.set(key,l=l?[...l]:[]);l.w=1;e.zb.push(key)}l.push(o)}
   e.n=n;yield;
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;

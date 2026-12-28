@@ -5,12 +5,12 @@ import {rolle,stufe,istErwachsen} from './personen.js';
 // Arbeiten je Stamm: [Ort, Tat, Rollen, die sie gern tun]. sitz und zelt meinen den eigenen Platz, rund wechselt zwischen vier Stellen am Rand
 const ARBEIT={
  raben:[
-  ['sitz','schnitz','jagd kampf'],['werk','haeng','kampf jagd'],['rund','streife','kampf jagd'],
+  ['sitz','schnitz','jagd kampf'],['werk','glaett','kampf jagd'],['rund','streife','kampf jagd'],
   ['holz','holz','sammeln kampf jagd'],['trocken','haeng','heilkunde sammeln'],['herd','spiess','heilkunde sammeln'],
   ['zelt','naeh','aelteste heilkunde sammeln'],['zelt','reib','heilkunde'],['sitz','schnitz','jagd kampf sammeln']],
  baeren:[
   ['fell','schab','feuer sammeln'],['herd','spiess','feuer'],['sitz','schlag','kampf jagd'],
-  ['holz','holz','kampf sammeln jagd'],['werk','haeng','kampf jagd'],['trocken','haeng','feuer sammeln'],
+  ['holz','holz','kampf sammeln jagd'],['werk','glaett','kampf jagd'],['trocken','haeng','feuer sammeln'],
   ['rund','streife','kampf jagd'],['zelt','naeh','aelteste feuer sammeln'],['sitz','schnitz','jagd kampf']],
  otter:[
   ['ufer','fisch','jagd kampf sammeln'],['trocken','haeng','sammeln heilkunde'],['zelt','ausnehmen','sammeln heilkunde jagd'],

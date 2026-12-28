@@ -1,5 +1,5 @@
 export default {
- name:'简体中文',html:'zh-Hans',titel:'石器时代狩猎',unter:'一万五千年前。一座山谷，一个氏族，一个寒冬。',finger:'游玩需要鼠标和键盘。',ansicht:'游戏画面',
+ name:'简体中文',html:'zh-Hans',titel:'Hunt of the Clans',unter:'一片荒野，四个氏族，一个寒冬。',finger:'游玩需要鼠标和键盘。',ansicht:'游戏画面',
  erste:'开始第一次狩猎',weiter:'继续：{0}',jagden:'狩猎',werkstatt:'工坊',steuerung:'操作',optionen:'设置',vollbild:'全屏',zurueck:'返回',sprache:'语言',
  pause:'暂停',fortsetzen:'继续狩猎',neu:'重新开始',abbrechen:'放弃狩猎',heim:'带着猎物回营地',
  aufmerk:'警觉',witter:'气味',laerm:'声响',

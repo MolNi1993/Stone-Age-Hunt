@@ -231,10 +231,12 @@ const API={
  raubt(z){const v=C.v5(),n=(parseInt(String(z.id).slice(1))||0)*37+z.von.length*11+C.S.Uhr.tag*13;return!!v.letzterUeberfall&&(n%100)/100<(RAUB[z.von]||0)&&!!this.raubweg(z.von)},
  // jemand vom Teil fremde (fremdleute.js marsch); m: sein Fernweg mit see:{key,i,n}. true: versorgt, [x,z]: dorthin gehen, null: selbst gehen
  mensch(P,m,q,dt,pose,H){
-  const w=m.see.w||FI?.w;if(!w)return null;const s=m.zurueck?m.zurueck-m.s:m.s,g=gruppe(m.see.key,w,{n:m.see.n,...m.see.dir?{dir:m.see.dir}:{},von:P.d.stamm}),r=fahrgast(g,P.name,m.see.i,P,P.t,s,q,dt,()=>C.Fr.leute.von(P.name)===P&&P.marschiert===m,H.L,H.R);
+  const w=m.see.w||FI?.w;if(!w)return null;const s=m.zurueck?m.zurueck-m.s:m.s,g=gruppe(m.see.key,w,{n:m.see.n,...m.see.dir?{dir:m.see.dir}:{},von:P.d.stamm}),r=fahrgast(g,P.name,m.see.i,P,P.t,s,q,dt,()=>P.F.von(P.name)===P&&P.marschiert===m,H.L,H.R);
   // wer aufs Einsteigen oder Anlegen wartet, dessen Weg haelt solange an
   m.halt=!!r&&(Array.isArray(r)||!q.boot);if(!r||Array.isArray(r))return r;
   P.yaw=r.yaw;P.vz=r.v;Object.assign(pose,r.pose);if(r.L)P.nutz.L=P.nutz.R=1;P.greif={};P.hoehe0=P.t.hoch;return true},
+ // wie weit das Boot dieser Gruppe auf seinem Weg ist, in Metern des Wegs
+ fortschritt(key){const g=G.get(key),K=g?.K[0];return K?g.w.a+K.u/K.n.laenge*(g.w.b-g.w.a):null},
  // Kaempfer auf dem Marsch (streiter.js)
  streiter(o,M,dt){
   const i=M.L.indexOf(o),r1=M.hin?1:-1,s=kl(M.s0-r1*i*1.9,0,M.z.strecke),q=M.weg.ort(s),g=gruppe(M.z.id,M.weg,{n:M.z.leute.length,dir:r1,von:M.z.von});
@@ -270,13 +272,17 @@ export const seefahrer={name:'seefahrer',G:()=>G,LEER:()=>LEER,FI:()=>FI,weg5:we
  selten(){
   if(!an)return;const v=C.v5(),St=C.St,B=stelle('clan');
   // Gruppen, die es nicht mehr gibt
-  for(const g of[...G.values()]){if(g.key==='fischer')continue;const lebt=g.key==='besuch'?!!v.besuch:v.zuege.some(z=>z.id===g.key&&z.wasser);if(!lebt)verlasse(g)}
+  for(const g of[...G.values()]){if(g.key==='fischer')continue;
+   // der Haendler mit dem Boot (haendler.js): es liegt am Ufer, solange er im Lager ist
+   if(g.key==='haendler'){if(C.Hd?.boot()==null&&g.K.every(K=>!K||!sieht(K.b))){g.weg();G.delete('haendler')}continue}
+   const lebt=g.key==='besuch'?!!v.besuch:v.zuege.some(z=>z.id===g.key&&z.wasser);if(!lebt)verlasse(g)}
   // Besuch, der ungesehen davon ist, hat sein Boot mitgenommen
   {const g=G.get('besuch');if(g&&(!v.besuch||v.besuch.fort)&&g.K.every(K=>!K||!K.M.size&&!sieht(K.b))&&![...C.Fr.gaeste.L.values()].some(e=>e.P&&e.w===g.w)){g.weg();G.delete('besuch')}}
   LEER=LEER.filter(K=>{K.alt+=.5;if(K.b.fremd&&!sieht(K.b)&&!K.raub&&!St.feind('clan',K.von)&&St.steht(K.von)){K.weg();return false}const w=hyp(K.b.p.x-C.J.p.x,K.b.p.z-C.J.p.z);if(K.b.fremd&&(w>230||K.alt>240)&&!sieht(K.b)){K.weg();return false}return K.b.fremd});
   if(!B||!nahe({p:B},SICHT))return;
   // Sie sind schon an Land (geladen, dazugekommen): ihr Boot liegt am Ufer
-  const liegt=(key,w,n)=>{const g=gruppe(key,w,{n,von:key==='besuch'?v.besuch.von:v.zuege.find(z=>z.id===key).von});for(let k=0;k<(w.einzeln?1:Math.ceil(n/PLATZ));k++)if(!g.K[k])g.K[k]=new Kahn(g,k,1e9,1)};
+  const liegt=(key,w,n)=>{const g=gruppe(key,w,{n,von:key==='haendler'?'fahrende':key==='besuch'?v.besuch.von:v.zuege.find(z=>z.id===key).von});for(let k=0;k<(w.einzeln?1:Math.ceil(n/PLATZ));k++)if(!g.K[k])g.K[k]=new Kahn(g,k,1e9,1)};
+  if(C.Hd?.boot()==='da'&&!G.get('haendler')?.K[0]){const w=weg('otter',GAST);if(w)liegt('haendler',w,1)}
   const b=v.besuch;if(b?.von==='otter'&&b.art==='handel'&&!b.fort&&!G.get('besuch')?.K[0]){const w=weg('otter',GAST);if(w&&w.laenge-(b.an-St.jetzt)*70*1.45>w.b+4)liegt('besuch',w,b.leute.length)}
   for(const z of v.zuege)if(z.wasser&&z.ziel==='clan'&&!G.get(z.id)?.K[0]){const w=weg(z.von,1),s=z.zu==='kampf'?1e9:z.zu==='heim'?z.s-(St.jetzt-z.um)*TAL.tempo*TAL.heimwaerts:-1;if(w&&s>w.b+4)liegt(z.id,w,z.leute.length)}},
  suchRang:20,

@@ -18,7 +18,7 @@ const ding=a=>t(GRUND.test(a)?a:'ding.'+a),bild=a=>Z[a]||'';
 const eigen=d=>!!SECHS[d.id]&&rolle(d)===(SECHS[d.id].amt||'kind');
 export const nameVon=d=>!d?'':d.id==='du'?t('v5.personen.du'):SECHS[d.id]?t('leute.'+d.id)[0]:nameIn(String(d.name)).replace(/[<>&]/g,'');
 const amtName=(amt,d)=>t('v5.personen.amt.'+amt)[d.w==='m'?1:0];
-export const amtVon=d=>eigen(d)?t('leute.'+d.id)[1]:amtName(rolle(d),d);
+export const amtVon=d=>d.haendler?t('v9.haendler.amt')[d.w==='m'?1:0]:eigen(d)?t('leute.'+d.id)[1]:amtName(rolle(d),d);
 // [Vorstellung, Satz, Satz, Satz]
 const worte=d=>eigen(d)?t('leute.'+d.id).slice(2):fuell(t('v5.personen.rede.'+rolle(d)),{name:nameVon(d)});
 // Reihenfolge der Handlungen, die [E] ausloest, wie in V4
@@ -36,7 +36,7 @@ export class Leben{
  get v(){return this.D.v}
  fern(){const p=this.S.Orte.ort(),[lx,lz]=this.S.W.lager;return Math.hypot(p.x-lx,p.z-lz)}
  // ---------- Welt auf- und abbauen ----------
- auf(){const{S,v}=this,U_=S.Uhr,[lx,lz]=S.W.lager;this.an=true;U_.fest=null;U_.laeuft=1;U_.beiTag=n=>this.neuerTag(n);U_.setze({tag:v.tag,stunde:v.stunde,schnee:v.schnee,nass:v.nass,pfu:v.pfu||0,tau:v.tau||0,halt:1});this.wind();S.Ga.laden(v.garten);S.Ga.auf();S.Si.auf();S.schutz=p=>Math.hypot(p.x-lx,p.z-lz)<16;
+ auf(){const{S,v}=this,U_=S.Uhr,[lx,lz]=S.W.lager;this.an=true;U_.fest=null;U_.laeuft=1;U_.beiTag=n=>this.neuerTag(n);U_.setze({tag:v.tag,stunde:v.stunde,schnee:v.schnee,nass:v.nass,pfu:v.pfu||0,tau:v.tau||0,halt:1});this.wind();S.Ga.laden(v.garten);S.Ga.auf();S.Si.auf();S.schutz=p=>Math.hypot(p.x-lx,p.z-lz)<(S.W.plaetze[0].schutz||16);
   this.H=HERDEN.map(d=>({d,h:this.herde(d),leer:0}));this.sT=30;this.kT=0;this.aT=0;this.akt=null;this.weg={fleisch:0,fell:0,knochen:0};this.nachtS=abend(U_.stunde);this.dunkelT=0;this.saat=null;this.hz=0;this.begrabe();this.fundort();return[lx+.5,lz+11.6,lx-.3,lz]}
  ab(){if(!this.an)return;this.schluss(1);V5.alle('ab');this.sichern();this.an=false;this.S.schutz=null;this.S.Uhr.beiTag=null;this.S.Si.ab();this.S.Ga.ab();this.akt=null;this.fuellt=0;if(this.fd){this.S.K.S.remove(this.fd.m);this.fd=null}this.H=[]}
  herde([art,n,x,z,r,weit]){return this.S.herde(art,n,...this.S.platz(x,z,r),{weit})}

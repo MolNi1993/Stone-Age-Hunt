@@ -50,7 +50,7 @@ export class Gefecht{
    // gerade erst gerettet: kaempft nicht. Wer nur auf dem Weg ins Zelt war, kommt mit der Waffe wieder heraus
    if(da&&!da.h){if(da.zu==='humpelt')this.rest.splice(i--,1);else this.K_.frei(da);continue}
    if(da){this.rest.splice(i--,1);if(da.zuFuss)this.versetze(da,r);this.nimm(da,r.s);continue}
-   if(this.zahlDa(r.s)>=(MIT[Q.name]||8)&&d.stamm!=='clan')continue;
+   if(this.zahlDa(r.s)>=(MIT[Q.name]||8)+(d.stamm==='clan'?4:0)&&(d.stamm!=='clan'||d.vt))continue;
    const o=this.K_.streiter(d,()=>this.K_.auftritt(this,r));
    if(!o)continue;
    if(o.raus){o.raus=false;o.heraus()}

@@ -30,7 +30,7 @@ export const TAL={
  // Wer beim ersten Ueberfall auf das Lager liegen bleibt, stirbt nicht: so wenig Leben bleibt, so viele Tage liegt er, bis dahin heilt er nur so weit
  wundLeben:12,wundTage:3,wundHoechst:45,
  // Ueberfall auf den Clan: bis zu diesem Rang hoechstens so viele; ab so vielen eigenen Kaempfern kommt einer mehr und niemand bleibt daheim
- jungBis:3,jungZahl:4,grossAb:8,anteil:.6,
+ jungBis:3,jungZahl:4,grossAb:8,vieleAb:22,riesigAb:45,anteil:.6,
  // Kampf
  runden:12,schaden:[16,50],kraft:[.7,.6],deckung:.85,daheim:.72,flucht:25,ergibt:.25,halt:.5,letzte:2,stirbt:.68,rest:12,heiler:.6,frist:90,hilfe:34,gerettet:35,
  beute:.35,beuteMax:12,streit:3,streitTot:2,
@@ -460,7 +460,7 @@ export class Staemme{
    if(a!==b&&this.bez(a,b)>TAL.feind&&F.platz(v,a)>0&&this.leute(a).length<=this.leute(b).length)paare(frei(a),b);
   // Auch in den Clan zieht jemand ein, zuerst zu den grossen Kindern des Spielers: unter Geschwistern und Kindheitsfreunden finden sie sonst nie jemanden.
   // Die anderen kommen an die Reihe, solange die Sippe klein ist und der Spieler nicht selbst noch sucht
-  const platz=F.platzNeben(v),K=platz+F.FAMILIE.zuPlatz>0?frei('clan'):[],E=K.filter(d=>F.vomSpieler(v,d)),W=E.length?E:platz>0&&v.partner&&this.leute('clan').length<F.FAMILIE.clanGeburten?K:[];
+  const platz=F.platzNeben(v),K=platz+F.FAMILIE.zuPlatz>0?frei('clan'):[],E=K.filter(d=>F.vomSpieler(v,d)),W=E.length?E:platz>0&&v.partner&&this.leute('clan').length<F.clanGeburten(v)?K:[];
   // Ein Stamm, der selbst kaum noch Leute hat, gibt niemanden her
   for(const b of da)if(W.length&&this.bez('clan',b)>TAL.feind&&this.erwachsene(b).length>TAL.wandererAb)paare(W,b,E.length?TAL.heiratKind:1);
   if(!P.length)return;
@@ -668,8 +668,8 @@ export class Staemme{
   return this.v5.zuege.map(q=>({zug:q,o:this.zugOrt(q)})).filter(q=>q.o&&q.zug.zu!=='sammeln'&&Math.hypot(q.o.x-x,q.o.z-z)<r)}
  los(z){
   const v=this.v5,s=z.von,S=v.staemme[s],K=this.kaempfer(s,TAL.leben).sort((a,b)=>(b.amt==='kampf')-(a.amt==='kampf')||(b.amt==='jagd')-(a.amt==='jagd')||b.leben-a.leben);
-  const[a,b]=TAL.groesse,n0=wuerfel(v),frieden=this.bez(s,z.ziel)>=TAL.feind&&!(S.hunger>=2),wir=z.ziel==='clan'?this.kaempfer('clan').length:0,mehr=wir>=TAL.grossAb?1:0;
-  let n=Math.min(K.length-1+mehr,a+Math.floor(n0*(b-a+1))+mehr);
+  const[a,b]=TAL.groesse,n0=wuerfel(v),frieden=this.bez(s,z.ziel)>=TAL.feind&&!(S.hunger>=2),wir=z.ziel==='clan'?this.kaempfer('clan').length:0,mehr=wir>=TAL.riesigAb?3:wir>=TAL.vieleAb?2:wir>=TAL.grossAb?1:0;
+  let n=Math.min(K.length-1+Math.min(1,mehr),a+Math.floor(n0*(b-a+1))+mehr);
   if(z.ziel==='clan')n=Math.min(n,v.letzterUeberfall?n:TAL.frueheZahl,this.seit()<TAL.frueh?TAL.frueheZahl:Math.max(TAL.frueheZahl,Math.ceil(wir*TAL.anteil)),v.stand<=TAL.jungBis?TAL.jungZahl:n);
   if(frieden||!this.steht(z.ziel)||n<2)return this.loese(z);
   z.leute=K.slice(0,n).map(d=>d.id);

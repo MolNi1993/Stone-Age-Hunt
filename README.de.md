@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="App-Symbol von Stone Age Hunt">
+  <img src="docs/icon.png" width="112" alt="App-Symbol von Hunt of the Clans">
 </p>
 
-<h1 align="center">Stone Age Hunt</h1>
+<h1 align="center">Hunt of the Clans</h1>
 
 <p align="center">
   <b>Ein realistisches Überlebens- und Jagdspiel in der Eiszeit, direkt im Browser</b><br>
-  Zwei Modi · Boote · Nahkampf · Siedlungen und Palisaden · Familie · Rivalisierende Stämme · Pferde und Wolf · Acht Jagden · Acht Sprachen
+  Zwei Modi · Ein Clan mit hundert Leuten · Fahrende Händler · Boote · Nahkampf · Siedlungen und Palisaden · Familie · Rivalisierende Stämme · Pferde und Wolf · Acht Jagden · Acht Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 8.0" src="https://img.shields.io/badge/Version-8.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 9.0" src="https://img.shields.io/badge/Version-9.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,42 +27,48 @@
 
 ---
 
-Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg. Im zweiten Modus, dem Weiten Land, reitest du auf Wildpferden durch ein Land ohne Ende. Außerdem baust du Flöße und Einbäume und fährst über die Seen, befestigst dein Lager, kämpfst im Nahkampf mit Keule, Steinaxt und Schild, führst Jagdtrupps, gründest Siedlungen und überstehst Stürme, Fluten und Buschfeuer.
+Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg. Im zweiten Modus, dem Weiten Land, reitest du auf Wildpferden durch ein Land ohne Ende. Außerdem baust du Flöße und Einbäume und fährst über die Seen, befestigst dein Lager, kämpfst im Nahkampf mit Keule, Steinaxt und Schild, führst Jagdtrupps, gründest Siedlungen und überstehst Stürme, Fluten und Buschfeuer. Dein Lager kann von einer Handvoll Zelte zu einem Zuhause für hundert Leute wachsen, und fahrende Händler, die zu keinem Clan gehören, machen dort halt. Bis Version 8 hieß das Spiel Stone Age Hunt.
 
 **Im Browser spielen:** Der Link zum laufenden Spiel steht auf der [Deployments-Seite](../../deployments/github-pages).
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video zu Version 8 hängt am [neuesten Release](../../releases/latest).
+**Trailer:** Das Video zu Version 9 hängt am [neuesten Release](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
-  <img src="docs/screenshots/02-sailing.jpg" width="49%" alt="Ein Floß mit einem Segel aus Haut trägt drei Menschen und einen Wolf über den See">
-  <img src="docs/screenshots/03-duel.jpg" width="49%" alt="Ein Zweikampf mit Keule und Schild vor der nächtlichen Palisade">
-  <img src="docs/screenshots/04-palisade.jpg" width="49%" alt="Eine fertige Palisade mit Tor und Graben um eine Siedlung im Abendlicht">
-  <img src="docs/screenshots/05-siege.jpg" width="49%" alt="Brandpfeile gehen nachts auf das Lager nieder, ein Krieger hebt den Flechtschild">
-  <img src="docs/screenshots/06-dugouts.jpg" width="49%" alt="Krieger der Raben paddeln in einem Einbaum durch den Nebel">
-  <img src="docs/screenshots/07-appearance.jpg" width="49%" alt="Das Blatt „Aussehen“ mit Gesicht, Haar und Bemalung">
-  <img src="docs/screenshots/08-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
-  <img src="docs/screenshots/09-settlement.jpg" width="49%" alt="Eine Siedlung der eigenen Sippe im Abendlicht">
-  <img src="docs/screenshots/10-hunting-party.jpg" width="49%" alt="Ein Jagdtrupp in Knochenrüstung geht durch hohes Gras">
-  <img src="docs/screenshots/11-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
-  <img src="docs/screenshots/12-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
-  <img src="docs/screenshots/13-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
-  <img src="docs/screenshots/14-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
-  <img src="docs/screenshots/15-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
-  <img src="docs/screenshots/16-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
-  <img src="docs/screenshots/17-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
-  <img src="docs/screenshots/18-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
-  <img src="docs/screenshots/19-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
-  <img src="docs/screenshots/20-spear-fishing.jpg" width="49%" alt="Speerfischen unter Wasser">
+  <img src="docs/screenshots/02-great-camp.jpg" width="49%" alt="Eine Frau blickt morgens über das große Lager, aus acht Feuern steigt Rauch auf">
+  <img src="docs/screenshots/03-quarter.jpg" width="49%" alt="Leute sitzen zwischen ihren Zelten am Feuer, dahinter stehen weitere Zelte desselben Lagers">
+  <img src="docs/screenshots/04-fields.jpg" width="49%" alt="Leute bei der Arbeit in einem reifen Kornfeld vor dem großen Lager">
+  <img src="docs/screenshots/05-trader.jpg" width="49%" alt="Eine Händlerin geht im Morgennebel neben ihrem Pferd mit Karren her">
+  <img src="docs/screenshots/06-market.jpg" width="49%" alt="Der Stand einer Händlerin im Lager mit Töpfen, Fellen und Schmuck auf einer Decke">
+  <img src="docs/screenshots/07-sailing.jpg" width="49%" alt="Ein Floß mit einem Segel aus Haut trägt drei Menschen und einen Wolf über den See">
+  <img src="docs/screenshots/08-duel.jpg" width="49%" alt="Ein Zweikampf mit Keule und Schild vor der nächtlichen Palisade">
+  <img src="docs/screenshots/09-palisade.jpg" width="49%" alt="Eine fertige Palisade mit Tor und Graben um eine Siedlung im Abendlicht">
+  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Brandpfeile gehen nachts auf das Lager nieder, ein Krieger hebt den Flechtschild">
+  <img src="docs/screenshots/11-dugouts.jpg" width="49%" alt="Krieger der Raben paddeln in einem Einbaum durch den Nebel">
+  <img src="docs/screenshots/12-appearance.jpg" width="49%" alt="Das Blatt „Aussehen“ mit Gesicht, Haar und Bemalung">
+  <img src="docs/screenshots/13-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
+  <img src="docs/screenshots/14-settlement.jpg" width="49%" alt="Eine Siedlung der eigenen Sippe im Abendlicht">
+  <img src="docs/screenshots/15-hunting-party.jpg" width="49%" alt="Ein Jagdtrupp in Knochenrüstung geht durch hohes Gras">
+  <img src="docs/screenshots/16-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
+  <img src="docs/screenshots/17-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
+  <img src="docs/screenshots/18-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
+  <img src="docs/screenshots/19-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
+  <img src="docs/screenshots/20-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
+  <img src="docs/screenshots/21-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
+  <img src="docs/screenshots/22-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
+  <img src="docs/screenshots/23-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
+  <img src="docs/screenshots/24-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
 </p>
 
-Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Fünf sind Standbilder aus dem Trailer. Alles wird von der Spiel-Engine berechnet.
+Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Zehn sind Standbilder aus den Trailern. Alles wird von der Spiel-Engine berechnet.
 
 ## Das steckt im Spiel
 
 - **Vom Niemand zum Clanführer:** sieben Ränge. Jagd, Essen für den Vorrat, Aufträge und gerettete Leben bringen dir Ansehen, jeder Aufstieg hat eine eigene Probe, und die Sippe verkündet deinen neuen Rang abends am Feuer. Jeder Rang gibt dir neue Rechte: Fallen und Tausch, Kriegszüge, Aufgaben zuteilen, Frieden, Bündnisse
+- **Ein Lager für hundert:** Dein Hauptlager wächst in fünf Stufen von 16 auf 100 Leute, eine Siedlung in vier Stufen von 6 auf 50. Mit jeder Stufe kommen neue Zeltgruppen mit eigenem Feuer, weitere Felder und eine längere Palisade dazu, und du siehst deinen Leuten beim Bauen zu. In einem großen Lager legst du fest, wie viele jagen, sammeln, bauen und Wache halten
+- **Fahrende Händler:** Mirka mit ihren Packhunden, Torvin mit seinem Packpferd, Salja mit ihrem Karren und Ostro im Einbaum gehören zu keinem Stamm und sind immer unterwegs. Du triffst sie auf dem Weg, sie bleiben über Nacht in deinem Lager, tauschen, bringen Neuigkeiten von den Stämmen, und jeder hat ein seltenes Stück dabei. Greifst du einen von ihnen an, spricht sich das herum
 - **Dein eigenes Aussehen:** Gestalt, Statur, Größe, Haut, Haar, Bart, Augen, Bemalung, Narben und Kleidung, kostenlos und so oft du willst. Im Blick über die Schulter siehst du dich selbst
 - **Zwei Modi mit eigenen Spielständen:** „Das Tal“ ist die ursprüngliche Karte mit den acht großen Jagden. „Weites Land“ ist viermal so groß, mit Urwald, Moor, Seen, Steppe, Schluchten und Hochgebirge, und hinter dem Rand geht das Land endlos weiter
 - **Familie über Generationen:** Komm einem anderen Erwachsenen näher, feiert euren Bund am Feuer, bekommt Kinder oder nehmt Waisen auf, auch aus anderen Stämmen. Paare gleichen Geschlechts adoptieren ebenfalls. Kinder wachsen heran, übernehmen Aufgaben und gründen eigene Familien. Ein Stammbaum zeigt, wer zusammengehört
@@ -211,7 +217,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus Version 7 in ihrem jeweiligen Modus.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 und 8 in ihrem jeweiligen Modus.
 
 ## Herkunft und Lizenz
 
@@ -220,4 +226,4 @@ Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Ein
 - 3D-Bibliothek: [three.js](https://threejs.org), MIT-Lizenz
 - Tiere, Kleidung, Waffen, Lager, Schrift, Musik und alle Geräusche sind für dieses Spiel entstanden.
 
-Stone Age Hunt steht unter der [Apache-Lizenz 2.0](LICENSE). Einzelheiten zu fremdem Material stehen in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Hunt of the Clans steht unter der [Apache-Lizenz 2.0](LICENSE). Einzelheiten zu fremdem Material stehen in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

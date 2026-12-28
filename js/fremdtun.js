@@ -50,8 +50,8 @@ export const TUN={
   H.L.set(.17+.05*k*b,1.0+.16*k*a,.17+.18*k);H.R.set(-.16-.06*k*a,1.0+.20*k*b,.17+.20*k);P.nutz.L=P.nutz.R=1;
   p.brust=[.04,.10*S_(t*.4)*k,0];p.kopf=k>.5?[.03*S_(t*1.7),0,0]:[.05*Math.max(0,S_(t*2.6))*(S_(t*.35)>0?1:0),0,0]},
  // Fisch am Boden aufschneiden
- ausnehmen(P,p,H){
-  TAT.naeh(P,p,H);
+ ausnehmen(P,p,H,dt){
+  TAT.naeh(P,p,H,dt);
   const t=P.t0,c=t*.38%1,q=ss(c,.05,.45)*(1-ss(c,.55,.75)),f=t*.09%1;
   p.lende=[.30,0,0];p.brust=[.24,0,0];p.kopf=[.24,0,0];
   // ab und zu den fertigen Fisch zur Seite legen
@@ -70,7 +70,7 @@ export const TUN={
   if(st>.5&&!P.schl){P.schl=1;P.S.beiFisch(P)}
   if(z<7)P.schl=0},
  // Holz: am Stoss ablegen, am Rand aufheben
- holz(P,p,H){TAT.leg(P,p,H)},
+ holz(P,p,H,dt){TAT.leg(P,p,H,dt)},
  sammel(P,p,H){
   const c=P.t0*.32%1,q=ss(c,0,.35)*(1-ss(c,.55,.9)),s=.16*S_(Math.floor(P.t0*.32)*2.4);
   p.lende=[.82*q,.20*s*q,0];p.brust=[.30*q,0,0];p.kopf=[-.10*q,0,0];P.hocke=.55*q;

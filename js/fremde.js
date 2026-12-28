@@ -210,7 +210,7 @@ export const fremde={
  // Im Gespraech steht neben dem Namen, zu wem jemand gehoert und wie der Stamm zum Spieler steht
  zeigBez(){
   const P=this.ctx.Lb.rede?.P;
-  if(!P?.fremd||P.d.stamm==='clan')return;
+  if(!P?.fremd||P.d.stamm==='clan'||P.d.haendler)return;
   const w=document.querySelector('#rede .wer');
   if(w.querySelector('.fr-bez'))return;
   const{St}=this.ctx,s=P.d.stamm,l=St.lage('clan',s),e=document.createElement('span');

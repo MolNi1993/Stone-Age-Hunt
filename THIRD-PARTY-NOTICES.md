@@ -1,6 +1,6 @@
 # Third-party notices
 
-Stone Age Hunt is released under the Apache License 2.0 (see `LICENSE`). It includes the following third-party material, which keeps its own license.
+Hunt of the Clans is released under the Apache License 2.0 (see `LICENSE`). It includes the following third-party material, which keeps its own license.
 
 ## three.js
 

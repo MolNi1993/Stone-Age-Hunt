@@ -1,5 +1,5 @@
 export default {
- name:'Svenska',html:'sv',titel:'Stenåldersjakt',unter:'För femton tusen år sedan. En dal, en klan, en vinter.',finger:'Du behöver mus och tangentbord för att spela.',ansicht:'Spelvy',
+ name:'Svenska',html:'sv',titel:'Hunt of the Clans',unter:'Ett vilt land, fyra klaner, en hård vinter.',finger:'Du behöver mus och tangentbord för att spela.',ansicht:'Spelvy',
  erste:'Börja din första jakt',weiter:'Fortsätt: {0}',jagden:'Jakter',werkstatt:'Verkstad',steuerung:'Kontroller',optionen:'Inställningar',vollbild:'Helskärm',zurueck:'Tillbaka',sprache:'Språk',
  pause:'Paus',fortsetzen:'Fortsätt jakten',neu:'Börja om',abbrechen:'Avbryt jakten',heim:'Till lägret med bytet',
  aufmerk:'Vaksamhet',witter:'Vittring',laerm:'Ljud',

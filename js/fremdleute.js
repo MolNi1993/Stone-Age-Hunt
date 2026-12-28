@@ -3,13 +3,13 @@
 // Heim ist ein Lager mit Plaetzen und Wegen. Fremdleute holt und entfernt die Koerper (S.Ko) und verteilt den Tagesplan.
 // Wer mit dem Spieler wie umgeht, entscheidet fremde.js ueber P.befehl
 import {T} from './kern.js';
-import {TAT,huefte,AMSTAMM,zuwenden,kehre,kniehub,beinevorn,gleite,blickzu,gemeint} from './sippe.js';
+import {lege,legeVorn} from './arbeit.js';import {TAT,huefte,AMSTAMM,zuwenden,kehre,kniehub,beinevorn,gleite,blickzu,gemeint} from './sippe.js';
 import {Form,teil} from './form.js';
 import {bildArt,wachse} from './aussehen.js';
 import {LagerWege,stelleAuf} from './wege.js';
 import {Kaempfer} from './kampf.js';
 import {stufe,istErwachsen} from './personen.js';
-import {tagesplan,zeltPlan} from './fremdplan.js';import {TUN,DINGE,RICHT_GEH,trage,steige,waffeVon} from './fremdtun.js';
+import {tagesplan,zeltPlan} from './fremdplan.js';import {orteVon,platzPlan,viertelTag,ersatz} from './viertel.js';import {TUN,DINGE,RICHT_GEH,trage,steige,waffeVon} from './fremdtun.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep;
 const dreh=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),weit=(a,x,z)=>Math.hypot(a.x-x,a.z-z),weich=k=>k*k*(3-2*k);
 // Koerper entstehen ab HOL Metern und verschwinden hinter FORT; ab FERN sind Figuren unsichtbar (figuren.js)
@@ -23,7 +23,7 @@ const zahl=id=>{let n=7;for(const c of String(id))n=(n*31+c.charCodeAt(0))%9973;
 const SITZT={sitz:1,ess:1,erzaehl:1,schlag:1,schnitz:1},UNTEN={naeh:1,boden:1,bodenEss:1,ausnehmen:1},MITWAFFE={wache:1,streife:1,halt:1,droh:1,weise:1,fisch:1};
 const TATEN={...TAT,...TUN,streife:TUN.wache};
 const gleich=(a,b)=>!!a&&!!b&&a.ort===b.ort&&a.tat===b.tat;
-const a_=new V,b_=new V,OBEN=new V(0,1,0),VORN=new V(0,0,-1),q_=new T.Quaternion;
+const a_=new V,b_=new V,OBEN=new V(0,1,0);
 
 export class Mensch{
  constructor(F,k,heim){
@@ -51,7 +51,7 @@ export class Mensch{
  // alles Eigene loslassen; der Koerper bleibt stehen, wo er ist
  loese(){
   const{t}=this;
-  t.tu=null;t.nach=null;t.weg=this.weg0;t.hoch=0;t.sitzH=null;t.o=null;t.spann=0;t.fuss=null;
+  t.tu=null;t.nach=null;t.weg=this.weg0;t.hoch=0;t.sitzH=null;t.o=null;t.spann=0;t.fuss=t.ver=null;this.vorn=null;
   if(!t.fall){t.pose={};t.hand={};t.hocke=0}
   this.raeume()}
  raeume(){
@@ -76,7 +76,7 @@ export class Mensch{
   else if(this.zu==='laeuft'||this.zu==='dreht')this.los()}
  // aus dem Zelt heraus: erst ein paar Schritte geradeaus durch die Oeffnung
  komm(){
-  const o=this.heim.ort(this.heim.zelt(this.d.id)),p=this.p;
+  const o=this.heim.ort(/^drauss/.test(this.ziel?.ort||'')?this.ziel.ort:this.heim.zelt(this.d.id)),p=this.p;
   p.x=this.heim.x+o.tuer[0];p.z=this.heim.z+o.tuer[1];this.yaw=o.yaw+PI;
   this.zeig(true);this.los();this.weg.unshift([this.heim.x+o.x,this.heim.z+o.z]);this.heraus=true}
  // um: am Ziel haengen geblieben, der neue Weg fuehrt um alle herum, die dort sitzen oder stehen
@@ -124,7 +124,7 @@ export class Mensch{
   this.t0+=dt;this.uhr=F.uhr;this.nah=weit(p,S.K.C.position.x,S.K.C.position.z);
   this.waehle(dt);
   if(this.zu==='drin'){this.tatT+=dt;this.sp[1]=-9999;return}
-  this.nutz={};this.greif={};this.sitz=null;this.hocke=0;this.vz=0;this.richt=null;this.spann=0;this.fuss=null;t.hoch=this.hoehe;
+  this.nutz={};this.greif={};this.sitz=null;this.hocke=0;this.vz=0;this.richt=null;this.spann=0;this.fuss=this.ver=this.vorn=null;this.tempo=0;t.hoch=this.hoehe;
   this[this.zu](dt,pose,H);
   if(this.zu==='drin')return;
   this.gesten(dt,pose,H);
@@ -135,7 +135,8 @@ export class Mensch{
   if(t.wa){const r=this.richt||RICHT_GEH[t.wa]||RICHT_GEH.speer;t.richt=(t.richt||new V).lerp(a_.set(...r),1-Math.exp(-dt*9));t.spann=(t.spann||0)+(this.spann-(t.spann||0))*(1-Math.exp(-dt*6))}
   // wer steht, steht mit beiden Sohlen auf dem Hang
   const f=this.fuss;
-  if(f&&t.v<.35&&!this.hoehe){const q=t.fuss=this.stand;q.L.set(f[0],0,f[1]);q.R.set(f[2],0,f[3])}else t.fuss=null;
+  if(f&&t.v<.35&&!this.hoehe){const q=t.fuss=this.stand;q.L.set(f[0],0,f[1]);q.R.set(f[2],0,f[3]);t.ver=this.ver}else t.fuss=t.ver=null;
+  t.posenTempo=this.tempo?t.posenTempo+(this.tempo-t.posenTempo)*(1-Math.exp(-dt*3)):11;
   t.g.rotation.y=this.yaw;this.sp[0]=p.x;this.sp[1]=p.z}
  auf(dt){
   const o=this.ort,p=this.p,sitz=o.ax!==undefined,k=Math.min(1,(this.zT+=dt)/(sitz?.9:.7));
@@ -287,13 +288,10 @@ export class Mensch{
   for(const s of['L','R'])t.punkt('vC'+s,this.hand[s],.85);
   for(const k in this.dg)this.dg[k].visible=false;
   if(t.weit)return;
-  for(const s of['L','R']){
-   const e=this.greif[s];
-   if(!e||(t.hw?.[s]??0)<.5)continue;
-   const m=this.dg[e[0]]??=F.ding(e[0]);
-   m.visible=this.nah<45;m.position.copy(this.hand[s]);m.scale.setScalar(this.o.gr);
-   // erst im Koerper ausrichten, dann mit ihm drehen: sonst kippt ein Buendel je nach Laufrichtung
-   m.quaternion.setFromUnitVectors(VORN,a_.set(...e[1]).normalize()).premultiply(q_.setFromAxisAngle(OBEN,this.yaw))}
+  if(this.nah<45){
+   const hole=n=>this.dg[n]??=F.ding(n);
+   for(const s of['L','R']){const e=this.greif[s];if(e&&(t.hw?.[s]??0)>=.5)lege(this,t,s,e,hole,this.o.gr,this.yaw)}
+   legeVorn(this,t,hole,this.o.gr,F.S.W)}
   if(t.w)t.w.visible=!t.weit&&this.nah<170}
  // Gespraech beginnt oder endet (Schnittstelle von Lb.sprich)
  wende(an){
@@ -328,6 +326,8 @@ export class Stammlager extends Heim{
   const q=['rund0','rund1','rund2','rund3'].map(n=>O[n]).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0],l=Math.hypot(q.x,q.z);
   const seite=[1.5,-1.5].map(s=>({x:q.x-q.z/l*s,z:q.z+q.x/l*s,yaw:q.yaw}));
   this.holzrand=seite.find(o=>L.kreise.every(k=>Math.hypot(k[0]-o.x,k[1]-o.z)>k[2]+.5))||seite[0]}
+ // g={V,mehr,ring} aus W.gross.von(id): Viertel einer gewachsenen Siedlung (viertel.js), null: keine
+ grenzen(g){this.g=g;for(const k in this.orte)if(/V\d+_|^drauss|^ring|^feld/.test(k))delete this.orte[k];if(g){Object.assign(this.orte,g.mehr);for(const V of g.V)Object.assign(this.orte,orteVon(V))}this.wege=null;this.vp={}}
  ort(n){return typeof n==='object'?n:this.orte[n]||this.orte.tor}
  zelt(id){return'zelt'+(this.zelte?.[id]??0)}
  // Wege erst, wenn die Hindernisse des Lagers wirklich stehen, und neu nach jedem Umbau
@@ -336,14 +336,14 @@ export class Stammlager extends Heim{
   if(!L.an||L.gebaut===undefined||L.n>1)return false;
   if(this.stand!==L.gebaut||!this.wege){
    this.stand=L.gebaut;
-   const mehr=sp=>{for(const s of L.sitze)if(s.boden)sp(this.x+s.x,this.z+s.z,.30)};
-   if(this.wege)this.wege.baue();else this.wege=new LagerWege(this.S.W,{x:L.x,z:L.z,seite:60,mehr})}
+   const mehr=sp=>{for(const s of L.sitze)if(s.boden)sp(this.x+s.x,this.z+s.z,.30);if(this.g)this.S.W.gross?.meide(this.id,sp)};
+   if(this.wege)this.wege.baue();else this.wege=new LagerWege(this.S.W,{x:L.x,z:L.z,seite:Math.max(60,2*((this.g?.ring||0)+6),2*Math.ceil((this.g?.weite||0)+2)),mehr})}
   return true}
  // wer beim Ausweichen an ein Zelt gedraengt wird, rutscht daran entlang
  // aus dem Kreis eines Hindernisses schieben und an seinem Rand entlang, zu der Seite, auf der das Ziel liegt
  halteFrei(p,ziel,s){
   const x=p.x-this.x,z=p.z-this.z;
-  for(const[a,b,r]of this.L.kreise){
+  for(const[a,b,r]of this.g?[...this.L.kreise,...this.g.V.flatMap(V=>V.kreise)]:this.L.kreise){
    const e=Math.hypot(x-a,z-b);
    if(e>=r||e<.01)continue;
    const nx=(x-a)/e,nz=(z-b)/e,seite=(ziel[1]-p.z)*nx-(ziel[0]-p.x)*nz<0?-1:1;
@@ -379,11 +379,12 @@ export class Fremdleute{
   if(!g){
    if(!DINGE[n])return S.Si.ding(n);
    const f=new Form;DINGE[n](f);g=this.dm[n]=f.geo()}
-  const m=teil(g,S.mat,0,1,3);S.K.S.add(m);return m}
+  const m=teil(g,S.mat,0,1,3);m.frustumCulled=true;S.K.S.add(m);return m}
  // Geraeusche der Arbeit: wie bei der eigenen Sippe
  beiSchlag(P){this.S.Si.beiSchlag(P)}
  beiSchab(P,v,r){this.S.Si.beiSchab(P,v,r)}
  beiZupf(P){this.S.Si.beiZupf(P)}
+ beiWerk(...a){this.S.Si.beiWerk(...a)}
  beiFisch(P){
   const S=this.S,p=P.p,x=p.x+Math.sin(P.yaw)*1.25,z=p.z+Math.cos(P.yaw)*1.25;
   if(S.W.hoehe(x,z)>0)return;
@@ -401,8 +402,16 @@ export class Fremdleute{
 
  // ---- Belegschaft eines Stammlagers: H Stammlager, o: {leute, anfuehrer, tag, stunde, regen, kalt, rueckzug} ----
  plane(H,o){
-  H.zelte=zeltPlan(o.leute,H.L.zelte.length,o.anfuehrer);
-  H.plan=tagesplan({id:H.id,stil:H.L.siedlung?H.L.stil:null,orte:H.orte,zelte:H.L.zelte.length,...o});
+  const VL=H.g?.V||[],kern=VL.length?o.leute.filter(d=>!VL[(d.vt||0)-1]):o.leute;
+  H.zelte=zeltPlan(kern,H.L.zelte.length,o.anfuehrer);
+  H.plan=tagesplan({id:H.id,stil:H.L.siedlung?H.L.stil:null,orte:H.orte,zelte:H.L.zelte.length,...o,leute:kern});
+  for(const V of VL){const L=o.leute.filter(d=>d.vt===V.nr+1),M=platzPlan(L,V,H.vp),weg=new Set;Object.assign(H.vp,M);
+   for(const d of L){const m=M[d.id];let z=viertelTag(d,V,{h:o.stunde,tag:o.tag,regen:o.regen,kalt:o.kalt,gefahr:o.rueckzug>0,felder:H.g.felder,...m});H.zelte[d.id]=m.zelt.slice(4);if(o.rueckzug>1)z={ort:m.zelt,tat:'schlaf'};
+    if(z.tat!=='schlaf'&&(weg.has(z.ort)||z.ort.startsWith('ring')&&[...H.plan.values()].some(q=>q.ort===z.ort))){const e=ersatz(V,z.ort,H.g.felder).find(e=>!weg.has(e[0])&&![...H.plan.values()].some(q=>q.ort===e[0]));z=e?{ort:e[0],tat:e[1]}:{ort:m.platz,tat:m.platz.startsWith('sitz')?'sitz':'boden'}}
+    weg.add(z.ort);H.plan.set(d.id,z)}}
+  // Baustelle: drei bis sechs packen an
+  const W=this.S.W;if(H.L.siedlung&&o.stunde>=8&&o.stunde<18&&!o.regen&&!o.rueckzug&&W.gross?.baustelle(0,H.id)){const L=o.leute.filter(d=>istErwachsen(d)&&stufe(d)!=='alt'&&!d.krank&&H.plan.get(d.id)?.tat!=='wache').sort((a,b)=>a.id<b.id?-1:1);
+   for(let i=0;i<(L.length>8?6:3)&&L[i];i++){const b=W.gross.baustelle(i,H.id);if(!b)break;H.orte[b.k]={...b,x:b.x-H.x,z:b.z-H.z};H.plan.set(L[i].id,{ort:b.k,tat:b.tat})}}
   let e=null;
   for(const[id,z]of H.plan){
    const P=H.menschen.get(id);

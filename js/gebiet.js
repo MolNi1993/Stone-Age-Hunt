@@ -4,7 +4,7 @@
 // Kaempfe laufen ueber St.beginne mit k.gebiet=id und k.wie: 'welle' (waehrend des Einnehmens), 'sturm' (auf eine Siedlung des Clans), 'angriff' (der Spieler greift an)
 import {WEIT} from './modus.js';import {istErwachsen,wuerfel} from './personen.js';
 import {STAEMME,ORTE,TAL} from './staemme.js';import {SIEDELN,SIEDELN_WEIT} from './plaetze.js';
-import * as F from './familie.js';
+import * as F from './familie.js';import * as GR from './gross.js';
 
 const mach=L=>L.map(([id,x,z,tor])=>({id,x,z,tor}));
 export const GEBIETE={tal:mach(SIEDELN),weit:mach([...SIEDELN,...SIEDELN_WEIT])};
@@ -29,6 +29,8 @@ export class Gebiete{
  von(stamm){return this.L.filter(p=>this.herr(p.id)===stamm)}
  leute(id){return Object.values(this.v.leute).filter(d=>d.heim===id&&!d.tot)}
  kaempfer(id){const k=this.St.imKampf();return this.leute(id).filter(d=>istErwachsen(d)&&d.nieder==null&&!d.krank&&d.leben>=TAL.flucht+10&&!k.has(d.id))}
+ // so viele Leute fasst der Platz: waechst nur bei uns (gross.js)
+ fasst(id){return this.herr(id)==='clan'?GR.platz(this.v,id):GEB.voll}
  grenze(stamm){return GEB[stamm==='clan'?'hoechst':'fremd'][this.weit?'weit':'tal']}
  // Tage, die der Stamm noch warten muss
  wartet(stamm='clan'){return Math.max(0,(this.s.pause[stamm]||0)-this.St.tag)}
@@ -72,10 +74,10 @@ export class Gebiete{
   const v=this.v,h=this.herr(id),d=this.St.neu(h,{alter:18+Math.floor(wuerfel(v)*20),zu:h==='clan'?35:10});
   d.heim=id;d.amt=d.neigung[0]==='jagd'?'kampf':'sammeln';if(h==='clan')F.kennen(v,d.id);return d}
  // Der Platz wird frei. Wer noch lebt, geht heim ins Hauptlager
- raeume(id){for(const d of this.leute(id))this.heim(d);delete this.s.orte[id];if(this.s.sturm?.id===id)this.s.sturm=null;this.St.ruf('siedlung',id,null)}
+ raeume(id){for(const d of this.leute(id))this.heim(d);delete this.s.orte[id];if(this.v.gross)delete this.v.gross[id];if(this.s.sturm?.id===id)this.s.sturm=null;this.St.ruf('siedlung',id,null)}
  heim(d){delete d.heim;if(d.nieder!=null)this.St.aufstehen(d)}
  // Jemand vom Clan zieht um; id null: zurueck ins Hauptlager
- zieh(d,id){if(d.stamm!=='clan'||id&&(this.herr(id)!=='clan'||this.leute(id).length>=GEB.voll+2))return false;if(id)d.heim=id;else delete d.heim;return true}
+ zieh(d,id){if(d.stamm!=='clan'||id&&(this.herr(id)!=='clan'||this.leute(id).length>=this.fasst(id)+2))return false;if(id)d.heim=id;else delete d.heim;return true}
  // Was die Siedler gesammelt haben
  inhalt(id){const l=this.s.orte[id]?.lager||{},r={};for(const k in l)if(l[k]>=1)r[k]=Math.floor(l[k]);return r}
  hole(id){const r=this.inhalt(id),l=this.s.orte[id].lager;for(const k in r){l[k]-=r[k];this.St.U.gib(k,r[k])}return r}
@@ -124,7 +126,8 @@ export class Gebiete{
    if(o.herr!=='clan'&&(!St.steht(o.herr)||St.erwachsene(o.herr).length<3)){this.raeume(p.id);continue}
    const L=this.leute(p.id),n=L.filter(istErwachsen).length;
    if(!n&&tag-o.seit>1){St.melde('siedlung.leer',['g:'+p.id],o.herr==='clan'?'wichtig':'');this.raeume(p.id);continue}
-   for(const k in GEB.je)o.lager[k]=Math.min(GEB.sack[k],(o.lager[k]||0)+n*GEB.je[k]*(St.kalt()?.5:1));
+   const mal=o.herr==='clan'?GR.platz(v,p.id)/GEB.voll:1;for(const k in GEB.je)o.lager[k]=Math.min(GEB.sack[k]*mal,(o.lager[k]||0)+n*GEB.je[k]*(St.kalt()?.5:1));
+   if(o.herr==='clan'&&GR.stufeVon(v,p.id)){for(let i=GR.zuzug(v,p.id,L.length,9);i>0;i--)this.neuer(p.id);continue}
    if(tag-o.wuchs>=GEB.wachs&&L.length<GEB.voll){o.wuchs=tag;this.neuer(p.id)}}
   if(St.seit()<GEB.ab)return;
   for(const h of STAEMME){

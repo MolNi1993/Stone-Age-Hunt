@@ -1,6 +1,6 @@
 // Familie: Zuneigung, Bund, Nachkommen, Wachsen, Paare, Trauer, Stammbaum. Reine Rechnung, laeuft in node
 import {wuerfel,istErwachsen,verwandt,darfPartner,nachfolge,neuePerson,namen} from './personen.js';
-import {tagVon,kinderGrenze} from './rang.js';
+import {tagVon,kinderGrenze} from './rang.js';import * as GR from './gross.js';
 
 export const FAMILIE={
  kindJeTag:2,erwachsenJeTag:.5,erwachsen:18,alt:55,modellWechsel:12,
@@ -23,11 +23,13 @@ const AMT_NEIGUNG={jagd:'kampf',pirsch:'sammeln',sippe:'sammeln'};
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lebt=d=>!!d&&!d.tot;
 export const mitglieder=(v5,stamm)=>Object.values(v5.leute).filter(d=>d.stamm===stamm&&!d.tot&&!d.heim);
-export const grenze=stamm=>stamm==='clan'?FAMILIE.clanMax:FAMILIE.stammMax;
+export const grenze=(stamm,v5=null)=>stamm==='clan'?v5?GR.platz(v5,'clan'):FAMILIE.clanMax:FAMILIE.stammMax;
+// so viele leben im Clan, bevor sich die Paare mit Kindern zurueckhalten; waechst mit dem Lager
+export const clanGeburten=v5=>FAMILIE.clanGeburten+Math.round((GR.platz(v5,'clan')-FAMILIE.clanMax)*.55);
 // mehr Leute hat ein Lager nie
-export const hoechstens=stamm=>grenze(stamm)+(stamm==='clan'?FAMILIE.enkelPlatz:0);
+export const hoechstens=(stamm,v5=null)=>grenze(stamm,v5)+(stamm==='clan'?FAMILIE.enkelPlatz:0);
 const erwartetIn=(v5,stamm)=>v5.erwartet.filter(e=>e.stamm===stamm).length;
-export const platz=(v5,stamm)=>grenze(stamm)-mitglieder(v5,stamm).length-erwartetIn(v5,stamm);
+export const platz=(v5,stamm)=>grenze(stamm,v5)-mitglieder(v5,stamm).length-erwartetIn(v5,stamm);
 // Platz in der Sippe fuer Zuzug und Enkel: einer bleibt frei, solange der Spieler selbst noch ein Kind bekommen darf
 export const platzNeben=v5=>platz(v5,'clan')-(v5.partner&&kindFrei(v5)?1:0);
 // Pflegekinder zaehlen wie eigene
@@ -264,7 +266,7 @@ export function findePaar(v5,stamm){
  return[a,b]}
 // Kinder der anderen Paare; satt: Faktor aus Nahrung und Stimmung
 export function kinderwunsch(v5,stamm,satt=1){
- const p=FAMILIE.kindJeTagNpc[stamm]*satt,frei=()=>stamm==='clan'?Math.min(platz(v5,stamm),FAMILIE.clanGeburten-mitglieder(v5,stamm).length-erwartetIn(v5,stamm)):platz(v5,stamm);
+ const p=FAMILIE.kindJeTagNpc[stamm]*satt,frei=()=>stamm==='clan'?Math.min(platz(v5,stamm),clanGeburten(v5)-mitglieder(v5,stamm).length-erwartetIn(v5,stamm)):platz(v5,stamm);
  // Solange kaum Kinder im Lager sind, wuenschen sich die grossen Kinder des Spielers eher welche: sonst wird die Sippe mit ihm alt
  const wenig=mitglieder(v5,stamm).filter(d=>!istErwachsen(d)).length+erwartetIn(v5,stamm)<2;
  for(const a of mitglieder(v5,stamm)){

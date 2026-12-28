@@ -38,3 +38,19 @@ body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
 .wa-teil .strich{display:block;width:100%;height:7px;background:#e9dcc022}.wa-teil .strich i{background:var(--ocker)}
 .wa-teil .preis{display:flex;gap:.7em}.wa-teil .preis .bild{width:1.2em;height:1.2em;display:inline-block;vertical-align:-.2em}.wa-teil .preis .fehlt{color:#ff9d7a}
 @media(max-height:480px){.wa-teil p{display:none}.wa-teil{padding:.5em .7em}.wa-reihe{grid-template-columns:repeat(5,1fr);gap:.5em}}
+
+/* Teil grosslager (V9): Lager ausbauen und Arbeitsgruppen */
+.gr-blatt>p{max-width:64ch;margin:.2em 0 1em}
+.gr-orte,.gr-gruppen{list-style:none;margin:0;padding:0}
+.gr-ort{display:grid;grid-template-columns:2.4em minmax(11em,1fr) minmax(12em,1.1fr);gap:.4em 1em;align-items:center;padding:.8em 0;border-top:1.5px solid #e9dcc022}
+.gr-ort>i .bild{width:2em;height:2em;color:#ffd08a}
+.gr-ort b{color:#f4e6c8;font-size:1.08em}.gr-ort small{color:#cdbfa4}.gr-ort small.gut{color:#cfe3a0}.gr-ort p{margin:.15em 0 .35em}
+.gr-voll,.gr-bau .strich{display:block;height:7px;background:#e9dcc022;overflow:hidden}.gr-voll{max-width:260px}
+.gr-voll i,.gr-bau .strich i{display:block;height:100%;background:var(--ocker);transform-origin:0 50%}
+.gr-bau{display:flex;flex-direction:column;align-items:flex-start;gap:.4em}.gr-bau .strich{width:100%}
+.gr-gruppen li{display:grid;grid-template-columns:9em 2.4em 2.6em 6em 2.6em 1fr;gap:.6em;align-items:center;padding:.35em 0}
+.gr-gruppen b{color:#f4e6c8}.gr-gruppen span{text-align:right;font-variant-numeric:tabular-nums}
+.gr-blatt h3{margin:1.4em 0 .3em}
+.gr-gruppen button{min-height:2.2em;text-align:center;justify-content:center;padding:0;font-size:1.1em;border:1.5px solid #e9dcc044;border-radius:7px;color:#f4e6c8;background:#0003}.gr-gruppen button:not(:disabled):hover{border-color:var(--ocker)}.gr-gruppen button:disabled{opacity:.35}
+.gr-gruppen i{font-style:normal;letter-spacing:.12em;color:var(--ocker);text-align:center}.gr-gruppen small{color:#cdbfa4}
+@media(max-width:760px){.gr-ort{grid-template-columns:2em 1fr}.gr-bau{grid-column:1/-1}.gr-gruppen li{grid-template-columns:1fr 2em 2.6em 5.4em 2.6em}.gr-gruppen small{display:none}}

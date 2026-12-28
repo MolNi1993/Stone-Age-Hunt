@@ -3,7 +3,7 @@
 // Alle anderen Dateien fragen nur W.wall?.… (unten API). Stand: v5.wall[id], id: 'clan' oder ein Siedlungsplatz.
 // Das Holz sind Kreise in W.sperren mit q.wall=id; die des Tors haben q.torw, liegen bei offenem Tor weit weg und fehlen im Wegeraster.
 import {T,U} from './kern.js';import {drinnen} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {leiste} from './blaetter5.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';
-import * as R from './wall.js';import {Wallform,BUEHNE,HOCH,turmOrt,leiterOrt,holzOrt} from './wallform.js';
+import * as R from './wall.js';import * as GR from './gross.js';import {Wallform,BUEHNE,HOCH,turmOrt,leiterOrt,holzOrt} from './wallform.js';
 const kl=T.MathUtils.clamp,hyp=Math.hypot,PI=Math.PI,zf=(a,b)=>a+Math.random()*(b-a),WEG=-9999,_v=new T.Vector3;
 const tx=(k,...a)=>C.t('v8.wall.'+k,...a);
 // Sicht: ab da stehen die Modelle; HOLZ: Schaden eines Hiebs auf Holz; HILF: Stunden je Handgriff des Spielers; FLICK: Zustand je Handgriff
@@ -26,7 +26,7 @@ function sammle(){
   const w=v[q.id]??=R.neu();
   // Luecken in Listen werden beim Speichern zu null
   w.z=Array.from(w.z||[],x=>x??undefined);w.d=Array.from(w.d||[],x=>x??undefined);w.br??={};
-  O.push({id:q.id,p:R.platz(q.id,q.x,q.z,q.tor),w,f:null,auf:0,soll:0,offen:false,zuT:0,hand:0,tk:[],k:'',kk:'',fl:{},licht:null,druck:0,stoss:0,feind:false,tonT:0,plan:null})}}
+  O.push({id:q.id,p:R.platz(q.id,q.x,q.z,q.tor,C.v5()),w,f:null,auf:0,soll:0,offen:false,zuT:0,hand:0,tk:[],k:'',kk:'',fl:{},licht:null,druck:0,stoss:0,feind:false,tonT:0,plan:null})}}
 function raeume(s){s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+s.id,[]);C.W.sperren=C.W.sperren.filter(q=>q.wall!==s.id);if(s.licht){s.licht.an=false;C.W.feuer=(C.W.feuer||[]).filter(q=>q!==s.licht);s.licht=null}O=O.filter(q=>q!==s)}
 const aus=f=>{for(const q of f||[])q.an=0};
 function loescheAlle(s){for(const i in s.fl)aus(s.fl[i]);s.fl={}}
@@ -95,7 +95,7 @@ function brennt(s,dt){
 
 // ---------- Bauen ----------
 const arbeiter=id=>{const v=C.v5();return id==='clan'?leute(v,'clan').filter(d=>istErwachsen(d)&&d.nieder==null&&!d.heim&&d.id!=='du').length:(Ge()?.leute(id)||[]).filter(d=>istErwachsen(d)&&d.nieder==null).length*1.8};
-const kraft=id=>{const n=arbeiter(id);return n?kl(n/6,.35,1.5):0};
+const kraft=id=>{const n=arbeiter(id);return n?id==='clan'&&GR.gibtGruppen(C.v5())?GR.baukraft(C.v5(),id,n):kl(n/6,.35,1.5)*(GR.rar(C.v5(),'beil')?1.25:1):0};
 // so viele der letzten h Stunden waren hell genug zum Arbeiten
 function helle(h){const e=C.S.Uhr.stunde;if(h<.5)return e>6.5&&e<20?h:0;let s=0;for(let k=.25;k<h;k+=.5){const x=((e-k)%24+24)%24;if(x>6.5&&x<20)s+=.5}return s}
 function fertig(s,t){
@@ -106,7 +106,9 @@ function arbeite(s,h){
 
 // ---------- Was die anderen Dateien fragen ----------
 const API={
- orte:()=>O,
+ orte:()=>O,helle:h=>helle(h),
+ // Das Lager ist gewachsen: dieselbe Wand steht weiter aussen (grosslager.js)
+ wachse(id){const s=O.find(q=>q.id===id);if(!s)return;const n0=s.p.n;s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+id,[]);s.p=Object.assign(R.platz(id,s.p.x,s.p.z,s.p.tor,C.v5()),{y:s.p.y});if(n0!==s.p.n)R.versetze(s.w,n0,s.p.n);s.k=s.kk='';s.plan=null;if(C.J.turm?.id===id)C.J.turm=null;richte(s,true);sicht();ringe();C.W.neu=true},
  // naechster Punkt [x,z] um Holz herum und durch Tor und Luecken; null: geradeaus
  umweg(ax,az,bx,bz,freund){for(const s of O){const a=hyp(ax-s.p.x,az-s.p.z),b=hyp(bx-s.p.x,bz-s.p.z);if(Math.min(a,b)>s.p.r+60&&a+b>hyp(ax-bx,az-bz)+2*s.p.r+20)continue;const u=R.umweg(s.p,s.w,ax,az,bx,bz,freund&&eigen(s.id),s.offen);if(u)return u}return null},
  // stehen a und b auf verschiedenen Seiten einer rundum geschlossenen Wand? Liefert den Platz
@@ -145,12 +147,12 @@ const API={
  wert(k){const id=k.b!=='clan'?null:k.art==='lager'?'clan':k.wie==='sturm'?k.gebiet:null,s=id&&O.find(q=>q.id===id);return s?R.wert(s.p,s.w):0},
  warnung(id='clan'){return O.find(s=>s.id===id)?.w.hat.turm?VORAN:0},
  // Bauplatz fuer den Tagesplan: Punkt innen am naechsten Abschnitt
- baustelle(nr){const s=O.find(q=>q.id==='clan'),b=s?.w.bau;if(!b||kampfUm('clan'))return null;const{p,w}=s,F=R.folge(p.n),k=Math.floor(R.anteil('clan',w)*p.n);
-  if(b.t==='turm'||b.t==='tor'){const o=b.t==='turm'?turmOrt(p):{x:0,z:0},a=b.t==='turm'?o.yaw+(nr-1)*.14:p.tor+(nr-1)*.075,[x,z]=R.punkt(p,a,p.r-(b.t==='turm'?4.4:1.7));return{x,z,yaw:a,k:b.t+nr,tat:nr===2?'leg':'ramm'}}
+ baustelle(nr){const s=O.find(q=>q.id==='clan'),b=s?.w.bau;if(!b||kampfUm('clan'))return null;const{p,w}=s,F=R.folge(p.n),k=Math.floor(R.anteil('clan',w,p.n)*p.n);
+  if(b.t==='turm'||b.t==='tor'){const o=b.t==='turm'?turmOrt(p):{x:0,z:0},a=b.t==='turm'?o.yaw+(nr-1)*.19:p.tor+[-2.9,3.1,5.4][nr]/p.r,[x,z]=R.punkt(p,a,p.r-(b.t==='turm'?4.4:2.2));return{x,z,yaw:a,k:b.t+nr,tat:['hammer','spalten','leg'][nr]}}
   // jeder bleibt auf seiner Seite des Lagers, sonst liefen alle nach jedem Abschnitt quer hindurch
   // Sie stehen am zuletzt fertigen Stueck: innen an den Pfaehlen, vor der Hecke, unten im Graben
-  const seite=i=>i*2>p.n===(nr===1),gr=b.t==='graben',i=gr?Math.max(1,w.g||0):F.slice(0,k).filter(seite).pop()??F.find(seite),a=R.winkel(p,i)+(gr?-nr*1.7:nr===2?1.6:0)/p.r,[x,z]=R.punkt(p,a,p.r+{palisade:-1.2,hecke:R.HECKE.ab+1.15,graben:R.GRABEN.ab}[b.t]);
-  return{x,z,yaw:a+{palisade:0,hecke:PI,graben:PI/2}[b.t],k:b.t+i+'_'+nr,tat:{palisade:nr===2?'leg':'ramm',hecke:'leg',graben:'jaet'}[b.t]}}};
+  const seite=i=>i*2>p.n===(nr===1),gr=b.t==='graben',i=gr?Math.max(1,w.g||0):F.slice(0,k).filter(seite).pop()??F.find(seite),a=R.winkel(p,i)+(gr?-nr*1.7:nr===2?1.6:0)/p.r,[x,z]=R.punkt(p,a,p.r+{palisade:nr===2?-.72:-.64,hecke:R.HECKE.ab+1.05,graben:R.GRABEN.ab}[b.t]);
+  return{x,z,yaw:a+{palisade:0,hecke:PI,graben:PI/2}[b.t],k:b.t+i+'_'+nr,riegel:.80,tat:{palisade:nr===2?'binden':'ramm',hecke:'hecke',graben:'graben'}[b.t]}}};
 const HECKE_WART=4.9;
 
 // ---------- Wachturm: der Spieler oben ----------
@@ -183,7 +185,7 @@ export const befestigung={name:'befestigung',O:()=>O,
   for(const s of O){if(!eigen(s.id)||kampfUm(s.id)||s.id==='clan'&&C.v5().alarm)continue;const n=kraft(s.id);if(!n)continue;
    if(sprung&&Object.keys(s.w.br).length){for(const i in s.w.br)s.w.z[i]=Math.max(0,s.w.z[i]-.3);s.w.br={}}
    if(!t)continue;
-   if(s.w.bau){const k=Math.floor(R.anteil(s.id,s.w)*s.p.n);const f=R.baue(s.p,s.w,t*n);if(f)fertig(s,f);else if(k!==Math.floor(R.anteil(s.id,s.w)*s.p.n))richte(s)}
+   if(s.w.bau){const k=Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n);const f=R.baue(s.p,s.w,t*n);if(f)fertig(s,f);else if(k!==Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n))richte(s)}
    if(R.bessere(s.w,t,n*6)&&((s.bT=(s.bT||0)+h)>.3||sprung)){s.bT=0;richte(s)}}},
  suchRang:62,
  suche(p){
@@ -198,19 +200,19 @@ export const befestigung={name:'befestigung',O:()=>O,
   const feindNah=C.S.kaempfer.some(k=>feind(k)&&hyp(k.p.x-p.x,k.p.z-p.z)<6);
   if(da&&!feindNah){const x=i===0&&w.hat.tor&&dt_<2.2?w.t:w.z[i];if(x!==undefined&&x<.97&&(x>0||!s.feind))return{art:'wallflick',rang:63,halten:1.3,text:tx('tun.flick',Math.round(x*100)),tu:()=>{R.flicke(w,i,FLICK);if(i!==0&&!(w.z[i]>0))w.z[i]=FLICK;C.S.ton.spiel('treffer_holz',.7,J.p,.9);C.S.P.spaene(_v.set(p.x+(tx_-p.x)*.1,s.p.y+1,p.z+(tz_-p.z)*.1),6);richte(s)}}}
   const o=holzOrt(s.p);if(hyp(o.x-p.x,o.z-p.z)>2.3)return null;
-  if(w.bau)return{art:'wallbau',rang:61,halten:1.2,text:tx('tun.bau',tx('teil.'+w.bau.t),Math.round(R.anteil(s.id,w)*100)),tu:()=>{C.S.ton.spiel('treffer_holz',.8,J.p,zf(.8,1));C.S.P.spaene(_v.set(o.x,s.p.y+1.1,o.z),8);arbeite(s,HILF)}};
+  if(w.bau)return{art:'wallbau',rang:61,halten:1.2,text:tx('tun.bau',tx('teil.'+w.bau.t),Math.round(R.anteil(s.id,w,s.p.n)*100)),tu:()=>{C.S.ton.spiel('treffer_holz',.8,J.p,zf(.8,1));C.S.P.spaene(_v.set(o.x,s.p.y+1.1,o.z),8);arbeite(s,HILF)}};
   return{art:'wallplan',rang:61,text:tx('tun.plan'),tu:()=>C.blatt('befestigung')}},
  // ---------- Blatt ----------
  blatt:{befestigung(el){
   const v=C.v5(),d=C.D,ok=darf(v,'wall'),L=O.filter(s=>eigen(s.id));
-  const kachel=(s,t)=>{const w=s.w,g=R.grund(w,t),k=R.preis(s.id,t),kann=d.kann(k),steht=g==='steht',laeuft=g==='laeuft',q=laeuft?R.anteil(s.id,w):0;
+  const kachel=(s,t)=>{const w=s.w,g=R.grund(w,t),k=R.preis(s.id,t,s.p.n),kann=d.kann(k),steht=g==='steht',laeuft=g==='laeuft',q=laeuft?R.anteil(s.id,w,s.p.n):0;
    const zu=t==='tor'?w.t:t==='palisade'?R.heil({...w,hat:{}}):t==='hecke'?w.d.reduce((a,b)=>a+(b||0),0)/s.p.n:1;
-   const unten=steht?`<small class="${zu<.97?'boese':'gut'}">${zu<.97?tx('zustand',Math.round(zu*100)):tx('steht')}</small>`:laeuft?`<span class="strich"><i style="transform:scaleX(${q.toFixed(3)})"></i></span><small>${tx('stunden',Math.ceil(R.stunden(s.id,t)-w.bau.h))}</small>`
+   const unten=steht?`<small class="${zu<.97?'boese':'gut'}">${zu<.97?tx('zustand',Math.round(zu*100)):tx('steht')}</small>`:laeuft?`<span class="strich"><i style="transform:scaleX(${q.toFixed(3)})"></i></span><small>${tx('stunden',Math.ceil(R.stunden(s.id,t,s.p.n)-w.bau.h))}</small>`
     :g==='braucht'?`<small>${tx('braucht',tx('teil.'+R.BAU[t].braucht))}</small>`:g==='anderes'?`<small>${tx('anderes')}</small>`:!ok?`<small>${C.t('v5.blaetter.abRang',C.t('v5.rang.name.'+RAENGE[RECHTE.wall].id))}</small>`:`<span class="preis">${Object.entries(k).map(([a,n])=>`<b class="${d.hab(a)>=n?'':'fehlt'}">${n}${Z[a]}</b>`).join('')}</span>`;
    const frei=!g&&ok&&kann;return`<button class="wa-teil ${steht?'steht':laeuft?'laeuft':''}" ${frei?`data-wallbau="${s.id}|${t}"`:'disabled'}><i>${ZEICHEN[t]}</i><strong>${tx('teil.'+t)}</strong><p>${tx('was.'+t)}</p>${unten}</button>`};
   el.innerHTML=`${leiste('siedlungen')}<div class="wa-blatt"><p>${tx('text')}</p>${L.map(s=>`<section><h3>${name(s.id)}</h3><div class="wa-reihe">${R.TEILE.map(t=>kachel(s,t)).join('')}</div></section>`).join('')}</div>`;
   return tx('titel')}},
- klick(b){const k=b.dataset.wallbau;if(!k)return false;const[id,t]=k.split('|'),s=O.find(q=>q.id===id);if(!s||!eigen(id)||!darf(C.v5(),'wall')||R.grund(s.w,t)||!C.D.zahle(R.preis(id,t)))return true;
+ klick(b){const k=b.dataset.wallbau;if(!k)return false;const[id,t]=k.split('|'),s=O.find(q=>q.id===id);if(!s||!eigen(id)||!darf(C.v5(),'wall')||R.grund(s.w,t)||!C.D.zahle(R.preis(id,t,s.p.n)))return true;
   R.beginne(s.w,t);richte(s);C.S.ton.spiel('schaben',.7);C.sichern();C.zeige('befestigung');return true},
  marken(){const o=[];for(const s of O)for(const i in s.w.br){const[x,z]=R.punkt(s.p,R.winkel(s.p,+i),s.p.r);if(hyp(x-C.J.p.x,z-C.J.p.z)>12&&eigen(s.id))o.push({x,z,zeichen:'brand',text:'',farbe:'#ff9a4a'});break}return o},
  hoert:{

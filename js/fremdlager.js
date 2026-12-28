@@ -88,6 +88,23 @@ export function baueFremdlager(S,id,o={}){
    if(Math.random()<.35)P.neu({art:1,x:X,y:fuss+.2,z:Z,vx:(Math.random()-.5)*.3,vy:.6+Math.random()*.8,vz:(Math.random()-.5)*.3,br:.5,w:.25,tr:.6,s0:.006,s1:.002,l:1.6+Math.random(),c:[14,4.4,.8]})}};
  return L}
 
+// Ein Viertel eines grossen Lagers (viertel.js). L={x,z}: Lager, V: Plan, fertig: so viele Zelte stehen, das naechste erst als Geruest; vier: auch Feuer, Sitze und Arbeitsplaetze.
+// Generator wie baue(), liefert die Gruppe; Ursprung ist die Feuerstelle
+export function*baueViertel(S,L,V,{stil='clan',fertig=4}={}){
+ const{W}=S,A=STAMM[stil],lx=L.x+V.x,lz=L.z+V.z,y=(x,z)=>W.hoehe(lx+x,lz+z),R=zufall(A.saat+V.nr*53+V.id.length*7+V.id.charCodeAt(0)),f=new Form,h=new Form,steine=[],herd=[],ganz=fertig>=4;
+ const stein=(k,x,z,sc,r,ein,neig)=>steine.push([k,x,z,sc,r,ein,neig]),{stange,zelt}=bausatz(W,{lx,lz,R,f,h,stein,kreis:()=>{}}),{matte,klotz,korb}=kleinkram({R,y}),rel=([x,z,...r])=>[x-V.x,z-V.z,...r];
+ const zelte=V.zelte.map(q=>({...q,mitte:rel(q.mitte),tuer:rel(q.tuer),x:q.x-V.x,z:q.z-V.z}));
+ for(const[i,q]of zelte.entries()){if(i>fertig)break;const bunt=(i+V.nr)%2;
+  zelt(...q.mitte,q.r,q.ho,q.wand,bunt?A.ton:.82+.22*R(),{...bunt?{farbe:A.haut,muster:A.muster}:{},nu:108,nv:28,nackt:i===fertig});yield}
+ const B={f,h,R,y,stange,herd,matte,klotz,korb,n:0,heil:true,leer:false,A,lx,lz,L:{zelte,staemme:V.staemme.map(rel),felle:V.felle.map(rel),bauten:{}}},U=V.bauten;
+ if(ganz){feuerstelle(B);sitze(B);yield;
+  B.L.bauten.trocken=B.L.bauten.fell=rel(U.a);if(U.a[3]==='haeng')trocken(B);else spannfell(B);yield;
+  const b=rel(U.b);if(U.b[3]==='schlag'){klotz(f,b[0],b[1],.21,.40);const x=b[0]+Math.sin(b[2])*.72,z=b[1]+Math.cos(b[2])*.72;matte(f,x,z,.60,.48,b[2]+.3,[.80,.66,.52]);for(let i=0;i<20;i++){const a=R()*6.283,r=Math.sqrt(R())*.5;f.klinge(v3(x+Math.cos(a)*r,y(x,z)+.034,z+Math.sin(a)*r),v3(Math.cos(a*3),.05,Math.sin(a*3)).normalize(),v3(-Math.sin(a*3),0,Math.cos(a*3)),.03+R()*.05,.02+R()*.03,.008,i%7)}}
+  else{B.L.bauten.holz=b;holzstoss(B)}
+ }else{/* Baustelle: Stangen und Felle liegen bereit */const x0=0,z0=0;for(let i=0;i<9;i++){const w=.5+i*.06,l=1.5+R()*.25;f.rohr([v3(x0-Math.cos(w)*l,y(x0,z0)+.05+(i%3)*.06,z0-Math.sin(w)*l+i*.05),v3(x0+Math.cos(w)*l,y(x0,z0)+.06+(i%3)*.06,z0+Math.sin(w)*l+i*.05)],[.034,.026],A.holz,RI,{seg:7,sub:4,uv:.2})}for(let i=0;i<3;i++)matte(f,x0-1.3+i*.12,z0+1.5+i*.1,.62,.5,i*.7,A.fell)}
+ yield;const G=new T.Group;G.add(teil(f,S.mat,0,1,3));yield;const wind=S.matWind??=werkstoff(W,{wind:1});if(h.p?.length||h.i?.length)G.add(teil(h,wind,0,1,3));
+ G.traverse(o=>{if(o.isMesh)o.frustumCulled=true});for(const m of[...W.steinSatz(steine),...W.steinSatz(herd,1)])G.add(m);G.position.set(lx,0,lz);return G}
+
 // ---- Zerstoerte Zelte: 1 verbrannt, 2 aufgerissen, 3 eingefallen ----
 function ruine(art,R,q,A){
  const st=Array.from({length:11},()=>R()),ph=R()*6,rau=(u,v)=>.5+.22*Math.sin(u*19+ph)+.18*Math.sin(u*47+v*9+ph*2)+.10*Math.sin(u*113-v*31);

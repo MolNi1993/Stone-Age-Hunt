@@ -39,7 +39,7 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
  // freie Plaetze stehen nur in der Naehe
  platz(p){const da=this.P[p.id],z=Ge.s.nahme?.id===p.id,d=weit(C.S.K.C.position,p);if(this.L[p.id]||d>SICHT+30){if(da)this.fort(p.id);return}
   if(d<SICHT&&(!da||da.z!==z)){this.fort(p.id);const q=this.P[p.id]=bauePlatz(C.S,p,z);q.z=z}},
- heim(id){const L=this.L[id];if(!L)return null;if(!L.heim){const H=L.heim=new Stammlager(C.S,L);if(L.stil==='clan'){H.wahl=(P,l)=>this.wahlDort(P,l);H.gruss=()=>{const g=tx('sag.gruss');return g[Math.random()*g.length|0]}}}return L.heim},
+ heim(id){const L=this.L[id];if(!L)return null;if(!L.heim){const H=L.heim=new Stammlager(C.S,L);H.grenzen(C.S.W.gross?.von(id)||null);if(L.stil==='clan'){H.wahl=(P,l)=>this.wahlDort(P,l);H.gruss=()=>{const g=tx('sag.gruss');return g[Math.random()*g.length|0]}}}return L.heim},
  // ---------- je Bild ----------
  bild(dt){const an=!!C.S.Uhr.an&&!drinnen(C.S.K.C.position);for(const id in this.L)this.L[id].schritt(dt,an);for(const id in this.P)this.P[id].G.visible=an;this.zeigBand()},
  schritt(dt,echt){const{J,S}=C;
@@ -103,7 +103,7 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
  nimmEin(p){const{D,S,J}=C;if(Ge.grund(p.id)||!D.zahle(GEB.preis)||!Ge.beginne(p.id))return;this.fort(p.id);this.platz(p);S.ton.spiel('schaben',.7);S.ton.spiel('kriegsruf_viele',.35,J.p,.9);C.karte(ort(p.id),tx('karte.start',GEB.halt/60),7000);C.tipp('v7siedlung',tx('tipp'),{eilt:true});C.sichern()},
  // ---------- Gespraeche ----------
  wahl(P,L){const d=P.d;if(d.stamm!=='clan'||d.heim||!istErwachsen(d)||P.folge||d.id===C.v5().partner)return;const M=Ge.von('clan');if(!M.length||d.amt&&!/kampf|sammeln/.test(d.amt))return;
-  const Lb=C.Lb;L.push({t:tx('wahl.zieh'),f:()=>Lb.seite(tx('sag.wohin'),[...M.map(p=>({t:`${ort(p.id)} <small>${Ge.leute(p.id).length}/${GEB.voll}</small>`,f:()=>{if(!Ge.zieh(d,p.id)){Lb.anfang(tx('sag.voll'));return}Lb.danach=()=>C.S.Si.fort(C.S.Si.von(d.id));C.S.ton.spiel('fund',.4);C.sichern();Lb.seite(tx('sag.zieh',ort(p.id)),[Lb.bald()])}})),Lb.zurueck(tx('sag.bleib'))])})},
+  const Lb=C.Lb;L.push({t:tx('wahl.zieh'),f:()=>Lb.seite(tx('sag.wohin'),[...M.map(p=>({t:`${ort(p.id)} <small>${Ge.leute(p.id).length}/${Ge.fasst(p.id)}</small>`,f:()=>{if(!Ge.zieh(d,p.id)){Lb.anfang(tx('sag.voll'));return}Lb.danach=()=>C.S.Si.fort(C.S.Si.von(d.id));C.S.ton.spiel('fund',.4);C.sichern();Lb.seite(tx('sag.zieh',ort(p.id)),[Lb.bald()])}})),Lb.zurueck(tx('sag.bleib'))])})},
  wahlDort(P,L){const Lb=C.Lb,d=P.d;L.push({t:tx('wahl.stand'),f:()=>Lb.anfang(this.stand(P.heim.id))});if(istErwachsen(d))L.push({t:tx('wahl.heim'),f:()=>{Ge.zieh(d,null);C.sichern();Lb.seite(tx('sag.heim'),[Lb.bald()])}})},
  stand(id){const a=Ge.s.sturm;return a?.horn&&a.id===id?gross(tx('sag.gefahr',die(a.von))):Object.keys(Ge.inhalt(id)).length?tx('sag.voll2'):tx('sag.ruhig')},
  // ---------- Anzeige ----------
@@ -119,7 +119,7 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
  blatt:{siedlungen(el){const p=C.S.Orte.ort(),L=siedlung.liste(),n=Ge.von('clan').length,w=Ge.wartet(),T_=(k,...a)=>tx('blatt.'+k,...a),da=!!C.jagd?.()?.d.frei;
   const weg=q=>{const d=Math.round(q.d/10)*10;return da?`<small>${C.t('v7.siedlung.fern',C.zahl(d/1000,1),C.t('wind')[Math.round(((Math.atan2(q.x-p.x,p.z-q.z)/(Math.PI*2)+1)%1)*8)%8])}</small>`:''};
   const eins=q=>`<li class="si-ort ${q.herr==='clan'?'unser':q.herr?'fremd':'frei'}"><i>${Z[q.herr||'zelt']||''}</i><div><b>${q.name}</b>${weg(q)}<p>${q.nahme?T_('nahme'):q.herr==='clan'?T_('unser'):q.herr?T_('fremd',C.t('v5.staemme.name.'+q.herr)):T_('frei')}${q.herr?` · ${T_('leute',q.leute)}`:''}</p>${q.herr==='clan'&&Object.keys(q.lager).length?`<p class="si-gut">${T_('vorrat',preis(q.lager))}</p>`:''}</div></li>`;
-  el.innerHTML=`${leiste('siedlungen')}<div class="si-blatt"><p>${T_('text')}</p><p><b>${T_('voll',n,Ge.grenze('clan'))}</b>${w?`<br><span class="boese">${T_('pause',w)}</span>`:''}</p><p><button class="knopf" data-blatt="befestigung">${C.t('v8.wall.titel')}</button> <button class="knopf" data-blatt="boote">${C.t('v8.boot.titel')}</button></p><ul>${L.map(eins).join('')}</ul></div>`;return T_('titel')}},
+  el.innerHTML=`${leiste('siedlungen')}<div class="si-blatt"><p>${T_('text')}</p><p><b>${T_('voll',n,Ge.grenze('clan'))}</b>${w?`<br><span class="boese">${T_('pause',w)}</span>`:''}</p><p><button class="knopf" data-blatt="lager">${C.t('v9.gross.titel')}</button> <button class="knopf" data-blatt="befestigung">${C.t('v8.wall.titel')}</button> <button class="knopf" data-blatt="boote">${C.t('v8.boot.titel')}</button></p><ul>${L.map(eins).join('')}</ul></div>`;return T_('titel')}},
  hoert:{
   aufstieg(n){if(n===GEB.rang)C.tipp('v7rang',tx('tippRang'))},
   siedlung(id){if(!C.jagd?.()?.d.frei)return;const p=Ge.ort(id);if(p&&siedlung.band)siedlung.stelle(p)},

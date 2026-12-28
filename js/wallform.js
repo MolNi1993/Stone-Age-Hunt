@@ -49,7 +49,7 @@ export class Wallform{
  neuBild(){const{K,W}=this.S;K.fernNeu=true;W.neu=true}
  // alles aus dem Stand w neu setzen; billig, wenn sich nichts geaendert hat
  zeige(w){
-  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g,w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join()];
+  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g,w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w,p.n)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join()];
   if(this.stand&&k.every((x,i)=>x===this.stand[i]))return false;
   const alt=this.stand||[];this.stand=k;
   if(k[0]!==alt[0]||k[6]!==alt[6])this.palisade(w);

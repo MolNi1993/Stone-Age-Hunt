@@ -1,5 +1,5 @@
 export default {
- name:'Italiano',html:'it',titel:'Caccia preistorica',unter:'Quindicimila anni fa. Una valle, un clan, un inverno.',finger:'Per giocare servono mouse e tastiera.',ansicht:'Vista di gioco',
+ name:'Italiano',html:'it',titel:'Hunt of the Clans',unter:'Una terra selvaggia, quattro clan, un duro inverno.',finger:'Per giocare servono mouse e tastiera.',ansicht:'Vista di gioco',
  erste:'Inizia la prima caccia',weiter:'Continua: {0}',jagden:'Cacce',werkstatt:'Officina',steuerung:'Comandi',optionen:'Impostazioni',vollbild:'Schermo intero',zurueck:'Indietro',sprache:'Lingua',
  pause:'Pausa',fortsetzen:'Riprendi la caccia',neu:'Ricomincia',abbrechen:'Abbandona la caccia',heim:'Torna al campo con il bottino',
  aufmerk:'Attenzione',witter:'Odore',laerm:'Rumore',

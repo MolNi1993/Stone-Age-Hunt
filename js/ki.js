@@ -305,7 +305,7 @@ export class Zahm extends Wesen{
   this.nah((this._z??=new V).set(p.x+Math.sin(a)*R,0,p.z+Math.cos(a)*R),durch?v:Math.min(v,.35+Math.sqrt(8*Math.max(0,e-halt))));return false}
  // Wegeraster des Lagers, in dem Start und Ziel liegen. h.wegeBau=l=>new LagerWege(…) liefert es fuer fremde Lager
  raster(x,z){
-  const S=this.S,p=this.p,W=this.welt;if(drinnen(p))return null;const{p:l,d}=W.lagerBei?.(p.x,p.z)||{};if(!l||d>26||l.siedlung)return null;
+  const S=this.S,p=this.p,W=this.welt;if(drinnen(p))return null;const{p:l,d}=W.lagerBei?.(p.x,p.z)||{};if(!l||d>Math.max(26,(l.ring||0)+4)||l.siedlung)return null;
   const M=this.wg_??={},w=l.stamm==='clan'?S.Si?.wege:M[l.stamm]??=this.wegeBau?.(l)||null;
   return w&&w.in(x,z)&&w.in(p.x,p.z)?w:null}
  // ---- Treffer ----

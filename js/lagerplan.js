@@ -43,7 +43,8 @@ export function lagerPlan(id,o={}){
  // Orte zum Stehen und Arbeiten. Ausgerichtet auf das, was dort zu tun ist
  const O=L.orte,vor=(n,ziel,ab,seite=0)=>{const[x,z]=L.bauten[ziel],l=Math.hypot(x,z),ex=-x/l,ez=-z/l,X=x+ex*ab-ez*seite,Z=z+ez*ab+ex*seite;O[n]={x:X,z:Z,yaw:blick(X,Z,x,z)}};
  const ort_=(n,w,d,yaw)=>{const[x,z]=P(w,d);O[n]={x,z,yaw:yaw??tor+w*G}};
- vor('totem','totem',1.15);vor('werk','gestell',1.35);vor('trocken','trocken',1.25);vor('holz','holz',1.25);
+ vor('totem','totem',1.15);vor('werk','gestell',stil==='otter'?.95:1.35);vor('trocken','trocken',stil==='otter'?.95:.56);vor('holz','holz',1.25);
+ /* wie am Spannfell: erst davor anhalten, dann der letzte Schritt gerade heran */if(stil!=='otter'){const f=O.trocken,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.65;f.az=f.z-f.z/l*.65}
  const c=L.zelte[0];O.anfuehrer={x:c.x+Math.sin(c.yaw+Math.PI)*.8,z:c.z+Math.cos(c.yaw+Math.PI)*.8,yaw:c.yaw+Math.PI};
  ort_('tor',0,14.5);ort_('wache0',11,12.4);ort_('wache1',-9,12.4);ort_('wache2',-170,13.6);
  ort_('kampf0',0,6.2,tor+Math.PI);ort_('kampf1',0,8.0,tor);
@@ -54,7 +55,7 @@ export function lagerPlan(id,o={}){
   // oben auf dem Ausguck; hinauf geht es ueber die Leiter vor O.ausguck
   const[x,z,q]=L.bauten.ausguck;O.warte={x,z,yaw:q,hoch:3.5,ax:O.ausguck.x,az:O.ausguck.z}}
  if(id==='baeren'){
-  vor('fell','fell',.62);{const f=O.fell,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.7;f.az=f.z-f.z/l*.7}L.wall=[];for(const s of[-1,1]){for(let w=17;w<=57;w+=1.6){const[x,z]=P(w*s,14.1+.25*Math.sin(w));L.wall.push([x,z,tor+w*s*G]);if(Math.round((w-17)/1.6)%3===0)kreis(x,z,.46)}}}
+  vor('fell','fell',.49);{const f=O.fell,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.7;f.az=f.z-f.z/l*.7}L.wall=[];for(const s of[-1,1]){for(let w=17;w<=57;w+=1.6){const[x,z]=P(w*s,14.1+.25*Math.sin(w));L.wall.push([x,z,tor+w*s*G]);if(Math.round((w-17)/1.6)%3===0)kreis(x,z,.46)}}}
  alltag(L,P);
  return L}
 // Plaetze fuer den Alltag, die sich aus dem Grundriss ergeben: neben den Zelten, am Herd, zum Reden und zum Spielen

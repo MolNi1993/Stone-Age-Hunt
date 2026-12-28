@@ -13,13 +13,16 @@ export const STAMM_BILD={
  clan:{haar:[[1,1,1],[.62,.56,.54],[1.25,.92,.66]],leder:[[1,1,1],[.80,.80,.82],[1.10,.98,.80]],west:[[.30,.235,.19,1],[.46,.43,.40,1],[.29,.235,.20,0],[.42,.33,.22,0],[.36,.335,.30,0]],westK:[[.36,.28,.23,1],[.52,.49,.45,1],[.27,.215,.185,1]],ton:[0,0,1],mus:0,musF:[0,0,0],malF:CLAN,mal:[[3,0],[3,1]],malKind:null,pelz:[1,1,1]},
  raben:{haar:[[.15,.20,.30],[.12,.16,.24],[.22,.25,.32]],leder:[[.24,.24,.28],[.32,.31,.33],[.19,.20,.24]],west:[[.105,.10,.115,0],[.14,.13,.14,0],[.12,.12,.14,1]],westK:[[.13,.13,.15,1],[.20,.20,.22,1]],ton:[1,1,2,0],mus:1,musF:[.016,.015,.018],malF:SCHWARZ,mal:[[0,0],[1,0]],malKind:[2,0],pelz:[.27,.27,.31]},
  baeren:{haar:[[1.15,.62,.38],[.95,.60,.44],[.70,.46,.36]],leder:[[.84,.50,.38],[.70,.44,.35],[.95,.58,.42]],west:[[.36,.18,.115,0],[.28,.15,.105,0],[.25,.16,.12,1]],westK:[[.30,.18,.13,1],[.40,.22,.15,1]],ton:[0,1,1],mus:2,musF:[.200,.050,.021],malF:OCKER,mal:[[0,1],[1,1]],malKind:[2,1],pelz:[.46,.32,.22]},
- otter:{haar:[[1.55,1.22,.86],[1.20,.98,.74],[.80,.68,.58]],leder:[[1.9,2.05,2.2],[1.6,1.75,1.9],[2.1,2.2,2.25]],west:[[1.25,1.22,1.12,0],[1.05,1.06,1.02,0],[.26,.19,.15,1]],westK:[[.26,.19,.15,1],[.34,.27,.22,1]],ton:[0,0,1,2],mus:3,musF:[.62,.58,.50],malF:WEISS,mal:[[0,2],[1,2]],malKind:[2,2],pelz:[1.06,1.02,.95]}};
+ otter:{haar:[[1.55,1.22,.86],[1.20,.98,.74],[.80,.68,.58]],leder:[[1.9,2.05,2.2],[1.6,1.75,1.9],[2.1,2.2,2.25]],west:[[1.25,1.22,1.12,0],[1.05,1.06,1.02,0],[.26,.19,.15,1]],westK:[[.26,.19,.15,1],[.34,.27,.22,1]],ton:[0,0,1,2],mus:3,musF:[.62,.58,.50],malF:WEISS,mal:[[0,2],[1,2]],malKind:[2,2],pelz:[1.06,1.02,.95]},
+ // Fahrende Haendler (V9): ohne Stammesfarben, jeder mit eigener Tracht (tracht in haendler.js)
+ fahrende:{haar:[[1,1,1]],leder:[[1.2,1.1,.95]],west:[[.40,.34,.26,0]],westK:[[.40,.34,.26,0]],ton:[0,1],mus:0,musF:[0,0,0],malF:CLAN,mal:[null],malKind:null,pelz:[1,1,1]}};
 // held und heldin (V8) sind die Koerper der eigenen Figur: Mann ohne Kapuze, Frau mit Kapuze
 const HAUT={held:['mann1','mann2','mann3'],heldin:['frau1','frau2','frau3'],jaeger:['mann1','mann2'],jaegerin:['frau1','frau2'],alter:['alter'],aelteste:['alte1'],kind:['kind']};
 const SCHMUCK_STAMM={
  raben:{jaeger:['haengefeder'],jaegerin:['rabenfedern'],alter:[['rabenfedern',{n:2,gross:.9}]],aelteste:['rabenfedern','knochen'],kind:[['rabenfedern',{n:1,gross:.72}]]},
  baeren:{jaeger:['krallen'],jaegerin:['krallen'],alter:['krallen'],aelteste:[['krallen',{n:9}]],kind:['krallenspange']},
- otter:{jaeger:['muscheln'],jaegerin:['muscheln','muschelspange'],alter:['muscheln'],aelteste:[['muscheln',{n:11}],'muschelspange'],kind:['muschelspange']}};
+ otter:{jaeger:['muscheln'],jaegerin:['muscheln','muschelspange'],alter:['muscheln'],aelteste:[['muscheln',{n:11}],'muschelspange'],kind:['muschelspange']},
+ fahrende:{jaeger:[],jaegerin:[],alter:[],aelteste:[],kind:[]}};
 // Haar vom Pelzbesatz trennen: bei den Alten nach Hoehe (m), sonst nach Helligkeit des Grundtons (negativ)
 const HAARGRENZE=m=>m==='alter'||m==='aelteste'?1.47:-.3,DUNKEL=[.20,.22,.30],GRAU=[.80,.78,.76];
 // feste Bilder der sechs aus V4: unveraendert
@@ -70,6 +73,7 @@ export function bildVon(d,o={}){
   b.kraft=o.kampf?1:.82+.16*z(8);
   b.bart=!kind&&!(modell==='jaeger'&&z(9)<.25);
   if(d.stamm!=='clan'){b.kette=false;b.schmuck=[...SCHMUCK_STAMM[d.stamm][modell]];if(kind&&d.alter<4)b.schmuck=[]}}
+ if(d.tracht){const{ton,...t}=d.tracht;Object.assign(b,t);if(ton!=null)b.ton=TOENE[ton]}
  if(o.rang!=null){b.kette=false;b.schmuck=b.schmuck.filter(s=>!['krallen','muscheln','knochen'].includes([].concat(s)[0]));b.schmuck.push(['rang',{n:o.rang}]);if(o.rang>=6)b.mal=[3,2]}
  if(o.kette){b.kette=false;b.schmuck=b.schmuck.filter(s=>!['krallen','muscheln','knochen','rang'].includes([].concat(s)[0]));b.schmuck.push('knochen')}
  if(o.kranz){b.schmuck=b.schmuck.filter(s=>[].concat(s)[0]!=='rabenfedern');b.schmuck.push('kranz')}

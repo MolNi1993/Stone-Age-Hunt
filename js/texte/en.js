@@ -1,5 +1,5 @@
 export default {
- name:'English',html:'en',titel:'Stone Age Hunt',unter:'Fifteen thousand years ago. One valley, one clan, one winter.',finger:'You need a mouse and keyboard to play.',ansicht:'Game view',
+ name:'English',html:'en',titel:'Hunt of the Clans',unter:'One wild land, four clans, one hard winter.',finger:'You need a mouse and keyboard to play.',ansicht:'Game view',
  erste:'Begin your first hunt',weiter:'Continue: {0}',jagden:'Hunts',werkstatt:'Workshop',steuerung:'Controls',optionen:'Settings',vollbild:'Fullscreen',zurueck:'Back',sprache:'Language',
  pause:'Paused',fortsetzen:'Resume hunt',neu:'Restart hunt',abbrechen:'Abandon hunt',heim:'Return to camp with your spoils',
  aufmerk:'Awareness',witter:'Scent',laerm:'Noise',
