@@ -286,7 +286,7 @@ export class Figuren{
   if(sp&&J.an&&J.leben>0&&!J.unter){
    const dx=J.p.x-von.p.x,dz=J.p.z-von.p.z,l=Math.hypot(dx,dz);
    if(l<weite+.3&&Math.abs(J.p.y-von.p.y)<1.6&&Math.abs(drehung(von.yaw,Math.atan2(dx,dz)))<.7&&(!best||l<best.l)){
-    J.schaden(schaden,typ,von);const n=1/(l||1),k=2.2*wucht;J.v.x+=dx*n*k;J.v.z+=dz*n*k;
+    J.schaden(schaden,typ,von);const n=1/(l||1),k=J.wehrte?.(von)?J.abw.art==='deckung'?1.1*wucht:0:2.2*wucht;J.v.x+=dx*n*k;J.v.z+=dz*n*k;
     return{w:J,zone:'Brust',p:J.auge(new V)}}}
   if(!best)return null;
   const{w,zone,p,d,k}=best;S.einschlag(w,zone,p,d,wucht,typ);

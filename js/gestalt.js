@@ -1,0 +1,287 @@
+// Die eigene Gestalt (V8): Aussehen des Spielers, seine Figur in der Welt und der Blick ueber die Schulter. Teil am Verteiler (anschluss.js).
+// Stand: v5.ich (Zahlen, siehe WAHL). Alles rein aeusserlich: Werte, Familie und Trefferflaechen bleiben davon unberuehrt.
+//
+// jaeger.js ruft am Ende von kamera(): J.sicht3(dt), beim Schuss, Wurf und Stoss: J.zielr(auge,weite) (Richtung zum Punkt unter dem Fadenkreuz oder null)
+// spiel.js fragt im Hauptmenue gestalt.sicht() (Kamera vor der Figur, solange das Blatt offen ist) und in der Pause gestalt.pause(dt)
+// Die Figur steht nicht in S.leute: Sippe, Krieger und Tiere sollen sie nicht mitzaehlen.
+import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
+import {BEWEGUNG,sehnenpunkt} from './kampf.js';import {teil,schildForm,bolaForm,fackelForm} from './form.js';import {HIEB} from './nahkampf.js';import {faerbe} from './tier.js';
+import {fallen} from './fallen.js';import {ichblatt} from './ichblatt.js';
+const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,ss=T.MathUtils.smoothstep,OBEN=new V(0,1,0);
+const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),weich=(dt,k)=>1-Math.exp(-dt*k);
+let C=null,J=null,S=null;
+
+// ---------- Aussehen ----------
+export const WAHL={
+ gross:[.93,.965,1,1.035,1.07],
+ statur:[[-.009,-.006,1],[-.0045,-.003,1],[0,0,1],[.008,.008,1.012],[.016,.026,1.035]],
+ gesicht:[1,2,3],
+ haut:[[1.13,1.10,1.08],[1,.95,.91],TOENE[1],[.70,.59,.505],[.55,.435,.355]],
+ auge:[null,[.055,.12,.23],[.05,.11,.045],[.16,.155,.145],[.20,.11,.03],[.03,.016,.008]],
+ haar:[null,[.013,.012,.013],[.085,.046,.025],[.150,.044,.017],[.190,.120,.058],[.345,.230,.125],[.215,.200,.182]],// Zielfarben, siehe HAAR0
+ laenge:{m:[1.70,1.60,-9],f:[1.56,1.47,-9]},
+ bart:[null,1.585,1.56,-9],
+ mal:[null,[3,0],[3,1],[3,2],[0,0],[1,0],[1,1]],
+ malfarbe:[[.215,.040,.018],[.007,.0065,.0075],[.60,.56,.47],[.36,.21,.04]],
+ narbe:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+ kopf:[0,1],
+ schnitt:[0,1],
+ weste:[[.30,.235,.19],[.46,.43,.40],[.42,.33,.22],[.36,.18,.115],[.11,.105,.12],[1.15,1.12,1.02]],
+ leder:[[1,1,1],[.62,.60,.62],[1.12,.98,.78],[.86,.52,.39],[.25,.25,.29],[1.8,1.9,2.0]],
+ pelz:[[1,1,1],[.46,.32,.22],[.27,.27,.31],[1.55,1.5,1.4]],
+ muster:[0,1,2,3],
+ musterfarbe:[[.016,.015,.018],[.200,.050,.021],[.62,.58,.50],[.36,.21,.04]],
+ kette:[null,'zaehne','krallen','muscheln','knochen'],
+ schmuck:[null,'haengefeder','rabenfedern','krallenspange','muschelspange','kranz']};
+// Grundfarbe der Haare je Koerper (gemessen, linear, nach entf in tier.js): durch sie wird die Zielfarbe geteilt
+const HAAR0={jaegerin:[.0424,.0230,.0144],heldin:[.0424,.0230,.0144],held:[.0299,.0161,.0103],jaeger:[.0356,.0202,.0134]};
+const VORGABE={gestalt:0,gross:2,statur:2,gesicht:0,haut:1,auge:0,haar:0,laenge:2,bart:3,mal:0,malfarbe:0,narbe:0,kopf:0,schnitt:1,weste:0,leder:0,pelz:0,muster:0,musterfarbe:1,kette:1,schmuck:0};
+export const anzahl=k=>k==='gestalt'?2:k==='laenge'?3:WAHL[k].length;
+// Stand des Spielers, mit der Vorgabe gefuellt. Ohne eigene Wahl richtet sich die Gestalt nach der Person im Clan
+export function ich(){const v=C.v5(),e=v.ich||{},a={...VORGABE,gestalt:v.leute?.du?.w==='m'?1:0,...e};for(const k in a){const n=anzahl(k);if(!(a[k]>=0&&a[k]<n))a[k]=VORGABE[k]??0;a[k]|=0}return a}
+export function bildIch(a){
+ const m=a.gestalt===1,[d,ta,br]=WAHL.statur[a.statur],g=m?'mann':'frau',K=WAHL.kette[a.kette],Z=WAHL.schmuck[a.schmuck],au=WAHL.auge[a.auge],ha=WAHL.haar[a.haar],mo=m?a.kopf?'jaeger':'held':a.kopf?'heldin':'jaegerin',ba=m?WAHL.bart[a.bart]:-9;
+ return{modell:mo,gr:WAHL.gross[a.gross],kopf:1,bein:1,breit:br,haut:g+WAHL.gesicht[a.gesicht],
+  ton:WAHL.haut[a.haut],haar:[...(ha?ha.map((x,i)=>x/HAAR0[mo][i]):[1,1,1]),-.3],leder:WAHL.leder[a.leder],weste:[...WAHL.weste[a.weste],a.schnitt],pelz:WAHL.pelz[a.pelz],mus:a.muster,musF:WAHL.musterfarbe[a.musterfarbe],
+  mal:WAHL.mal[a.mal],malF:WAHL.malfarbe[a.malfarbe],kraft:1,bart:ba!==null,kette:K==='zaehne',schmuck:[K&&K!=='zaehne'?K:null,Z].filter(Boolean),
+  dick:[d,ta],auge:au&&[...au,1],schnitt:[WAHL.laenge[m?'m':'f'][a.laenge],ba??-9],narbe:WAHL.narbe[a.narbe]}}
+
+// ---------- Haltungen ----------
+// wie in kampf.js: R, L Hand, w Richtung der Waffe, v Verschiebung, b Brust, l Lende, h Becken, k Kopf, s Hocke, f Fuesse, g Gewicht nach vorn
+const WACH={R:[-.24,1.02,.24],L:[.16,1.12,.40],w:[.10,.30,1],v:0,b:[.10,-.12,0],l:[.04,-.05,0],h:[0,-.14,0],k:[0,.22,0],s:.16,f:[.17,-.17],g:0};
+const WACHK={...WACH,R:[-.30,1.12,.26],L:[.28,1.06,.24],w:[-.05,.90,.45]};
+// Rueckhand: von der linken Schulter nach rechts unten
+const LINKS=[[0,{}],
+ [.30,{R:[.15,1.46,.24],L:[.34,1.00,.04],w:[.62,.66,-.42],b:[.04,.56,0],l:[0,.20,0],h:[0,.16,0],k:[0,-.62,0],s:.14,f:[.28,-.24],g:-.04}],
+ [.46,{R:[-.08,1.30,.58],L:[.34,1.02,.0],w:[.15,.10,1],b:[.18,.02,0],l:[.08,0,0],h:[.02,0,0],k:[-.12,-.02,0],s:.24,f:[.36,-.24],g:.12}],
+ [.60,{R:[-.44,1.02,.34],L:[.30,1.06,.10],w:[-.78,-.36,.50],b:[.26,-.46,-.04],l:[.12,-.16,0],h:[.04,-.12,0],k:[-.18,.50,0],s:.30,f:[.36,-.24],g:.14}],
+ [1.05,{}]];
+const LEER3=[0,0,0],TEILE3=['R','L','w','b','l','h','k'];
+function an(F,z,R){let i=0;while(i<F.length-2&&z>=F[i+1][0])i++;const[a,A]=F[i],[b,B]=F[i+1],u=ss(z,a,b),o={};
+ for(const k of TEILE3){const p=A[k]??R[k],q=B[k]??R[k];o[k]=[mi(p[0],q[0],u),mi(p[1],q[1],u),mi(p[2],q[2],u)]}
+ const f=A.f??R.f,h=B.f??R.f;o.f=[mi(f[0],h[0],u),mi(f[1],h[1],u)];for(const k of['v','s','g'])o[k]=mi(A[k]??R[k],B[k]??R[k],u);return o}
+function misch(A,B,u){if(u<=0)return A;if(u>=1)return B;const o={};for(const k of TEILE3)o[k]=A[k].map((x,i)=>mi(x,B[k][i],u));o.f=A.f.map((x,i)=>mi(x,B.f[i],u));for(const k of['v','s','g'])o[k]=mi(A[k],B[k],u);return o}
+const ELB=new V(-.75,.16,-.62),BOGEN=1.02;
+const _a=new V,_b=new V,_c=new V,_d=new V,_e=new V,_h=new V,_bt=new V,_m=new T.Matrix4,_q=new T.Quaternion,_p=new T.Quaternion;
+
+export const gestalt={name:'gestalt',
+ t:null,w:0,f:1,zi:0,vorschau:null,
+ bereit(ctx){
+  C=ctx;J=C.J;S=C.S;ichblatt.bereit(ctx,this);
+  J.sicht3=dt=>this.kamera(dt);J.zielr=(o,weit)=>this.zielr(o,weit);
+  this.hd={L:new V(.3,.95,.1),R:new V(-.3,.95,.1)};this.ri=new V(0,.3,1);this.fk=new V;this.jp=new V;this.pos=new V;
+  this.sch=teil(schildForm(),S.mat,0,1,3);this.sch.visible=false;
+  this.bola=[bolaForm(1),bolaForm(0)].map(f=>{const m=teil(f,S.mat,0,1,3);m.visible=false;return m});
+  this.fak=teil(fackelForm(),S.mat,0,1,3);this.fak.visible=false;
+  S.K.S.add(this.sch,this.fak,...this.bola);
+  this.haende()},
+ // Blick ueber die Schulter gewuenscht?
+ get schulter(){return!!C.ein.schulter},
+ schalte(an=!C.ein.schulter){C.ein.schulter=an;C.sichere?.()},
+ tasten:{KeyO(an){if(an&&C.zustand()==='jagd'){gestalt.schalte();S.ton.spiel('klick',.4)}}},
+ blatt:{aussehen(el){return ichblatt.zeichne(el)}},
+ klick:b=>ichblatt.klick(b),
+
+ // ---------- Figur ----------
+ fort(){const t=this.t;if(!t)return;this.t=null;t.weg();this.ohneDing()},
+ ohneDing(){for(const m of[this.sch,this.fak,...this.bola])m.visible=false},
+ auf(){this.haende()},
+ leere(){this.fort()},
+ ab(){this.fort()},
+ neu(a=ich()){
+  const b=bildIch(a),t=S.mensch(J.p.x,J.p.z,J.yaw+PI,null,b.modell,{gr:b.gr});S.leute.splice(S.leute.indexOf(t),1);
+  kleide(t,b,S);t.hand={L:null,R:null};t.posenTempo=16;t.handT=14;t.v=0;t.hocke=0;this.ruest(t);return t},
+ baue(){this.fort();const t=this.t=this.neu();this.wurf_=0;t.lagen=null;this.lage=-1;return t},
+ // was die Ruestung hergibt: Brustplatte und Kappe
+ ruest(t){const r=C.v5().ruest?.an||{},f=s=>s==='fell'?'leder':s||null;ruestSchmuck(t,{brust:f(r.rumpf),kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:f(r.kopf)},S.mat);t.ruestT=(r.rumpf||'')+(r.kopf||'')},
+ // nach einer neuen Wahl im Blatt
+ frisch(){this.haende();this.fort();/* die Figur in der Welt entsteht beim naechsten Bild neu */if(this.vorschau){const y=this.vorschau.dreh;this.vorschau.t.weg();this.vorschau.t=this.neu();this.vorschau.dreh=y}},
+ // Haut, Leder und Pelz der Haende in der Ich-Ansicht
+ haende(){const a=ich();faerbe({ton:WAHL.haut[a.haut],leder:WAHL.leder[a.leder],pelz:WAHL.pelz[a.pelz]})},
+
+ // ---------- Kamera ----------
+ // darf jetzt ueber die Schulter geschaut werden? Im Wasser, im Gespraech und bei Handarbeit nicht
+ darf(){return!J.schw&&!C.Lb.rede&&!(J.schneid>0)&&!fallen.tun&&!J.handAn&&(C.jagd()?true:false)},
+ kamera(dt){
+  const will=this.schulter&&this.darf()?1:0;this.w=kl(this.w+(will?dt:-dt)/.30,0,1);
+  const w=ss(this.w,0,1),K=C.K.C;if(w<=0){J.wurzel.visible=true;this.f=.3;return}
+  const reit=!!J.reitet,zi=this.zi+=((J.ziel||J.zoom?1:0)-this.zi)*weich(dt,8),d=_d.set(0,0,-1).applyQuaternion(K.quaternion),r=_b.set(Math.cos(J.yaw),0,-Math.sin(J.yaw));
+  const o=J.auge(_a);o.y+=.06-J.hub*.7;
+  const ziel=_c.copy(o).addScaledVector(r,reit?mi(.30,.50,zi):mi(.52,.46+.22*kl(J.pit,0,.8),zi)).addScaledVector(d,-(reit?mi(4.3,2.3,zi):mi(2.45,1.45+.35*kl(J.pit,0,.8),zi)));ziel.y+=reit?mi(.55,.25,zi):mi(.16,.10,zi);
+  const f=this.freiBis(o,ziel);this.f=f<this.f?Math.max(f,this.f-dt*14):this.f+(f-this.f)*weich(dt,4);if(this.f>f+.12)this.f=f+.12;
+  _e.copy(o).lerp(ziel,this.f);_e.y=Math.max(_e.y,C.W.hoehe(_e.x,_e.z)+.26);
+  K.position.lerp(_e,w);K.rotation.z*=1-w;K.updateMatrixWorld();
+  this.nah=K.position.distanceTo(o)<.62;
+  const hand=w<.5;J.wurzel.visible=hand;
+  if(hand)J.wurzel.matrix.copy(K.matrixWorld);
+  else if(J.gF.visible){// Licht und Flamme der Fackel haengen an J.gF: es rueckt dorthin, wo die Figur sie haelt
+   _h.set(0,.37,0).applyEuler(J.gF.rotation).add(J.gF.position);J.wurzel.matrix.makeTranslation(this.fk.x+J.p.x-this.jp.x-_h.x,this.fk.y+J.p.y-this.jp.y-_h.y,this.fk.z+J.p.z-this.jp.z-_h.z)}
+  J.wurzel.matrixWorldNeedsUpdate=true},
+ // Anteil des Wegs vom Kopf zur Kamera, der frei von Boden, Staemmen, Felsen und Zelten ist
+ freiBis(a,b){
+  const W=C.W,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l2=dx*dx+dz*dz+1e-6;let f=1;
+  if(drinnen(J.p)&&W.raum){const R=W.raum;for(let i=1;i<=16;i++){const u=i/16;if(R.fels(a.x+dx*u-R.mx,a.y+dy*u-R.my,a.z+dz*u-R.mz)>-.24)return(i-1)/16}return 1}
+  for(let i=1;i<=8;i++){const u=i/8;if(a.y+dy*u<W.hoehe(a.x+dx*u,a.z+dz*u)+.24){f=Math.max(0,(i-1)/8);break}}
+  const rund=(x,z,r,hoch)=>{const u=kl(((x-a.x)*dx+(z-a.z)*dz)/l2,0,1),e=Math.hypot(a.x+dx*u-x,a.z+dz*u-z);if(e<r&&a.y+dy*u<hoch){const l=Math.sqrt(l2),v=u-Math.sqrt(Math.max(0,r*r-e*e))/l;f=Math.min(f,Math.max(0,v))}};
+  const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=Math.sqrt(l2)/2+1;
+  W.stamm(mx,mz,R,(x,z,r)=>rund(x,z,r+.16,1e9));
+  W.felsNah(mx,mz,R+3,q=>{if(q.r>.55)rund(q.x,q.z,q.r*.85+.2,W.hoehe(q.x,q.z)+q.r*.95)});
+  for(const q of W.sperren||[])if(q[2]>.9)rund(q[0],q[1],q[2]+.1,W.hoehe(q[0],q[1])+2.4);
+  return f},
+ // Richtung vom Auge zu dem Punkt, auf dem das Fadenkreuz liegt. null: Ich-Ansicht, dort stimmt J.richtung()
+ zielr(o,weit=130){
+  if(this.w<.5||J.schw)return null;
+  const W=C.W,K=C.K.C.position,d=J.richtung(new V),v=Math.max(.5,_a.subVectors(o,K).dot(d)+.35),a=K.clone().addScaledVector(d,v),b=a.clone().addScaledVector(d,weit);let u=1;
+  for(const w of[...S.tiere,...S.kaempfer]){if(w.tot||w.partei==='clan'||!w.T)continue;const t=w.T.treffer(a,b);if(t&&t.t<u)u=t.t}
+  const n=Math.ceil(weit/1.5);for(let i=1;i<=n;i++){const q=i/n;if(q>=u)break;const x=mi(a.x,b.x,q),y=mi(a.y,b.y,q),z=mi(a.z,b.z,q);if(y<W.hoehe(x,z)){u=q;break}
+   if(i%2){let s=0;W.stamm(x,z,2,(X,Z,r)=>{if(Math.hypot(X-x,Z-z)<r+.9){const l2=(b.x-a.x)**2+(b.z-a.z)**2,k=((X-a.x)*(b.x-a.x)+(Z-a.z)*(b.z-a.z))/l2;if(Math.hypot(a.x+(b.x-a.x)*k-X,a.z+(b.z-a.z)*k-Z)<r)s=k}});if(s>0&&s<u){u=s;break}}}
+  const p=a.lerp(b,u);p.sub(o);const l=p.length();return l<.8?d:p.divideScalar(l)},
+
+ // ---------- je Bild ----------
+ bild(dt){
+  if(this.vorschau&&C.zustand()==='jagd')this.schlussVorschau();
+  const jagd=C.jagd(),an=!!jagd&&J.an&&!this.vorschau;
+  if(!an){if(this.t&&!this.vorschau)this.fort();if(!jagd)J.wurzel.visible=true;return}
+  const tot=C.zustand()==='tot';
+  let t=this.t;if(!t||t.fall&&!tot)t=this.baue();
+  if(J.schw){this.zeig(t,0);this.pos.copy(J.p);return}
+  const da=this.w>=.5&&!this.nah?1:this.w>=.5?0:2;
+  if(tot&&this.w>=.5){if(!t.fall){S.Fi.falle(t,{v:Math.min(4,J.tempo)});this.ohneDing()}S.Fi.liege(dt,t);this.zeig(t,1);return}
+  if(tot){this.zeig(t,0);return}
+  const r=C.v5().ruest?.an||{};if((r.rumpf||'')+(r.kopf||'')!==t.ruestT){this.ruest(t);this.lage=-1}
+  this.nimm(t);this.halte(dt,t);this.zeig(t,da)},
+ // 0 unsichtbar, 1 ganz, 2 nur Schatten und Spiegelbild (Ich-Ansicht)
+ zeig(t,was){
+  const k=was*10+(t.w?1:0)+(t.schmuck?.length||0)*100;if(this.lage===k&&this.lageW===t.w)return;this.lage=k;this.lageW=t.w;
+  const maske=o=>o.traverse(m=>{if(!m.isMesh)return;const l=m.userData.ich??=m.layers.mask;m.layers.mask=was===2?l&~1:l});
+  t.g.visible=was>0;maske(t.g);if(t.w){t.w.visible=was>0;maske(t.w)}
+  for(const m of[this.sch,this.fak,...this.bola])maske(m);if(!was)this.ohneDing()
+  t.setzeLod(was===2?Math.min(2,t.lod.length-1):Q.leute?.[0]>2?0:1)},
+ // die Waffe, die der Jaeger in der Hand hat
+ nimm(t){
+  let w=J.leer?null:J.waffe;if(w==='bola'||w==='fackel')w=null;if(w==='speer'&&(!(J.mun.speer>0)||J.lade>.45&&!J.schw))w=null;
+  if((t.wa||null)!==w){S.Fi.bewaffne(t,w);t.wq=null;t.wq0=0;this.lage=-1}},
+
+ halte(dt,t){
+  const W=C.W,w=J.leer?'leer':J.waffe,v=J.tempo,front=J.yaw+PI,n=J.pit,reit=J.reitet,H=this.hd,schild=C.S&&J.nah?.schild;
+  let P=null,L=null,R=null,wr=null,vers=0,spann=0,dreh=0,s0=0,pol=null,lz=0,rasch=14,st=null;
+  const bog=w==='bogen'?Math.max(ss(J.zug,0,.22),(J.hebA||0)*ss(J.heb||0,0,.82)):0;
+  const fest=J.ziel||J.deckt||J.dk>.05||J.hieb||J.ausholen||J.stoss>0||J.wurf>.05||J.nach>0&&w!=='bogen'||bog>.02||J.gefecht&&J.nahw&&v<4.2;
+  this.fe=fest?1:Math.max(0,(this.fe||0)-dt*2.2);const wach=fest||this.fe>0;
+  // ---- Koerper drehen ----
+  let gang=v,yaw=this.yaw??front;
+  if(reit){yaw=reit.h.yaw;gang=0}
+  else if(wach){
+   const q=v>.35?dw(front,Math.atan2(J.v.x,J.v.z)):0,rueck=Math.abs(q)>PI/2+.1,e=rueck?dw(front,Math.atan2(-J.v.x,-J.v.z)):q;
+   const z=front-BOGEN*bog+kl(e,-.75,.75)*(1-bog)*kl(v,0,1);yaw+=dw(yaw,z)*weich(dt,13);if(v>.35)gang=v*Math.cos(dw(yaw,Math.atan2(J.v.x,J.v.z)));if(Math.abs(gang)<v*.45)gang=v*.45*(gang<0?-1:1)}
+  else if(v>.45){yaw+=kl(dw(yaw,Math.atan2(J.v.x,J.v.z))*weich(dt,11),-dt*11,dt*11)}
+  else{const q=dw(yaw,front);if(Math.abs(q)>1.05)this.um=1;if(this.um){yaw+=kl(q*weich(dt,8),-dt*5,dt*5);gang=Math.min(.9,Math.abs(q)*1.2);if(Math.abs(q)<.12)this.um=0}}
+  this.yaw=yaw;const del=dw(yaw,front),dl=kl(del,-1.35,1.35);// Oberkoerper zur Blickrichtung
+  // ---- Haltung je Waffe ----
+  const ph=t.ph*PI*2,lauf=ss(v,3.4,5.2),sw=Math.sin(ph)*Math.min(1,v);
+  if(w==='bogen'){
+   spann=J.zug;
+   if(bog>.001){const r=_h.set(Math.sin(del),Math.sin(n)*1.02+.02,Math.cos(del)).normalize(),nz=sehnenpunkt(J.zug)[3];L=[mi(.24,.03+r.x*.60,bog),mi(.98,1.43+r.y*.60,bog),mi(.20,.02+r.z*.60,bog)];
+    const k=ss(J.zug,0,.2)*(J.ziel?1:0),hq=J.heb>0&&!J.ziel?.72:.60-nz;R=[mi(-.22,.03+r.x*hq,Math.max(k,bog*.9)),mi(1.0,1.43+r.y*hq,Math.max(k,bog*.9)),mi(.2,.02+r.z*hq,Math.max(k,bog*.9))];
+    wr=[mi(0,r.x,bog),mi(-.5,r.y,bog),mi(.8,r.z,bog)];pol={R:ELB};s0=.05;st={brust:[-.04*bog,.10*bog,0],lende:[0,.06*bog,0]};rasch=22;P=0}
+   else{L=[.28+.02*lauf,.96+.10*lauf,.17+(.05+.09*lauf)*-sw];wr=[0,-.58,.81]}}
+  else if(w==='speer'){
+   if(wach){P=an([[0,{}],[1,{}]],0,WACH);if(J.wurf>0)P=misch(P,an(BEWEGUNG.wurf.folge,.42,WACH),ss(J.wurf,0,.6));
+    if(J.nach>0)P=an(BEWEGUNG.wurf.folge,.58+(1-J.nach)*.3,WACH);
+    if(J.stoss>0){const q=1-J.stoss;P=an(BEWEGUNG.stich.folge,q<.28?mi(.10,.38,q/.28):mi(.38,.95,(q-.28)/.72),WACH);rasch=30}
+    P=misch(P,an(BEWEGUNG.block.folge,.16,WACH),J.dk||0)}
+   else if(v<.3){R=[-.30,1.02,.26];wr=[.04,2.2,.9];vers=.10}
+   else{R=[-.27-.02*lauf,.98+.08*lauf,.16+(.04+.08*lauf)*sw];wr=[.06,.20+.10*lauf+.35*J.hock,1];vers=.10}}
+  else if(w==='keule'||w==='axt'){
+   if(wach){P=an([[0,{}],[1,{}]],0,WACHK);if(J.holt>0)P=misch(P,an(BEWEGUNG.keule.folge,.30,WACHK),ss(J.holt,.12,.75));
+    const z=J.hieb;if(z){const F=z.H===HIEB.links?LINKS:BEWEGUNG.keule.folge;P=an(F,z.t<z.H.wirkt?mi(.18,.46,z.t/z.H.wirkt):mi(.46,1.05,(z.t-z.H.wirkt)/(z.H.dauer-z.H.wirkt)),WACHK);rasch=34}
+    if(J.dk>0)P=misch(P,schild?{...P,R:[-.32,1.30,.08],w:[-.12,.95,.10],b:[.10,.18,0],k:[0,-.12,0],s:.26,f:[.22,-.2]}:an(BEWEGUNG.block.folge,.16,WACHK),J.dk);
+    if(schild)P={...P,L:[mi(.27,.10,J.dk),mi(1.12,1.30,J.dk),mi(.30,.42,J.dk)]}}
+   else{R=[-.28,.92+.10*lauf,.12+(.05+.09*lauf)*sw];wr=[.02,.10+.35*lauf,1];if(schild)L=[.32,1.02+.06*lauf,.20-.06*sw]}}
+  else if(w==='fackel'){
+   const q=J.stoss>0?Math.sin((1-J.stoss)*PI):0;R=[mi(-.31,-.14,q),mi(1.20,1.24,q)+.02*sw,mi(.34,.66,q)];wr=[mi(-.06,.02,q),1,mi(.10,1.3,q)];if(q>0)rasch=26;
+   if(J.dk>0){R=[mi(R[0],-.16,J.dk),mi(R[1],1.34,J.dk),mi(R[2],.44,J.dk)];wr=[mi(wr[0],.8,J.dk),mi(wr[1],.8,J.dk),mi(wr[2],.2,J.dk)]}}
+  else if(w==='bola'){const a=ss(J.wurf,0,.35),q=J.nach;R=[mi(-.31,-.26,a),mi(.95,1.86,a)-q*.5,mi(.12,.06,a)+q*.55];if(q>0)rasch=26}
+  // Waffenwechsel: Griff an die Huefte
+  if(J.wechsel>.05&&!P&&R){const q=J.wechsel;R=[mi(R[0],-.30,q),mi(R[1],.98,q),mi(R[2],-.12,q)]}
+  // ---- anwenden ----
+  let bsz=0;const pose={},hoch=(!J.boden&&!reit)?1:0;let hk=Math.max(s0,.74*J.hock,(J.lande||0)*.45,J.aus>0?.42:0);
+  const nn=P?n:n*.8,cn=Math.cos(nn),sn=Math.sin(nn),cd=Math.cos(dl),sd=Math.sin(dl);
+  // aus dem Raum der Blickrichtung in den der Figur: erst die Neigung um die Schulterhoehe, dann die Drehung zum Unterkoerper
+  const um=(q,o,neig,punkt)=>{let x=q[0],y=q[1],z=q[2];if(neig){const y1=punkt?y-1.25:y;y=(punkt?1.25:0)+y1*cn+z*sn;z=z*cn-y1*sn}return o.set(x*cd+z*sd,y,z*cd-x*sd)};
+  if(P){
+   hk=Math.max(hk,P.s);R=P.R;L=P.L;wr=P.w;vers=P.v;
+   pose.brust=[P.b[0]-nn*.35,P.b[1]+dl*.5,P.b[2]];pose.lende=[P.l[0]-nn*.2,P.l[1]+dl*.35,P.l[2]];pose.becken=[...P.h];pose.kopf=[P.k[0]-nn*.4,P.k[1]+dl*.15,P.k[2]];
+   if(v<.4&&!reit&&!hoch){const f=t.fuss??={L:new V,R:new V};f.L.set(.13,0,P.f[0]);f.R.set(-.13,0,P.f[1]);t.vor=P.g}else{t.fuss=null;t.vor=0}}
+  else{t.fuss=null;t.vor=0;if(st)Object.assign(pose,st);else if(wach||reit){pose.brust=[.03-nn*.25,dl*.5,0];pose.lende=[.03,dl*.35,0]}else if(v<.3)pose.brust=[.03,.08*Math.sin(J.t*.35),0]}
+  if(hoch){const u=kl(J.v.y/5,-1,1);pose.hAL=[-.75-.15*u,0,0];pose.hBL=[1.15,0,0];pose.hAR=[-.10,0,0];pose.hBR=[.70+.2*u,0,0]}
+  if(J.aus>0)pose.becken=[.05,0,-J.ausQ*.22*Math.sin(PI*kl(1-J.aus/.34,0,1))];
+  const bt=reit?.boot?reit:null;if(bt){const st=bt.b.A.sitz[0][2],pd=!!J.rudert&&!bt.angel,z={},s=-bt.s;haltung(t,st,z,.30,pd?bt.ph:.98,s,pd&&bt.rege>.2);for(const k in z)if(/^h/.test(k)||pd&&!P)pose[k]=z[k];hk=0;bsz=st==='sitz'?-.62:0;if(pd&&!P){const[o,u]=griff(bt.stake?'stange':'paddel',bt.ph,s,bsz,_h,_bt);const l=obenL(bt.stake?'stange':'paddel',s);L=l?[o.x,o.y,o.z]:[u.x,u.y,u.z];R=l?[u.x,u.y,u.z]:[o.x,o.y,o.z];rasch=26}else{for(const q of[L,R])if(q&&!pd)q[1]+=bsz}}else t.sitzH=null;
+  if(reit&&!bt){pose.hAL=[-1.12,0,.46];pose.hAR=[-1.12,0,-.46];pose.hBL=[1.16,0,-.10];pose.hBR=[1.16,0,.10];pose.hCL=[-.18,0,0];pose.hCR=[-.18,0,0];hk=0;if(!L&&w!=='bogen')L=[.07,.98,.36]}
+  t.pose=pose;t.pol=pol;t.v+=(gang-t.v)*weich(dt,12);t.hocke+=(hk-t.hocke)*weich(dt,10);
+  const sink=(t.hocke-(P?P.s:0))*.44,f=weich(dt,rasch),bogW=w==='bogen'&&bog>.001;
+  for(const[k,q]of[['L',L],['R',R]]){const h=H[k];if(!q){t.hand[k]=null;continue}
+   if(bogW||bt&&J.rudert)_c.set(...q);else um(q,_c,!!P,true);if(reit&&!bt&&k==='L'&&!P&&w!=='bogen')_c.set(...q);_c.y-=sink;
+   if(!t.hand[k])h.copy(_c);else h.lerp(_c,f);t.hand[k]=h}
+  if(wr){if(bogW)_c.set(...wr);else um(wr,_c,!!P,false);this.ri.lerp(_c.normalize(),weich(dt,rasch));t.richt.copy(this.ri).normalize()}
+  t.vers=vers;t.spann=spann;
+  t.o={blick:P?null:J.richtung(this._bl??=new V)};
+  const p=t.g.position;if(bt){const[a,z]=bt.b.A.sitz[0];bt.b.ort(a,z,bt.b.A.deck,p)}else p.set(J.p.x,J.p.y+(reit?(1-t.g.scale.y)*.95-.02:0),J.p.z);
+  if(!reit&&this.w<.5){p.x+=Math.sin(J.yaw)*.24;p.z+=Math.cos(J.yaw)*.24}// der Schatten faellt nicht auf die eigenen Haende
+  if(bt)t.g.rotation.set(-bt.b.nick,yaw,bt.b.roll,'YXZ');else t.g.rotation.set(0,yaw,0);
+  t.animiere(dt,W,t.o);t.g.updateMatrixWorld(true);
+  if(bt||this.ruder){const r=this.ruder??=new Ruder(S),z=bt&&J.rudert&&!bt.angel&&t.g.visible;r.zeige(z,bt?.stake?'stange':'paddel',bt?.sitzt?1:1.35);if(z){r.bild(t,-bt.s,yaw);const ich=(this.lage/10|0)%10===2;for(const m of[r.p,r.st]){const l=m.userData.ich??=m.layers.mask;m.layers.mask=ich?l&~1:l}}}
+  if(t.w)S.Fi.halte(t,dt);
+  const fa=this.fak;fa.visible=w==='fackel';
+  if(fa.visible){t.punkt('vDR',fa.position,.55);fa.quaternion.setFromUnitVectors(OBEN,_c.copy(t.richt).applyAxisAngle(OBEN,yaw).normalize());this.fk.set(0,.37,0).applyQuaternion(fa.quaternion).add(fa.position)}
+  else t.punkt('vDR',this.fk,.6);
+  // Schild am linken Unterarm
+  const sc=this.sch;sc.visible=!!schild;
+  if(sc.visible){t.punkt('vDL',sc.position,.3);sc.quaternion.setFromEuler(_eu.set(mi(-.10,-n,J.dk),front+PI+mi(-.75,-.10,J.dk),mi(.10,0,J.dk),'YXZ'))}
+  this.bolen(dt,t,w);this.jp.copy(J.p)},
+ bolen(dt,t,w){
+  const[hang,kreis]=this.bola,a=ss(J.wurf,0,.35),da=w==='bola'&&J.mun.bola>0&&J.lade<.4;hang.visible=da&&a<.4;kreis.visible=da&&a>=.4;if(!da)return;
+  t.punkt('vDR',_a,.6);
+  if(hang.visible){hang.position.copy(_a);hang.rotation.set(Math.sin(t.ph*PI*2)*.12*Math.min(1,J.tempo),J.yaw,0)}
+  else{this.bw=(this.bw||0)+dt*(6+15*J.wurf);kreis.position.copy(_a);kreis.position.y+=.10;kreis.rotation.set(.12,-this.bw,-.10,'ZXY')}},
+
+ // ---------- Vorschau hinter dem Blatt ----------
+ // im Hauptmenue vor dem Lagerfeuer, in der Pause dort, wo der Jaeger steht
+ zeigVorschau(){
+  if(this.vorschau)return;const menue=C.zustand()==='menue',W=C.W;
+  this.vorschau={menue,dreh:0,soll:0,nah:0,t:null,frei:1,weg:new Map,x:J.p.x,z:J.p.z,yaw:J.yaw+PI};const v=this.vorschau;
+  if(menue){const[lx,lz]=W.lager;v.x=lx+3.0;v.z=lz+4.4;v.yaw=.55}
+  else{// im Sattel steht sie neben dem Pferd, im Wasser am naechsten Ufer
+   if(J.reitet&&!J.reitet.boot){const y=J.reitet.h.yaw+PI/2;v.x+=Math.sin(y)*1.5;v.z+=Math.cos(y)*1.5;v.yaw=y}else if(J.schw||J.reitet||W.hw(v.x,v.z)<-.3){const[a,b]=S.platz(v.x,v.z,45);v.x=a;v.z=b}
+   let b=null;for(let i=0;i<12;i++){const y=v.yaw+(i%2?1:-1)*Math.ceil(i/2)*PI/6,q=this.vorn(v,y,0),f=this.freiBis(new V(v.x,q.h+1.5,v.z),q.o);if(!b||f>b[1]+.02)b=[y,f];if(f>.98)break}
+   v.yaw=b[0];v.frei=b[1]}
+  if(this.t){this.t.g.visible=false;if(this.t.w)this.t.w.visible=false;this.lage=-1;this.ohneDing()}
+  v.t=this.neu();v.t.lid.value=0;if(!menue){J.wurzel.visible=false;/* die Flamme der eigenen Fackel hinge sonst allein in der Luft */for(const p of S.P.d)if(p.an&&p.an===S._fA)p.t=-1;S.P.schritt(0,W)}},
+ schlussVorschau(){
+  const v=this.vorschau;if(!v)return;this.vorschau=null;v.t.weg();for(const[g,an]of v.weg)g.visible=an;const K=C.K;
+  if(!v.menue){J.wurzel.visible=true;if(this.t){this.lage=-1}J.kamera(.0001,false);C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu=K.fernNeu=true}},
+ // Kameraplatz vor der Figur, k 0 ganz, 1 Gesicht. Breit steht sie rechts neben der Tafel, hochkant darueber
+ vorn(v,yaw,k){
+  const br=innerWidth/innerHeight,quer=br>1.15,fov=quer?34:50,ab=quer?mi(3.5,1.05,k):mi(4.9,1.25,k),fx=Math.sin(yaw),fz=Math.cos(yaw),seite=quer?Math.tan(fov*PI/360)*ab*br*.46:0,gr=WAHL.gross[ich().gross],h=C.W.hoehe(v.x,v.z);
+  return{h,fov,pit:quer?-.02:-mi(.25,.22,k),o:new V(v.x+fx*ab-fz*seite,h+(quer?mi(.99,1.66,k):mi(1.2,1.62,k))*gr,v.z+fz*ab+fx*seite)}},
+ // je Bild: Figur atmen lassen, Kamera davor
+ stelleVor(dt){
+  const v=this.vorschau,t=v.t,K=C.K.C,W=C.W;v.dreh+=(v.soll-v.dreh)*weich(dt,9);v.k=(v.k??v.nah)+(v.nah-(v.k??v.nah))*weich(dt,6);
+  const q=this.vorn(v,v.yaw,v.k),h=q.h,gr=t.g.scale.y;t.g.position.set(v.x,h,v.z);t.g.rotation.set(0,v.yaw+v.dreh,0);t.v=0;
+  if(v.frei<1){const f=mi(v.frei,1,v.k);q.o.x=mi(v.x,q.o.x,f);q.o.z=mi(v.z,q.o.z,f)}
+  K.fov=q.fov;K.updateProjectionMatrix();K.position.copy(q.o);K.position.y=Math.max(K.position.y,W.hoehe(K.position.x,K.position.z)+.3);
+  K.rotation.set(q.pit,v.yaw,0,'YXZ');K.updateMatrixWorld();this.raeume(v,K.position);
+  t.pose={brust:[.03,.03*Math.sin(t.t*.5),0]};t.animiere(dt,W,{blick:Math.abs(v.dreh)<.9?_a.copy(K.position).sub(_b.set(v.x,h+1.6*gr,v.z)).normalize().clone():null});t.g.updateMatrixWorld(true);t.setzeLod(0)},
+ // wer zwischen Kamera und Figur steht, ist so lange nicht zu sehen
+ raeume(v,o){
+  const dx=v.x-o.x,dz=v.z-o.z,l2=dx*dx+dz*dz,fort=(g,r)=>{if(!g||v.weg.has(g))return;const x=g.position.x,z=g.position.z,u=kl(((x-o.x)*dx+(z-o.z)*dz)/l2,-.1,1);if(Math.hypot(o.x+dx*u-x,o.z+dz*u-z)<r)v.weg.set(g,g.visible)};
+  for(const t of S.leute){fort(t.g,1.0);if(t.w&&v.weg.has(t.g)&&!v.weg.has(t.w))v.weg.set(t.w,t.w.visible)}
+  for(const w of[...S.tiere,...S.gefolge])if(w.T!==J.reitet?.h.T)fort(w.T?.g,1.4);
+  for(const g of v.weg.keys())g.visible=false},
+ // spiel.js: Kamera im Hauptmenue, null: die uebliche Fahrt ums Lager
+ sicht(){if(document.body.dataset.blatt==='aussehen'){this.zeigVorschau();return dt=>this.stelleVor(dt)}this.schlussVorschau();return null},
+ // spiel.js: waehrend der Pause steht die Welt still, nur die Vorschau lebt
+ pause(dt){
+  if(document.body.dataset.blatt==='aussehen'){if(!this.vorschau)this.zeigVorschau()}else if(this.vorschau){this.schlussVorschau();return}
+  if(!this.vorschau)return;this.stelleVor(dt);const K=C.K;C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu=true;K.fernNeu=true}};
+const _eu=new T.Euler;

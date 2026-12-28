@@ -135,7 +135,7 @@ export const krieger={
  auftritt(g,r){
   const{St,S}=this.ctx,k=g.k,d=St.v5.leute[r.id],i=g.rest.indexOf(r)+g.L.length;
   if(g.lager&&r.s==='a'||g.lager&&k.b==='clan'){
-   const w=St.weg(d.stamm==='clan'?k.a:d.stamm,k.b),o=w.ort(Math.max(0,w.laenge-(this.frisch>0||g.zeit<1&&this.abwehr?.zt<1?16:52)-i*1.8));
+   const zug=d.stamm===k.a&&St.v5.zuege.find(z=>z.id===k.zug),w=zug?St.wegZ(zug):St.weg(d.stamm==='clan'?k.a:d.stamm,k.b),o=w.ort(Math.max(0,w.laenge-(this.frisch>0||g.zeit<1&&this.abwehr?.zt<1?16:52)-i*1.8));
    return this.unauffaellig(o,60)||g.zeit>6?o:null}
   // Gebiete: Angreifer kommen von weitem, aus der Richtung ihres Lagers; wer angegriffen wird, kommt aus dem Zelt
   if(k.gebiet){const q=this.ctx.Sl?.auftritt(g,r,i);if(q!==undefined)return q}
@@ -150,6 +150,7 @@ export const krieger={
   const{St,J}=this.ctx,z=M.z,a=M.L[0]?.p||M.platz(0),B=this.begleitung();
   if(this.G.some(g=>g.k.zug===z.id)||z.zu==='kampf')return false;
   z.s=M.stelle();z.zu='kampf';
+  if(z.wasser){this.ctx.W.seefahrer.springtAus(z,a);M.weg=St.weg(z.von,z.ziel)}
   St.beginne({art:'feld',a:z.von,b:'clan',A:[...z.leute],B,zug:z.id,zug2:null,ort:[(a.x+J.p.x)/2,(a.z+J.p.z)/2],...traf?{traf:1}:{}});
   return true},
  beimLager(s,p){const L=this.ctx.S.Orte.lager[s];return!!L&&weit(L,p)<60},
@@ -212,11 +213,12 @@ export const krieger={
  daheim(o){const h=this.ctx.S.Orte.lager[o.d.stamm];return!!h&&this.ctx.St.steht(o.d.stamm)&&Math.hypot(o.p.x-h.x,o.p.z-h.z)<45},
  // rueckwaerts den Weg entlang, den er gekommen ist
  heimweg(o,g){
-  const{St,W}=this.ctx,z=St.v5.zuege.find(z=>z.leute.includes(o.id)),s=o.d.stamm,nach=z?z.ziel:g?.k.b!==s&&g?.k.b||'clan',w=St.weg(s,nach);
+  const{St,W}=this.ctx,z=St.v5.zuege.find(z=>z.leute.includes(o.id)),s=o.d.stamm,nach=z?z.ziel:g?.k.b!==s&&g?.k.b||'clan',w=z?.wasser?St.wegZ(z):St.weg(s,nach);
   let b=w.laenge,bd=1e9;
   for(let q=w.laenge;q>0;q-=8){const a=w.ort(q),d=Math.hypot(a.x-o.p.x,a.z-o.p.z);if(d<bd){bd=d;b=q}}
   if(bd>60){const e=W.wegTal(s,[o.p.x,o.p.z]);if(e)return{ort:q=>stelleAuf(e,q),s:e.laenge}}
-  return{ort:q=>w.ort(q),s:b-6}},
+  // zu den Booten, nicht in den Fluss
+  return{ort:q=>w.ort(w.boot?Math.max(q,w.b+1):q),s:b-6}},
 
  // ---------- Danach ----------
  nachKampf(g,erg){

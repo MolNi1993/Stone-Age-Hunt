@@ -18,7 +18,7 @@ const RINDE=[.215,.150,.095],HASEL=[.235,.185,.120],SCHNITT=[.66,.50,.31],SCHNUR
 // ---------- Stoff ----------
 // NAPF 1: Wand und Boden der Grube mit eigenem Licht. stueck: Mitte und Reihenfolge eines losen Teils der Decke
 const grund={};
-function stoff(W,{napf=0,biege=0}={}){
+export function stoff(W,{napf=0,biege=0}={}){
  const k=napf+'/'+biege;
  const m=grund[k]??=material({name:'falle'+napf+biege,side:T.DoubleSide,defines:{NAPF:napf,BIEGE:biege},
   uniforms:{...W.x,uMitte:{value:new T.Vector4},uAchse:{value:new T.Vector4(0,0,0,0)},uWeit:{value:1},uTief:{value:1},uFall:{value:-1},uBau:{value:1},uBieg:{value:0}},
@@ -80,7 +80,7 @@ let mMund=null;
 const mund=()=>mMund??=material({name:'mund',side:T.DoubleSide,uniforms:{uWeit:{value:1}},v:`uniform float uWeit;void main(){vec4 w=modelMatrix*vec4(position.x*uWeit,position.y*uWeit,position.z*uWeit,1.);float d=distance(w.xyz,cameraPosition);w.y+=.022+d*.0035;gl_Position=projectionMatrix*viewMatrix*w;}`,f:`void main(){gl_FragColor=vec4(0.);}`});
 
 // Form mit losen Teilen: jede Ecke kennt Mitte und Reihenfolge ihres Stuecks
-class Bau extends Form{
+export class Bau extends Form{
  constructor(){super();this.q=[];this.stk=[0,0,0,0]}
  stueck(x,y,z,o){this.stk=[x,y,z,o];return this}
  pt(...a){this.q.push(...this.stk);return super.pt(...a)}

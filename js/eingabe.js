@@ -4,7 +4,7 @@
 // Ein.binde(G)      einmal beim Start; G ist der Zugang zum Spiel (spiel.js)
 // Ein.schritt(echt) je Bild, ganz vorn in schritt(), auch in Pause und Menue: Gamepad, Daumenstick, Zustandswechsel
 // sperren(), entsperren() Maus fangen und freigeben; mit Fingern geht es stattdessen ins Vollbild
-import {jagdtrupp} from './jagdtrupp.js';import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
+import {jagdtrupp} from './jagdtrupp.js';import {nahkampf} from './nahkampf.js';import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
 import {t,satz,taste,tastenBild,knopfBild,nimmGeraet,padZeichen} from './sprache.js';
 
 const $=s=>document.querySelector(s),kl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -79,7 +79,7 @@ const TAT={
  // wer beim Nachladen schon drueckt, spannt, sobald der naechste Pfeil aufliegt
  schuss(an){const J=G.J;wartet=!!an&&J.waffe==='bogen'&&J.lade>0;if(!an)J.druck(false);else if(!(J.schneid>0))J.druck(true)},
  zweit(an){G.J.druck2(an)},
- abbruch(an){if(an){G.J.ziel=G.J.zoom=0;wartet=false}},
+ abbruch(an){if(an){G.J.ziel=G.J.zoom=G.J.ausholen=G.J.holt=0;wartet=false}},
  // im Wasser ab und auf; wer hockt, steht zum Springen erst auf
  ducken(an){const J=G.J;J.taste.ab=an?1:0;if(an&&!J.schw)J.taste.hock=J.taste.hock?0:1},
  sprung(an){const J=G.J;if(an&&J.taste.hock&&!J.schw){J.taste.hock=0;return}J.taste.sprung=an?1:0},
@@ -90,14 +90,14 @@ const TAT={
  befehl(an,w){if(an)jagdtrupp.nimm(+w)},
  // wie die Taste 1: erst der Bogen, dann die Pfeile
  pfeile(an){const J=G.J;if(!an)return;if(J.waffe==='bogen'&&!J.wneu&&!J.schw)G.Lb.pfeilwahl();else J.nimm('bogen')},
- waffe(an,w){if(!an)return;if(w==='bogen')TAT.pfeile(1);else G.J.nimm(w)},
+ waffe(an,w){if(!an)return;if(w==='bogen')TAT.pfeile(1);else if(w==='keule'||w==='axt')nahkampf.nimmHand();else if(w==='bola')nahkampf.bola();else G.J.nimm(w)},
  // steht das Band mit der Frist da, zaehlt nur eins: Waffe weg
  naechste(an){if(an)istLage('frist')?G.J.nimm('fackel'):blaettern(1)},
  sippe(an){if(an)G.blatt('sippe')},
  faehig(an){if(an)G.blatt('faehig')},
  pause(an){if(an)G.pause()}};
 const tat=(n,an,w)=>n.startsWith('Key')?code(n,an):TAT[n]?.(an,w);
-function blaettern(d){const J=G.J,L=['bogen','speer','fackel'];J.nimm(L[(L.indexOf(J.wneu||J.waffe)+(d>0?1:2))%3])}
+function blaettern(d){const J=G.J,L=nahkampf.liste,n=L.length;J.nimm(L[(L.indexOf(J.wneu||J.waffe)+(d>0?1:n-1)+n)%n])}
 // Tasten der anderen Teile (G, V, R, B …), auch wenn ein Finger oder Knopf sie drueckt
 const codes=new Set;
 function code(c,an){if(an?!G.jagd?.d.frei:!codes.has(c))return;an?codes.add(c):codes.delete(c);V5.taste(c,an)}
@@ -105,7 +105,7 @@ const kennt=c=>V5.teile.some(x=>typeof x.tasten?.[c]==='function');
 // alles loslassen: anderes Geraet, Fenster ohne Fokus, neuer Zustand
 function loslassen(){
  fingerWeg();for(const c of[...codes])code(c,false);wartet=false;
- const J=G?.J;if(J){J.taste={};J.stick=null;J.instinkt=0;J.greif=0;J.ziel=0;J.zoom=0}kante=0}
+ const J=G?.J;if(J){J.decke?.(false);J.ausholen=J.holt=0;J.taste={};J.stick=null;J.instinkt=0;J.greif=0;J.ziel=0;J.zoom=0}kante=0}
 
 // ---------- Verbinden ----------
 function binde(g){
@@ -147,6 +147,8 @@ function tasteAn(e){
   else if(c==='Digit1'){if(J.waffe==='bogen'&&!J.wneu&&!J.schw){if(!e.repeat)Lb.pfeilwahl()}else J.nimm('bogen')}
   else if(c==='Digit2')J.nimm('speer');
   else if(c==='Digit3'||c==='KeyF')J.nimm('fackel');
+  else if(c==='Digit4'){if(!e.repeat)nahkampf.nimmHand()}
+  else if(c==='Digit5'){if(!e.repeat)nahkampf.bola()}
   else if((c==='Escape'||c==='KeyP')&&!e.repeat)G.pause();
   else if(c==='Enter'&&jagd.fertig)G.ende(true);
   else if(!e.repeat)code(c,true)}
@@ -181,7 +183,7 @@ function mausLaesst(e){
 const finger=new Map,unten=new Set,TOT=.12,WEG=56,RENN=1.5;
 let stock=null,rennt=false,atem=false,imSpiel=false,knoten={},listeA='';
 // Name, Bild, Ort: r beim rechten Daumen, l ueber dem linken, o oben am Rand
-const KNOEPFE=[['schuss','ziel','r'],['zweit','stoss','r'],['sprung','sprung','r'],['ducken','ducken','r'],['tun','hand','r'],['instinkt','instinkt','r'],['atem','lunge','l'],['abbruch','abbruch','l'],['treiben','treiben','l'],['sippe','leute','o'],['faehig','faehig','o'],['KeyB','zelt','o'],['pause','pause','o']];
+const KNOEPFE=[['schuss','ziel','r'],['zweit','deckung','r'],['sprung','sprung','r'],['ducken','ducken','r'],['tun','hand','r'],['instinkt','instinkt','r'],['atem','lunge','l'],['abbruch','abbruch','l'],['treiben','treiben','l'],['sippe','leute','o'],['faehig','faehig','o'],['KeyB','zelt','o'],['pause','pause','o']];
 const NAME={schuss:'ML',zweit:'MR',sprung:'Space',ducken:'C',tun:'E',instinkt:'Q',atem:'Atem',abbruch:'Halt',treiben:'T',sippe:'Tab',faehig:'K',KeyB:'B',pause:'Esc'};
 const knopf=(n,b)=>`<button type="button" tabindex="-1" class="ei-k ei-${n}" data-ei="${n}">${Z[b]||b}</button>`;
 function baue(){
@@ -209,7 +211,7 @@ function druecke(f,an){
  const J=G.J,n=f.name;
  if(n==='schauen')return;
  // Blick schaerfen und Instinkt brauchen sonst einen dritten Daumen: kurz tippen schaltet um, halten gilt nur so lange
- if(n==='zweit'&&J.waffe!=='speer'){if(an)J.zoom=J.zoom?0:1;return}
+ if(n==='zweit'&&!J.nahw){if(an)J.zoom=J.zoom?0:1;return}
  if(n==='instinkt'){if(an){f.war=J.instinkt;J.instinkt=1}else J.instinkt=f.war||performance.now()-f.seit>350?0:1;return}
  if(n==='atem'){atem=an;return}
  tat(n,an,f.w)}
@@ -376,13 +378,14 @@ function anbieten(){
  if(modus==='touch')$('.ei-l').insertAdjacentHTML('beforeend',angebot.map(q=>knopf(q.code,Z[q.zeichen]||q.code.slice(3)).replace('>',` aria-label="${(q.text||'').replace(/["<>&]/g,'')}">`)).join(''))}
 const zeig=(n,ja)=>{const e=knoten[n];if(e.hidden===ja)e.hidden=!ja};
 function knoepfeZeigen(){
- const{J,Lb,S,tat:k}=G,z=!!J.ziel,frei=G.jagd.d.frei,sp=J.waffe==='speer';
+ const{J,Lb,S,tat:k}=G,z=!!J.ziel,frei=G.jagd.d.frei,sp=J.nahw,aw=J.gefecht?'ausweichen':'sprung';
+ if(knoten.sprung.dataset.b!==aw){knoten.sprung.dataset.b=aw;knoten.sprung.innerHTML=Z[aw]}
  zeig('atem',z);zeig('abbruch',z);zeig('zweit',!z&&!J.schw);zeig('tun',!!k&&!!(k.tu||k.halten));
  zeig('KeyB',!!frei&&kennt('KeyB'));zeig('treiben',!z&&!!frei&&!!S.Si.L.some(P=>P.folge));
  for(const e of document.querySelectorAll('.ei-l [data-ei^=Key]'))e.hidden=z;
  for(const[n,x]of[['instinkt',J.instinkt],['ducken',J.taste.hock],['zweit',J.zoom&&!sp],['faehig',0]])knoten[n].classList.toggle('an',!!x);
  knoten.faehig.classList.toggle('neu',Lb.v.punkte>0);
- if(knoten.zweit.dataset.b!==(sp?'stoss':'naeher')){knoten.zweit.dataset.b=sp?'stoss':'naeher';knoten.zweit.innerHTML=Z[knoten.zweit.dataset.b];knoten.zweit.setAttribute('aria-label',taste(sp?'MR':'Nah'))}}
+ if(knoten.zweit.dataset.b!==(sp?'deckung':'naeher')){knoten.zweit.dataset.b=sp?'deckung':'naeher';knoten.zweit.innerHTML=Z[knoten.zweit.dataset.b];knoten.zweit.setAttribute('aria-label',taste(sp?'MR':'Nah'))}}
 // Namen der Knoepfe und Tasten in der Anzeige neu setzen: andere Sprache, anderes Geraet
 function knoepfeNeu(){
  listeA='';angT=0;

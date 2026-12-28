@@ -1,6 +1,6 @@
 // Unwetter: Vorwarnung, Blitz und Donner, Orkan, der schiebt und Baeume umwirft, Schneesturm mit Kaelte, Flut mit Treibholz.
 // Wann was kommt, steht in unwetterplan.js, Himmel und Regen macht tag.js
-import {ruestung} from './ruestung.js';import {T,U,material} from './kern.js';import {lagen,fluss,kk} from './welt.js';import {drinnen} from './modus.js';import {naechstes} from './unwetterplan.js';import {V5} from './anschluss.js';
+import {ruestung} from './ruestung.js';import {T,U,material} from './kern.js';import {lagen,fluss,kk} from './welt.js';import {Form,v3} from './form.js';import {RI2} from './lager.js';import {drinnen} from './modus.js';import {naechstes} from './unwetterplan.js';import {V5} from './anschluss.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a),STEHT=10*24;
 let C=null,an=false,bl=0,blS=0,blT=9,bM=null,bA=0,baumT=12,laubT=0,kalt=100,kT=0,holz=null,hL=[],hT=0;
 const tx=(k,...a)=>C.t('v7.wetter.'+k,...a),faelle=[],w5=()=>C.v5().wetter??={};
@@ -73,7 +73,8 @@ function lege(x,z,wert){const W=C.W;W.kippt.set(kk(x,z),wert);zeigFern(kk(x,z),1
 function hebe(x,z){const W=C.W,k=kk(x,z);W.kippt.delete(k);zeigFern(k,0);W.sperren=W.sperren.filter(q=>q.sturm!==k)}
 function zeigFern(k,w){for(const M of C.K.D.children){const a=M.geometry?.attributes,A=a?.iA?.array;if(!A||M.renderOrder!==6||!a.iB)continue;for(let i=0;i<A.length;i+=4)if(kk(A[i],A[i+2])===k){a.iB.array[i+1]=w;a.iB.needsUpdate=true}}}
 function holzWeg(){if(holz){C.K.S.remove(holz);holz.dispose();holz=null}}
-let sG=null;function stammG(){if(sG)return sG;const g=new T.CylinderGeometry(.17,.24,4.6,10,6);g.rotateX(Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setX(i,p.getX(i)+.07*Math.sin(z*1.3));p.setY(i,p.getY(i)+.05*Math.cos(z*1.7))}g.computeVertexNormals();return sG=C.S.stammForm?.(g)||g}
+let sG=null;function stammG(){if(sG)return sG;const f=new Form,P=[-2.3,-1.2,0,1.2,2.3].map(z=>v3(.07*Math.sin(z*1.3),.05*Math.cos(z*1.7),z));f.rohr(P,[.25,.23,.215,.19,.15],[.50,.52,.48],RI2,{seg:11,sub:3,uv:.6,rau:.07});
+ for(const[z,x,y]of[[-1.1,.55,.25],[.3,-.42,.40],[1.3,.30,.42]])f.rohr([v3(0,0,z),v3(x*.6,y*.7,z+.12),v3(x,y,z+.34)],[.065,.045,.014],[.55,.44,.35],RI2,{seg:7,sub:2,uv:.2});return sG=f.geo()}
 // Blitz als gezacktes Band zur Kamera, mit Aesten
 function netz(x,y,z,d){const g=bM.geometry,P=g.attributes.position,Q=g.attributes.q,c=C.K.C.position;let n=0;const br=Math.max(.16,d*.0021),r=_v.set(z-c.z,0,c.x-x).normalize(),rx=r.x,rz=r.z;
  const zug=(a,b,w,h,tief)=>{const L=[a,b];for(let s=a.distanceTo(b)*.11,q=0;q<tief;q++,s*=.52)for(let i=L.length-1;i>0;i--){const m=L[i].clone().add(L[i-1]).multiplyScalar(.5);m.x+=zf(-s,s);m.z+=zf(-s,s);m.y+=zf(-s,s)*.4;L.splice(i,0,m)}
@@ -82,7 +83,7 @@ function netz(x,y,z,d){const g=bM.geometry,P=g.attributes.position,Q=g.attribute
  for(let i=0;i<5;i++){const a=L[8+Math.random()*(L.length*.75)|0],l=zf(40,130);zug(a.clone(),new V(a.x+zf(-l,l),a.y-l*zf(.5,1.1),a.z+zf(-l,l)),br*.55,.42,4)}
  g.setDrawRange(0,n*6);P.needsUpdate=Q.needsUpdate=true}
 // Donner aus Rauschen: nah ein harter Schlag, fern langes Grollen
-let dB=null;function rausch(ac){if(dB)return dB;const sr=ac.sampleRate,b=[];for(let v=0;v<2;v++){const n=sr*6|0,B=ac.createBuffer(1,n,sr),D=B.getChannelData(0),S=Array.from({length:14},()=>[Math.random()**1.6*3.6,zf(.35,1),zf(.12,.7)]);S[0]=[0,1.2,.35];let a=0,c=0,mx=0;for(let i=0;i<n;i++){const t=i/sr;let e=0;for(const s of S)if(t>s[0])e+=s[1]*Math.min(1,(t-s[0])*90)*Math.exp(-(t-s[0])/s[2]);a+=(Math.random()*2-1-a)*.085;c+=(a-c)*.35;const h=(Math.random()*2-1)*Math.exp(-t*9)*.35;D[i]=(c*2.4+h)*e*Math.min(1,(6-t)/1.5);mx=Math.max(mx,Math.abs(D[i]))}for(let i=0;i<n;i++)D[i]/=mx;b.push(B)}return dB=b}
+let dB=null;function rausch(ac){if(dB)return dB;const sr=ac.sampleRate,b=[];for(let v=0;v<2;v++){const n=sr*6|0,B=ac.createBuffer(1,n,sr),D=B.getChannelData(0),S=Array.from({length:14},()=>[Math.random()**1.6*3.6,zf(.35,1),zf(.12,.7)]);S[0]=[0,1.2,.35];let a=0,c=0,y=0,z=0,mx=0;for(let i=0;i<n;i++){const t=i/sr;let e=0;for(const s of S)if(t>s[0])e+=s[1]*Math.min(1,(t-s[0])*90)*Math.exp(-(t-s[0])/s[2]);a+=(Math.random()*2-1-a)*.085;c+=(a-c)*.35;y+=(Math.random()*2-1-y)*.016;z+=(y-z)*.03;/* tiefes Rollen um 60 bis 120 Hz */const h=(Math.random()*2-1)*Math.exp(-t*9)*.35;D[i]=(c*1.5+z*9+h)*e*Math.min(1,(6-t)/1.5);mx=Math.max(mx,Math.abs(D[i]))}for(let i=0;i<n;i++)D[i]/=mx;b.push(B)}return dB=b}
 function klang(v,r,tief,warte){const t=C.S.ton,ac=t.ac;if(!ac||ac.state!=='running'||t.stumm||!t.eff)return;const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=rausch(ac)[Math.random()*2|0];s.playbackRate.value=r;f.type='lowpass';f.frequency.value=tief;g.gain.value=v;s.connect(f).connect(g).connect(t.eff);s.onended=()=>g.disconnect();s.start(ac.currentTime+warte)}
-function donner(d){klang(kl(1.5*Math.exp(-d/900),.12,1.5),zf(.8,1.1),Math.max(170,7000*Math.exp(-d/210)),d/343)}
+function donner(d){klang(kl(1.3*Math.exp(-d/900),.12,1.3),zf(.8,1.1),Math.max(170,7000*Math.exp(-d/210)),d/343)}
 function krach(d){klang(kl(1-d/110,.1,.9),1.7,Math.max(300,3000*Math.exp(-d/60)),d/343)}

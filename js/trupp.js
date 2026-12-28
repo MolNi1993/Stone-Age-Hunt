@@ -11,7 +11,7 @@ const REIHE=1.9;
 export class Marsch{
  constructor(K_,z){
   const S=K_.ctx.S;
-  Object.assign(this,{K_,S,St:K_.ctx.St,z,id:z.id,L:[],weg:K_.ctx.St.weg(z.von,z.ziel),s0:0,merk:0,wach:false,wachT:0,sT:0,getan:{},warnT:0})}
+  Object.assign(this,{K_,S,St:K_.ctx.St,z,id:z.id,L:[],weg:K_.ctx.St.wegZ(z),s0:0,merk:0,wach:false,wachT:0,sT:0,getan:{},warnT:0})}
  get hin(){return this.z.zu!=='heim'}
  // Raben schleichen sich nachts geduckt an ihr Ziel
  get still(){return this.z.von==='raben'&&this.z.zu==='hin'&&this.S.nacht&&this.z.strecke-this.s0<120}
@@ -71,6 +71,8 @@ export class Marsch{
   const erst=!this.getan.bemerkt;this.getan.bemerkt=1;this.wach=true;this.wachT=6;
   // wer von einem Ueberfall auf die Sippe kommt, geschlagen oder mit Beute, laeuft nur noch heim. Schlaegt der Spieler zu, wehren sie sich (treffer)
   if(z.zu==='heim'&&z.ziel==='clan')return;
+  // vom Boot aus faengt niemand einen Kampf an
+  if(S.W.seefahrer?.aufWasser(this.weg,this.s0)){if(erst&&St.feind('clan',s)){this.L[0].ruf(.9);K_.ctx.meldung(imSatz(t,'v5.krieger.zug.weiter',s),'boese')}return}
   if(St.feind('clan',s)||lage==='feind'||lage==='krieg'){
    // gleich am eigenen Lager gibt es den Ueberfall, nicht noch ein Gefecht davor
    const gleich=z.ziel==='clan'&&z.zu==='hin'&&z.strecke-this.s0<150;
@@ -135,6 +137,8 @@ export class Abwehr{
    const wa=K_.waffe(d);(d.amt==='kampf'||d.amt==='jagd'?wa==='bogen'?hinten:vorn:schutz).push([d,wa])}
   // vorn stehen hoechstens vier, alle weiteren bleiben bei den Zelten
   while(vorn.length+hinten.length>4)schutz.push((hinten.length>2?hinten:vorn).pop());
+  // eine Wache auf den Turm, am liebsten mit dem Bogen
+  const M=S.W.wall,tu=M?.turm({x:lx,z:lz}),fest=M?.geschuetzt({x:lx,z:lz}),oben=tu&&vorn.length+hinten.length>1?hinten.length?hinten.pop():vorn.pop():null;
   // ist niemand fuer die vordere Reihe da, stellen sich die anderen hinein
   if(!vorn.length)vorn.push(...schutz.splice(0,Math.ceil(schutz.length/2)));
   const reihe=(R,r,b,huete)=>R.forEach(([d,waffe],i)=>{
@@ -142,7 +146,8 @@ export class Abwehr{
    const o=K_.streiter(d);if(!o)return;
    o.post={x:A.x0+(u+.5)*A.h,z:A.z0+(v+.5)*A.h,yaw:a,hole:[lx+zelt.x,lz+zelt.z],waffe};o.huete=huete;o.abw=this;this.L.push(o);
    if(sofort){o.p.x=o.post.x;o.p.z=o.post.z;o.yaw=a;o.ruest(waffe);o.setze('wache')}else o.setze('holt')});
-  reihe(vorn,11.2,2.3,false);reihe(hinten,7.4,3.4,false);reihe(schutz,5.4,3.6,true);
+  reihe(vorn,fest?17.2:11.2,2.3,false);reihe(hinten,fest?13.6:7.4,3.4,false);reihe(schutz,5.4,3.6,true);
+  if(oben){reihe([oben],fest?15:9,1,false);const o=K_.L.get(oben[0].id);if(o){o.wacht=tu;if(sofort){o.p.x=tu.x;o.p.z=tu.z;o.yaw=tu.yaw;o.oben=tu.hoch;o.auT=9;o.setze('turm')}}}
   // Kinder, Alte, Kranke: hinein
   for(const P of[...Si.L])if(!K_.L.has(P.d.id)&&P.d.nieder==null){
    const drin=P.zu==='fort'||sofort,o=K_.laeufer(P);

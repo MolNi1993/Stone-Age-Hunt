@@ -1,6 +1,6 @@
 // Weites Land: endlose Landschaft aus einer Formel, in der Mitte das Tal. Ohne three.js, laeuft auch in node.
 // Alles haengt nur von Ort und Saat ab: Wer zurueckkommt, findet dieselbe Gegend wieder.
-import {fluss,SIEDELN_WEIT,zertreten} from './plaetze.js';
+import {fluss,SIEDELN_WEIT,zertreten,INSELN,inselH,IT} from './plaetze.js';
 const N=1024,PI=Math.PI;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mi=(a,b,t)=>a+(b-a)*t;
 // Zufall aus ganzen Zahlen, 0 bis 1. Kein Muster, das sich wiederholt
@@ -75,6 +75,10 @@ export class Land{
   // Uebergang zum Tal
   let hoch=sm(205,330,h+c*26+b*36),kies=0,pfad=0,ao=1;
   if(T&&e<TAL1+64){const k=sm(TAL1,TAL0,e+(b*.6+c*.4)*62*sm(TAL0,TAL0+50,e)),h1=h,w1=wald;this.talWert(kl(x,-1021,1021),kl(z,-1021,1021),o);h=mi(h1,o.h,k);wald=mi(w1,o.wald,k);kies=o.kies*k;pfad=o.pfad*k;ao=mi(1,o.ao,k);fels*=1-k;feucht*=1-k;hoch*=1-k}
+  // Inseln im grossen See
+  if(z>1200&&z<1740&&x>-400&&x<560)for(let i=1;i<INSELN.length;i++){const q=INSELN[i],y=inselH(q,x,z);if(y>h){h=y+(d*.25+f*.12)*sm(.3,1.5,y);wald=q[5]*sm(.92,.55,IT)*sm(-.5,.1,c+q[5]*.8-.4);fels=q[6];feucht=0;kies=q[6]===1?1:q[6]>.8?sm(-.12,.18,c+d*.5):q[0]==='treib'?sm(.40,.56,IT):0}}
+  // Der Fluss bleibt am Talrand schiffbar
+  if(T&&e>840&&e<1260&&fd<13){const y=-1.25+(fd/10)**2*1.5;if(y<h)h=mi(h,y,sm(840,880,e)*sm(1260,1200,e))}
   // Ufer: Kies am Wasser, kein Wald im Nassen und ueber der Baumgrenze
   kies=Math.max(kies,sm(1.05,.35,h+d*.35+f*.15)*(1-feucht*.55*(1-sm(0,.4,W[G.see]))));
   wald*=sm(.7,1.7,h)*(1-sm(215,285,h+b*30))*(1-kies);

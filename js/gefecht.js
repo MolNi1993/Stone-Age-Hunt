@@ -68,7 +68,7 @@ export class Gefecht{
   if(o.t.weit)o.heraus();
   if(!o.t.wa||!['speer','keule','axt','bogen'].includes(o.t.wa))o.ruest(this.K_.waffe(o.d));
   else if(o.t.wa==='bogen')o.bogner=true;
-  this.L.push(o);o.setze(this.sammeln>0&&s==='a'?'stellt':'nah')}
+  this.L.push(o);o.setze(this.sammeln>0&&s==='a'?'stellt':o.wacht?'turm':'nah')}
  // Anteil des Schadens, der bei Seite s ankommt
  fell(s,ich=false){
   const g=this.K_.grad();
@@ -171,7 +171,8 @@ export class Gefecht{
  pruefe(){
   let a=this.zahl('a'),b=this.zahl('b');
   if(this.ichDa){if(this.ich==='a')a++;else b++}
-  if(this.k.zeit>GRENZE[this.lager?'lager':'feld']&&!this.abzug){
+  // eine Palisade kostet die Angreifer Zeit
+  if(this.k.zeit>GRENZE[this.lager?'lager':'feld']+(this.wall??=this.S.W.wall?.geschuetzt(this.ort)?80:0)&&!this.abzug){
    // zu lange: der Angreifer zieht ab, auf freiem Feld beide
    this.abzug=true;
    for(const o of[...this.L])if(o.dabei&&(o.s==='a'||!this.lager)&&o.d.stamm!=='clan')this.weicht(o,'flieht');

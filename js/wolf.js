@@ -267,8 +267,8 @@ function handBild(dt){
  Hd.h.o.visible=s;Hd.b.visible=!s&&k>.02;if(s)Hd.h.ellbogen(Hd.G,_n.set(.52,-.52,-.06),1.4);else Hd.d.ellbogen(Hd.b,_n.set(.34,-.62,.10),1.4)}
 // leere Haende: bis er zielt, die Waffe wechselt oder den Ort verlaesst
 const leereHand=()=>{leer_={w:C.J.waffe}};
-function waffenWeg(){const J=C.J;if(leer_&&(J.ziel>0||J.zug>0||J.wurf>0||J.waffe!==leer_.w||J.wneu||J.stoss>0||!an)){leer_=null;J.zeig()}
- J.leer=leer_||Hd?.an?1:0;if(J.leer)for(const k of['gB','gS','gF'])J[k].visible=false}
+function waffenWeg(){const J=C.J;if(leer_&&(J.ziel>0||J.zug>0||J.wurf>0||J.waffe!==leer_.w||J.wneu||J.stoss>0||J.hieb||J.ausholen||J.deckt||!an)){leer_=null;J.zeig()}
+ J.leer=leer_||Hd?.an||J.rudert?1:0;if(!J.leer&&J.leerAlt)J.zeig();J.leerAlt=J.leer;J.handAn=!!Hd?.an;if(J.leer){for(const k of['gB','gS','gF'])J[k].visible=false;J.nah?.verberge()}}
 const bewaffnet=()=>!leer_&&!Hd?.an&&!C.J.schw;
 
 // Wer still steht und den Kleinen am Bau ansieht, sieht genauer hin: das Bild rueckt sanft naeher
@@ -511,6 +511,7 @@ function lebe(dt,h,w,st){
 function bleibe(dt,h,w){const L=h.leib;if(tat(dt,h))return;h.vz=0;if(w.p&&hyp(h.p.x-w.p[0],h.p.z-w.p[1])>2.5){h.geh(w.p[0],w.p[1],2.5,.8);return}
  A.sitzT=(A.sitzT||0)+dt;if(A.sitzT<25)h.sitzt=1;else h.liegt=1;schau(h,C.J.p,1.4);if(h.d<20)dreh(h,C.J.p.x,C.J.p.z);L.ohrZ=.8;L.z.neig=h.d<12&&S_(A.sitzT*.8)>.6?1:0;L.wedelZ=h.d<5?.5:0}
 function folge(dt,h,w,st){
+ if(C.W.boot?.wolf(h)){if(A.T)stopp(.5);return}
  const J=C.J,L=h.leib,z=L.z,p=h.p,d=h.d,fx=-S_(J.yaw),fz=-C_(J.yaw),rx=C_(J.yaw),rz=-S_(J.yaw),innen=drinnen(J.p);
  // zu weit weg und nicht im Bild: er kommt von hinten nachgelaufen
  if(innen!==drinnen(p)||d>(innen?sichtbar(p)?30:16:120)||d>58&&!sichtbar(p)){hole(h);return}

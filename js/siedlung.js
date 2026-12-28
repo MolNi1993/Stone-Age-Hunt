@@ -119,7 +119,7 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
  blatt:{siedlungen(el){const p=C.S.Orte.ort(),L=siedlung.liste(),n=Ge.von('clan').length,w=Ge.wartet(),T_=(k,...a)=>tx('blatt.'+k,...a),da=!!C.jagd?.()?.d.frei;
   const weg=q=>{const d=Math.round(q.d/10)*10;return da?`<small>${C.t('v7.siedlung.fern',C.zahl(d/1000,1),C.t('wind')[Math.round(((Math.atan2(q.x-p.x,p.z-q.z)/(Math.PI*2)+1)%1)*8)%8])}</small>`:''};
   const eins=q=>`<li class="si-ort ${q.herr==='clan'?'unser':q.herr?'fremd':'frei'}"><i>${Z[q.herr||'zelt']||''}</i><div><b>${q.name}</b>${weg(q)}<p>${q.nahme?T_('nahme'):q.herr==='clan'?T_('unser'):q.herr?T_('fremd',C.t('v5.staemme.name.'+q.herr)):T_('frei')}${q.herr?` · ${T_('leute',q.leute)}`:''}</p>${q.herr==='clan'&&Object.keys(q.lager).length?`<p class="si-gut">${T_('vorrat',preis(q.lager))}</p>`:''}</div></li>`;
-  el.innerHTML=`${leiste('siedlungen')}<div class="si-blatt"><p>${T_('text')}</p><p><b>${T_('voll',n,Ge.grenze('clan'))}</b>${w?`<br><span class="boese">${T_('pause',w)}</span>`:''}</p><ul>${L.map(eins).join('')}</ul></div>`;return T_('titel')}},
+  el.innerHTML=`${leiste('siedlungen')}<div class="si-blatt"><p>${T_('text')}</p><p><b>${T_('voll',n,Ge.grenze('clan'))}</b>${w?`<br><span class="boese">${T_('pause',w)}</span>`:''}</p><p><button class="knopf" data-blatt="befestigung">${C.t('v8.wall.titel')}</button> <button class="knopf" data-blatt="boote">${C.t('v8.boot.titel')}</button></p><ul>${L.map(eins).join('')}</ul></div>`;return T_('titel')}},
  hoert:{
   aufstieg(n){if(n===GEB.rang)C.tipp('v7rang',tx('tippRang'))},
   siedlung(id){if(!C.jagd?.()?.d.frei)return;const p=Ge.ort(id);if(p&&siedlung.band)siedlung.stelle(p)},

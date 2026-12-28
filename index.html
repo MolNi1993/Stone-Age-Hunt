@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Stone Age Hunt</title>
-<meta name="version" content="7.0">
+<meta name="version" content="8.0">
 <link rel="icon" type="image/png" href="docs/icon.png">
-<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow, spear and torch, ride wild horses, found settlements, start a family and share the land with three rival tribes.">
+<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow and spear, build rafts and dugouts, fortify your camp, fight up close, ride wild horses, start a family and share the land with three rival tribes.">
 <meta property="og:title" content="Stone Age Hunt">
-<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow, spear and torch, ride wild horses, found settlements, start a family and share the land with three rival tribes.">
+<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, hunt with bow and spear, build rafts and dugouts, fortify your camp, fight up close, ride wild horses, start a family and share the land with three rival tribes.">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="css/fremde.css">
 <link rel="stylesheet" href="css/krieger.css">
+<link rel="stylesheet" href="css/gestalt.css">
 <link rel="stylesheet" href="css/blaetter5.css">
 <link rel="stylesheet" href="css/wolf.css">
 <link rel="stylesheet" href="css/fallen.css">
@@ -50,6 +51,8 @@
   <div data-w="bogen"><kbd data-taste="1">1</kbd><i class="z"></i><b>12</b><u id="art"></u></div>
   <div data-w="speer"><kbd data-taste="2">2</kbd><i class="z"></i><b>3</b></div>
   <div data-w="fackel"><kbd data-taste="3">3</kbd><i class="z"></i></div>
+  <div data-w="keule" data-nah="1" hidden><kbd data-taste="4">4</kbd><i class="z"></i></div>
+  <div data-w="bola" hidden><kbd data-taste="5">5</kbd><i class="z"></i><b>2</b></div>
  </div>
  <div id="angebot"></div>
  <div id="ei"></div>
@@ -73,6 +76,7 @@
   <button data-tu="jagden" data-t="jagden"></button>
   <button data-tu="faehig" data-t="faehig"></button>
   <button data-tu="werkstatt" data-t="werkstatt"></button>
+  <button data-tu="aussehen" data-t="v8.ich.titel"></button>
   <button data-tu="steuerung" data-t="steuerung"></button>
   <button data-tu="optionen" data-t="optionen"></button>
   <button data-tu="vollbild" data-t="vollbild"></button>

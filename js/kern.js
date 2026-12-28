@@ -103,7 +103,9 @@ export function klon(m){const u=m.uniforms;m.uniforms={};const k=m.clone();m.uni
 export const lader={n:0,ges:0,melde:null};
 // zaehlt die gezeichneten Bilder: Skelette werden je Bild nur einmal zur Grafikkarte geschickt
 export const takt={n:0};
-export async function hole(u,art='arrayBuffer'){lader.ges++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const d=await r[art]();lader.n++;lader.melde?.(lader.n/lader.ges);return d}
+// die kleinen Beschreibungen der Modelle liegen zusammen in daten.json (werk/daten8.mjs)
+let daten;const eintrag=async u=>{daten??=fetch('assets/daten.json').then(r=>{if(!r.ok)throw Error('daten.json '+r.status);return r.json()});return(await daten)[u.slice(7,-5)]};
+export async function hole(u,art='arrayBuffer'){lader.ges++;if(art==='json'){const k=await eintrag(u);if(k){lader.n++;lader.melde?.(lader.n/lader.ges);return structuredClone(k)}}const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const d=await r[art]();lader.n++;lader.melde?.(lader.n/lader.ges);return d}
 export async function entpacke(u){const b=await hole(u);const h=new Uint8Array(b,0,2);if(h[0]!==0x1f||h[1]!==0x8b)return b;return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // Auf niedrig (Handys) kommen Bilder ueber 1024 Punkte Breite nur halb so gross auf die Grafikkarte, und nacheinander,
 // damit nicht viele grosse Bilder zugleich entpackt im Speicher liegen

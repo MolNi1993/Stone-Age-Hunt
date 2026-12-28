@@ -152,7 +152,9 @@ export class Mensch{
   if(d<(letzt?.10:.35)){this.weiter();return}
   // kommt er dem Punkt nicht naeher, liegt der ungluecklich an einem Hindernis: naechster Punkt oder neuer Weg
   if(d<this.fern-.05){this.fern=d;this.klemmt=0}
-  else if((this.klemmt+=dt)>2.4){if(letzt)this.los(true);else this.weiter();return}
+  else if((this.klemmt+=dt)>2.4){
+   // sitzt jemand dicht daneben, laesst er sich eben hier nieder
+   if(letzt&&!(d<.65&&this.befehl&&this.ort.ax===undefined&&!this.ort.tuer))this.los(true);else this.weiter();return}
   const q=dreh(this.yaw,Math.atan2(dx,dz)),J=this.F.S.J;
   this.yaw+=kl(q,-dt*4.6,dt*4.6);
   let v=this.o.v*this.eile*kl(1.25-Math.abs(q)*.9,.12,1),aus=0,X=0,Z=0;
@@ -242,8 +244,12 @@ export class Mensch{
  marsch(dt,pose,H){
   const m=this.marschiert,p=this.p;
   if(this.redend){this.yaw+=kl(dreh(this.yaw,this.redeYaw??this.yaw),-dt*3,dt*3);TUN.steh(this,pose,H);return}
-  if(m.lauf)m.s+=m.v*dt;
-  const q=m.ort(m.s),x=q.x+Math.cos(q.yaw)*m.seite,z=q.z-Math.sin(q.yaw)*m.seite,e=Math.hypot(x-p.x,z-p.z);
+  if(m.lauf&&!m.halt)m.s+=m.v*dt;
+  const q=m.ort(m.s);
+  // ein Stueck des Wegs geht uebers Wasser: seefahrer.js fuehrt ihn zum Boot und rudert
+  let hin=null;
+  if(m.see){const r=this.F.S.W.seefahrer?.mensch(this,m,q,dt,pose,H);if(r===true)return;hin=r||null}
+  const x=hin?hin[0]:q.x+Math.cos(q.yaw)*m.seite,z=hin?hin[1]:q.z-Math.sin(q.yaw)*m.seite,e=Math.hypot(x-p.x,z-p.z);
   this.yaw+=kl(dreh(this.yaw,e>.25?Math.atan2(x-p.x,z-p.z):q.yaw),-dt*3,dt*3);
   this.vz=e>.05?Math.min(e/dt,m.v*(e>1.5?1.5:1)):0;
   p.x+=Math.sin(this.yaw)*this.vz*dt;p.z+=Math.cos(this.yaw)*this.vz*dt;
@@ -387,7 +393,7 @@ export class Fremdleute{
  naechste(J){
   let b=null,bw=9;
   for(const P of this.M.values()){
-   if(P.t.weit||P.hoehe||P.stumm)continue;
+   if(P.t.weit||P.hoehe||P.stumm||P.imBoot)continue;
    const w=gemeint(J,P,2.6);
    if(w<bw){bw=w;b=P}}
   return b}

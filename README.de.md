@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Ein realistisches Überlebens- und Jagdspiel in der Eiszeit, direkt im Browser</b><br>
-  Zwei Modi · Siedlungen · Familie · Rivalisierende Stämme · Pferde und Wolf · Unwetter und Buschfeuer · Acht Jagden · Acht Sprachen
+  Zwei Modi · Boote · Nahkampf · Siedlungen und Palisaden · Familie · Rivalisierende Stämme · Pferde und Wolf · Acht Jagden · Acht Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 7.0" src="https://img.shields.io/badge/Version-7.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 8.0" src="https://img.shields.io/badge/Version-8.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,43 +27,51 @@
 
 ---
 
-Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg. Im zweiten Modus, dem Weiten Land, reitest du auf Wildpferden durch ein Land ohne Ende. Außerdem führst du Jagdtrupps, gründest Siedlungen und überstehst Stürme, Fluten und Buschfeuer.
+Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Niemand in einer kleinen Sippe in einem Alpental und kannst sie am Ende anführen. Du pirschst dich an Rentiere, Wildpferde, Riesenhirsche, Steppenwisente, Mammuts und einen Höhlenbären heran, liest Fährten und Wind, sammelst, pflanzt und kochst, gründest eine Familie, begräbst deine Toten, ziehst einen Wolfswelpen auf und teilst das Tal mit drei rivalisierenden Stämmen, ob im Tausch, im Bündnis oder im Krieg. Im zweiten Modus, dem Weiten Land, reitest du auf Wildpferden durch ein Land ohne Ende. Außerdem baust du Flöße und Einbäume und fährst über die Seen, befestigst dein Lager, kämpfst im Nahkampf mit Keule, Steinaxt und Schild, führst Jagdtrupps, gründest Siedlungen und überstehst Stürme, Fluten und Buschfeuer.
 
 **Im Browser spielen:** Der Link zum laufenden Spiel steht auf der [Deployments-Seite](../../deployments/github-pages).
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video zu Version 5 hängt am [Release 5.0](../../releases/tag/v5.0). Es zeigt noch die frühere Grafik und nichts von den Neuerungen in Version 7.
+**Trailer:** Das Video zu Version 8 hängt am [neuesten Release](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
-  <img src="docs/screenshots/02-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
-  <img src="docs/screenshots/03-settlement.jpg" width="49%" alt="Eine Siedlung der eigenen Sippe im Abendlicht">
-  <img src="docs/screenshots/04-hunting-party.jpg" width="49%" alt="Ein Jagdtrupp in Knochenrüstung geht durch hohes Gras">
-  <img src="docs/screenshots/05-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
-  <img src="docs/screenshots/06-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
-  <img src="docs/screenshots/07-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
-  <img src="docs/screenshots/08-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
-  <img src="docs/screenshots/09-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
-  <img src="docs/screenshots/10-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
-  <img src="docs/screenshots/11-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
-  <img src="docs/screenshots/12-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
-  <img src="docs/screenshots/13-trade.jpg" width="49%" alt="Eine Händlerin der Otter zeigt im Lager ihre Waren">
-  <img src="docs/screenshots/14-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
-  <img src="docs/screenshots/15-night.jpg" width="49%" alt="Die Sippe nachts am Feuer">
-  <img src="docs/screenshots/16-spear-fishing.jpg" width="49%" alt="Speerfischen unter Wasser">
+  <img src="docs/screenshots/02-sailing.jpg" width="49%" alt="Ein Floß mit einem Segel aus Haut trägt drei Menschen und einen Wolf über den See">
+  <img src="docs/screenshots/03-duel.jpg" width="49%" alt="Ein Zweikampf mit Keule und Schild vor der nächtlichen Palisade">
+  <img src="docs/screenshots/04-palisade.jpg" width="49%" alt="Eine fertige Palisade mit Tor und Graben um eine Siedlung im Abendlicht">
+  <img src="docs/screenshots/05-siege.jpg" width="49%" alt="Brandpfeile gehen nachts auf das Lager nieder, ein Krieger hebt den Flechtschild">
+  <img src="docs/screenshots/06-dugouts.jpg" width="49%" alt="Krieger der Raben paddeln in einem Einbaum durch den Nebel">
+  <img src="docs/screenshots/07-appearance.jpg" width="49%" alt="Das Blatt „Aussehen“ mit Gesicht, Haar und Bemalung">
+  <img src="docs/screenshots/08-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
+  <img src="docs/screenshots/09-settlement.jpg" width="49%" alt="Eine Siedlung der eigenen Sippe im Abendlicht">
+  <img src="docs/screenshots/10-hunting-party.jpg" width="49%" alt="Ein Jagdtrupp in Knochenrüstung geht durch hohes Gras">
+  <img src="docs/screenshots/11-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
+  <img src="docs/screenshots/12-raid.jpg" width="49%" alt="Die Raben greifen nachts das Lager an">
+  <img src="docs/screenshots/13-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
+  <img src="docs/screenshots/14-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
+  <img src="docs/screenshots/15-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
+  <img src="docs/screenshots/16-cave.jpg" width="49%" alt="Gemalte Tiere an der Höhlenwand im Licht der Fackel">
+  <img src="docs/screenshots/17-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
+  <img src="docs/screenshots/18-tribes.jpg" width="49%" alt="Karte des Tals mit den vier Lagern">
+  <img src="docs/screenshots/19-woolly-rhino.jpg" width="49%" alt="Mit dem Bogen in der Steppe auf ein Wollnashorn zielen">
+  <img src="docs/screenshots/20-spear-fishing.jpg" width="49%" alt="Speerfischen unter Wasser">
 </p>
 
-Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Alles wird von der Spiel-Engine berechnet.
+Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Fünf sind Standbilder aus dem Trailer. Alles wird von der Spiel-Engine berechnet.
 
 ## Das steckt im Spiel
 
 - **Vom Niemand zum Clanführer:** sieben Ränge. Jagd, Essen für den Vorrat, Aufträge und gerettete Leben bringen dir Ansehen, jeder Aufstieg hat eine eigene Probe, und die Sippe verkündet deinen neuen Rang abends am Feuer. Jeder Rang gibt dir neue Rechte: Fallen und Tausch, Kriegszüge, Aufgaben zuteilen, Frieden, Bündnisse
+- **Dein eigenes Aussehen:** Gestalt, Statur, Größe, Haut, Haar, Bart, Augen, Bemalung, Narben und Kleidung, kostenlos und so oft du willst. Im Blick über die Schulter siehst du dich selbst
 - **Zwei Modi mit eigenen Spielständen:** „Das Tal“ ist die ursprüngliche Karte mit den acht großen Jagden. „Weites Land“ ist viermal so groß, mit Urwald, Moor, Seen, Steppe, Schluchten und Hochgebirge, und hinter dem Rand geht das Land endlos weiter
 - **Familie über Generationen:** Komm einem anderen Erwachsenen näher, feiert euren Bund am Feuer, bekommt Kinder oder nehmt Waisen auf, auch aus anderen Stämmen. Paare gleichen Geschlechts adoptieren ebenfalls. Kinder wachsen heran, übernehmen Aufgaben und gründen eigene Familien. Ein Stammbaum zeigt, wer zusammengehört
 - **Der Tod ist endgültig:** Kampf, Raubtiere, Hunger, Krankheit und Alter können dir Menschen für immer nehmen. Wer zu Boden geht, kann noch kurze Zeit mit Salbe oder Heilkraut gerettet werden. Die Toten werden am Rand des Lagers unter Steinen begraben, und andere übernehmen ihre Aufgaben. Kinder werden nie angegriffen, und du selbst wirst nur ohnmächtig und nach Hause getragen
 - **Drei rivalisierende Stämme:** Raben, Bären und Otter haben eigene Lager und überfallen einander ebenso wie dein Lager. Du kannst sie besuchen, tauschen, Frieden schließen, Bündnisse eingehen, dein Lager verteidigen, wenn das Horn ertönt, und eigene Kriegszüge führen
 - **Eigene Siedlungen:** Stell an einem alten Lagerplatz dein Zeichen auf und halte den Ort 15 Minuten lang gegen vier Angriffswellen. Danach ziehen deine Leute ein und sammeln Vorräte für dich. Auch die anderen Stämme gründen Siedlungen und greifen deine an
+- **Boote und Seefahrt:** Bau ein Floß, setz ein Segel darauf oder höhle einen Einbaum aus. Ein Floß trägt drei Begleiter und den Wolf und kippt nie. Ein Einbaum ist schnell, aber hohe Wellen von der Seite können ihn umwerfen. Du angelst mit der Handleine, entdeckst Inseln (eine im Tal, sechs im Weiten Land), tauschst mit Ottern, die im Boot kommen, und wehrst Überfälle übers Wasser ab
+- **Nahkampf:** Deck dich, pariere kurz vor dem Treffer, damit der Gegner taumelt, weich zur Seite oder nach hinten aus und brich eine Deckung mit einem schweren Hieb. Die Werkstatt baut Keule, Steinaxt, Flechtschild und die Bola, die allem, was läuft, die Beine fesselt
+- **Befestigung:** Dornenhecke, Palisade, Tor, Graben und Wachturm für dein Lager und deine Siedlungen. Deine Leute bauen bei Tageslicht, und du kannst mit anpacken. Angreifer schlagen die Pfähle ein oder legen Feuer
 - **Ein Jagdtrupp mit bis zu acht Leuten:** Ruf deine Leute zusammen und gib ihnen Befehle: eine Herde umzingeln, sie dir zutreiben, warten, angreifen oder zu dir kommen
 - **Wildpferde im Weiten Land:** Füttere ein Pferd, bis es dir vertraut, spring auf und halte dich oben. Danach kannst du es reiten und rufen. Bis zu drei Pferde kannst du halten
 - **Unwetter, Flut und Buschfeuer:** Gewitter, Orkan, Schneesturm und Flut kündigen sich rechtzeitig an. Blitze und Brandpfeile setzen trockenes Gras in Brand, der Wind treibt das Feuer weiter, und Regen löscht es
@@ -94,8 +102,8 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 | <kbd>C</kbd> | Ducken und wieder aufstehen |
 | <kbd>Leertaste</kbd> | Springen |
 | <kbd>C</kbd> / <kbd>Leertaste</kbd> im Wasser | Abtauchen und auftauchen. Nach unten schauen und schwimmen taucht auch. |
-| Linke Maustaste | Halten spannt oder holt aus, loslassen schießt oder wirft. Mit der Fackel schlagen. |
-| Rechte Maustaste | Speer zustoßen. Beim Zielen: abbrechen. Sonst genauer hinsehen. |
+| Linke Maustaste | Halten spannt oder holt aus, loslassen schießt oder wirft. Kurz antippen: zustoßen oder zuschlagen. |
+| Rechte Maustaste | Mit Speer, Fackel, Keule und Axt: decken, kurz vor dem Treffer parieren. Beim Zielen: abbrechen. Mit dem Bogen: genauer hinsehen. |
 | <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> | Bogen, Speer, Fackel. Noch einmal <kbd>1</kbd> wechselt die Pfeile. |
 | <kbd>E</kbd> | Sprechen, sammeln, gießen, kochen, schlafen. Halten zerlegt Beute. |
 | <kbd>Q</kbd> halten | Instinkt: Fährten, Tiere und Kräuter sehen |
@@ -105,12 +113,16 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 | <kbd>K</kbd> | Fähigkeiten |
 | <kbd>M</kbd> | Ton aus und an |
 | <kbd>Esc</kbd> | Pause |
+| <kbd>4</kbd> | Keule oder Steinaxt: antippen schlägt, halten schlägt schwer. Noch einmal wechselt die Waffe. |
+| <kbd>5</kbd> | Bola: halten schwingt, loslassen wirft. Sie fesselt die Beine. |
+| <kbd>Space</kbd> | Ist ein Gegner nah: ausweichen, zur Seite oder zurück |
 | <kbd>G</kbd> | Falle stellen |
 | <kbd>V</kbd> | Wolf: tippen hetzt oder lässt suchen, halten lässt ihn bleiben oder mitkommen |
 | <kbd>R</kbd> | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
 | <kbd>B</kbd> | Die Stämme im Tal |
 | <kbd>X</kbd> | Dein Pferd rufen (Weites Land) |
 | <kbd>L</kbd> | Landkarte (Weites Land) |
+| <kbd>O</kbd> | Blick über die Schulter oder aus den Augen |
 
 Diese Tabelle gilt für Maus und Tastatur. Die Knöpfe für Gamepad und Touch stehen in den beiden Listen darunter, und auch „Steuerung“ im Hauptmenü zeigt sie. Das Spiel richtet sich nach dem zuletzt benutzten Gerät. Gamepad und Touch wurden bisher nur im Browser mit nachgestellten Eingaben geprüft, nicht mit echten Gamepads und Handys.
 
@@ -124,10 +136,13 @@ Namen der Knöpfe wie auf einem Xbox-Gamepad. LS und RS sind die beiden Sticks, 
 | <kbd>LS</kbd> | Gehen |
 | <kbd>RS</kbd> | Umsehen |
 | <kbd>L3</kbd> | Eindrücken: rennen, bis du stehen bleibst |
-| <kbd>RT</kbd> | Halten spannt den Bogen oder hebt den Speer, loslassen schießt. Mit der Fackel schlägst du zu. |
-| <kbd>LT</kbd> | Mit dem Speer zustoßen. Beim Zielen absetzen, sonst genauer hinsehen. |
+| <kbd>RT</kbd> | Halten spannt den Bogen oder hebt den Speer, loslassen schießt. Kurz antippen: zustoßen oder zuschlagen. |
+| <kbd>LT</kbd> | Mit Speer, Fackel, Keule und Axt decken, kurz vor dem Treffer parieren. Beim Zielen absetzen, mit dem Bogen genauer hinsehen. |
 | <kbd>RB</kbd> | Beim Zielen den Atem anhalten, sonst rennen |
 | <kbd>A</kbd> | Springen, im Wasser auftauchen |
+| <kbd>A</kbd> | Ist ein Gegner nah: ausweichen, zur Seite oder zurück |
+| <kbd>Y</kbd> | Keule oder Steinaxt: antippen schlägt, halten schlägt schwer. Noch einmal wechselt die Waffe. |
+| <kbd>Y</kbd> | Bola: halten schwingt, loslassen wirft. Sie fesselt die Beine. |
 | <kbd>B</kbd> | Ducken und aufstehen, im Wasser abtauchen |
 | <kbd>X</kbd> | Reden, sammeln, gießen, kochen, schlafen. Halten zerlegt die Beute. |
 | <kbd>Y</kbd> | Bogen, Speer, Fackel der Reihe nach |
@@ -156,17 +171,20 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 |---|---|
 | Linke Seite | Daumen links auflegen und ziehen: gehen. Weit nach vorn schieben: rennen. |
 | Rechte Seite | Rechts über das Bild wischen: umsehen |
-| Schießen | Halten spannt den Bogen oder hebt den Speer, ziehen zielt, loslassen schießt. Mit der Fackel schlägst du zu. |
+| Schießen | Halten spannt den Bogen oder hebt den Speer, ziehen zielt, loslassen schießt. Kurz antippen: zustoßen oder zuschlagen. |
 | Atem anhalten / Absetzen | Beim Zielen: Atem anhalten, absetzen ohne Schuss |
-| Zustoßen | Mit dem Speer zustoßen |
+| Decken | Halten deckt dich. Erst kurz vor dem Treffer gedrückt, parierst du. |
 | Genauer hinsehen | Genauer hinsehen, antippen schaltet ein und aus |
 | Ducken | Ducken und aufstehen, im Wasser abtauchen |
 | Springen | Springen, im Wasser auftauchen |
+| Ausweichen | Ist ein Gegner nah: ausweichen, zur Seite oder zurück |
+| Keule / Steinaxt | Keule oder Steinaxt: antippen schlägt, halten schlägt schwer. Noch einmal wechselt die Waffe. |
+| Bola | Bola: halten schwingt, loslassen wirft. Sie fesselt die Beine. |
 | Handeln | Reden, sammeln, gießen, kochen, schlafen. Halten zerlegt die Beute. |
 | Bogen / Speer / Fackel | Waffe antippen. Noch einmal auf den Bogen: andere Pfeile. |
 | Instinkt | Instinkt: Fährten, Tiere und Pflanzen sehen. Antippen schaltet ihn ein und aus, halten geht auch. |
 | Heilen | Salbe auftragen oder Braten essen |
-| Trupp rufen | Jagdtrupp rufen und ihm Befehle geben |
+| Herde zutreiben | Jagdtrupp rufen und ihm Befehle geben |
 | Falle stellen | Falle stellen |
 | Wolf rufen | Wolf: tippen hetzt oder lässt suchen, halten lässt ihn bleiben oder mitkommen |
 | Befehl geben | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
@@ -185,7 +203,7 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 - **Jedes System mit Python:** im Projektordner `python -m http.server 8000` ausführen und `http://localhost:8000` öffnen.
 - Die `index.html` direkt zu öffnen klappt nicht, weil Browser Module aus Dateien blockieren.
 
-Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, wähle in den Einstellungen eine niedrigere Grafikstufe. Beim ersten Start werden rund 165 MB geladen.
+Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, wähle in den Einstellungen eine niedrigere Grafikstufe. Beim ersten Start werden rund 180 MB geladen.
 
 ## Selbst veröffentlichen
 
@@ -193,7 +211,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus Version 7 in ihrem jeweiligen Modus.
 
 ## Herkunft und Lizenz
 

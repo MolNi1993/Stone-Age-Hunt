@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>A realistic Ice Age survival and hunting game that runs right in your browser</b><br>
-  Two modes · Settlements · Family · Rival tribes · Horses and a wolf · Storms and wildfire · Eight hunts · Eight languages
+  Two modes · Boats · Close combat · Settlements and palisades · Family · Rival tribes · Horses and a wolf · Eight hunts · Eight languages
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 7.0" src="https://img.shields.io/badge/Version-7.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 8.0" src="https://img.shields.io/badge/Version-8.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,43 +27,51 @@
 
 ---
 
-Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war. In a second mode, the Wide Land, you ride wild horses through a land without end. You also lead hunting parties, found settlements and get through storms, floods and wildfire.
+Fifteen thousand years ago. One valley, one clan, one winter. You start as a nobody in a small clan in an Alpine valley and can become its leader. You stalk reindeer, wild horses, giant deer, steppe bison, mammoths and a cave bear, read tracks and wind, gather, plant and cook, start a family, bury your dead, raise a wolf pup and share the valley with three rival tribes, whether through trade, alliance or war. In a second mode, the Wide Land, you ride wild horses through a land without end. You also build rafts and dugouts and cross the lakes, fortify your camp, fight up close with club, stone axe and shield, lead hunting parties, found settlements and get through storms, floods and wildfire.
 
 **Play in the browser:** the link to the live game is on the [Deployments page](../../deployments/github-pages).
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video from version 5 is attached to [release 5.0](../../releases/tag/v5.0). It still shows the earlier graphics and none of the new features of version 7.
+**Trailer:** the video for version 8 is attached to the [latest release](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
-  <img src="docs/screenshots/02-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
-  <img src="docs/screenshots/03-settlement.jpg" width="49%" alt="A settlement of your clan in the evening light">
-  <img src="docs/screenshots/04-hunting-party.jpg" width="49%" alt="A hunting party in bone armor walks through tall grass">
-  <img src="docs/screenshots/05-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
-  <img src="docs/screenshots/06-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
-  <img src="docs/screenshots/07-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
-  <img src="docs/screenshots/08-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
-  <img src="docs/screenshots/09-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
-  <img src="docs/screenshots/10-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
-  <img src="docs/screenshots/11-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
-  <img src="docs/screenshots/12-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
-  <img src="docs/screenshots/13-trade.jpg" width="49%" alt="A trader of the Otters shows her wares in your camp">
-  <img src="docs/screenshots/14-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
-  <img src="docs/screenshots/15-night.jpg" width="49%" alt="The clan by the fire at night">
-  <img src="docs/screenshots/16-spear-fishing.jpg" width="49%" alt="Spear fishing under water">
+  <img src="docs/screenshots/02-sailing.jpg" width="49%" alt="A raft with a hide sail carries three people and a wolf across the lake">
+  <img src="docs/screenshots/03-duel.jpg" width="49%" alt="A duel with club and shield in front of the palisade at night">
+  <img src="docs/screenshots/04-palisade.jpg" width="49%" alt="A finished palisade with a gate and a ditch around a settlement in the evening light">
+  <img src="docs/screenshots/05-siege.jpg" width="49%" alt="Fire arrows rain down on the camp at night while a warrior raises a wicker shield">
+  <img src="docs/screenshots/06-dugouts.jpg" width="49%" alt="Raven warriors paddle a dugout through the fog">
+  <img src="docs/screenshots/07-appearance.jpg" width="49%" alt="The Appearance sheet with face, hair and face paint">
+  <img src="docs/screenshots/08-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
+  <img src="docs/screenshots/09-settlement.jpg" width="49%" alt="A settlement of your clan in the evening light">
+  <img src="docs/screenshots/10-hunting-party.jpg" width="49%" alt="A hunting party in bone armor walks through tall grass">
+  <img src="docs/screenshots/11-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
+  <img src="docs/screenshots/12-raid.jpg" width="49%" alt="The Ravens attack the camp at night">
+  <img src="docs/screenshots/13-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
+  <img src="docs/screenshots/14-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
+  <img src="docs/screenshots/15-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
+  <img src="docs/screenshots/16-cave.jpg" width="49%" alt="Painted animals on the cave wall in the light of the torch">
+  <img src="docs/screenshots/17-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
+  <img src="docs/screenshots/18-tribes.jpg" width="49%" alt="Map of the valley with the four camps">
+  <img src="docs/screenshots/19-woolly-rhino.jpg" width="49%" alt="Aiming the bow at a woolly rhinoceros on the steppe">
+  <img src="docs/screenshots/20-spear-fishing.jpg" width="49%" alt="Spear fishing under water">
 </p>
 
-The pictures show the game at its highest graphics level, some of them without the interface. Everything is rendered by the game engine.
+The pictures show the game at its highest graphics level, some of them without the interface. Five are stills from the trailer. Everything is rendered by the game engine.
 
 ## What is in the game
 
 - **From nobody to clan leader:** seven ranks. Hunting, food for the store, tasks and saved lives earn you standing, every step up has its own trial, and the clan announces your new rank by the fire in the evening. Each one gives you new rights: traps and trade, war parties, handing out tasks, peace, alliances
+- **Your own appearance:** figure, build, height, skin, hair, beard, eyes, face paint, scars and clothing, free of charge and as often as you like. You see yourself in the view over the shoulder
 - **Two modes, each with its own saves:** “The Valley” is the original map with the eight great hunts. “The Wide Land” is four times as large, with ancient forest, moor, lakes, steppe, gorges and high mountains, and beyond its edge the land goes on without end
 - **A family over generations:** grow close to another adult, celebrate your bond by the fire, have children or adopt orphans, even from other tribes. Couples of the same sex adopt as well. Children grow up, take on tasks and start families of their own. A family tree shows who belongs together
 - **Death is final:** fights, predators, hunger, illness and old age can take people for good. Anyone who goes down can still be saved for a short while with a salve or yarrow. The dead are buried under stones at the edge of the camp, and others take over their tasks. Children are never attacked, and you yourself only pass out and are carried home
 - **Three rival tribes:** the Ravens, the Bears and the Otters have camps of their own and raid each other as well as your camp. You can visit them, trade, make peace, forge alliances, defend your camp when the horn sounds and lead war parties of your own
 - **Settlements of your own:** raise your sign at an old campsite and hold the place for 15 minutes against four waves of attackers. Then your people move in and collect supplies for you. The other tribes found settlements too and attack yours
+- **Boats and seafaring:** build a raft, rig a sail on it or carve a dugout from a tree trunk. A raft carries three companions and the wolf and never tips over. A dugout is fast, but high waves from the side can capsize it. You fish with a hand line, discover islands (one in the Valley, six in the Wide Land), trade with Otters who come by boat, and face raids that arrive across the water
+- **Close combat:** guard, parry just before the hit so that your enemy staggers, dodge sideways or back, and break a guard with a heavy blow. The workshop makes the club, the stone axe, the wicker shield and the bola, which tangles the legs of anything that runs
+- **Fortifications:** thorn hedge, palisade, gate, ditch and watchtower for your camp and your settlements. Your people build them by day, and you can lend a hand. Attackers break through the stakes or set fire to them
 - **A hunting party of up to eight:** call your people together and give them orders: surround a herd, drive it towards you, wait, attack or come back to you
 - **Wild horses in the Wide Land:** feed a horse until it trusts you, jump on and stay on its back. After that you can ride it and call it. You can keep up to three
 - **Storms, floods and wildfire:** thunderstorms, hurricanes, blizzards and floods announce themselves in good time. Lightning and fire arrows set dry grass alight, the wind drives the fire on, and rain puts it out
@@ -94,8 +102,8 @@ The pictures show the game at its highest graphics level, some of them without t
 | <kbd>C</kbd> | Crouch and stand up again |
 | <kbd>Space</kbd> | Jump |
 | <kbd>C</kbd> / <kbd>Space</kbd> in water | Dive and surface. Looking down while swimming dives too. |
-| Left mouse button | Hold to draw or wind up, release to shoot or throw. Swing the torch. |
-| Right mouse button | Thrust the spear. While aiming: cancel. Otherwise look closer. |
+| Left mouse button | Hold to draw or wind up, release to shoot or throw. Tap to thrust or strike. |
+| Right mouse button | With spear, torch, club and axe: guard, parry just before a hit. While aiming: cancel. With the bow: look closer. |
 | <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> | Bow, spear, torch. Press <kbd>1</kbd> again to change arrows. |
 | <kbd>E</kbd> | Talk, gather, water, cook, sleep. Hold to butcher your kill. |
 | Hold <kbd>Q</kbd> | Instinct: see tracks, animals and plants |
@@ -105,12 +113,16 @@ The pictures show the game at its highest graphics level, some of them without t
 | <kbd>K</kbd> | Skills |
 | <kbd>M</kbd> | Sound off and on |
 | <kbd>Esc</kbd> | Pause |
+| <kbd>4</kbd> | Club or stone axe: tap to strike, hold for a heavy blow. Press again to switch weapon. |
+| <kbd>5</kbd> | Bola: hold to swing, release to throw. It tangles legs. |
+| <kbd>Space</kbd> | With an enemy close: dodge, sideways or back |
 | <kbd>G</kbd> | Set a trap |
 | <kbd>V</kbd> | Wolf: tap to attack or search, hold to make him stay or come along |
 | <kbd>R</kbd> | Call “Attack!” or “To me!” to your fighters |
 | <kbd>B</kbd> | The tribes of the valley |
 | <kbd>X</kbd> | Call your horse (Wide Land) |
 | <kbd>L</kbd> | Map (Wide Land) |
+| <kbd>O</kbd> | View over the shoulder or through your eyes |
 
 This table is for mouse and keyboard. The buttons for gamepads and touch are in the two lists below, and “Controls” in the main menu shows them as well. The game follows the device you used last. So far, gamepads and touch have only been tested in the browser with simulated input, not with real gamepads and phones.
 
@@ -124,10 +136,13 @@ Button names as on an Xbox gamepad. LS and RS are the two sticks, L3 and R3 mean
 | <kbd>LS</kbd> | Walk |
 | <kbd>RS</kbd> | Look around |
 | <kbd>L3</kbd> | Press in: run until you stop |
-| <kbd>RT</kbd> | Hold to draw the bow or raise the spear, let go to shoot. With the torch you strike. |
-| <kbd>LT</kbd> | Thrust the spear. While aiming lower the weapon, otherwise look closer. |
+| <kbd>RT</kbd> | Hold to draw the bow or raise the spear, release to shoot. Tap to thrust or strike. |
+| <kbd>LT</kbd> | Guard with spear, torch, club and axe, parry just before a hit. While aiming: lower the weapon. With the bow: look closer. |
 | <kbd>RB</kbd> | Hold your breath while aiming, otherwise run |
 | <kbd>A</kbd> | Jump, surface in water |
+| <kbd>A</kbd> | With an enemy close: dodge, sideways or back |
+| <kbd>Y</kbd> | Club or stone axe: tap to strike, hold for a heavy blow. Press again to switch weapon. |
+| <kbd>Y</kbd> | Bola: hold to swing, release to throw. It tangles legs. |
 | <kbd>B</kbd> | Crouch and stand up, dive in water |
 | <kbd>X</kbd> | Talk, gather, water, cook, sleep. Hold to butcher your kill. |
 | <kbd>Y</kbd> | Bow, spear and torch in turn |
@@ -156,17 +171,20 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 |---|---|
 | Left side | Rest your left thumb and drag: walk. Push far forward: run. |
 | Right side | Swipe the right side of the picture: look around |
-| Shoot | Hold to draw the bow or raise the spear, drag to aim, let go to shoot. With the torch you strike. |
+| Shoot | Hold to draw the bow or raise the spear, drag to aim, release to shoot. Tap to thrust or strike. |
 | Hold breath / Lower the weapon | While aiming: hold your breath, lower without shooting |
-| Thrust | Thrust the spear |
+| Guard | Hold to guard. Press just before a hit to parry. |
 | Look closer | Look closer, tap to turn on and off |
 | Crouch | Crouch and stand up, dive in water |
 | Jump | Jump, surface in water |
+| Dodge | With an enemy close: dodge, sideways or back |
+| Club / Stone axe | Club or stone axe: tap to strike, hold for a heavy blow. Press again to switch weapon. |
+| Bola | Bola: hold to swing, release to throw. It tangles legs. |
 | Act | Talk, gather, water, cook, sleep. Hold to butcher your kill. |
 | Bow / Spear / Torch | Tap a weapon. Tap the bow again for other arrows. |
 | Instinct | Instinct: see tracks, animals and plants. Tap to turn it on and off, or just hold. |
 | Heal | Use a salve or eat a roast |
-| Call party | Call the hunting party and give it orders |
+| Drive a herd | Call the hunting party and give it orders |
 | Set a trap | Set a trap |
 | Call the wolf | Wolf: tap to attack or search, hold to make him stay or come along |
 | Give an order | Call “Attack!” or “To me!” to your fighters |
@@ -185,7 +203,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, choose a lower graphics level in the settings. The first start loads about 165 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, choose a lower graphics level in the settings. The first start loads about 180 MB.
 
 ## Host it yourself
 
@@ -193,7 +211,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from version 7 in the mode they belong to.
 
 ## Credits and license
 

@@ -27,15 +27,21 @@ function male(cv){const J=C.J,W=C.W,L=W.land,p=C.S.Orte.ort(),R=WEITEN[stufe],g=
   else if(h>1&&zf(i,j,4)<.30){g.moveTo(a-4,b);g.lineTo(a-5,b-5);g.moveTo(a,b);g.lineTo(a,b-7);g.moveTo(a+4,b);g.lineTo(a+6,b-5)}g.stroke()}
  // Namen der Gegenden
  const schr=(s,x,y,gr,f,kur='')=>{g.font=`${kur} 700 ${gr}px ${getComputedStyle(document.body).fontFamily}`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='#d9b98acc';g.strokeText(s,x,y);g.fillStyle=f;g.fillText(s,x,y)},voll=[];
- const frei=(x,y,w,h)=>voll.every(v=>Math.abs(v[0]-x)>(v[2]+w)/2||Math.abs(v[1]-y)>(v[3]+h)/2)&&(voll.push([x,y,w,h]),true),orte=[];
+ const frei=(x,y,w,h)=>voll.every(v=>Math.abs(v[0]-x)>(v[2]+w)/2||Math.abs(v[1]-y)>(v[3]+h)/2)&&(voll.push([x,y,w,h]),true),orte=[],inselN=[];
  const marke=(x,z,name,f,mal)=>{const[a,b]=zu(x,z);if(a<34||b<34||a>B-34||b>B-34)return;orte.push([a,b,name,f,mal]);voll.push([a,b+8,Math.max(46,name.length*9),44])};
  const zelt=(a,b,f)=>{const s=stufe?11:15;g.lineWidth=3;g.strokeStyle=f;g.fillStyle='#d2ae7b';g.beginPath();g.moveTo(a-s,b+s*.6);g.lineTo(a,b-s);g.lineTo(a+s,b+s*.6);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(a,b-s);g.lineTo(a-s*.3,b-s*1.4);g.moveTo(a,b-s);g.lineTo(a+s*.3,b-s*1.4);g.stroke();g.fillStyle=f;g.beginPath();g.moveTo(a-s*.3,b+s*.6);g.lineTo(a,b-s*.3);g.lineTo(a+s*.3,b+s*.6);g.fill()};
  const tief=stufe<2;for(const l of C.W.plaetze){if(!l.stamm){marke(l.x,l.z,tief?C.t('v5.blaetter.karte.hoehle'):'','#1c1614',(a,b)=>{g.fillStyle='#1c1614';g.beginPath();g.ellipse(a,b,9,8,0,Math.PI,0);g.fill()});continue}if(l.stamm==='clan'&&!l.siedlung)continue;if(l.siedlung&&l.stamm!=='clan'&&bekannt(l.x,l.z)<.5)continue;marke(l.x,l.z,tief?l.siedlung?C.t('v7.siedlung.ort.'+l.siedlung):C.t('v5.staemme.name.'+l.stamm):'',FARBE[l.stamm]||'#333',(a,b)=>zelt(a,b,FARBE[l.stamm]||'#333'))}
  if(tief)for(const q of C.Sl?.liste()||[])if(!q.herr&&bekannt(q.x,q.z)>.5){const[a,b]=zu(q.x,q.z);if(a<34||b<34||a>B-34||b>B-34)continue;g.save();g.setLineDash([4,4]);g.lineWidth=2.6;g.strokeStyle=q.nahme?'#a8401f':'#2b1c10';g.beginPath();g.arc(a,b,q.nahme?10:7,0,7);g.stroke();g.restore()}
  marke(W.lager[0],W.lager[1],C.t('v5.blaetter.karte.wir'),FARBE.clan,(a,b)=>zelt(a,b,FARBE.clan));
  for(const h of w5().pferde||[])marke(h.p[0],h.p[1],J.reitet?.h.pferd===h?'':h.name,'#5a3413',(a,b)=>{g.lineWidth=4;g.strokeStyle='#5a3413';g.beginPath();g.arc(a,b,7,.75*Math.PI,.25*Math.PI);g.stroke()});
+ // betretene Inseln und die eigenen Boote
+ for(const q of C.W.inseln?.liste()||[]){const[a,b]=zu(q[1],q[2]),r=Math.max(4,q[3]/(2*R)*B);if(a<34||b<34||a>B-34||b>B-34)continue;g.lineWidth=2.4;g.strokeStyle='#2b1c10';g.beginPath();g.ellipse(a,b,r*1.15,r,0,0,7);g.stroke();if(stufe)continue;
+  // der Name dorthin, wo noch Platz ist: darunter, darueber, daneben
+  const s=C.W.inseln.name(q[0]);g.font=`700 16px ${getComputedStyle(document.body).fontFamily}`;const w=g.measureText(s).width+8;for(const[u,v]of[[0,r+15],[0,-r-9],[w/2+r+8,4],[-w/2-r-8,4]])if(a+u-w/2>30&&a+u+w/2<B-30&&frei(a+u,b+v-5,w,17)){inselN.push([s,a+u,b+v]);break}}
+ for(const o of C.W.boot?.karte()||[]){const[a,b]=zu(o.x,o.z);if(a<34||b<34||a>B-34||b>B-34)continue;g.lineWidth=2.6;g.strokeStyle='#3b1f0e';g.fillStyle='#a8703a';g.beginPath();g.moveTo(a-12,b-4);g.quadraticCurveTo(a,b+1,a+12,b-4);g.quadraticCurveTo(a+7,b+6,a,b+6);g.quadraticCurveTo(a-7,b+6,a-12,b-4);g.closePath();g.fill();g.stroke()}
  const ci=Math.round(p.x/ZELLE),cj=Math.round(p.z/ZELLE),n_=Math.ceil(R/ZELLE)+1;if(stufe<2)for(let j=cj-n_;j<=cj+n_;j++)for(let i=ci-n_;i<=ci+n_;i++){const e=L.zelle(i,j),[a,b]=zu(e.x,e.z),s=C.t('v7.gegend.'+GEGEND[e.g])[0];if(a<70||a>B-70||b<40||b>B-40||bekannt(e.x,e.z)<.6||i===0&&j===0||!frei(a,b,s.length*10+20,26))continue;schr(s,a,b,19,'#4b3017','italic')}
  for(const[a,b,s,f,m]of orte){m(a,b);if(s)schr(s,a,b+(stufe?28:34),17,f)}
+ for(const[s,x,y]of inselN)schr(s,x,y,16,'#3b2a16');
  // der Spieler
  g.translate(B/2,B/2);g.rotate(-J.yaw);g.beginPath();g.arc(0,0,15,0,7);g.fillStyle='#e9dfca';g.fill();g.lineWidth=2.5;g.strokeStyle='#1c1614';g.stroke();g.beginPath();g.moveTo(0,-11);g.lineTo(7.5,8);g.lineTo(0,4);g.lineTo(-7.5,8);g.closePath();g.fillStyle='#a8401f';g.fill();g.setTransform(1,0,0,1,0,0);
  // Massstab

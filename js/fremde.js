@@ -88,7 +88,7 @@ export const fremde={
  viertel(dt){
   const{J,S,St}=this.ctx,p=S.Orte.ort();
   let H=null,d=1e9;
-  for(const s of STAEMME){const q=this.lager[s],e=weit(q,p);if(e<d){d=e;H=q}}
+  for(const s of STAEMME){const q=this.lager[s];if(!q)continue;/* nach leere() stehen keine Lager */const e=weit(q,p);if(e<d){d=e;H=q}}
   // in der Hoehle ist der Spieler fuer alle draussen fort
   if(d>REICHT||S.Orte.innen){if(this.nah){this.leute.belege(this.nah,[],1e9);this.begegnung[this.nah.id].ende();this.nah=null}return}
   if(!H.bereit()){
@@ -109,7 +109,7 @@ export const fremde={
   const{St}=this.ctx,v=this.ctx.v5(),weg=St.unterwegs();
   for(const k of v.kaempfe)if(!(k.art==='lager'&&k.b===s))for(const id of[...k.A,...k.B])if(!this.leute.von(id))weg.add(id);
   // Saeuglinge schlafen im Zelt: als eigene Figur saessen sie wie ein grosses Kind allein am Feuer
-  return St.leute(s).filter(d=>stufe(d)!=='saeugling'&&!weg.has(d.id)&&d.id!==v.gast?.id&&!St.zuBesuch(d.id))},
+  return St.leute(s).filter(d=>stufe(d)!=='saeugling'&&!weg.has(d.id)&&d.id!==v.gast?.id&&!St.zuBesuch(d.id)&&!this.ctx.W.seefahrer?.fort(d.id))},
  // der Kampf, der gerade in oder vor diesem Lager laeuft
  kampfHier(H){
   return this.ctx.v5().kaempfe.find(k=>k.art==='lager'?k.b===H.id:(k.a===H.id||k.b===H.id)&&Math.hypot(k.ort[0]-H.x,k.ort[1]-H.z)<70)||null},

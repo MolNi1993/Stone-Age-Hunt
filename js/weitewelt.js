@@ -23,7 +23,7 @@ export class WeiteWelt extends Welt{
   this.wasserStellen()}
  // Baeume des Tals stehen nur bis 900 m, dahinter waechst neuer Wald
  ohne(x,z){return Math.max(Math.abs(x),Math.abs(z))>=900}
- hoehe(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const F=this.FN;return Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950?F.hoehe(x,z):this.land.hoeheR(x,z)}
+ boden(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const F=this.FN;return Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950?F.hoehe(x,z):this.land.hoeheR(x,z)}
  maske(x,z,c){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return c===1||c===2?1:0;const F=this.FN;
   if(Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950)return F.M[((Math.round(z/2+511.5)&1023)*N+(Math.round(x/2+511.5)&1023))*4+c]/255;
   const o=this.land.rechne(x,z);return c===0?o.wald:c===1?o.pfad:c===2?o.kies:o.ao}
@@ -112,6 +112,9 @@ export class WeiteWelt extends Welt{
  // ---------- je Bild ----------
  // alles fuer einen neuen Ort sofort rechnen (Laden, Ortswechsel hinter der Blende)
  springe(x,z){const c={x,z},F=this.FN,D=this.FF;F.fertig();D.fertig();F.ziel(x,z,16);D.ziel(x,z,8);F.fertig();D.fertig();this.hochNah();this.hochFern(3);while(!this.kachelArbeit(c,1e9));this.neu=true}
+ // dasselbe in kleinen Stuecken beim Betreten des Spiels: der Browser bleibt ansprechbar, die Musik laeuft weiter. Die Bildschleife ruht so lange (spiel.js)
+ async springeWeich(x,z){const c={x,z},F=this.FN,D=this.FF,luft=()=>new Promise(r=>setTimeout(r,0));F.fertig();D.fertig();F.ziel(x,z,16);D.ziel(x,z,8);while(F.arbeit||D.arbeit){F.weiter(25);D.weiter(25);await luft()}
+  this.hochNah();this.hochFern(3);await luft();while(!this.kachelArbeit(c,40))await luft();this.neu=true}
  hochNah(){this.t.tHI.value.needsUpdate=this.t.tMI.value.needsUpdate=true;this.neu=true;this.kC?.clear()}
  // die Bilder der Ferne nacheinander hochladen, damit kein Bild stockt
  hochFern(alle){const q=[this.t.tHA,this.t.tMA,this.bx.tBG,this.bx.tBM];if(alle){for(const t of q)t.value.needsUpdate=true;this.nochF=0;this.wasserStellen()}else{q[4-this.nochF].value.needsUpdate=true;if(--this.nochF===0)this.wasserStellen()}}

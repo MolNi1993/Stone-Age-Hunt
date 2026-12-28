@@ -81,7 +81,7 @@ export const paar=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 export const lage=n=>n<TAL.krieg?'krieg':n<TAL.feind?'feind':n<=TAL.frieden?'kuehl':n<=TAL.bund?'frieden':'bund';
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 // hilft(d): darf die Rechnung einen Liegenden der Sippe retten lassen? Im laufenden Bild macht das krieger.js. gefallen(): liegt der Spieler bewusstlos?
-const VORGABE={pfad:null,grad:()=>1,hilft:()=>true,gefallen:()=>false,vorrat:()=>40,nimm(){},lege(){},jeTag:()=>6,stufe:()=>2,salbe:()=>0,nimmSalbe:()=>false,hab:()=>0,gib(){},kalt:null,jagd:()=>false,ruf(){}};
+const VORGABE={pfad:null,grad:()=>1,hilft:()=>true,gefallen:()=>false,vorrat:()=>40,nimm(){},lege(){},jeTag:()=>6,stufe:()=>2,salbe:()=>0,nimmSalbe:()=>false,hab:()=>0,gib(){},kalt:null,jagd:()=>false,ruf(){},wall:()=>0,warnung:()=>0};
 // Felder, die nur diese drei Dateien brauchen; Personen und Vertrag kennen sie nicht
 const FELDER=()=>({takt:0,rest:0,nr:1,kaempfe:[],muede:{},ruhe:{},hungerH:0,hungerTot:0,findel:null,gast:null,geeint:null,letzterUeberfall:0,gepluendert:0,gemahnt:0,leerSeit:null,heute:null,trauer:0,kindPause:0,nachfolger:null,gruendung:0,besuch:null,besuchZuletzt:0});
 
@@ -653,10 +653,12 @@ export class Staemme{
   if(eigen)return this.wege[k]=eigen;
   const[ax,az]=ORTE[a],[bx,bz]=ORTE[b],laenge=FUSSWEG[paar(a,b)],yaw=Math.atan2(bx-ax,bz-az);
   return this.wege[k]={laenge,ort:s=>({x:ax+(bx-ax)*s/laenge,z:az+(bz-az)*s/laenge,yaw})}}
+ // Weg eines Zugs: manche kommen uebers Wasser (seefahrer.js)
+ wegZ(z){return z.wasser&&this.U.wasserweg?.(z.von)||this.weg(z.von,z.ziel)}
  // Ort eines Zugs jetzt, Blickrichtung wie bei allen Figuren (sin yaw, cos yaw)
  zugOrt(z){
   if(z.spieler)return null;
-  const W=this.weg(z.von,z.ziel);
+  const W=this.wegZ(z);
   if(z.zu==='sammeln')return W.ort(0);
   if(z.zu==='hin')return W.ort(kl((this.jetzt-z.ab)*TAL.tempo,0,z.strecke));
   if(z.zu==='kampf')return W.ort(z.s);
@@ -672,6 +674,7 @@ export class Staemme{
   if(frieden||!this.steht(z.ziel)||n<2)return this.loese(z);
   z.leute=K.slice(0,n).map(d=>d.id);
   z.zu='hin';S.letzterZug=this.tag;
+  if(z.ziel==='clan'&&this.U.wasser?.(z)){z.wasser=1;z.strecke=this.wegZ(z).laenge}
   this.ruf('zug',z)}
  loese(z){
   const v=this.v5,i=v.zuege.indexOf(z);
@@ -692,7 +695,7 @@ export class Staemme{
    if(!z.leute.length){this.loese(z);continue}
    if(z.zu==='hin'){
     const an=z.ab+z.strecke/TAL.tempo;
-    if(z.ziel==='clan'&&!z.horn&&j>=an-TAL.horn/STUNDE-TAKT)this.horn(z,an);
+    if(z.ziel==='clan'&&!z.horn&&j>=an-(TAL.horn+this.U.warnung('clan'))/STUNDE-TAKT)this.horn(z,an);
     // Wird im Lager schon gekaempft, warten die Naechsten davor
     if(j>=an&&!v.kaempfe.some(k=>k.art==='lager'&&k.b===z.ziel))this.ankunft(z)}
    else if(z.zu==='heim'&&j>=z.an){
@@ -773,13 +776,15 @@ export class Staemme{
   const hieb=heim?WACHT.hieb[g]*(1+WACHT.wut*(1-zaeh)):1;
   if(folge){zaeh*=WACHT.folge.kraft;halt*=WACHT.folge.halt;for(const f of steht('b'))f.mut+=WACHT.folge.mut}
   if(heim&&k.ohne){const S=steht('b');if(wuerfel(v)>mut(S)*(folge?WACHT.folge.ohne:WACHT.ohne))for(const f of S)f.lage='flieht'}
+  // Palisade, Graben und Turm: die Angreifer treffen seltener, wer dahinter steht, haelt laenger aus
+  const wand=kl(this.U.wall(k)||0,0,.4);if(wand)for(const f of steht('b'))f.mut+=wand*.25;
   let sieger=null;
   for(let r=0;r<T.runden&&!sieger;r++){
    for(const f of L){
     if(f.lage!=='steht'||r===0&&!f.w.fern)continue;
     const Z=steht(f.s==='a'?'b':'a');
     if(!Z.length)break;
-    const z=F.waehle(v,Z),trifft=wuerfel(v)<f.w.treff*(z.s==='b'&&k.art==='lager'?T.deckung:1),n=(s0+(s1-s0)*wuerfel(v))*f.w.wucht*(k0+k1*f.kraft)*(f.s==='b'?zaeh:hieb);
+    const z=F.waehle(v,Z),trifft=wuerfel(v)<f.w.treff*(z.s==='b'&&k.art==='lager'?T.deckung:1)*(z.s==='b'?1-wand:1),n=(s0+(s1-s0)*wuerfel(v))*f.w.wucht*(k0+k1*f.kraft)*(f.s==='b'?zaeh:hieb);
     if(!trifft)continue;
     z.l-=n;z.von=f.id;
     if(z.l<=0){z.l=0;z.lage=z.id==='du'?'flieht':'nieder'}

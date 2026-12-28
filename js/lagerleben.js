@@ -86,7 +86,7 @@ export class Leben{
   // Nacht: Woelfe streifen ums Lager, bleiben aber dem Feuer fern
   const n=abend(u.stunde);if(n&&!this.nachtS&&L<200)this.G.melde(t('ruf.nacht'));this.nachtS=n;this.pruefe();
   // am Lager werden Koecher und Speere aufgefuellt
-  if(L<13&&J.waffe&&(J.mun.pfeil<J.max.pfeil||J.mun.speer<J.max.speer)&&!J.ziel){J.mun={...J.max};if(!V5.sammle('gefahr').some(n=>n>=.5)&&!(S.Uhr.zeit-this.vollZeit<1)){this.vollZeit=S.Uhr.zeit;S.ton.spiel('fund',.3);this.G.melde(t('ruf.koecher'))}}
+  if(L<13&&J.waffe&&(J.mun.pfeil<J.max.pfeil||J.mun.speer<J.max.speer||J.mun.bola<J.max.bola)&&!J.ziel){J.mun={...J.max};if(!V5.sammle('gefahr').some(n=>n>=.5)&&!(S.Uhr.zeit-this.vollZeit<1)){this.vollZeit=S.Uhr.zeit;S.ton.spiel('fund',.3);this.G.melde(t('ruf.koecher'))}}
   if(this.rudel){const l=this.rudel.L.filter(w=>!w.tot&&!w.weg);if(!l.length||!n&&l.every(w=>w.d>110))this.rudelFort();
    // im Bogen um den Feuerschein traben
    else if((this.rudel.umT-=.5)<0){const R=this.rudel;R.umT=zf(6,10);for(let k=0;k<6;k++){R.wi+=zf(.35,.75)*R.dir;const q=n?zf(36,54):170,x=lx+Math.sin(R.wi)*q,z=lz+Math.cos(R.wi)*q;if(S.W.hoehe(x,z)>.4&&x>fluss(z)+10){R.m.set(x,0,z);break}if(k===2)R.dir*=-1}}}
@@ -95,7 +95,7 @@ export class Leben{
  ohne(h){const L=this.S.herden,i=L.indexOf(h);if(i>=0)L.splice(i,1)}
  neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();V5.alle('tag',n)}
  // ---------- Was [E] gerade tut ----------
- suche(){const J=this.S.J;if(J.reitet)return J.reitet.wild||J.ziel||J.reitet.h.v>2.5?null:J.reitet.tun;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
+ suche(){const J=this.S.J;if(J.reitet)return J.reitet.wild||J.ziel||J.reitet.h.v>2.5?null:J.reitet.tun;if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
  lagerTun(){const{S,D}=this,J=S.J,p=J.p,Ga=S.Ga,[lx,lz]=S.W.lager,sx=-Math.sin(J.yaw),sz=-Math.cos(J.yaw),vor=(x,z)=>{const d=Math.hypot(x-p.x,z-p.z)||1;return((x-p.x)*sx+(z-p.z)*sz)/d};
   if(this.fd&&Math.hypot(this.fd.x-p.x,this.fd.z-p.z)<2.3)return{art:'mammut',text:t(D.aktiv('lumi')?.id==='lumi1'?'tun.mammut':'v5.personen.mammut'),tu:()=>this.hebAuf()};
   const P=S.Si.naechste(J);if(P)return{art:'reden',wer:P,wert:gemeint(J,P,2.5),text:t('tun.reden',nameVon(P.d)),tu:()=>this.sprich(P)};

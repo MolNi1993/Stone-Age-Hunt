@@ -150,7 +150,7 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
   const H=v.heute?.tag===R.tagVon(v)?Object.entries(R.QUELLEN).filter(([k])=>v.heute[k]>0):[];
   links+=`<h3>${T('rang.heute')}</h3>${H.length?`<ul class="bl-heute">${H.map(([k,q])=>`<li class="${q.n<0?'boese':''}"><span>${t('v5.rang.quelle.'+k)}</span><b>${q.n<0?'−':'+'}${zahl(Math.round(v.heute[k]))}</b></li>`).join('')}</ul>`:`<p class="bl-leise">${T('rang.nichts')}</p>`}`;
   if(R.darf(v,'nachfolger'))links+=`<h3>${T('nachfolge.titel')}</h3><p class="${v.nachfolger?'':'bl-leise'}">${v.nachfolger?T('rang.nachfolger',`<b>${this.name5(v.leute[v.nachfolger])}</b>`):T('rang.nachfolgeFrei')}</p>`;
-  const RECHT=[['fallen','schlinge'],['handel','handel'],['zug','speer'],['aufgaben','leute'],['zug4','schild'],['frieden','frieden'],['buendnis','bund'],['lager','horn'],['kriegsziel','krieg'],['nachfolger','rang6']];
+  const RECHT=[['floss','boot'],['fallen','schlinge'],['wall','schild'],['einbaum','boot'],['handel','handel'],['zug','speer'],['aufgaben','leute'],['zug4','schild'],['frieden','frieden'],['buendnis','bund'],['lager','horn'],['kriegsziel','krieg'],['nachfolger','rang6']];
   const rechts=`<h3>${T('rang.kinder')}</h3><p class="bl-kinder">${Array.from({length:R.RAENGE[R.HOECHST].kinder},(_,i)=>`<i class="${i<F.nachkommen(v).length?'da':i<R.kinderGrenze(v)?'frei':''}">${bild('kind')}</i>`).join('')}</p><small>${T('rang.kinderText',F.nachkommen(v).length,R.kinderGrenze(v))}</small>
 <h3>${T('rang.recht')}</h3><ul class="bl-rechte">${RECHT.map(([k,z])=>`<li class="${R.darf(v,k)?'hat':''}">${bild(z)}<span>${T('recht.'+k)}</span>${R.darf(v,k)?'':`<small>${rangName(R.RECHTE[k])}</small>`}</li>`).join('')}</ul>`;
   el.innerHTML=`${leiste('rang')}<ol class="bl-weg">${weg}</ol><div class="spalten"><div class="bl-block">${links}</div><div class="bl-block">${rechts}</div></div>`;
@@ -161,7 +161,8 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
   const{Lb,St,S,W}=this.ctx,v=this.v,U_=St.uebersicht(),p=S.Orte.ort(),text=e=>kundeText(e,t,v,this.ctx.name),an=this.offen;
   const zuege=v.zuege.filter(z=>z.zu!=='sammeln'&&!z.spieler&&(z.von==='clan'||z.horn||St.bez('clan',z.von)>TAL.frieden)).map(z=>({z,o:St.zugOrt(z)})).filter(q=>q.o).map(({z,o})=>{const[zx,zz]=(z.zu==='heim'?U_.find(s=>s.id===z.von)?.ort:z.ziel==='clan'?[W.lager[0],W.lager[1]]:U_.find(s=>s.id===z.ziel)?.ort)||[W.lager[0],W.lager[1]];return{von:z.von,x:o.x,z:o.z,zx,zz,text:t('v5.staemme.name.'+z.von)}});
   const karte=talkarte({W,titel:T('karte.titel'),hoehle:T('karte.hoehle'),linien:St.linien(),zuege,ich:an?{x:p.x,z:p.z,yaw:this.ctx.J.yaw}:null,
-   lager:[{id:'clan',name:T('karte.wir')},...U_.map(s=>({id:s.id,name:t('v5.staemme.name.'+s.id),zerfallen:s.zerfallen}))],siedlungen:this.ctx.Sl?.liste()});
+   lager:[{id:'clan',name:T('karte.wir')},...U_.map(s=>({id:s.id,name:t('v5.staemme.name.'+s.id),zerfallen:s.zerfallen}))],siedlungen:this.ctx.Sl?.liste(),
+   inseln:(W.inseln?.liste()||[]).filter(q=>q[0]==='nest').map(q=>({x:q[1],z:q[2],name:W.inseln.name(q[0])})),boote:W.boot?.karte()});
   const legende=['krieg','feind','kuehl','frieden','bund'].map(l=>`<span class="bl-l-${l}"><i></i>${t('v5.staemme.lage.'+l)}</span>`).join('');
   const letzte=s=>v.kunde.findLast(e=>e.w.some(w=>w==='s:'+s||typeof w==='string'&&w.startsWith('p:')&&v.leute[w.slice(2)]?.stamm===s));
   const stamm=s=>{

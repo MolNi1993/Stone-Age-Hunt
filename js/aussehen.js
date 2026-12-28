@@ -14,7 +14,8 @@ export const STAMM_BILD={
  raben:{haar:[[.15,.20,.30],[.12,.16,.24],[.22,.25,.32]],leder:[[.24,.24,.28],[.32,.31,.33],[.19,.20,.24]],west:[[.105,.10,.115,0],[.14,.13,.14,0],[.12,.12,.14,1]],westK:[[.13,.13,.15,1],[.20,.20,.22,1]],ton:[1,1,2,0],mus:1,musF:[.016,.015,.018],malF:SCHWARZ,mal:[[0,0],[1,0]],malKind:[2,0],pelz:[.27,.27,.31]},
  baeren:{haar:[[1.15,.62,.38],[.95,.60,.44],[.70,.46,.36]],leder:[[.84,.50,.38],[.70,.44,.35],[.95,.58,.42]],west:[[.36,.18,.115,0],[.28,.15,.105,0],[.25,.16,.12,1]],westK:[[.30,.18,.13,1],[.40,.22,.15,1]],ton:[0,1,1],mus:2,musF:[.200,.050,.021],malF:OCKER,mal:[[0,1],[1,1]],malKind:[2,1],pelz:[.46,.32,.22]},
  otter:{haar:[[1.55,1.22,.86],[1.20,.98,.74],[.80,.68,.58]],leder:[[1.9,2.05,2.2],[1.6,1.75,1.9],[2.1,2.2,2.25]],west:[[1.25,1.22,1.12,0],[1.05,1.06,1.02,0],[.26,.19,.15,1]],westK:[[.26,.19,.15,1],[.34,.27,.22,1]],ton:[0,0,1,2],mus:3,musF:[.62,.58,.50],malF:WEISS,mal:[[0,2],[1,2]],malKind:[2,2],pelz:[1.06,1.02,.95]}};
-const HAUT={jaeger:['mann1','mann2'],jaegerin:['frau1','frau2'],alter:['alter'],aelteste:['alte1'],kind:['kind']};
+// held und heldin (V8) sind die Koerper der eigenen Figur: Mann ohne Kapuze, Frau mit Kapuze
+const HAUT={held:['mann1','mann2','mann3'],heldin:['frau1','frau2','frau3'],jaeger:['mann1','mann2'],jaegerin:['frau1','frau2'],alter:['alter'],aelteste:['alte1'],kind:['kind']};
 const SCHMUCK_STAMM={
  raben:{jaeger:['haengefeder'],jaegerin:['rabenfedern'],alter:[['rabenfedern',{n:2,gross:.9}]],aelteste:['rabenfedern','knochen'],kind:[['rabenfedern',{n:1,gross:.72}]]},
  baeren:{jaeger:['krallen'],jaegerin:['krallen'],alter:['krallen'],aelteste:[['krallen',{n:9}]],kind:['krallenspange']},
@@ -95,7 +96,7 @@ function ohne(g,s,was){
 const setze=(u,k,w)=>{if(u[k])u[k]={value:w}};
 export const mal=i=>hautBild(`mal${i}.webp`,1);
 // laedt vorab, was die genannten Bilder brauchen (sonst kommt die Haut einen Augenblick spaeter nach)
-export const ladeBilder=L=>Promise.all([...new Set(L.flatMap(b=>[b.haut&&`haut_${b.haut}.webp`,b.mal&&`mal${b.mal[0]}.webp`]).filter(Boolean))].map(n=>hautBild(n,1)));
+export const ladeBilder=L=>Promise.all([...new Set(L.flatMap(b=>[b.haut&&`haut_${b.haut}.webp`,b.mal&&`mal${b.mal[0]}.webp`,b.narbe?.some(x=>x>0)&&'narben.webp']).filter(Boolean))].map(n=>hautBild(n,1)));
 // Rechnet und laedt alles vor, was die Figuren dieser Leute brauchen: Der erste Koerper je Modell kostet sonst rund eine Zehntelsekunde mitten im Spiel
 const bereit=new Set;
 export function bereiteVor(S,leute){
@@ -107,6 +108,7 @@ export function bereiteVor(S,leute){
   const t=figur(S,d,0,0);
   S.leute.splice(S.leute.indexOf(t),1);t.weg()});
  return ladeBilder(B).then(L=>L.forEach(x=>S.K.R.initTexture(x)))}
+const FRAU=m=>m==='jaegerin'||m==='heldin';
 const masse=t=>{const b=t.bild;t.g.scale.set(b.gr*b.breit,b.gr,b.gr*b.breit);streckung(t,b.kopf,b.bein)};
 export function kleide(t,b,S){
  const A=ARTEN[b.modell],s=A.s/32767;
@@ -122,11 +124,18 @@ export function kleide(t,b,S){
   const n=m.material.name;
   if(b.pelz&&(n==='haar'||n==='schale'||n==='haut'))setze(u,'uTonP',new T.Color(...b.pelz));
   if(b.modell==='aelteste'&&b.pelz?.[0]>.9)setze(u,'uTonP',new T.Color(...RAHM));
-  if(!b.bart&&n==='haar'&&b.modell!=='jaegerin')m.geometry=ohne(m.geometry,s,'bart');
+  // nur die eigene Figur (gestalt.js): Statur, Augenfarbe, Haar- und Bartlaenge, Narben
+  if(b.dick&&n!=='mensch')setze(u,'uDick',new T.Vector2(...b.dick));
+  if(b.auge&&n==='hart')setze(u,'uAuge',new T.Vector4(...b.auge));
+  if(b.schnitt&&n==='haar')setze(u,'uSchnitt',new T.Vector2(...b.schnitt));
+  if(b.narbe&&n==='mensch')setze(u,'uNarb',new T.Vector3(...b.narbe));
+  if(!b.bart&&n==='haar'&&!FRAU(b.modell))m.geometry=ohne(m.geometry,s,'bart');
   if(!b.kette&&n==='hart')m.geometry=ohne(m.geometry,s,'kette')});
  if(b.haut)hautBild(`haut_${b.haut}.webp`,1).then(x=>jede((u,m)=>{if(m.material.name==='mensch'||u.uLid)u.tHaut={value:x}}));
  if(b.mal)mal(b.mal[0]).then(x=>jede((u,m)=>{if(m.material.name==='mensch'||u.uLid)u.tMal={value:x}}));
+ if(b.narbe?.some(x=>x>0))hautBild('narben.webp',1).then(x=>jede((u,m)=>{if(m.material.name==='mensch')u.tNarb={value:x}}));
  schmuecke(t,b.modell,S.mat,b.schmuck);
+ if(b.dick)for(const m of t.schmuck)if(m.parent===t.B.brust)m.position.z+=b.dick[0];
  if(!t._setzeLod){t._setzeLod=t.setzeLod;t.setzeLod=l=>{t._setzeLod(l);for(const m of t.schmuck||[])m.visible=t.l<3}}
  return t}
 // Kurzweg: Figur einer Person bauen und anziehen

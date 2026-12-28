@@ -1,4 +1,4 @@
-// Besuch beim eigenen Lager: Haendler und Boten kommen zu Fuss ueber den Talweg, sitzen am Feuer und gehen wieder.
+// Besuch beim eigenen Lager: Haendler und Boten kommen zu Fuss ueber den Talweg, die Otter mit dem Einbaum (seefahrer.js), sitzen am Feuer und gehen wieder.
 // Wer um Aufnahme bittet (v5.gast), wartet am Rand des Lagers; angenommen wird er im Gespraech oder auf dem Blatt der Sippe.
 // Wann jemand kommt und geht, steht in v5.besuch und v5.gast. Hier entstehen nur die Koerper dazu
 import {ORT} from './sippe.js';
@@ -30,7 +30,7 @@ export class Besuch{
    let e=this.L.get(id);
    if(!e){
     if(s.geht)continue;
-    const w=St.weg(s.von,'clan'),rest=s.kommt!=null?Math.max(0,(s.kommt-St.jetzt)*STUNDE*GEH):this.neu?ANLAUF:0;
+    const w=s.art==='handel'&&S.W.seefahrer?.gastweg(s.von)||St.weg(s.von,'clan'),rest=s.kommt!=null?Math.max(0,(s.kommt-St.jetzt)*STUNDE*GEH):this.neu?ANLAUF:0;
     e={id,...s,d:v.leute[id],w,rest,zu:rest>0?'kommt':'da',P:null,platz:null,gegruesst:0,warenT:0};
     this.L.set(id,e)}
    if(s.geht&&e.zu!=='geht'){if(e.P)this.geh(e);else this.L.delete(id)}}
@@ -43,20 +43,22 @@ export class Besuch{
   return{x:this.heim.x+o.x,z:this.heim.z+o.z,yaw:o.yaw}}
  hole(e){
   const{F}=this,q=this.wo(e),J=F.ctx.J;
-  if(Math.hypot(q.x-J.p.x,q.z-J.p.z)>NAH)return;
+  if(Math.hypot(q.x-J.p.x,q.z-J.p.z)>(e.w.boot?235:NAH))return;
   // Niemand taucht vor den Augen des Spielers auf: dann kommt er eben jetzt erst den Weg herauf
-  if(!F.ungesehen(q,e.zu==='kommt'?75:110)){if(e.zu==='da'){e.zu='kommt';e.rest=Math.min(ANLAUF,e.w.laenge)}return}
+  if(!F.ungesehen(q,e.zu==='kommt'?e.w.boot?125:75:110)){if(e.zu==='da'){e.zu='kommt';e.rest=Math.min(e.w.boot?e.w.laenge-e.w.b+100:ANLAUF,e.w.laenge)}return}
   const P=F.leute.hole(e.d,this.heim,q.x,q.z,q.yaw);
   if(!P)return;
   e.P=P;P.gast=e.art;
-  if(e.zu==='kommt')P.marschiere({ort:s=>e.w.ort(s),s:e.w.laenge-e.rest,seite:e.i*1.1,v:GEH,last:1});
+  if(e.zu==='kommt')P.marschiere({ort:s=>e.w.ort(s),s:e.w.laenge-e.rest,seite:e.i*1.1,v:GEH,last:1,see:this.see(e,1)});
   else{P.stelle({ort:e.platz,tat:this.tat(e)});P.befehl=P.ziel}}
+ // im Boot sitzen alle dieses Besuchs zusammen
+ see(e,dir){return e.w.boot?{key:'besuch',i:e.i,n:[...this.L.values()].filter(q=>q.w===e.w&&q.P&&!q.P.d.tot||q===e).length,dir,w:e.w}:null}
  tat(e){
   const h=this.F.ctx.S.Uhr.stunde;
   return e.art==='gast'?'warte':h>=12&&h<13||h>=18&&h<19?'bodenEss':'boden'}
  bewege(e,dt){
   // im Gespraech bleibt man stehen
-  if(e.zu==='kommt'&&!e.P?.redend)e.rest-=dt*GEH;
+  if(e.zu==='kommt'&&!e.P?.redend&&!e.P?.marschiert?.halt)e.rest-=dt*GEH;
   const{P}=e,{F}=this,{J,S}=F.ctx;
   if(!P){if(e.zu==='kommt'&&e.rest<=0)e.zu='da';return}
   if(F.leute.von(e.id)!==P){this.packEin(e);this.L.delete(e.id);return}
@@ -72,13 +74,17 @@ export class Besuch{
    const d=Math.hypot(P.p.x-J.p.x,P.p.z-J.p.z);
    if(d<GRUSS&&P.zu==='tut'&&e.gegruesst<S.Uhr.tag&&!F.ctx.Lb.rede){e.gegruesst=S.Uhr.tag;P.gruss=1.6;P.achtet=6;if(e.i===0)F.ruf(P,'besuch.'+e.art,'gemurmel')}
   }else{
-   const m=P.marschiert;
+   const m=P.marschiert;if(m?.see)m.see.n=[...this.L.values()].filter(q=>q.w===e.w&&q.P&&!q.P.d.tot).length;
    if(m){if(m.s>18&&F.ungesehen(P.p)||m.s>=e.w.laenge-2){F.leute.weg(P);this.L.delete(e.id)}}
-   else if(P.zu==='tut'&&P.ziel===P.befehl){const w=e.w;P.marschiere({ort:s=>{const q=w.ort(w.laenge-s);return{x:q.x,z:q.z,yaw:q.yaw+PI}},s:0,seite:-e.i*1.1,v:GEH*(e.eilig?2.2:1),lauf:1,last:1})}}}
+   else if(P.zu==='tut'&&P.ziel===P.befehl)this.heimwaerts(e,0)}}
+ // den Weg zurueck, ab hat er davon schon hinter sich
+ heimwaerts(e,ab){const w=e.w;e.P.marschiere({ort:s=>{const q=w.ort(w.laenge-s);return{...q,yaw:q.yaw+PI}},s:ab,seite:-e.i*1.1,v:GEH*(e.eilig?2.2:1),lauf:1,last:1,zurueck:w.laenge,see:this.see(e,-1)})}
  // Abschied: zum Anfang des Talwegs und dann heim
  geh(e){
   this.packEin(e);
   e.zu='geht';
+  // noch auf dem Wasser: gleich dort umkehren
+  if(e.w.boot&&e.P.marschiert){this.heimwaerts(e,e.w.laenge-e.P.marschiert.s);return}
   const q=e.w.ort(e.w.laenge),o={x:q.x-this.heim.x,z:q.z-this.heim.z,yaw:q.yaw+PI};
   if(e.P.marschiert)e.P.ankommen(null);
   e.P.befehl={ort:o,tat:'steh',eile:e.eilig?2.4:1};e.P.achtet=undefined}

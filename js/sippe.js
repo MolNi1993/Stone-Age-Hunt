@@ -20,7 +20,7 @@ const PLATZ={aelteste:3,heilkunde:0,steinschlag:1,jagd:5,feuer:4,kind:2},ZELT={a
 const reihe=(n,k)=>Array.from({length:k},(_,i)=>n+i),STATT=[[/^beet/,reihe('beet',8)],[/^(rund|wache)/,['wache2',...reihe('rund',5)]],[/^spiel/,reihe('spiel',5)]];
 // Bein ueber Huefte, Knie und Knoechel: Huefthoehe h, Fuss zf vor dem Becken
 function bein(h,zf_,yf=.10,tilt=0){const l1=.421,l2=.405,dy=yf-h,d=Math.min(l1+l2-.004,Math.hypot(zf_,dy)),a=Math.atan2(zf_,-dy),k=Math.acos(kl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),kn=PI-Math.acos(kl((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1)),t=a+k;return[-t-tilt,kn,t-kn]}
-const beine=(p,h,zl,zr,sp=.10,tilt=0,yl=.10,yr=.10)=>{const a=bein(h,zl,yl,tilt),b=bein(h,zr,yr,tilt);p.hAL=[a[0],0,sp];p.hBL=[a[1],0,0];p.hCL=[a[2],0,-sp*.6];p.hAR=[b[0],0,-sp];p.hBR=[b[1],0,0];p.hCR=[b[2],0,sp*.6]};
+export const beine=(p,h,zl,zr,sp=.10,tilt=0,yl=.10,yr=.10)=>{const a=bein(h,zl,yl,tilt),b=bein(h,zr,yr,tilt);p.hAL=[a[0],0,sp];p.hBL=[a[1],0,0];p.hCL=[a[2],0,-sp*.6];p.hAR=[b[0],0,-sp];p.hBR=[b[1],0,0];p.hCR=[b[2],0,sp*.6]};
 const knie=(p,h,sp=.09)=>{const a=-Math.acos(kl((h-.075)/.42,-1,1));for(const[s,q]of[['L',1],['R',-1]]){p['hA'+s]=[a,0,sp*q];p['hB'+s]=[1.56-a,0,0];p['hC'+s]=[1.15,0,0]}};
 // ---- Taetigkeiten: setzen Haltung (Winkel) und Ziele der Haende im Raum der Figur ----
 const TAT={
@@ -43,6 +43,8 @@ const TAT={
  wache(P,p,H){const t=P.t0;p.hAL=[-.02,0,.09];p.hAR=[-.05,0,-.10];p.becken=[0,.25*S_(t*.11),0];p.brust=[.02,.16*S_(t*.11),0];H.R.set(-.27,1.14,.20);P.nutz.R=1;P.halt(P,'R','speer',[.04,1,.03])},
  spiel(P,p,H){const t=P.t0;P.sitz=.34;p.becken=[.12,0,0];beine(p,.31,.30,.24,.20,.10,.10,.10);p.lende=[.34,0,0];p.brust=[.22,.06*S_(t*.7),0];p.kopf=[-.02,0,0];H.R.set(-.06+.12*S_(t*2.3),.13+.02*S_(t*5),.60+.09*Math.cos(t*1.7));H.L.set(.17,.44,.36);P.nutz.L=P.nutz.R=1;P.halt(P,'R','zweig',[.1,-.8,.45])},
  huepf(P,p,H){const t=P.t0*5.2,q=Math.abs(S_(t));P.t.hoch=.20*q;p.hAL=[-.25*q,0,.06];p.hBL=[.5*q,0,0];p.hAR=[-.25*q,0,-.06];p.hBR=[.5*q,0,0];H.L.set(.42,1.25+.35*q,.05);H.R.set(-.42,1.25+.35*q,.05);P.nutz.L=P.nutz.R=1},
+ // mit einem Stein auf einen Pfahl schlagen
+ ramm(P,p,H){const t=P.t0,c=(t*.62+P.s*.3)%1,q=ss(c,.05,.50)*(1-ss(c,.58,.68));p.hAL=[-.12,0,.10];p.hAR=[.06,0,-.10];p.lende=[.30-.34*q,0,0];p.brust=[.18-.24*q,0,0];p.kopf=[-.06,0,0];H.L.set(.09,1.04+.62*q,.46-.10*q);H.R.set(-.09,1.06+.64*q,.46-.10*q);P.nutz.L=P.nutz.R=1;if(c>.68&&!P.schl){P.schl=1;P.S.beiRamm?.(P)}if(c<.3)P.schl=0},
  haeng(P,p,H){const t=P.t0,c=(t*.16)%1,q=ss(c,.1,.3)*(1-ss(c,.6,.8));p.hAL=[-.04,0,.08];p.hAR=[-.02,0,-.08];p.lende=[.10*(1-q),0,0];H.L.set(.10,1.05+.50*q,.36);H.R.set(-.10,1.05+.52*q,.36);p.kopf=[-.12*q,0,0];P.nutz.L=P.nutz.R=1},
  leg(P,p,H){const t=P.t0,c=(t*.2)%1,q=ss(c,0,.35)*(1-ss(c,.55,.9));p.lende=[.75*q,0,0];p.brust=[.3*q,0,0];P.hocke=.35*q;H.L.set(.14,.85-.40*q,.38);H.R.set(-.14,.85-.40*q,.38);P.nutz.L=P.nutz.R=1}};
 const SITZT={sitz:1,ess:1,erzaehl:1,schlag:1,schnitz:1},UNTEN={naeh:1,boden:1,bodenEss:1};
@@ -119,7 +121,13 @@ export class Sippe{
   for(const d of leute(this.stand(),'clan')){if(stufe(d)==='saeugling')continue;const P=this.von(d.id);if(!P){this.dazu(d,{ort:istErwachsen(d)?[0,12.5]:'zelt'});return}P.o.v=tempo(d);if(P.dgr!==d.gr){P.dgr=d.gr;if(P.t.bild)P.o.gr=wachse(P.t,d);else{P.o.gr=d.gr;P.t.g.scale.setScalar(d.gr)}}
    if(P.bild!==(P.t.bild?bildArt(d):d.modell+d.haut)&&!P.folge&&!P.rede&&(P.zu==='fort'||P.nah>25)){const{platz,zelt}=P;this.fort(P);const Q=this.bau(d);Q.platz=platz;Q.zelt=zelt;this.L=[...this.L,Q];this.stelle(Q,this.plan(Q));return}}}
  // ---- Tagesplan ----
- plan(P){return this.verteile().get(P)||this.tagesplan(P)}
+ plan(P){return this.baut(P)||this.verteile().get(P)||this.tagesplan(P)}
+ // Solange am Lager eine Befestigung entsteht, arbeiten drei daran (befestigung.js sagt, wo)
+ baut(P){
+  const W=this.S.W,U_=this.S.Uhr,h=U_.stunde;if(!W.wall||this.still||h<8||h>=18||h>=12&&h<13||U_.w[1]>.45)return null;
+  const nr=this.L.filter(q=>!q.folge&&!q.dienst&&istErwachsen(q.d)&&q.d.nieder==null&&/^(kampf|sammeln|jagd|)$/.test(q.d.amt||'')).slice(0,3).indexOf(P),o=nr<0?null:W.wall.baustelle(nr);if(!o)return null;
+  const n='wall_'+o.k,[lx,lz]=W.lager;ORT[n]={x:o.x-lx,z:o.z-lz,yaw:o.yaw};return{ort:n,tat:o.tat}}
+ beiRamm(P){if(P.nah<60)this.S.ton.spiel('treffer_holz',.55,P.t.g.position,zf(.72,.9));if(P.nah<18)this.S.P.spaene(P.hand.R,4)}
  // still: Trauertag, gesetzt von graeber.js
  // Vorhaben aller: Wollen zwei an denselben Ort, weicht der Spaetere in der Liste aus.
  // Haengt nur an Uhr und Liste, nicht daran, wer gerade wo steht: sonst liefe man hin und her
@@ -147,7 +155,7 @@ export class Sippe{
  los(P){const z=P.neu||P.ziel,o=ORT[z.ort],[lx,lz]=this.S.W.lager,p=P.t.g.position;P.ziel=z;P.neu=null;P.ort=o;P.weg=this.wege.suche(p.x,p.z,lx+(o.ax??o.x),lz+(o.az??o.z));P.zu='geh';P.t.sitzH=null;P.zT=0}
  // Hand haelt ein Ding; d: Richtung im Raum der Figur
  dinge(P){const t=P.t;for(const s of['L','R']){const h=P.hand[s];t.punkt('vC'+s,h,.85)}for(const k in P.dg)P.dg[k].visible=false;if(t.weit)return;for(const s of['L','R']){const e=P.greif?.[s];if(!e||(t.hw?.[s]??0)<.5)continue;const m=P.dg[e[0]]??=this.ding(e[0]);m.visible=P.nah<40;m.position.copy(P.hand[s]);m.scale.setScalar(P.o.gr);const d=a_.set(...e[1]).applyAxisAngle(OBEN,P.yaw).normalize();m.quaternion.setFromUnitVectors(VORN,d)}
-  if(t.wa&&t.w){t.w.visible=!t.weit&&P.nah<170;Gf.lage(P)}}
+  if(t.wa&&t.w){t.w.visible=!t.weit&&P.nah<170&&!P.boot5;if(!P.boot5)Gf.lage(P)}}
  ding(n){const S=this.S;let g=this.dm[n];if(!g){if(n==='speer')g=S.Ge.sp;else if(n==='pfeil')g=S.Ge.pf;else{const f=new Form;DING[n](f);g=f.geo()}this.dm[n]=g}const m=teil(g,S.mat,0,1,3);S.K.S.add(m);return m}
  // ---- je Person und Bild ----
  person(P,dt){const S=this.S,t=P.t,[lx,lz]=S.W.lager,p=t.g.position,J=S.J,C=S.K.C.position;P.t0+=dt;P.nah=Math.hypot(p.x-C.x,p.z-C.z);if(P.dienst){P.dienst(P,dt);P.sp[0]=p.x;P.sp[1]=p.z;return}if(P.folge){this.folge(P,dt);P.sp[0]=0;P.sp[1]=-9999;return}

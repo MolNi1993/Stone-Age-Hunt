@@ -106,7 +106,7 @@ body[data-modus=touch] #meldung{right:var(--r);top:calc(var(--o) + 56px);max-wid
 body[data-modus=touch] #tipp{bottom:auto;top:calc(var(--o) + 50px);max-width:max(250px,calc(100vw - 2*var(--seite) - 24px));padding:.55em .9em;transform:translate(-50%,10px)}
 body[data-modus=touch] #tipp.an{transform:translate(-50%,0)}
 body[data-modus=touch] #rede .wahl kbd{display:none}
-body[data-modus=touch] .bl-leiste button{min-height:44px}
+body[data-modus=touch] .bl-leiste button{min-height:44px;min-width:46px}
 body[data-modus=touch] #rede .wahl button{min-height:44px;padding:.4em .7em}
 body[data-modus=touch] #rede .wahl{gap:4px 1em}
 /* Listen, Meldungen und Handlung auf flachen Bildschirmen: css/ordnung.css */

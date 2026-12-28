@@ -5,7 +5,7 @@ const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,PI=Math.PI,zf=(
 const dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 const FUTTER=['korn','wurzel','beere','kraut'],MEHR=3,ZUREITEN=8.5,WURF=34;
 const FARBE={korn:[.42,.30,.10],wurzel:[.36,.20,.09],beere:[.30,.03,.05],kraut:[.10,.20,.05]};
-let C=null,an=false,L=[],lock=null,futter=null,R=null,hufT=0;
+let C=null,an=false,L=[],lock=null,futter=null,R=null;
 const w5=()=>{const w=C.v5().weit??={};w.pferde??=[];return w},tx=(k,...a)=>C.t('v7.pferd.'+k,...a);
 const vorMir=(x,z,weit,breit)=>{const J=C.J,ex=x-J.p.x,ez=z-J.p.z,d=hyp(ex,ez);return d<weit&&(d<.6||Math.abs(dw(Math.atan2(-Math.sin(J.yaw),-Math.cos(J.yaw)),Math.atan2(ex,ez)))<breit)};
 const sichtbar=p=>{const J=C.J;return Math.abs(dw(Math.atan2(-Math.sin(J.yaw),-Math.cos(J.yaw)),Math.atan2(p.x-J.p.x,p.z-J.p.z)))<.95};
@@ -54,15 +54,19 @@ class Ritt{
   if(this.wild){if(this.zureiten(dt,x))return;vz=this.wv}
   else{const hetz=k.lauf&&f>.2&&this.kraft>3&&!this.mued&&!zielt;this.kraft=kl(this.kraft+(hetz?-3.4:7)*dt,0,100);if(this.kraft<=3)this.mued=1;if(this.kraft>35)this.mued=0;J.kraft=this.kraft;
    if(zielt){if(Math.abs(x)>.15)this.want=h.yaw-x*.8;vz=f<-.2?0:f>.1?Math.max(4.8,Math.min(this.vA||0,h.w.v[2]*.86)):0}
-   else if(f>.08||Math.abs(x)>.3&&f>-.2){const s=Math.sin(J.yaw),c=Math.cos(J.yaw);this.want=Math.atan2(-s*f+c*x,-c*f-s*x);vz=hetz?h.w.v[2]*.92:l<.55?1.6:5.4;this.vA=vz}
+   else if(f>.08||Math.abs(x)>.3&&f>-.2){const s=Math.sin(J.yaw),c=Math.cos(J.yaw);this.want=Math.atan2(-s*f+c*x,-c*f-s*x);vz=hetz?h.w.v[2]*.92:l<.55?1.3:5.4;this.vA=vz}
    else{vz=0;this.want=h.yaw;this.vA=0}
    }
-  h.weit5.set(h.p.x+Math.sin(this.want)*9,0,h.p.z+Math.cos(this.want)*9);h.tempo5=vz;h.schritt(dt);if(J.reitet!==this)return;
+  h.weit5.set(h.p.x+Math.sin(this.want)*9,0,h.p.z+Math.cos(this.want)*9);h.tempo5=vz;h.schritt(dt);if(J.reitet!==this)return;this.hufe(h);
   // Sattelhoehe aus dem Ruecken, geglaettet: im Galopp wiegt es, statt zu ruetteln
   h.T.g.updateMatrixWorld();h.T.punkt('lende',_s,.55);const y=_s.y-h.p.y;this.y=this.y===null?y:this.y+(y-this.y)*(1-Math.exp(-dt*11));
   J.p.set(h.p.x-Math.sin(h.yaw)*.24,h.p.y+this.y+.23*h.gr+.80-1.66,h.p.z-Math.cos(h.yaw)*.24);
   J.v.set(Math.sin(h.yaw)*h.v,0,Math.cos(h.yaw)*h.v);J.tempo=h.v;J.boden=true;J.lande=0;J.bew+=(0-J.bew)*(1-Math.exp(-dt*6));J.laerm=.25+.75*kl(h.v/13,0,1);
-  J.waffen(dt,false);J.kamera(dt,h.v>9);if(J.leben<J.maxLeben&&(J.ruhe=(J.ruhe||0)+dt)>7)J.leben=Math.min(J.maxLeben,J.leben+dt*2.2)}
+  J.waffen(dt,false);J.nah?.takt(dt);J.kamera(dt,h.v>9);if(J.leben<J.maxLeben&&(J.ruhe=(J.ruhe||0)+dt)>7)J.leben=Math.min(J.maxLeben,J.leben+dt*2.2)}
+ // Hufschlag genau dann, wenn ein Huf aufsetzt: Schritt im Viertakt, Trab im Zweitakt (zwei Beine zugleich), Galopp mit Pause in der Schwebe
+ hufe(h){let n=0,vorn=0;for(const b of h.T.b){if(b.boden&&!b.stand5){n++;if(b.w==='v')vorn=1}b.stand5=b.boden}if(!n||h.v<.35)return;
+  const g=kl((h.v-1)/12,0,1),t=C.S.ton,W=C.W;if(W.hw(h.p.x,h.p.z)<-.05){t.spiel('platsch_klein',.16+.2*g,h.p,.9);return}
+  const s=U.uSchnee.value>.4;t.spiel('huf',(.24+.42*g)*(n>1?1.2:1)*(vorn?1.08:.9)*(s?.55:1),h.p,(vorn?1.02:.92)*(s?.78:1))}
  // Das Wildpferd bockt: gegen die Neigung halten. true, wenn es vorbei ist
  zureiten(dt,x){const J=C.J,g=[.62,.92,1.2][C.ein.grad??1],h=this.h;if((this.st-=dt)<0){this.st=zf(.8,1.5);this.bv+=(Math.random()<.5?-1:1)*zf(.55,1)*g;this.want=h.yaw+zf(-1.5,1.5);this.wv=zf(3.5,10);h.T.zuck=.7;J.schuettel=Math.max(J.schuettel,.75);C.S.ton.tier('pferd',Math.random()<.4?'alarm':'ruhe',h.p)}
   this.wv??=4;this.bv+=(this.b*1.1*g-x*2.4-this.bv*1.5)*dt;this.b+=this.bv*dt;J.roll=this.b*.42;const e=document.querySelector('#pferdhalt');if(e){e.hidden=false;e.style.setProperty('--b',kl(this.b,-1,1));e.style.setProperty('--f',Math.min(1,this.t/ZUREITEN))}

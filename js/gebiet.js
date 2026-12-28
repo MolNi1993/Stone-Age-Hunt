@@ -106,7 +106,7 @@ export class Gebiete{
  schritt(){
   const s=this.s,St=this.St,a=s.sturm;if(!a)return;
   if(this.herr(a.id)!=='clan'||!St.steht(a.von)||!a.horn&&St.bez('clan',a.von)>TAL.feind){s.sturm=null;return}
-  if(!a.horn&&St.jetzt>=a.um-GEB.horn){a.horn=1;St.melde('siedlung.horn',['g:'+a.id,'s:'+a.von],'gefahr');St.ruf('siedlungAlarm',a)}
+  if(!a.horn&&St.jetzt>=a.um-GEB.horn-(St.U.warnung?.(a.id)||0)/70){a.horn=1;St.melde('siedlung.horn',['g:'+a.id,'s:'+a.von],'gefahr');St.ruf('siedlungAlarm',a)}
   if(St.jetzt<a.um)return;
   s.sturm=null;s.letzter=St.tag;
   const p=this.ort(a.id),kann=new Set(St.kaempfer(a.von).map(d=>d.id)),A=a.leute.filter(id=>kann.has(id));

@@ -57,7 +57,7 @@ const darf=h=>!lage.frist&&!lage.tafel&&!lage.szene&&!lage.rede&&!lage.tot&&!lag
 export const tippFrei=()=>darf();
 export const tipp=(k,x,o={})=>{const T=G.st.v5.tipps??={};if(T[k])return false;T[k]=1;hinweise.push({k,x,...o});return true};
 // Naechster Hinweis: hat er sich erledigt (gilt), kommt er beim naechsten Anlass wieder
-export function nimmHinweis(){hinweise=hinweise.filter(h=>!h.gilt||h.gilt()||(h.k&&delete G.st.v5.tipps[h.k],false));const i=hinweise.findIndex(darf);return i<0?null:hinweise.splice(i,1)[0]}
+export function nimmHinweis(){hinweise=hinweise.filter(h=>!h.gilt||h.gilt()||(h.k&&delete G.st.v5.tipps[h.k],false));let i=hinweise.findIndex(h=>h.eilt&&darf(h));/* Eiliges zuerst */if(i<0)i=hinweise.findIndex(darf);return i<0?null:hinweise.splice(i,1)[0]}
 // auf kleinen Bildschirmen steht der Hinweis oben: --tipp haelt die Meldungen darunter
 // draengt: der bisherige war vielleicht noch nicht gelesen und kommt danach noch einmal
 export function zeigTipp(h,ms,draengt){

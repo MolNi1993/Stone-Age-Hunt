@@ -23,21 +23,32 @@ export class Form{
  platte(f,nu,nv,c,m){const s=this.z,e=1e-3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=f(u,v),a=f(Math.min(1,u+e),v).sub(f(Math.max(0,u-e),v)),b=f(u,Math.min(1,v+e)).sub(f(u,Math.max(0,v-e)));const n=a.cross(b).normalize();this.pt(p,n,p.tu??u,p.tv??v,typeof c==='function'?c(u,v):c,m)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=s+j*(nu+1)+i,b=a+nu+1;this.i.push(a,a+1,b,a+1,b+1,b)}return this}
  geo(){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('farbe',new T.Float32BufferAttribute(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}}
 export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bogen,side:T.DoubleSide,uniforms:{...W.d,uBieg:{value:.4},uBlut:{value:0}},defines:{BOGEN:bogen,FLATTER:wind},v:`attribute vec4 farbe;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;uniform float uBieg;
+#ifdef USE_INSTANCING
+#define MO (modelMatrix*instanceMatrix)
+#else
+#define MO modelMatrix
+#endif
 void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
+#ifdef USE_INSTANCING
+ {float z=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);vU.y+=z*3.;vC.rgb*=.80+.40*fract(z*7.31);}
+#endif
+#ifdef USE_INSTANCING_COLOR
+ vC.rgb*=instanceColor.rgb;
+#endif
 #if BOGEN
  float k=uBieg,L=p.y;float a=k*L*(.55+.75*abs(L));float s=sign(L),m=abs(L);float dy=0.,dz=0.;for(int i=0;i<6;i++){float t=m*(float(i)+.5)/6.;float w=k*t*(.55+.75*t);dy+=cos(w)*m/6.;dz+=sin(w)*m/6.;}
  float c=cos(a),q=sin(a);p=vec3(p.x,s*dy-p.z*q,dz+p.z*c);n=vec3(n.x,n.y*c-n.z*q,n.y*q+n.z*c);
 #endif
  // Quaste am Speer: dreht sich um ihr Band, bis sie nach unten haengt, liegt dabei aussen am Schaft und weht ein wenig
- if(abs(fract(farbe.a)-.2)<.05){vec3 h=normalize((vec3(0.,-1.,0.)+vec3(uWind.x,0.,uWind.y)*uWind.z*(.10+.05*sin(uZeit*3.1+p.x*90.)))*mat3(modelMatrix));vec2 s=h.xy+vec2(0.,-.3)*(1.-smoothstep(.15,.5,length(h.xy)));s/=max(length(s),.05);h=normalize(h+vec3(s*.14,0.));
+ if(abs(fract(farbe.a)-.2)<.05){vec3 h=normalize((vec3(0.,-1.,0.)+vec3(uWind.x,0.,uWind.y)*uWind.z*(.10+.05*sin(uZeit*3.1+p.x*90.)))*mat3(MO));vec2 s=h.xy+vec2(0.,-.3)*(1.-smoothstep(.15,.5,length(h.xy)));s/=max(length(s),.05);h=normalize(h+vec3(s*.14,0.));
   float c=-h.y;vec3 a=vec3(-h.z,0.,h.x),v=p-vec3(0.,-.012,-.933);v.xz*=mix(.2,1.,smoothstep(0.,.05,-v.y));p=vec3(s*.0128,-.933)+v*c+cross(a,v)+a*dot(a,v)/max(1.+c,.05);n=n*c+cross(a,n)+a*dot(a,n)/max(1.+c,.05);
    // die Schnuere sind keine 2 mm dick und verschwinden ab ein paar Metern, dann schweben die Federn: mit dem Abstand etwas dicker
-   if(farbe.a<4.5)p+=n*clamp(distance((modelMatrix*vec4(p,1.)).xyz,cameraPosition)*.0005-.0009,0.,.0035);}
- vec4 w=modelMatrix*vec4(p,1.);
+   if(farbe.a<4.5)p+=n*clamp(distance((MO*vec4(p,1.)).xyz,cameraPosition)*.0005-.0009,0.,.0035);}
+ vec4 w=MO*vec4(p,1.);
 #if FLATTER
- w.xyz+=vec3(uWind.x,.0,uWind.y)*uWind.z*.05*farbe.a*0.+normalize(mat3(modelMatrix)*n)*sin(uZeit*2.1+p.y*3.+p.x*4.)*.012*uWind.z;
+ w.xyz+=vec3(uWind.x,.0,uWind.y)*uWind.z*.05*farbe.a*0.+normalize(mat3(MO)*n)*sin(uZeit*2.1+p.y*3.+p.x*4.)*.012*uWind.z;
 #endif
- vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ vP=w.xyz;vN=normalize(mat3(MO)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
  f:`precision highp sampler2DArray;uniform sampler2DArray tDF,tDN;uniform float uBlut;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;
 // ---- Zelthaut (Stoff 8): uv.x = Kennzahl des Zelts + Stelle rundum 0..1, uv.y = Hoehe 0..1. Alles in Metern gerechnet, damit sich das Leder am Kegel nicht streckt
 const vec2 ZM=vec2(14.4,4.1);
@@ -131,6 +142,26 @@ export function beilForm(){
   f.wickel(v3(s*.004,.020,H-.034),v3(-s*.004,-.020,H+.034),.0245,8,.0019,C.sehne);
   f.wickel(v3(0,0,H+s*.046),v3(0,0,H+s*.026),.0225,8,.0018,C.sehne)}
  f.wickel(v3(0,0,.09),v3(0,0,-.07),.0166,28,.0021,C.leder);
+ return f}
+// Schild aus gewundenem Flechtwerk, Mitte im Ursprung, Vorderseite nach -z, leicht gewoelbt
+export function schildForm(){
+ const f=new Form,R=.31,woelb=r=>-.055*(1-(r/R)**2),ring=(r,d,c,m=0,o={})=>{const P=[];for(let i=0;i<=18;i++){const a=i/18*Math.PI*2;P.push(v3(Math.cos(a)*r,Math.sin(a)*r,woelb(r)+(o.z||0)))}f.rohr(P,d,c,m,{seg:7,sub:2,deckel:0,rau:.05})};
+ for(let i=0;i<11;i++)ring(.018+i*.0265,.0148,i===4||i===8?C.ocker:i%2?C.hell:C.holz);
+ ring(R,.019,C.leder,1);
+ for(let i=0;i<9;i++){const x=-.24+i*.06,h=Math.sqrt(Math.max(0,.30*.30-x*x));f.rohr([v3(x,-h,.012),v3(x,0,woelb(Math.abs(x))+.022),v3(x,h,.012)],.0062,C.dunkel,0,{seg:6,sub:5})}
+ for(let k=0;k<22;k++){const a=k/22*Math.PI*2;f.wickel(v3(Math.cos(a-.03)*R,Math.sin(a-.03)*R,0),v3(Math.cos(a+.03)*R,Math.sin(a+.03)*R,0),.0215,2,.0016,C.sehne)}
+ f.platte((u,v)=>{const a=u*Math.PI*2,r=.075*v*(1+.06*Math.sin(a*5));return v3(Math.cos(a)*r,Math.sin(a)*r,-.071-.022*(1-v*v))},24,5,C.leder,1);
+ f.rohr([v3(0,-.10,.012),v3(0,-.075,.055),v3(0,0,.066),v3(0,.075,.055),v3(0,.10,.012)],.0105,C.leder,1,{seg:8,sub:5});
+ return f}
+// Bola: drei Steine in Hautbeuteln an Seilen. 0 im Flug ausgebreitet, 1 haengend in der Hand, 2 um die Beine gewickelt
+export function bolaForm(art=0){
+ const f=new Form,stein=(o,d)=>{const r=.034;f.rohr([-1,-.7,-.2,.35,.8,1].map(t=>v3(o.x+d.x*r*t,o.y+d.y*r*t,o.z+d.z*r*t)),[.004,.024,.034,.032,.021,.004],C.leder,1,{seg:11,sub:3,rau:.05});f.wickel(v3(o.x-d.x*r*1.25,o.y-d.y*r*1.25,o.z-d.z*r*1.25),v3(o.x-d.x*r*.75,o.y-d.y*r*.75,o.z-d.z*r*.75),.013,5,.0016,C.sehne)};
+ for(let i=0;i<3;i++){
+  const a=i*2.0944+.4,x=Math.cos(a),z=Math.sin(a),l=.50+.05*i;
+  if(art===1){const o=v3(x*.05,-l,z*.05);f.rohr([v3(0,.02,0),v3(x*.012,-l*.5,z*.012),v3(o.x,o.y+.03,o.z)],.0042,C.sehne,4,{seg:5,sub:6});stein(o,v3(0,-1,0))}
+  else if(art===2){f.wickel(v3(0,-.05+i*.035,0),v3(0,.01+i*.035,0),.105+.012*i,2.4,.0050,C.sehne);const o=v3(x*.15,-.03+.03*i,z*.15);stein(o,v3(-z,0,x))}
+  else{const o=v3(x*l,.0,z*l);f.rohr([v3(0,0,0),v3(x*l*.5-z*.03,.008,z*l*.5+x*.03),v3(x*(l-.03),0,z*(l-.03))],.0042,C.sehne,4,{seg:5,sub:6});stein(o,v3(x,0,z))}}
+ if(art!==2)f.wickel(v3(0,.022,0),v3(0,-.022,0),.0065,11,.0023,C.leder);
  return f}
 export function schleuderForm(){const f=new Form;f.rohr([v3(0,.0,.0),v3(0,-.006,.22),v3(0,.0,.46),v3(0,.010,.56)],[.011,.013,.010,.007],C.hell,0,{seg:10,sub:6,flach:.75});f.rohr([v3(0,.008,.555),v3(0,.030,.548)],[.006,.002],C.knochen,2,{seg:7});f.wickel(v3(0,0,.03),v3(0,-.003,.13),.0145,14,.002,C.leder);return f}
 export function bogenForm(){const f=new Form,H=.80;f.rohr([v3(0,-H,0),v3(0,-H*.6,0),v3(0,-H*.2,0),v3(0,0,0),v3(0,H*.2,0),v3(0,H*.6,0),v3(0,H,0)],t=>{const y=Math.abs(t*2-1);return y<.10?.0158:.0152+.0055*Math.exp(-Math.pow((y-.32)/.22,2))-.0105*Math.pow(y,2.2)},C.holz,0,{seg:12,sub:6,flach:.72,w0:0});f.wickel(v3(0,-.062,0),v3(0,.062,0),.0166,28,.0021,C.leder);for(const s of[-1,1]){f.wickel(v3(0,s*(H-.055),0),v3(0,s*(H-.012),0),t=>.0068-.0016*t,10,.001);f.wickel(v3(0,s*.33,0),v3(0,s*.37,0),t=>.0190,9,.001,C.ocker)}return f}

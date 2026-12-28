@@ -43,7 +43,7 @@ export class LagerWege{
    const i0=Math.max(0,Math.floor((x-r-this.x0)/h)),i1=Math.min(n-1,Math.ceil((x+r-this.x0)/h));
    const j0=Math.max(0,Math.floor((z-r-this.z0)/h)),j1=Math.min(n-1,Math.ceil((z+r-this.z0)/h));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(this.x0+(i+.5)*h-x,this.z0+(j+.5)*h-z)<r)F[j*n+i]=1};
-  for(const q of W.sperren||[])if(!q.pers&&Math.hypot(q[0]-this.x,q[1]-this.z_)<R+q[2])sp(q[0],q[1],q[2]+.12);
+  for(const q of W.sperren||[])if(!q.pers&&!q.torw&&Math.hypot(q[0]-this.x,q[1]-this.z_)<R+q[2])sp(q[0],q[1],q[2]+.12);
   W.stamm(this.x,this.z_,R,(x,z,r)=>sp(x,z,r+.35));
   W.felsNah(this.x,this.z_,R,q=>{if(q.r>.55)sp(q.x,q.z,q.r*.74+.3)});
   // tiefes Wasser
@@ -107,7 +107,7 @@ export class TalWege{
   return true}
  stoert(x,z,r){
   for(let i=Math.floor((x-2)/8);i<=Math.floor((x+2)/8);i++)for(let j=Math.floor((z-2)/8);j<=Math.floor((z+2)/8);j++){
-   const a=this.zell.get(i*4096+j);if(a)for(let q=0;q<a.length;q+=3)if(Math.hypot(a[q]-x,a[q+1]-z)<a[q+2]+r)return true}
+   const a=this.zell.get(i*4096+j);if(a)for(let q=0;q<a.length;q+=3)if(Math.hypot(a[q]-x,a[q+1]-z)<a[q+2]+r)return[a[q],a[q+1],a[q+2]]}
   return false}
  // naechste begehbare Zelle
  nahe(k){if(this.preis[k])return k;const x=k%M,z=k/M|0;
@@ -119,7 +119,12 @@ export class TalWege{
   if(fest&&this.gemerkt.has(kn))return this.gemerkt.get(kn);
   let r;
   if(fest&&this.gemerkt.has(b+'|'+a)){const q=this.gemerkt.get(b+'|'+a);r=q&&{p:[...q.p].reverse(),laenge:q.laenge}}
-  else r=this.rechne(typeof a==='string'?vorTor(this.orte[a]):a,typeof b==='string'?vorTor(this.orte[b]):b);
+  else{
+   // Das eigene Lager kann eine Palisade haben: der Weg fuehrt um den Ring herum und das letzte Stueck gerade durch das Tor
+   const C=this.orte.clan,ort=q=>q==='clan'?vorTor(C,33.5):typeof q==='string'?vorTor(this.orte[q]):q;
+   r=this.rechne(ort(a),ort(b));
+   if(r&&(a==='clan'||b==='clan')){const v=vorTor(C);r={p:[...a==='clan'?[v]:[],...r.p,...b==='clan'?[v]:[]],laenge:r.laenge+15.5*((a==='clan')+(b==='clan'))}}
+   r??=this.rechne(typeof a==='string'?vorTor(this.orte[a]):a,typeof b==='string'?vorTor(this.orte[b]):b)}
   if(fest)this.gemerkt.set(kn,r);
   return r}
  rechne(a,b){
@@ -128,6 +133,11 @@ export class TalWege{
   const P=this.preis,frei=k=>{if(!P[k])return 0;const x=this.mitte(k%M),z=this.mitte(k/M|0);for(const o of meide)if(Math.abs(x-o.x)<30&&Math.hypot(x-o.x,z-o.z)<30)return 0;return P[k]};
   const L=suche(M,this.nahe(this.zelle(...a)),this.nahe(this.zelle(...b)),frei);if(!L)return null;
   const Q=L.map(k=>[this.mitte(k%M),this.mitte(k/M|0)]);Q[0]=[...a];if(Q.length>1)Q[Q.length-1]=[...b];else Q.push([...b]);
+  // Liegt eine Zellenmitte an einem Stamm oder Felsen, rueckt der Punkt quer zum Weg daneben, alle auf dieselbe Seite; sonst fuehrte der Weg hindurch
+  for(let k=1,alt=null,s=1,R=Q.map(q=>q);k<Q.length-1;k++){const[x,z]=R[k],o=this.stoert(x,z,.5);if(!o){alt=null;continue}
+   const dx=R[k+1][0]-R[k-1][0],dz=R[k+1][1]-R[k-1][1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,q=(x-o[0])*nx+(z-o[1])*nz;
+   if(!alt||alt[0]!==o[0]||alt[1]!==o[1])s=q<0?-1:1;alt=o;
+   for(const v of[s,-s]){const w=v*(o[2]+.75)-q,X=x+nx*w,Z=z+nz*w;if(!this.stoert(X,Z,.55)&&hoeheIn(this.H,X,Z)>=TIEF){Q[k]=[X,Z];break}}}
   const kosten=(i,j)=>{let s=0;for(let k=i;k<=j;k++)s=Math.max(s,P[L[k]]);return s};
   // Zacken glaetten, aber nie auf teureren Boden (Wasser, Hang) abkuerzen
   const o=[Q[0]];let i=0;
@@ -144,7 +154,7 @@ export class TalWege{
   const p=o[o.length-1];
   if(!this.gerade(...p,...q)){
    const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1;
-   suche:for(const w of[.9,1.6,2.4,3.4])for(const t of[.5,.3,.7])for(const s of[1,-1]){
+   suche:for(const w of[.9,1.6,2.4,3.4,4.6])for(const t of[.5,.3,.7,.1,.9])for(const s of[1,-1]){
     const m=[p[0]+dx*t-dz/l*w*s,p[1]+dz*t+dx/l*w*s];
     if(this.gerade(...p,...m)&&this.gerade(...m,...q)){o.push(m);break suche}}}
   o.push(q)}}

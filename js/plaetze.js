@@ -25,6 +25,15 @@ export const SIEDELN=[['seewiese',-258,162,1.2],['westhang',-538,-20,1.5],['sued
 export const SIEDELN_WEIT=[['sonnental',698,796,-2.4],['altwasser',-772,1454,2.7],['windhoehe',-1192,138,1.5],['birkengrund',-282,-926,.2],['adlerstein',1342,-212,-1.6],['lachswehr',1020,1244,-2.4],['graurand',-1528,-436,1.3],['mammutfeld',-156,-1612,0]];
 // zertretener Boden dort, 0 bis 1
 export const zertreten=(L,x,z)=>{for(const[,a,b,tor]of L){const u=x-a,v=z-b;if(u>40||u<-40||v>40||v<-40)continue;const d=Math.hypot(u,v),w=welle(x,z)*1.8,l=u*Math.sin(tor)+v*Math.cos(tor),q=Math.abs(u*Math.cos(tor)-v*Math.sin(tor)+2.2*Math.sin(l*.13));return Math.max(1-sm(9.5,15.5,d+w),l>0?(1-sm(.9,2.8,q))*(1-sm(20,36,l))*.7:0)}return 0};
+// Inseln: id, x, z, Halbmesser, Hoehe, Wald 0..1, Fels 0..1. 'nest' liegt im Talsee, die anderen im grossen See des Weiten Landes (inseln.js)
+export const INSELN=[['nest',-262,446,13,2.3,.9,0],['kreis',-270,1400,34,5.5,.30,.2],['vogel',70,1400,20,7,0,1],['feuer',330,1440,26,3.8,.25,.9],['treib',4,1600,23,1.8,0,.1],['beeren',450,1300,31,4.6,.95,.2]];
+// Hoehe einer Insel an einem Ort: oben gewoelbt, flacher Strand, unter Wasser sanft hinab. In IT steht, wie weit aussen (0 Mitte, 1 Ufer)
+export let IT=9;
+export function inselH(q,x,z){const u=x-q[1],v=z-q[2],r=q[3];if(Math.abs(u)>r*3||Math.abs(v)>r*3)return-99;const d=Math.hypot(u,v),a=Math.atan2(u,v),t=IT=d/r*(1+.15*Math.sin(a*2+q[1])+.09*Math.sin(a*5+q[2]))+(Math.sin(x*.41+z*.23)*.5+Math.sin(z*.57-x*.19+1.7)*.35)*.045;
+ return t<1?.30+q[4]*Math.pow(1-t*t,1.25)*(1+.34*Math.sin(u*2.3/r+q[1])*Math.cos(v*2.9/r+q[2])+.12*q[6]*Math.sin(u*.63)*Math.sin(v*.71+1))+(.10*Math.sin(x*.9+z*.7)+.08*Math.sin(z*1.3-x*.5))*(1-t):.30-(t-1)*r*.21}
+// Der Talsee laeuft hier in den Fluss ab: von, bis, halbe Breite, Tiefe wie an der Furt
+export const ABFLUSS={ax:-52,az:473,bx:fluss(485)-4,bz:486,b:4.4,tief:.44};
+export const abfluss=(x,z)=>{const A=ABFLUSS,X=A.bx-A.ax,Z=A.bz-A.az,t=Math.min(1,Math.max(0,((x-A.ax)*X+(z-A.az)*Z)/(X*X+Z*Z)));return Math.hypot(x-A.ax-t*X+1.6*Math.sin(t*5),z-A.az-t*Z+1.9*Math.sin(t*6.5))};
 // Kiesbank quer durch den Fluss
 export const FURT={x:-69,z:-142,tief:.45,lx:17,lz:5.5};
 
@@ -67,6 +76,8 @@ export function ebne(H,MI,plaetze=PLAETZE){
  kreis(E.x,E.z,9,(o,x,z)=>{
   const l=(x-E.x)*E.rx+(z-E.z)*E.rz,q=Math.abs((z-E.z)*E.rx-(x-E.x)*E.rz);
   H[o]+=(he-H[o])*(1-sm(2.9,4.9,q))*(1-sm(5.2,7.4,l))*sm(-4,-1,l)});
+ {const A=ABFLUSS;kreis((A.ax+A.bx)/2,(A.az+A.bz)/2,46,(o,x,z)=>{const d=abfluss(x,z),s=-A.tief+Math.max(0,d-A.b)*.36+.05*welle(x*1.7,z*1.7);if(d<17&&H[o]>s){H[o]=s;if(MI&&s<1.5){MI[o*4+2]=Math.max(MI[o*4+2],240*(1-sm(.9,1.5,s)));MI[o*4]*=sm(.8,1.6,s)}}})}
+ {const q=INSELN[0];kreis(q[1],q[2],q[3]*3,(o,x,z)=>{const h=inselH(q,x,z);if(h>H[o]){H[o]=h;if(MI){MI[o*4+2]=240*(1-sm(.6,1.1,h));MI[o*4+1]=0;MI[o*4]=255*q[5]*sm(1.1,1.7,h)}}})}
  const F=FURT;
  kreis(F.x,F.z,F.lx+8,(o,x,z)=>{
   // die Bank liegt leicht schraeg und ist unterschiedlich breit

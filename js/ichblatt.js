@@ -1,0 +1,36 @@
+// Blatt „Aussehen“ (V8): links die Wahl in drei Reitern, daneben die lebende Figur (gestalt.js stellt sie vor die Kamera).
+// Jede Wahl gilt sofort und steht in v5.ich.
+import {WAHL,anzahl,ich} from './gestalt.js';
+let C=null,G=null,reiter=0,zieht=null;
+const tx=(k,...a)=>C.t('v8.ich.'+k,...a);
+const REITER=[['koerper',['gestalt','gross','statur','haut','narbe']],['kopf',['gesicht','auge','haar','laenge','bart','mal','malfarbe']],['kleid',['kopf','schnitt','weste','leder','pelz','muster','musterfarbe','kette','schmuck']]];
+// Farbfelder: Grundfarbe (linear), mit der die Wahl malgenommen wird; [1,1,1]: die Wahl ist selbst eine Farbe
+const FARBE={haut:[.50,.29,.20],auge:[1,1,1],haar:[1.6,1.6,1.6],malfarbe:[1,1,1],weste:[.62,.62,.62],leder:[.17,.135,.11],pelz:[.46,.40,.32],musterfarbe:[1,1,1]};
+const srgb=x=>Math.round(255*Math.min(1,Math.pow(Math.max(0,x),1/2.2))),css=(k,w)=>`rgb(${(w||(k==='haar'?[.042,.023,.0144]:[.11,.055,.025])).map((x,i)=>srgb(x*FARBE[k][i])).join(' ')})`;
+// was gerade nichts bewirkt, steht nicht da
+const zeigt=(k,a)=>k==='bart'?a.gestalt===1:k==='laenge'?!a.kopf:k==='malfarbe'?a.mal>0:k==='musterfarbe'?a.muster>0:true;
+const SCHIEBER={gross:1,statur:1};
+const zeile=(k,a)=>{const n=anzahl(k),F=FARBE[k],N=F||/gesicht/.test(k)?null:tx('w.'+k);
+ if(SCHIEBER[k])return`<label class="ic-z"><b>${tx('f.'+k)}</b><div class="ic-s"><input type="range" data-ichr="${k}" min="0" max="${n-1}" step="1" value="${a[k]}"><output>${N[a[k]]}</output></div></label>`;
+ return`<div class="ic-z" role="group" aria-label="${tx('f.'+k)}"><b>${tx('f.'+k)}</b><div>${Array.from({length:n},(_,i)=>`<button data-ich="${k}:${i}" aria-pressed="${a[k]===i}" class="${F?'ic-f':''}" ${F?`style="--f:${css(k,WAHL[k][i])}" aria-label="${tx('f.'+k)} ${i+1}"`:''}>${F?'':N?N[i]:i+1}</button>`).join('')}</div></div>`};
+export const ichblatt={
+ bereit(ctx,g){C=ctx;G=g;
+  // Ziehen neben der Tafel dreht die Figur
+  addEventListener('pointerdown',e=>{if(document.body.dataset.blatt==='aussehen'&&!e.target.closest?.('button,input,.ic'))zieht={x:e.clientX,id:e.pointerId}});
+  addEventListener('pointermove',e=>{if(zieht?.id===e.pointerId&&G.vorschau){G.vorschau.soll+=(e.clientX-zieht.x)*.009;zieht.x=e.clientX}});
+  addEventListener('input',e=>{const k=e.target.dataset?.ichr;if(!k)return;const a=ich();a[k]=+e.target.value;C.v5().ich=a;e.target.parentElement.querySelector('output').textContent=tx('w.'+k)[a[k]];G.frisch();C.sichere?.()});
+  for(const n of['pointerup','pointercancel'])addEventListener(n,()=>zieht=null)},
+ zeichne(el){
+  const a=ich();
+  el.innerHTML=`<div class="ic"><div class="ic-reiter" role="tablist">${REITER.map(([n],i)=>`<button role="tab" data-ich="reiter:${i}" aria-selected="${i===reiter}">${tx('r.'+n)}</button>`).join('')}</div><div class="ic-felder">${REITER[reiter][1].filter(k=>zeigt(k,a)).map(k=>zeile(k,a)).join('')}</div><div class="ic-fuss"><button data-ich="dreh:-1" aria-label="${tx('links')}">↺</button><button data-ich="dreh:1" aria-label="${tx('rechts')}">↻</button><button data-ich="zufall:0">${tx('zufall')}</button></div></div>`;
+  if(G.vorschau)G.vorschau.nah=reiter===1?1:0;return tx('titel')},
+ klick(b){
+  const d=b.dataset.ich;if(!d)return false;const[k,x]=d.split(':'),i=+x,v=C.v5(),S=C.S;
+  if(k==='dreh'){if(G.vorschau)G.vorschau.soll+=i*.8;S.ton.spiel('klick',.3);return true}
+  if(k==='reiter')reiter=i;
+  else{
+   const a=ich();
+   if(k==='zufall'){for(const q in a)if(q!=='gestalt')a[q]=Math.random()*anzahl(q)|0;if(Math.random()<.6)a.mal=0;if(Math.random()<.5)a.narbe=0;if(Math.random()<.6)a.muster=0;if(Math.random()<.5)a.schmuck=0;v.ich=a}
+   else{if(a[k]===i)return true;a[k]=i;v.ich=a}
+   G.frisch();C.sichere?.()}
+  S.ton.spiel('klick',.4);const el=document.querySelector('#aussehen .inhalt'),roll=el.querySelector('.ic-felder')?.scrollTop||0;this.zeichne(el);el.querySelector('.ic-felder').scrollTop=k==='reiter'?0:roll;el.querySelector(`[data-ich="${d}"]`)?.focus({preventScroll:true});return true}};

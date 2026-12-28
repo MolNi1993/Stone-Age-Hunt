@@ -1,5 +1,5 @@
 // Karte des Tals auf einer Tierhaut, gezeichnet aus den Daten der Welt: Fluss, See, Wald, Berge, Lager, Hoehle. Ein Meter ist eine Einheit
-import {fluss,SEE,FURT,PORTAL} from './plaetze.js';
+import {fluss,SEE,FURT,PORTAL,INSELN} from './plaetze.js';
 import {ORTE} from './staemme.js';
 import {Z} from './zeichen.js';
 
@@ -48,12 +48,14 @@ function untergrund(W){
  const see=Array.from({length:22},(_,i)=>{const w=i/22*Math.PI*2,q=.97+.09*R();return[SEE[0]+Math.cos(w)*206*q,SEE[1]+Math.sin(w)*165*q]}),wellen=[];
  for(const[x,z,l]of[[-290,400,60],[-190,430,70],[-320,480,54],[-220,510,80],[-130,480,50],[-270,560,56],[-170,570,52]])wellen.push(`M${x} ${z}q${l/6}-10 ${l/3} 0t${l/3} 0 ${l/3} 0`);
  for(let z=Z0+40;z<Z1-30;z+=88)if(Math.abs(z-FURT.z)>40)wellen.push(`M${n1(fluss(z)-5)} ${z}q9 14 ${n1(fluss(z+26)-fluss(z)+4)} 28`);
+ // die Insel im See mit zwei Kiefern
+ const[,ix,iz]=INSELN[0],insel=`<ellipse cx="${ix}" cy="${iz}" rx="25" ry="19" fill="${HAUT}" stroke="#35494d" stroke-width="4"/><path d="M${ix-7} ${iz+8}v-20m-7 14l7-7 7 7m-12-6l5-7 5 7M${ix+9} ${iz+10}v-17m-6 12l6-6 6 6" stroke="#3a2c17" stroke-width="3"/>`;
  const flecken=Array.from({length:9},()=>`<ellipse cx="${n1(X0+R()*(X1-X0))}" cy="${n1(Z0+R()*(Z1-Z0))}" rx="${n1(50+R()*120)}" ry="${n1(40+R()*90)}" fill="${R()<.5?'#7c5228':'#e2c391'}" opacity="${(.10+.12*R()).toFixed(2)}"/>`).join('');
  return grund=`<defs><radialGradient id="bl-haut" cx=".5" cy=".46" r=".72"><stop offset="0" stop-color="#d2ae7b"/><stop offset=".62" stop-color="${HAUT}"/><stop offset="1" stop-color="#8f6337"/></radialGradient><clipPath id="bl-rand"><path d="${haut(zufall(9))}"/></clipPath></defs>
 <path d="${haut(zufall(9))}" fill="url(#bl-haut)" stroke="#4a2d17" stroke-width="7"/>
 <g clip-path="url(#bl-rand)">${flecken}
 <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${linie(ufer)}" stroke="#4c666b" stroke-width="25" opacity=".9"/><path d="${linie(see,true)}" fill="#4c666b" stroke="#35494d" stroke-width="5" opacity=".9"/>
-<path d="${wellen.join('')}" stroke="#a9c1bd" stroke-width="3.4" opacity=".75"/><path d="M${FURT.x-20} ${FURT.z}h0m13 5h0m13-6h0m13 4h0" stroke="${WEISS}" stroke-width="8"/>
+<path d="${wellen.join('')}" stroke="#a9c1bd" stroke-width="3.4" opacity=".75"/><path d="M${FURT.x-20} ${FURT.z}h0m13 5h0m13-6h0m13 4h0" stroke="${WEISS}" stroke-width="8"/>${insel}
 <path d="${Gras.join('')}" stroke="#6d4b27" stroke-width="2.6" opacity=".7"/><path d="${Baum.join('')}" stroke="#3a2c17" stroke-width="3.1"/><g stroke="${KOHLE}" stroke-width="4">${berge}</g></g></g>`}
 
 // Verbindung zweier Lager: gebogen, damit sich die Linien nicht decken
@@ -68,7 +70,7 @@ function verbindung({a,b,lage}){
 const zelt=(x,z,f,g=1)=>{const p=(a,b)=>`${n1(x+a*g)} ${n1(z+b*g)}`;return`<path fill="${HAUT}" stroke="${f}" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round" d="M${p(-24,14)}L${p(0,-24)} ${p(24,14)}z"/><path stroke="${f}" stroke-width="5" stroke-linecap="round" fill="none" d="M${p(0,-24)}l${n1(-7*g)} ${n1(-9*g)}M${p(0,-24)}l${n1(7*g)} ${n1(-9*g)}"/><path fill="${f}" d="M${p(-7,14)}L${p(0,-7)} ${p(7,14)}z"/>`};
 const schrift=(x,y,text,f=KOHLE,klasse='')=>`<text x="${n1(x)}" y="${n1(y)}" fill="${f}" class="${klasse}">${text}</text>`;
 
-// o: {W, linien:St.linien(), lager:[{id,name,zerfallen}], zuege:[{von,x,z,zx,zz,text}], ich:{x,z,yaw}|null, hoehle, titel}
+// o: {inseln:[{x,z,name}], boote:[{x,z}], W, linien:St.linien(), lager:[{id,name,zerfallen}], zuege:[{von,x,z,zx,zz,text}], ich:{x,z,yaw}|null, hoehle, titel}
 export function talkarte(o){
  let s=o.linien.map(verbindung).join('');
  s+=zeichen('hoehle',PORTAL.x+8,PORTAL.z-6,64,KOHLE)+schrift(PORTAL.x+6,PORTAL.z+56,o.hoehle,KOHLE,'klein');
@@ -78,6 +80,9 @@ export function talkarte(o){
  // Siedlungen als kleine Zelte, freie Plaetze als Feuerstelle
  for(const w of o.siedlungen||[]){const q={...w,x:kl(w.x,X0+140,X1-110),z:kl(w.z,Z0+66,Z1-84)},f=FARBE[q.herr]||KOHLE;// was ausserhalb liegt, steht am Rand
   s+=q.herr?`<g class="bl-siedlung"><circle cx="${q.x}" cy="${q.z}" r="30" fill="${HAUT}" opacity=".62"/>${zelt(q.x,q.z,f,.72)}${q.herr==='clan'?schrift(q.x,q.z+38,q.name,f,'klein'):''}</g>`:`<circle cx="${q.x}" cy="${q.z}" r="${q.nahme?17:9}" fill="none" stroke="${q.nahme?ROT:KOHLE}" stroke-width="${q.nahme?6:4}" stroke-dasharray="5 6" opacity="${q.nahme?1:.7}"/>`}
+ for(const q of o.inseln||[])s+=schrift(q.x,q.z-30,q.name,WEISS,'klein');
+ // eigene Boote; was am Lager liegt, steckt nicht unter dem Zelt
+ for(const q of o.boote||[])if(q.x>X0+40&&q.x<X1-40&&q.z>Z0+40&&q.z<Z1-40)s+=`<path fill="#a8703a" stroke="${KOHLE}" stroke-width="4" stroke-linejoin="round" d="M${n1(q.x-21)} ${n1(q.z-7)}q21 9 42 0q-8 18-21 18t-21-18z"/>`;
  for(const q of o.zuege){
   const w=Math.atan2(q.zz-q.z,q.zx-q.x),c=Math.cos(w),n=Math.sin(w),f=FARBE[q.von];
   s+=`<g class="bl-zug" stroke="${f}" stroke-linecap="round" fill="none"><path d="M${n1(q.x)} ${n1(q.z)}L${n1(q.zx-c*70)} ${n1(q.zz-n*70)}" stroke-width="4" stroke-dasharray="2 15"/><g class="bl-puls"><circle cx="${n1(q.x)}" cy="${n1(q.z)}" r="27" fill="${HAUT}" stroke-width="5"/>${[-9,0,9].map(d=>`<path stroke-width="4.500" d="M${n1(q.x-c*13-n*d)} ${n1(q.z-n*13+c*d)}L${n1(q.x+c*(15-Math.abs(d)*.5)-n*d)} ${n1(q.z+n*(15-Math.abs(d)*.5)+c*d)}"/>`).join('')}</g></g>${q.text?schrift(q.x,q.z-38,q.text,f,'klein'):''}`}

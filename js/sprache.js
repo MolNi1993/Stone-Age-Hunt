@@ -18,8 +18,8 @@ export const fuell=(s,o)=>typeof s==='string'?s.replace(/\{([a-z]+)\}/g,(g,k)=>o
 // Marken in Texten: [Q] eine Taste, [ML] [MR] die Maustasten, [Shift] rennen, [Atem] beim Zielen, [Nah] genauer hinsehen, [Halt] absetzen, [Space] [Tab] [Esc] [Enter] [LS] [RS].
 // Welches Geraet in der Hand liegt, sagt geraet(): Bei 'maus' wird daraus der Name der Taste, bei 'touch' und 'pad' das Bild des Knopfs
 const KNOPF={
- touch:{LS:'laufen',RS:'tippen',W:'laufen',A:'',S:'',D:'',Shift:'rennen',Atem:'lunge',C:'ducken',Space:'sprung',ML:'ziel',MR:'stoss',Nah:'naeher',Halt:'abbruch',1:'bogen',2:'speer',3:'fackel',E:'hand',Enter:'hand',Q:'instinkt',H:'salbe',T:'treiben',G:'schlinge',V:'fass',R:'krieg',X:'pferd',L:'karte',B:'zelt',Tab:'leute',K:'faehig',Esc:'pause'},
- pad:{LS:'padLS',RS:'padRS',W:'padLS',A:'',S:'',D:'',Shift:'padL3',Atem:'padRB',C:'padB',Space:'padA',ML:'padRT',MR:'padLT',Nah:'padLT',Halt:'padLT',1:'padLinks',2:'padY',3:'padY',E:'padX',Enter:'padX',Q:'padLB',H:'padHoch',T:'padRechts',G:'padRunter',V:'padR3',R:'padRechts',B:'padSelect padLB',X:'padRB padLinks',L:'padSelect padRB',Tab:'padSelect',K:'padSelect padY',Esc:'padStart'}};
+ touch:{LS:'laufen',RS:'tippen',W:'laufen',A:'',S:'',D:'',Shift:'rennen',Atem:'lunge',C:'ducken',Space:'sprung',ML:'ziel',MR:'deckung',Nah:'naeher',Halt:'abbruch',1:'bogen',2:'speer',3:'fackel',4:'keule',5:'bola',E:'hand',Enter:'hand',Q:'instinkt',H:'salbe',T:'treiben',G:'schlinge',V:'fass',R:'krieg',X:'pferd',L:'karte',B:'zelt',Tab:'leute',K:'faehig',Esc:'pause'},
+ pad:{LS:'padLS',RS:'padRS',W:'padLS',A:'',S:'',D:'',Shift:'padL3',Atem:'padRB',C:'padB',Space:'padA',ML:'padRT',MR:'padLT',Nah:'padLT',Halt:'padLT',1:'padLinks',2:'padY',3:'padY',4:'padY',5:'padY',E:'padX',Enter:'padX',Q:'padLB',H:'padHoch',T:'padRechts',G:'padRunter',V:'padR3',R:'padRechts',B:'padSelect padLB',X:'padRB padLinks',L:'padSelect padRB',Tab:'padSelect',K:'padSelect padY',Esc:'padStart'}};
 let hand='maus',NAME={},tausch=new Map;
 const innen=s=>/\[([^\]]+)\]/.exec(s)?.[1]??s;
 // Namen der Tasten in der gewaehlten Sprache stehen in den Texten von V4: '[Umschalt]', 'Linke Maustaste', '*Eingabe*'

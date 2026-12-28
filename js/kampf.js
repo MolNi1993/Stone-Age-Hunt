@@ -47,6 +47,13 @@ export const BEWEGUNG={
  block:{dauer:Infinity,wirkt:.16,bis:Infinity,weite:0,schutz:.75,folge:[
   [0,{}],
   [.16,{R:[-.30,1.30,.34],L:[.26,1.46,.36],w:[.95,.32,.08],b:[-.10,-.06,0],l:[-.04,0,0],h:[0,-.06,0],k:[.16,.08,0],s:.30,f:[.24,-.22],g:-.06}]]},
+ // pariert: die Waffe fliegt zur Seite, zwei Schritte zurueck, dann wieder fangen
+ taumel:{dauer:1.25,wirkt:.02,bis:.03,weite:0,folge:[
+  [0,{}],
+  [.15,{R:[-.52,1.36,.02],L:[.46,1.22,.12],w:[-.55,.60,.30],b:[-.28,-.36,-.10],l:[-.15,-.12,0],h:[-.06,-.10,0],k:[.24,.30,.06],s:.10,f:[-.10,.22],g:-.18}],
+  [.52,{R:[-.42,.94,.14],L:[.42,.98,.22],w:[-.30,-.25,.9],b:[.24,-.16,.08],l:[.13,-.06,0],h:[.04,0,0],k:[.12,.10,.10],s:.44,f:[.02,.26],g:-.10}],
+  [.92,{R:[-.36,.96,.20],L:[.34,1.02,.28],w:[-.10,-.05,1],b:[.20,-.12,.04],l:[.10,-.05,0],h:[.03,0,0],k:[.06,.12,.05],s:.34,f:[.10,.0],g:-.04}],
+  [1.25,{}]]},
  // wegducken, eine Hand ueber dem Kopf
  ducken:{dauer:.80,wirkt:.14,bis:.56,weite:0,schutz:.35,folge:[
   [0,{}],
@@ -195,11 +202,13 @@ export class Kaempfer{
  // Schnittstelle wie Wesen.treffer: Geschoss oder Hieb an einer Koerperstelle
  treffer(zone,schaden,d,wer,info){
   if(this.tot||this.kind)return 0;
+  // nach einer Parade offen: mehr Schaden, und keine Deckung haelt
+  if(this.offen>this.S.J.t&&wer===this.S.J)schaden*=1.5;
   // Auge in Auge ist der Kopf selten frei: nur Geschosse treffen ihn mit voller Wirkung
   const f=ZONE_MENSCH[zone]??1,nah=wer?.p&&Math.hypot(wer.p.x-this.p.x,wer.p.z-this.p.z)<3.6;
   // Wer kaempft, haelt Arme und Waffe vor der Brust. Den Stoss des Spielers aus der Naehe haelt der Arm nur halb auf, sonst blieben zwei von drei Stoessen auf die Brust fast ohne Wirkung
-  const n0=schaden*(nah?zone==='Arm'&&wer===this.S.J?.8:Math.min(f,1.2):f)*(1-(this.K?.schutz(this.winkel(wer))||0));
-  const n=(wer===this.S.J?Math.min(n0,this.max*(info?.typ==='speer'?/Kopf|Hals|Herz/.test(zone)?9:.8:.62)):n0)*(wer===this.S.J&&this.panzer&&/Brust|Rücken|Bauch|Herz/.test(zone)?this.panzer:1);
+  const n0=schaden*(nah?zone==='Arm'&&wer===this.S.J?.8:Math.min(f,1.2):f)*(1-(info?.bricht?.3:this.K?.schutz(this.winkel(wer))||0));
+  const n=(wer===this.S.J?Math.min(n0,this.max*(info?.typ==='speer'?/Kopf|Hals|Herz/.test(zone)?9:.8:info?.schwer||this.offen>this.S.J.t?.9:.62)):n0)*(wer===this.S.J&&this.panzer&&/Brust|Rücken|Bauch|Herz/.test(zone)?this.panzer:1);
   this.zone=zone;if(zone==='Arm')this.armBis=this.S.J.t+14;
   this.T.ruck(d,kl((info?.wucht??.6)*(1.5+2.6*n/this.max),.3,2.4),!/Bauch|Keule/.test(zone));
   if(info?.p&&this.S.blutAn!==false)this.wu=this.T.wunde(info.p,info.k,.055*(info.typ==='speer'?1.4:1)*WERTE.jaeger.wunde);

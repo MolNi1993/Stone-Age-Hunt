@@ -98,7 +98,7 @@ const teil={
   const{St,t}=this.ctx,a=this.ctx.v5().alarm,h=!a&&St.hungert();
   if(h)return[{text:t('v5.staemme.alarm.hunger',this.ctx.name(h)),art:'boese'}];
   if(!a)return[];
-  const n=Math.ceil(St.alarmRest()),L=[{text:imSatz(t,'v5.staemme.alarm.'+(n>0?'text':'da'),a.von,n),art:'boese',frist:n>0}];
+  const n=Math.ceil(St.alarmRest()),L=[{text:imSatz(t,n<=0&&this.ctx.W.wall?.zu('clan')?'v8.wall.davor':n>0&&this.ctx.v5().zuege.some(z=>z.id===a.zug&&z.wasser)?'v8.see.alarm':'v5.staemme.alarm.'+(n>0?'text':'da'),a.von,n),art:'boese',frist:n>0}];
   if(a.helfer.length)L.push({text:t('v5.staemme.alarm.hilfe'),art:'gut'});
   return L},
  // Mitten in der Rechnung erst am Ende des Zeitschritts, sonst sofort
@@ -123,5 +123,7 @@ export function regeln(){
  const W=()=>V5.ctx.W;
  V5.melde(alsTeil(V5,{
   pfad(a,b){const w=W().wegTal(a,b);return w&&{laenge:w.laenge,ort:s=>stelleAuf(w,s)}},
+  wasser:z=>W().seefahrer?.raubt(z)||false,wasserweg:von=>W().seefahrer?.raubweg(von)||null,
+  wall:k=>W().wall?.wert(k)||0,warnung:id=>W().wall?.warnung(id)||0,
   kalt:n=>[0,1,2,3].some(q=>wetterArt((n-1)*4+q)==='schnee')}));
  V5.melde(teil)}

@@ -1,5 +1,5 @@
 // Landschaft: Gelaende, Wald, Felsen, Unterholz, Gras, Wasser
-import {T,U,Q,material,entpacke,hole,bild,tex2,reihe,WIND} from './kern.js';
+import {welle,strom} from './see.js';import {T,U,Q,material,entpacke,hole,bild,tex2,reihe,WIND} from './kern.js';
 export const lagen=(o,...l)=>{o.layers.disableAll();l.forEach(x=>o.layers.enable(x));return o};
 const GEL=WEIT?/*glsl*/`uniform sampler2D tHI,tHA,tMI,tMA;uniform vec2 uWM;
 #define EM(p) max(abs((p).x-uWM.x),abs((p).y-uWM.y))
@@ -9,7 +9,7 @@ vec3 gelN(vec2 p){float d=EM(p)<900.?2.:8.;return normalize(vec3(hoehe(p-vec2(d,
 float hoehe(vec2 p){float e=max(abs(p.x),abs(p.y));float a=texture(tHA,p/8192.+.5).r;return e>1015.?a:mix(texture(tHI,p/2048.+.5).r,a,smoothstep(1000.,1015.,e));}
 vec3 gelN(vec2 p){float e=max(abs(p.x),abs(p.y));float d=e<1000.?2.:8.;return normalize(vec3(hoehe(p-vec2(d,0.))-hoehe(p+vec2(d,0.)),2.*d,hoehe(p-vec2(0.,d))-hoehe(p+vec2(0.,d))));}
 `;
-import {baueWasser} from './wasser.js';import {fluss,vertiefe,ebne,naechster,BECKEN,SEE,PLAETZE,FURT,RAND} from './plaetze.js';import {TalWege} from './wege.js';import {WEIT,HX} from './modus.js';export {fluss};
+import {baueWasser} from './wasser.js';import {fluss,vertiefe,ebne,naechster,BECKEN,SEE,PLAETZE,FURT,RAND,INSELN,abfluss} from './plaetze.js';import {TalWege} from './wege.js';import {WEIT,HX} from './modus.js';export {fluss};
 // Abstand im Gelaendeshader, Grenze zwischen nahem und fernem Raster, Dunst am Rand der gezeichneten Welt
 const EP=WEIT?'EM(p)':'max(abs(p.x),abs(p.y))',INN=WEIT?'860.,888.':'985.,1012.';
 export const h32=(a,b,c=0)=>{let n=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1274126177)|0;n=Math.imul(n^n>>>13,1274126177);n^=n>>>16;return(n>>>0)/4294967296};
@@ -31,7 +31,7 @@ export class Welt{
   const mk=k=>{const e=kopf[k],b=new Uint8Array(wb,e.o,e.n),m=N*N,o=new Uint8Array(m*4);for(let c=0;c<4;c++)for(let i=0;i<m;i++)o[i*4+c]=b[c*m+i];const t=new T.DataTexture(o,N,N);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return[o,t]};[this.MI,this.t.tMI.value]=mk('maskeI');[this.MA,this.t.tMA.value]=mk('maskeA');this.basis=ht;
   // Lager der Staemme ebnen, Furt heben: vor allem, was auf der Hoehe steht. Die Texturen teilen sich diese Felder
   this.plaetze=[{id:'clan',stamm:'clan',x:this.lager[0],z:this.lager[1],h:this.lager[2],frei:0,weit:24,tor:0},...PLAETZE];ebne(this.H,this.MI);await this.nachDaten();
-  const lst=k=>{const e=kopf[k],c=e.anzahl,a=new Float32Array(wb.slice(e.o,e.o+e.n));return{n:c,x:a.subarray(0,c),z:a.subarray(c,2*c),y:a.subarray(2*c,3*c),t:a.subarray(3*c,4*c),s:a.subarray(4*c,5*c),r:a.subarray(5*c,6*c)}};this.bI=lst('baeumeI');this.bA=lst('baeumeA');for(let i=0,b=this.bA;i<b.n;i++)b.y[i]=this.hoehe(b.x[i],b.z[i]);this.fe=lst('felsen');
+  const lst=k=>{const e=kopf[k],c=e.anzahl,a=new Float32Array(wb.slice(e.o,e.o+e.n));return{n:c,x:a.subarray(0,c),z:a.subarray(c,2*c),y:a.subarray(2*c,3*c),t:a.subarray(3*c,4*c),s:a.subarray(4*c,5*c),r:a.subarray(5*c,6*c)}};this.bI=lst('baeumeI');this.bA=lst('baeumeA');for(let i=0,b=this.bA;i<b.n;i++)b.y[i]=this.hoehe(b.x[i],b.z[i]);this.fe=lst('felsen');this.inselBaeume();
   // Modelle
   this.G={};for(let q=0;q<pk.length;q+=2){const mj=pk[q],mb=pk[q+1];const de=(o,n,st)=>{const b=new Uint8Array(mb,o,n*st),r=new Uint8Array(n*st);for(let k=0;k<st;k++){let l=0;for(let i=0;i<n;i++){l=l+b[k*n+i]&255;r[i*st+k]=l}}return r.buffer};let o=0;const P=new Int16Array(de(o,mj.nv,8));o+=mj.nv*8;const Nn=new Int8Array(de(o,mj.nv,4));o+=mj.nv*4;/* Beim Packen ist an 41 Punkten der Baumstaemme das volle Licht (+1) in -1 umgeschlagen: dort leuchtete die Rinde negativ */for(let i=3;i<Nn.length;i+=4)if(Nn[i]===-128)Nn[i]=127;const Uv=new Uint16Array(de(o,mj.nv,4));o+=mj.nv*4;const I=new Uint32Array(de(o,mj.ni,4));
   for(const k in mj.m){const e=mj.m[k];this.G[k]={...e,lod:e.lod.map(([v,n,i,m])=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P.slice(v*4,(v+n)*4),4,true));g.setAttribute('normal',new T.BufferAttribute(Nn.slice(v*4,(v+n)*4),4,true));{const a=new Float32Array(n*2);for(let q=0;q<n*2;q++)a[q]=T.DataUtils.fromHalfFloat(Uv[v*2+q]);g.setAttribute('uv',new T.BufferAttribute(a,2))};g.setIndex(new T.BufferAttribute(n<65536?Uint16Array.from(I.subarray(i,i+m)):I.slice(i,i+m),1));return g})}}}
@@ -40,13 +40,19 @@ export class Welt{
   const[bo,di,im,we,ri,bh]=await Promise.all([lad('boden',10),lad('ding',30),pa('imp',[0,1]),pa('wedel',[0,1,2]),lad('rinde',3),FEIN()?pa('bodenh',[0]):[]]);di[0].push(await bild('assets/boden8_f.webp',gr));di[1].push(await bild('assets/boden8_n.jpg',gr));
   this.x={tBF:{value:reihe(K,bo[0],true)},tBN:{value:reihe(K,bo[1],false)}};this.d={tDF:{value:reihe(K,di[0],true)},tDN:{value:reihe(K,di[1],false)}};this.im=im.map(([a,b])=>({f:tex2(a,{srgb:1,rep:0}),n:tex2(b,{rep:0})}));this.we={tTF:{value:reihe(K,we.map(a=>a[0]),true)},tTN:{value:reihe(K,we.map(a=>a[1]),false)}};this.ri={tRF:{value:reihe(K,ri[0],true)},tRN:{value:reihe(K,ri[1],false)}};if(bh[0])this.xh={tHF:{value:tex2(bh[0][0],{srgb:1})},tHN:{value:tex2(bh[0][1])}};
   this.gelaende();this.baeume();this.felsen();this.unterholz();this.gras();baueWasser(this,GEL)}
+ // Kiefern auf der Insel im Talsee; im Abfluss des Sees steht nichts im Weg
+ inselBaeume(){const q=INSELN[0],P=[[-1,1,1],[4.2,3.2,.8],[-5,2.4,.9],[2.2,-4.8,.72],[-3.4,-4.4,.6],[6.4,-1.6,.55]],siebe=(b,dazu)=>{const L=[];for(let i=0;i<b.n;i++)if(abfluss(b.x[i],b.z[i])>6.5)L.push(i);const o={n:L.length+dazu.length};for(const k of'xyztsr'){const a=o[k]=new Float32Array(o.n);L.forEach((i,j)=>a[j]=b[k][i]);dazu.forEach((d,j)=>a[L.length+j]=d[k])}return o};
+  let v=0,bd=1e9;const b=this.bI;for(let i=0;i<b.n;i++){const d=Math.hypot(b.x[i]-q[1],b.z[i]-q[2]);if(d<bd&&b.s[i]>.7&&b.t[i]%8<3){bd=d;v=i}}
+  this.bI=siebe(b,P.map(([x,z,s],i)=>({x:q[1]+x,z:q[2]+z,y:this.hoehe(q[1]+x,q[2]+z),t:b.t[v],s:b.s[v]*s,r:i*1.9})));this.fe=siebe(this.fe,[])}
  // Andockpunkt fuer das Weite Land (weitewelt.js)
  async nachDaten(){}
  // Berge ausserhalb des Spielfelds (berg6): Hoehen statt der gleichmaessigen Rippen, dazu Relief, Rinnen, Schutt und Schnee als Bilder, wand: Felswand als Kachel
  async berge(){const[b,n,m,w]=await Promise.all([entpacke('assets/berg.bin'),bild('assets/berg_n.webp',Q.name==='niedrig'?1024:0),bild('assets/berg_m.webp',Q.name==='niedrig'?1024:0),bild('assets/wand.webp',Q.name==='niedrig'?512:0)]),N=1024,q=N*N,[lo,hi]=new Float32Array(b,0,2),h=new Uint8Array(b,8);for(let y=0;y<N;y++){let a=0;for(let x=0;x<N;x++){const i=y*N+x;a=a+(h[i]<<8|h[i+q])&65535;this.HA[i]=lo+a/65535*(hi-lo)}}
   this.bx={tBG:{value:tex2(n,{rep:0})},tBM:{value:tex2(m,{rep:0})},tWA:{value:tex2(w)}}}
- hoehe(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const e=Math.max(Math.abs(x),Math.abs(z));const f=(A,c)=>{const u=Math.max(0,Math.min(1022.99,x/c+511.5)),v=Math.max(0,Math.min(1022.99,z/c+511.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*1024+i;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+1024]*(1-a)+A[k+1025]*a)*b};return e<1000?f(this.H,2):e>1015?f(this.HA,8):f(this.H,2)*(1015-e)/15+f(this.HA,8)*(e-1000)/15}
- normale(x,z,o=new T.Vector3){return o.set(this.hoehe(x-1,z)-this.hoehe(x+1,z),2,this.hoehe(x,z-1)-this.hoehe(x,z+1)).normalize()}
+ // graben(x,z): so tief ist dort ein ausgehobener Graben (befestigung.js); boden: die Hoehe ohne ihn
+ hoehe(x,z){const h=this.boden(x,z);return this.graben?h-this.graben(x,z):h}
+ boden(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const e=Math.max(Math.abs(x),Math.abs(z));const f=(A,c)=>{const u=Math.max(0,Math.min(1022.99,x/c+511.5)),v=Math.max(0,Math.min(1022.99,z/c+511.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*1024+i;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+1024]*(1-a)+A[k+1025]*a)*b};return e<1000?f(this.H,2):e>1015?f(this.HA,8):f(this.H,2)*(1015-e)/15+f(this.HA,8)*(e-1000)/15}
+ normale(x,z,o=new T.Vector3){return o.set(this.boden(x-1,z)-this.boden(x+1,z),2,this.boden(x,z-1)-this.boden(x,z+1)).normalize()}
  // Kahle Erde: malt Kreise [x,z,r] in den Wegkanal der Bodenmaske, dort waechst auch kein Gras. Je Name eine Liste, [] nimmt sie zurueck
  kahl(name,L){const M=this.MI,B=this.kahlB??={L:{},alt:new Map};if(!L.length&&!B.L[name]?.length)return;B.L[name]=L;for(const[k,v]of B.alt)M[k]=v;B.alt.clear();
   for(const[x,z,r]of Object.values(B.L).flat()){const a=r+2.6,n=Math.ceil(a/2);const i0=Math.round(x/2+511.5),j0=Math.round(z/2+511.5);
@@ -66,8 +72,11 @@ export class Welt{
  // ---------- Gelaende (Quadtree) ----------
  gelaende(){const n=32,p=[],ix=[];const s=n+3;for(let j=0;j<s;j++)for(let i=0;i<s;i++){const a=Math.max(0,Math.min(n,i-1)),b=Math.max(0,Math.min(n,j-1));p.push(a/n,(i===0||j===0||i===s-1||j===s-1)?1:0,b/n)}for(let j=0;j<s-1;j++)for(let i=0;i<s-1;i++){const a=j*s+i;ix.push(a,a+s,a+1,a+1,a+s,a+s+1)}
   const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);this.gK=new T.InstancedBufferAttribute(new Float32Array(600*3),3);this.gK.setUsage(T.DynamicDrawUsage);g.setAttribute('iK',this.gK);
-  this.gelM=material({name:'gelaende',uniforms:{...this.t,...this.x,...this.bx,...(this.xh||{})},defines:this.xh?{FEIN:1}:{},v:GEL+`attribute vec3 iK;varying vec3 vP;void main(){vec2 q=iK.xy+position.xz*iK.z;${WEIT?'q=clamp(q,uWM-3860.,uWM+3860.);':''}float h=hoehe(q);vP=vec3(q.x,h-position.y*iK.z*.06,q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  this.gelM=material({name:'gelaende',uniforms:{...this.t,...this.x,...this.bx,...(this.xh||{}),...(this.gx??={uRing:{value:[new T.Vector4,new T.Vector4]},uRingT:{value:[new T.Vector4,new T.Vector4]}})},defines:this.xh?{FEIN:1}:{},v:GEL+`attribute vec3 iK;varying vec3 vP;void main(){vec2 q=iK.xy+position.xz*iK.z;${WEIT?'q=clamp(q,uWM-3860.,uWM+3860.);':''}float h=hoehe(q);vP=vec3(q.x,h-position.y*iK.z*.06,q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
   f:GEL+`precision highp sampler2DArray;varying vec3 vP;uniform sampler2DArray tBF,tBN;
+// Graeben um befestigte Plaetze: uRing Mitte, Halbmesser, halbe Breite; uRingT Richtung des Tors, Anfang und Ende des Bogens
+uniform vec4 uRing[2],uRingT[2];
+void aussparen(vec2 p){for(int i=0;i<2;i++)if(uRing[i].w>0.){vec2 q=p-uRing[i].xy;if(abs(length(q)-uRing[i].z)<uRing[i].w){float a=mod(atan(q.x,q.y)-uRingT[i].x+12.56637,6.283185);if(a>uRingT[i].y&&a<uRingT[i].z)discard;}}}
 vec4 sC;vec3 sN;float sR,nahB;
 #ifdef FEIN
 uniform sampler2D tHF,tHN;
@@ -82,7 +91,7 @@ void lage(float l,float g,vec2 uv,vec2 dx,vec2 dy,float w){vec4 a=textureGrad(tB
 uniform sampler2D tBG,tBM,tWA;
 // Felswand als Kachel, von der Seite aufgelegt, die dem Hang am naechsten liegt; an schraegen Ecken weich ueberblendet. xyz Auslenkung der Normale, w Helligkeit
 vec4 wand(vec3 q,float t,float m,vec3 dx,vec3 dy){vec4 s=vec4(0.);if(t<.99){vec3 a=textureGrad(tWA,vec2(q.x,-q.y)*m,vec2(dx.x,-dx.y)*m,vec2(dy.x,-dy.y)*m).rgb;s+=vec4(a.r*2.-1.,a.g*2.-1.,0.,a.b)*(1.-t);}if(t>.01){vec3 a=textureGrad(tWA,vec2(q.z,-q.y)*m+.37,vec2(dx.z,-dx.y)*m,vec2(dy.z,-dy.y)*m).rgb;s+=vec4(0.,a.g*2.-1.,a.r*2.-1.,a.b)*t;}return s;}
-void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}
+void main(){aussparen(vP.xz);if(uPass>.5){gl_FragColor=vec4(1.);return;}
  vec2 p=vP.xz;float L=length(vP-cameraPosition);vec3 N=gelN(p),N0=N;float e=${EP};vec4 be=texture(tBG,p/8192.+.5),bm=texture(tBM,p/8192.+.5);float bw=max(smoothstep(110.,300.,L)*smoothstep(520.,760.,e),smoothstep(1010.,1180.,e));{vec2 q=be.xy*2.-1.;N=normalize(mix(N,vec3(q.x,sqrt(max(.02,1.-dot(q,q))),q.y),bw));}bm*=bw;float inn=1.-smoothstep(${INN},e);vec4 mi=texture(tMI,p/2048.+.5),ma=texture(tMA,p/8192.+.5);
  float wald=mix(ma.r,mi.r,inn),pfad=mi.g*inn,kies=mi.b*inn,ao=mix(ma.a,mi.a,inn),hoch=ma.g${WEIT?'':'*(1.-inn*.8)'};ao*=mix(1.,be.b,bw);
  vec4 r1=texture(uRausch,p*.0071),r2=texture(uRausch,p*.043),r3=texture(uRausch,p*.23);
@@ -170,7 +179,7 @@ void main(){if(uPass<.5&&(weg(vF.x)||vorAugen(vP,0.)))discard;vec4 a=texture(tTF
     const m=material({name:'baum',side:T.DoubleSide,a2c:nd,uniforms:{...(nd?this.we:{...this.ri,tBF:this.x.tBF}),uL:{value:RINDE[t]},uH:{value:e.h},uS:{value:e.s},uB:grenz[l]},v:kopfV+vNah(nd),f:nd?fNadel:fHolz});const M=lagen(new T.Mesh(g,m),0,1,3);M.frustumCulled=false;M.renderOrder=nd?3:1;this.K.D.add(M);this.nah.push({t,l,g,iA,iB,nd,M})}}
   // Raster
   // Auf scharfen Kaemmen liegt das vereinfachte ferne Gelaende tiefer als die Hoehenkarte: Baeume dort absenken oder weglassen
-  const kamm=(b,R,weg)=>{const o={n:0,x:[],y:[],z:[],t:[],s:[],r:[]};for(let i=0;i<b.n;i++){const x=b.x[i],z=b.z[i],h=this.hoehe(x,z);let e=0;for(const[u,v]of[[R,0],[0,R],[R*.7,R*.7],[R*.7,-R*.7]])e=Math.max(e,h-(this.hoehe(x+u,z+v)+this.hoehe(x-u,z-v))/2);if(e>weg||this.ohne?.(x,z))continue;o.x.push(x);o.y.push(b.y[i]-(weg<8?0:Math.max(0,e-.5)));o.z.push(z);for(const k of'tsr')o[k].push(b[k][i]);o.n++}for(const k of'xyztsr')o[k]=Float32Array.from(o[k]);return o};
+  const kamm=(b,R,weg)=>{const o={n:0,x:[],y:[],z:[],t:[],s:[],r:[]};for(let i=0;i<b.n;i++){const x=b.x[i],z=b.z[i],h=this.hoehe(x,z);let e=0;for(const[u,v]of[[R,0],[0,R],[R*.7,R*.7],[R*.7,-R*.7]])e=Math.max(e,h-(this.hoehe(x+u,z+v)+this.hoehe(x-u,z-v))/2);if(e>weg&&Math.hypot(x-INSELN[0][1],z-INSELN[0][2])>20||this.ohne?.(x,z))continue;o.x.push(x);o.y.push(b.y[i]-(weg<8?0:Math.max(0,e-.5)));o.z.push(z);for(const k of'tsr')o[k].push(b[k][i]);o.n++}for(const k of'xyztsr')o[k]=Float32Array.from(o[k]);return o};
   const n0=[this.bI.n,this.bA.n];this.bI=kamm(this.bI,30,4.5);this.bA=kamm(this.bA,48,9);this.kammWeg=[n0[0]-this.bI.n,n0[1]-this.bA.n,...n0];
   // Baeume auf den Lagerplaetzen bleiben in der Liste (die Nummer bestimmt ihren Zufall), werden aber nie gezeigt
   {const b=this.bI;b.weg=new Uint8Array(b.n);for(let i=0;i<b.n;i++){const{p,d}=naechster(b.x[i],b.z[i]);if(d<p.frei)b.weg[i]=1;else if(d<p.r1+3)b.y[i]=this.hoehe(b.x[i],b.z[i])}}
@@ -196,6 +205,9 @@ void main(){float k=ign(gl_FragCoord.xy);if(uPass<.5&&vD<uNah&&(vD-uNah+6.)/6.<=
   for(const n of this.nah){n.g.instanceCount=z[n.t+'_'+n.l].c;n.M.visible=n.g.instanceCount>0;n.iA.needsUpdate=n.iB.needsUpdate=true}}
  // Hoehe ueber dem Wasserspiegel (mit Flut)
  hw(x,z){return this.hoehe(x,z)-(this.pegel||0)}
+ // Hoehe der Welle an einem Ort und Stroemung dort (see.js)
+ welle(x,z){return welle(this,x,z)}
+ strom(x,z,o){return strom(this,x,z,o)}
  baumNah(x,z,r,f){const Z=this.zelle,b=this.bI;for(let i=Math.floor((x-r)/Z);i<=Math.floor((x+r)/Z);i++)for(let j=Math.floor((z-r)/Z);j<=Math.floor((z+r)/Z);j++)for(const k of this.bZ.get(bK(i,j))||[]){const d=Math.hypot(b.x[k]-x,b.z[k]-z);if(d<r)f(k,d)}}
  // ---------- Felsen und Totholz ----------
  stamm(x,z,R,f){const b=this.bI;this.baumNah(x,z,R,k=>f(b.x[k],b.z[k],.19*b.s[k]+.04,k))}

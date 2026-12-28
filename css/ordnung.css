@@ -78,6 +78,8 @@ body:not([data-modus=touch]) #hud:has(.fa-karten):has(.fa-tafel:not([hidden])) #
 /* ---- flache Fenster ohne Finger ---- */
 @media(max-height:640px){.kr-liste{gap:2px;font-size:.85rem}#tipp{bottom:auto;top:78px;max-width:min(36em,44vw - 64px)}}
 @media(max-width:1180px){#ziel,#meldung{max-width:28vw}}
+/* lange Zielzeilen brechen um, statt unter den Kompass zu laufen */
+@media(min-width:1181px){#ziel{max-width:min(24em,50vw - 328px)}}
 
 /* ---- Handy: flach, mit Finger, Gamepad oder Maus ---- */
 @media(max-height:500px){
@@ -103,6 +105,8 @@ body:not([data-modus=touch]) #sinne small{display:none}
 body:not([data-modus=touch]) #meldung{right:20px;max-width:26vw}
 /* mit dem Finger: die Mitkaempfer zu zweit nebeneinander, und wer sie fuehrt, sieht statt des Tages nur das naechste Ziel */
 body[data-modus=touch] .kr-liste{grid-template-columns:auto auto;column-gap:10px}
+/* linke Hand auf ganz flachen Handys: der Spuerknopf reicht bis an die Liste, sie rueckt neben ihn */
+@media(max-height:400px){body[data-modus=touch][data-hand=links] .kr-liste{margin-left:54px}}
 body[data-modus=touch] .kr-liste li{grid-template-columns:minmax(3em,auto) 26px}body[data-modus=touch] .kr-liste b{max-width:4.4em}
 body[data-modus=touch] #hud:has(.kr-liste:not([hidden])) #ziel>:is(strong,span){display:none}
 body[data-modus=touch] #hud:has(.kr-liste:not([hidden])) #ziel ul{margin-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:.1em .5em}
