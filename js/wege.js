@@ -1,5 +1,5 @@
 // Wege: feines Raster um ein Lager und Fernwege durch das ganze Tal. Ohne three.js, laeuft auch in node
-import {hoeheIn,PLAETZE,RAND} from './plaetze.js';
+import {hoeheIn,PLAETZE,EIGEN,RAND} from './plaetze.js';
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 // Warteschlange nach Kosten
@@ -83,8 +83,8 @@ export const vorTor=(p,d=p.stamm?18:9)=>[p.x+Math.sin(p.tor)*d,p.z+Math.cos(p.to
 export class TalWege{
  // H: innere Hoehenkarte, b: Baumliste {n,x,z,s,weg?}, steine: [[x,z,r],...]
  constructor(H,b,steine=[]){
-  this.H=H;this.gemerkt=new Map;this.ring=22.5;
-  this.orte={clan:{x:75.64,z:70,tor:0,stamm:'clan',weit:24}};for(const p of PLAETZE)this.orte[p.id]=p;
+  this.H=H;this.gemerkt=new Map;this.ringe={clan:22.5};// Lager der Spieler: so weit reicht ihr Ring
+  this.orte={clan:EIGEN};for(const p of PLAETZE)this.orte[p.id]=p;
   // Hindernisse in Zellen zu 8 m
   this.zell=new Map;
   const rein=(x,z,r)=>{const k=Math.floor(x/8)*4096+Math.floor(z/8);let a=this.zell.get(k);if(!a)this.zell.set(k,a=[]);a.push(x,z,r)};
@@ -96,8 +96,8 @@ export class TalWege{
   for(let j=0;j<M;j++)for(let i=0;i<M;i++){
    const x=this.mitte(i),z=this.mitte(j),h=hoeheIn(H,x,z),ny=this.neigung(x,z);
    P[j*M+i]=h<TIEF||ny<STEIL?0:(h<-.05?3.2:1)*(ny<.86?2.4:ny<.95?1.25:1)*(1+.4*holz[j*M+i])}}
- // das eigene Lager ist gewachsen: Wege enden vor dem neuen Ring
- groesse(r){if(r!==this.ring){this.ring=r;this.gemerkt.clear()}}
+ // ein Lager ist gewachsen: Wege enden vor dem neuen Ring. Ohne r gibt es dort keinen mehr
+ groesse(r,id='clan'){if(r!==this.ringe[id]){this.ringe[id]=r;this.gemerkt.clear()}}
  mitte(i){return(i+.5)*S-RAND}
  zelle(x,z){return kl(Math.floor((z+RAND)/S),0,M-1)*M+kl(Math.floor((x+RAND)/S),0,M-1)}
  neigung(x,z){const H=this.H,a=hoeheIn(H,x-1.5,z)-hoeheIn(H,x+1.5,z),b=hoeheIn(H,x,z-1.5)-hoeheIn(H,x,z+1.5);return 3/Math.hypot(a,3,b)}
@@ -122,10 +122,10 @@ export class TalWege{
   let r;
   if(fest&&this.gemerkt.has(b+'|'+a)){const q=this.gemerkt.get(b+'|'+a);r=q&&{p:[...q.p].reverse(),laenge:q.laenge}}
   else{
-   // Das eigene Lager kann eine Palisade haben: der Weg fuehrt um den Ring herum und das letzte Stueck gerade durch das Tor
-   const C=this.orte.clan,ort=q=>q==='clan'?vorTor(C,this.ring+11):typeof q==='string'?vorTor(this.orte[q]):q;
+   // Das Lager eines Spielers kann eine Palisade haben: der Weg fuehrt um den Ring herum und das letzte Stueck gerade durch das Tor
+   const O=this.orte,R=this.ringe,ort=q=>R[q]?vorTor(O[q],R[q]+11):typeof q==='string'?vorTor(O[q]):q,vor=q=>R[q]?[vorTor(O[q],Math.max(18,R[q]-4.5))]:[];
    r=this.rechne(ort(a),ort(b));
-   if(r&&(a==='clan'||b==='clan')){const v=vorTor(C,Math.max(18,this.ring-4.5));r={p:[...a==='clan'?[v]:[],...r.p,...b==='clan'?[v]:[]],laenge:r.laenge+15.5*((a==='clan')+(b==='clan'))}}
+   if(r&&(R[a]||R[b])){const v=vor(a),w=vor(b);r={p:[...v,...r.p,...w],laenge:r.laenge+15.5*(v.length+w.length)}}
    r??=this.rechne(typeof a==='string'?vorTor(this.orte[a]):a,typeof b==='string'?vorTor(this.orte[b]):b)}
   if(fest)this.gemerkt.set(kn,r);
   return r}

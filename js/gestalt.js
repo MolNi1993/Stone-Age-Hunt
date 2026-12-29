@@ -69,12 +69,14 @@ export const gestalt={name:'gestalt',
  bereit(ctx){
   C=ctx;J=C.J;S=C.S;ichblatt.bereit(ctx,this);
   J.sicht3=dt=>this.kamera(dt);J.zielr=(o,weit)=>this.zielr(o,weit);
+  this.dinge();
+  this.haende()},
+ dinge(){
   this.hd={L:new V(.3,.95,.1),R:new V(-.3,.95,.1)};this.ri=new V(0,.3,1);this.fk=new V;this.jp=new V;this.pos=new V;
   this.sch=teil(schildForm(),S.mat,0,1,3);this.sch.visible=false;
   this.bola=[bolaForm(1),bolaForm(0)].map(f=>{const m=teil(f,S.mat,0,1,3);m.visible=false;return m});
   this.fak=teil(fackelForm(),S.mat,0,1,3);this.fak.visible=false;
-  S.K.S.add(this.sch,this.fak,...this.bola);
-  this.haende()},
+  S.K.S.add(this.sch,this.fak,...this.bola)},
  // Blick ueber die Schulter gewuenscht?
  get schulter(){return!!C.ein.schulter},
  schalte(an=!C.ein.schulter){C.ein.schulter=an;C.sichere?.()},
@@ -93,7 +95,7 @@ export const gestalt={name:'gestalt',
   kleide(t,b,S);t.hand={L:null,R:null};t.posenTempo=16;t.handT=14;t.v=0;t.hocke=0;this.ruest(t);return t},
  baue(){this.fort();const t=this.t=this.neu();this.wurf_=0;t.lagen=null;this.lage=-1;return t},
  // was die Ruestung hergibt: Brustplatte und Kappe
- ruest(t){const r=C.v5().ruest?.an||{},f=s=>s==='fell'?'leder':s||null;ruestSchmuck(t,{brust:f(r.rumpf),kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:f(r.kopf)},S.mat);t.ruestT=(r.rumpf||'')+(r.kopf||'')},
+ ruest(t,r=C.v5().ruest?.an||{}){const f=s=>s==='fell'?'leder':s||null;ruestSchmuck(t,{brust:f(r.rumpf),kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:f(r.kopf)},S.mat);t.ruestT=(r.rumpf||'')+(r.kopf||'')},
  // nach einer neuen Wahl im Blatt
  frisch(){this.haende();this.fort();/* die Figur in der Welt entsteht beim naechsten Bild neu */if(this.vorschau){const y=this.vorschau.dreh;this.vorschau.t.weg();this.vorschau.t=this.neu();this.vorschau.dreh=y}},
  // Haut, Leder und Pelz der Haende in der Ich-Ansicht
@@ -285,3 +287,26 @@ export const gestalt={name:'gestalt',
   if(document.body.dataset.blatt==='aussehen'){if(!this.vorschau)this.zeigVorschau()}else if(this.vorschau){this.schlussVorschau();return}
   if(!this.vorschau)return;this.stelleVor(dt);const K=C.K;C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu=true;K.fernNeu=true}};
 const _eu=new T.Euler;
+
+// ---------- Mitspieler ----------
+// Die Figur eines Mitspielers (mitspieler.js): dieselbe Haltung wie oben, aus dessen Abbild Z statt aus dem Jaeger. r: {rumpf,kopf}
+export function zweite(Z,a,r={}){
+ const g=Object.create(gestalt),als=f=>{const j=J;J=Z;try{return f()}finally{J=j}};
+ Object.assign(g,{t:null,w:1,f:1,zi:0,fe:0,um:0,bw:0,yaw:Z.yaw+PI,lage:-1,lageW:null,ruder:null,_bl:null,vorschau:null});g.dinge();
+ const voll={...VORGABE,...a};for(const k in VORGABE){const n=anzahl(k);voll[k]=voll[k]>=0&&voll[k]<n?voll[k]|0:VORGABE[k]}
+ const t=g.t=als(()=>g.neu(voll));g.ruest(t,r);t.lagen=null;
+ return{g,get t(){return g.t},
+  schritt(dt){als(()=>{
+   if(Z.tot){if(!t.fall){S.Fi.falle(t,{v:Math.min(4,Z.tempo)});g.ohneDing()}S.Fi.liege(dt,t);g.zeig(t,1);return}
+   if(t.fall){t.weg();const n=g.t=g.neu(voll);g.ruest(n,r);n.lagen=null;g.lage=-1;return}
+   if(Z.schw){schwimmt(dt,g,t,Z);return}
+   t.g.rotation.x=0;g.nimm(t);g.halte(dt,t);g.zeig(t,1)})},
+  weg(){g.fort();S.K.S.remove(g.sch,g.fak,...g.bola);if(g.ruder)for(const m of[g.ruder.p,g.ruder.st])m?.parent?.remove(m)}}}
+// im Wasser: flach nach vorn, die Arme im Brustzug, die Beine stossen nach
+function schwimmt(dt,g,t,Z){
+ if(t.wa)S.Fi.bewaffne(t,null);g.ohneDing();const ph=(Z.zugP||0)*PI*2,rege=kl(Z.tempo/.8,0,1),lage=mi(.35,1.25,rege),yaw=g.yaw+=dw(g.yaw,Z.tempo>.3?Math.atan2(Z.v.x,Z.v.z):Z.yaw+PI)*weich(dt,6);
+ const auf=.5+.5*Math.cos(ph);t.hand.L=g.hd.L.set(mi(.42,.10,auf),mi(1.35,1.75,auf),mi(.30,.20,auf));t.hand.R=g.hd.R.set(-g.hd.L.x,g.hd.L.y,g.hd.L.z);t.fuss=null;t.vor=0;t.v+=(0-t.v)*weich(dt,8);t.hocke+=(0-t.hocke)*weich(dt,8);
+ const b=.5+.5*Math.cos(ph+1.2);t.pose={kopf:[-lage*.62,0,0],brust:[-.10,0,0],hAL:[-.55*b,0,.30*b],hAR:[-.55*b,0,-.30*b],hBL:[1.1*b,0,0],hBR:[1.1*b,0,0]};t.pol=null;t.o={blick:null};
+ // Drehpunkt sind die Schultern: sie bleiben an der Wasserlinie bzw. auf der Tauchtiefe
+ const s=1.42*t.g.scale.y,n=lage+(Z.unter?-Z.pit*.6:0);t.g.position.set(Z.p.x-Math.sin(yaw)*Math.sin(n)*s,Z.p.y+1.50-Math.cos(n)*s,Z.p.z-Math.cos(yaw)*Math.sin(n)*s);t.g.rotation.set(n,yaw,0,'YXZ');
+ t.animiere(dt,C.W,t.o);t.g.updateMatrixWorld(true);g.zeig(t,1)}

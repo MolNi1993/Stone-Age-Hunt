@@ -16,6 +16,8 @@ const W_=19;
 function wurfziel(P,w){const z=w.T.punkt('brust',_b,.3),l=Math.hypot(z.x-P.t.g.position.x,z.z-P.t.g.position.z)/W_*1.05;return new V(z.x+S_(w.yaw)*w.v*l,z.y,z.z+C_(w.yaw)*w.v*l)}
 // ---- Anfang und Ende ----
 export function komm(Si,P){if(P.zu==='fort'){P.t.weit=false;P.t.g.visible=true}P.folge=1;P.rede=0;P.neu=null;P.weg=null;P.fo={zu:'folge',t:0,s:Math.random()<.5?-1:1,lade:1,z:0,nach:0,v:0,w:null};P.t.sitzH=null;P.t.g.visible=true;P.t.posenTempo=9;P.gsehn=1;P.gruss=0;const L=Si.L.filter(q=>q!==P&&q.folge&&q.fo),sp=L.filter(q=>q.fo.speer).length;ruest(Si,P,P.name!=='dako'&&L.length-sp>sp);ruestung.kleide?.(P)}
+// dieselbe Ausruestung fuer jemanden, den ein Mitspieler fuehrt: tu(P,dt) bewegt ihn
+export function leihe(Si,P,speer,tu){Si.dienst(P,tu);const t=P.t;P.rede=0;P.fo={zu:'folge',t:0,s:1,lade:1,z:0,nach:0,v:0,w:null};t.g.visible=true;t.posenTempo=9;P.gsehn=1;P.gruss=0;ruest(Si,P,!!speer);ruestung.kleide?.(P)}
 export function heim(Si,P){if(!P.folge)return;const F=P.fo;if(F.h)F.h.von=null;F.zu='heim';F.w=null;F.t=0}
 export function ende(Si,P,fern){const t=P.t,p=t.g.position,[lx,lz]=Si.S.W.lager,K0=P.fo?.K;P.folge=0;P.fo=null;if(K0?.art)K0.raeume();if(t.wa==='speer'){Si.S.bewaffne(t,null);t.vers=0}t.wq=null;t.wa=null;t.pol=null;if(t.w)t.w.visible=false;ruestung.kleide?.(P,true);t.hoch=0;t.hocke=0;P.eile=1;if(fern){p.x=lx;p.z=lz+9.6}P.yaw=PI;P.neu=P.fest||Si.plan(P);P.pT=2;Si.los(P)}
 // hinter den Jaeger stellen (nach Ortswechseln)
@@ -40,14 +42,14 @@ function umgeh(W,p,m,b,R,F,seite,dt){
 const REIHE=[[1.9,2.5],[-1.9,2.6],[3.3,4.3],[-3.4,4.2],[.2,5.0],[2.2,6.6],[-2.0,6.8],[4.4,6.4],[-4.4,6.3]];
 // ---- je Bild ----
 export function folge(Si,P,dt){if(Si.S.W.boot?.gefaehrte(P,dt))return;const S=Si.S,W=S.W,J=S.J,t=P.t,p=t.g.position,F=P.fo,C=S.K.C.position,[lx,lz]=W.lager;F.t+=dt;F.lade=Math.max(0,F.lade-dt);F.nach=Math.max(0,F.nach-dt);
- const pose={},H=P.H;P.nutz={};P.greif={};P.sitz=null;t.sitzH=null;const d=Math.hypot(J.p.x-p.x,J.p.z-p.z),hs=-S_(J.yaw),hc=-C_(J.yaw);let zx=null,zz=0,vm=0,duck=0;
+ P.nutz={};P.greif={};P.sitz=null;t.sitzH=null;const d=Math.hypot(J.p.x-p.x,J.p.z-p.z),hs=-S_(J.yaw),hc=-C_(J.yaw);let zx=null,zz=0,vm=0,duck=0;
  if(F.zu==='folge'){if(d>78||d>40&&S.friedlich||d>16&&drinnen(J.p)){stell(Si,P);F.v=0}
   let nr=0,n=0,s0=F.s;for(const q of Si.L)if(q.folge&&q.fo?.zu==='folge'){if(!n)s0=q.fo.s;if(q===P)nr=n;n++}const eng=drinnen(J.p)?.55:1,[ax,az]=nr?REIHE[nr%REIHE.length]:[1.9,2.5],sa=nr?s0:F.s;/* mehrere drehen nicht jeden Blick mit */F.gy=n<3?J.yaw:(F.gy??J.yaw)+kl(dw(F.gy??J.yaw,J.yaw),-dt*(.25+J.tempo*.35),dt*(.25+J.tempo*.35));const gs=-S_(F.gy),gc=-C_(F.gy),sx=J.p.x-gs*az*eng+C_(F.gy)*sa*ax*eng,sz=J.p.z-gc*az*eng-S_(F.gy)*sa*ax*eng,e=Math.hypot(sx-p.x,sz-p.z);if(F.geht?e>.6:nr>1?e>(J.tempo>1?1.6:3.4)||d<1.25:d>5.4||d<1.25||J.tempo>1&&e>2.4){F.geht=1;zx=sx;zz=sz;vm=d>15?7:d>8?Math.max(5,J.tempo+1):kl(J.tempo*1.02+e*.55,1.2,6.7)}else F.geht=0;
   if(F.aus>0){F.aus-=dt;zx=J.p.x+hs*.2+C_(J.yaw)*F.s*2.5;zz=J.p.z+hc*.2-S_(J.yaw)*F.s*2.5;vm=4.2}
   duck=J.hock>.5&&d<26?1:0;if(duck)vm=Math.min(vm,d>10?3.4:2.1)}
  else if(F.zu==='treib'){const h=F.h,m=h.mitte,l=h.L.filter(w=>!w.tot&&!w.weg);if(!l.length||F.t>80){h.von=null;F.zu='folge'}
   else if(!F.ph){const a=Math.atan2(p.x-m.x,p.z-m.z),z=Math.atan2(m.x-J.p.x,m.z-J.p.z)+(F.sp||0),r=Math.hypot(p.x-m.x,p.z-m.z),da=dw(a,z),R=44,tr=F.tr;vm=7.3*(F.fest?1.15:1);if(Math.abs(da)<.20&&r<64||F.hier){if(tr&&!tr.los&&!F.hier){F.hier=1;tr.da++}if(tr&&!tr.los&&(tr.da>=tr.L.filter(q=>q.fo?.tr===tr).length||(F.hT=(F.hT||0)+dt)>11))tr.los=1;if(!tr||tr.los){F.ph=1;F.t1=0;h.fa=undefined;if(!tr||tr.L.find(q=>q.fo?.tr===tr)===P)Si.beiRuf?.(P,'treibLos')}else{zx=null;duck=1}}else{let q=da;if(F.rum)q=F.dr>0?(da+PI*2)%(PI*2):-((PI*2-da)%(PI*2));else if(Math.abs(q)>2.6)q=Math.abs(q)*F.dr;const b=a+Math.sign(q)*Math.min(Math.abs(q),r>R*1.7?.9:.42);[zx,zz]=umgeh(W,p,m,b,R,F,Math.sign(q)||1,dt)}}
-  else{F.t1+=dt;zx=m.x;zz=m.z;vm=6.6;let von=p;if(F.tr){const G=F.tr.L.filter(q=>q.fo?.tr===F.tr);von=F.tr.p.set(0,0,0);for(const q of G)von.add(q.t.g.position);von.divideScalar(G.length||1);zx+=C_(P.yaw)*(F.sp||0)*22;zz-=S_(P.yaw)*(F.sp||0)*22}if(F.t1<.1||h.von)h.von=von;if(F.t1<8)for(const w of l){w.alarm=Math.max(w.alarm,1.25);if(!/flucht|angriff/.test(w.zu)){w.fl=0;w.setz('flucht')}}if((F.kT=(F.kT||0)-dt)<0){F.kT=zf(.34,.52);S.ton.spiel('treffer_holz',1.1,p,zf(1.15,1.5))}if(F.t1>15||F.t1>2.5&&!h.von){h.von=null;F.zu='folge';F.lade=.6}}}
+  else{F.t1+=dt;zx=m.x;zz=m.z;vm=6.6;let von=p;if(F.tr){const G=F.tr.L.filter(q=>q.fo?.tr===F.tr);von=F.tr.p.set(0,0,0);for(const q of G)von.add(q.t.g.position);von.divideScalar(G.length||1);zx+=C_(P.yaw)*(F.sp||0)*22;zz-=S_(P.yaw)*(F.sp||0)*22}if(F.t1<.1||h.von)h.von=von;if(F.t1<8&&!S.gast)for(const w of l){w.alarm=Math.max(w.alarm,1.25);if(!/flucht|angriff/.test(w.zu)){w.fl=0;w.setz('flucht')}}if((F.kT=(F.kT||0)-dt)<0){F.kT=zf(.34,.52);S.ton.spiel('treffer_holz',1.1,p,zf(1.15,1.5))}if(F.t1>15||F.t1>2.5&&!h.von){h.von=null;F.zu='folge';F.lade=.6}}}
  else if(F.zu==='platz'){
   if(d>260){F.zu='folge';F.h=null}
   else if(F.h&&!F.h.L.some(w=>!w.tot&&!w.weg)){F.h=null;F.zu='folge'}
@@ -84,8 +86,10 @@ export function folge(Si,P,dt){if(Si.S.W.boot?.gefaehrte(P,dt))return;const S=Si
  const aus=(x,z,R)=>{const ex=p.x-x,ez=p.z-z,l=Math.hypot(ex,ez);if(l<R&&l>1e-4){p.x=x+ex/l*R;p.z=z+ez/l*R}};W.stamm(p.x,p.z,2,(x,z,r)=>aus(x,z,r+.26));W.felsNah(p.x,p.z,6,q=>{if(q.r>.55)aus(q.x,q.z,q.r*.74+.24)});for(const q of W.sperren||[])aus(q[0],q[1],q[2]);if(J.an&&!J.schw)aus(J.p.x,J.p.z,.75);for(const q of Si.L)if(q!==P&&q.folge&&!q.t.weit)aus(q.t.g.position.x,q.t.g.position.z,.72);W.halte(p);
  // im tiefen Wasser bleibt der Oberkoerper oben
  t.hoch=Math.max(0,-1.08-W.hoehe(p.x,p.z));if(nass>.2&&F.v>.4&&(F.rT=(F.rT||0)-dt)<0){F.rT=.5;W.ring(p.x,p.z,.9);if(nass>.5)S.P.spritzer(p.x,0,p.z,.12)}
- // Haltung
- const ph=t.ph*PI*2;let blick=null;
+ haltung(Si,P,dt,duck,zielt,ziel)}
+// Haltung von Leib, Armen und Waffe; auch fuer die Begleiter der Mitspieler (mitgeher.js, dort ist F.wer deren Jaeger)
+export function haltung(Si,P,dt,duck,zielt,ziel){
+ const S=Si.S,t=P.t,p=t.g.position,F=P.fo,J=F.wer||S.J,H=P.H,pose={},ph=t.ph*PI*2;let blick=null;
  if(F.speer){P.v=F.v;t.v+=(F.v-t.v)*(1-Math.exp(-dt*9));t.g.rotation.y=P.yaw;t.pol=null;
   if(F.K?.art){const w=F.w||F.w0;t.o={blick:w?_z.set(w.p.x-p.x,0,w.p.z-p.z).normalize().clone():null};return}
   const l=F.v>3.2?1:0,sw=S_(ph)*Math.min(1,F.v),hk=t.hocke||0;H.R.set(-.27-.02*l,.98+.08*l-hk*.42,.16+(.04+.08*l)*sw);P.nutz.R=1;t.richt.set(.06,.20+.10*l+.35*hk,1).normalize();t.vers=.10;

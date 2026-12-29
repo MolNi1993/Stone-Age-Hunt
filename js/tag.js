@@ -1,5 +1,5 @@
 // Tageslauf: Uhr, wandernde Sonne und Mond, weich ueberblendete Himmel, Wetter
-import {T,U,material} from './kern.js';import {ZEITEN,HIMMEL_Q} from './himmel.js';import {lagen} from './welt.js';import {lage} from './unwetterplan.js';
+import {T,U,material} from './kern.js';import {ZEITEN,HIMMEL_Q} from './himmel.js';import {lagen} from './welt.js';import {lage,winterlich} from './unwetterplan.js';
 const kl=T.MathUtils.clamp,gl=T.MathUtils.smoothstep,mi=(a,b,t)=>a+(b-a)*t,mv=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 export const STUNDE=70;// echte Sekunden je Spielstunde
 export const AUF=5.9,UNTER=19.6;
@@ -14,7 +14,7 @@ const farbe=el=>{for(let i=1;i<FARBE.length;i++)if(el<FARBE[i][0]){const a=FARBE
 const ART={klar:[0,0,0,0],wolkig:[.52,0,.08,0],regen:[.94,1,.30,0],nebel:[.34,0,1,0],schnee:[.90,0,.42,1]};
 const wuerfel=n=>{let q=Math.imul(n+77,2654435761)>>>0;q^=q>>>15;q=Math.imul(q,2246822519)>>>0;q^=q>>>13;return(q>>>0)/4294967296};
 // alle sechs Stunden kann das Wetter umschlagen; ganz aus Tag und Stunde berechnet, damit ein Spielstand dasselbe Wetter behaelt
-export function wetterArt(n){if(n<4)return'klar';const r=wuerfel(n),t=n%4;if(wuerfel(Math.floor(n/2)+9000)<.055)return'schnee';if(t===1&&r<.24||t===0&&r<.12)return'nebel';return r<.50?'klar':r<.76?'wolkig':'regen'}
+export function wetterArt(n){if(winterlich(n))return'schnee';if(n<4)return'klar';const r=wuerfel(n),t=n%4;if(wuerfel(Math.floor(n/2)+9000)<.055)return'schnee';if(t===1&&r<.24||t===0&&r<.12)return'nebel';return r<.50?'klar':r<.76?'wolkig':'regen'}
 const LK=['belicht','saett','kontrast','min','max'];
 // Regenschleier: vier Zylinder um das Auge mit fallenden Streifen
 function schleier(K){const p=[],e=[],ix=[];const n=28;[1.5,3.2,6.5,13].forEach((r,l)=>{const o=p.length/3;for(let i=0;i<=n;i++)for(const y of[-1,1]){const a=i/n*6.2831853;p.push(Math.cos(a)*r,y*(2.5+r*1.1),Math.sin(a)*r);e.push(i/n,l)}for(let i=0;i<n;i++){const a=o+i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}});const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('e',new T.Float32BufferAttribute(e,2));g.setIndex(ix);

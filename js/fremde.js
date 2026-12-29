@@ -7,7 +7,7 @@
 //  Fr.ruf(P,k,ton)         kurzer Ruf ueber dem Kopf, k unter v5.fremde.ruf
 import {T} from './kern.js';
 import {STAEMME} from './staemme.js';
-import {istErwachsen,stufe} from './personen.js';
+import {istErwachsen,stufe,istDu} from './personen.js';
 import {darf,RAENGE,RECHTE} from './rang.js';
 import {geraet} from './sprache.js';
 import {Fremdleute,Stammlager} from './fremdleute.js';
@@ -19,7 +19,7 @@ import {Z} from './zeichen.js';
 import {bereiteVor} from './aussehen.js';
 const V=T.Vector3,weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // Meter: so weit reicht dieser Teil; Marken am Kompass; ab hier sieht niemand mehr, dass jemand auftaucht
-const REICHT=260,MARKE=[26,240],UNGESEHEN=130;
+const VORAB=900,REICHT=260,MARKE=[26,240],UNGESEHEN=130;
 const FARBE={krieg:'#ff7a4d',feind:'#ff9a6a',kuehl:'#e9dcc0',frieden:'#cfe0a0',bund:'#ffd08a'};
 // Stimmen zu einem Ruf: Name des Tons, Lautstaerke
 const STIMME={gemurmel:['gemurmel',.5],ernst:['muehe',.55],ruf:['kriegsruf',.75],viele:['kriegsruf_viele',.85]};
@@ -34,7 +34,7 @@ export const fremde={
   this.ctx=ctx;ctx.Fr=this;
   const m=ctx.v5().fremde??={};
   m.kennt??={};m.gehoert??=0;m.wer??={};
-  const L=this.leute=new Fremdleute(ctx.S);
+  const L=this.leute=new Fremdleute(ctx.S);L.mensch=s=>ctx.St.mensch(s);
   L.beiTreffer=(P,n,von)=>this.getroffen(P,n,von);
   L.beiTod=(P,von)=>this.faellt(P,von);
   L.ungesehen=p=>this.ungesehen(p);
@@ -56,9 +56,13 @@ export const fremde={
 
  auf(){
   const{S,St}=this.ctx;
-  bereiteVor(S,STAEMME.flatMap(s=>St.leute(s)));
+  // Bilder und Koerper vorab laden: sofort fuer alle in der Naehe, fuer ferne Staemme erst unterwegs (selten)
+  this.bereit=new Set;this.ruesteVor(S.Orte.ort());
   for(const s of STAEMME){this.lager[s]=new Stammlager(S,S.Orte.lager[s]);this.begegnung[s]=new Begegnung(this,this.lager[s])}
   this.sofort=2;this.takt=this.planT=this.belegT=0;this.nah=null},
+ // Das Lager von s ist ein anderes geworden (mitlager.js): Leute und Begegnung fangen neu an
+ umzug(s){if(!this.lager[s])return;for(const P of[...this.lager[s].menschen.values()])this.leute.weg(P);if(this.nah===this.lager[s])this.nah=null;this.begegnung[s]?.ende();this.lager[s]=new Stammlager(this.ctx.S,this.ctx.S.Orte.lager[s]);this.begegnung[s]=new Begegnung(this,this.lager[s]);this.planT=0;this.sofort=Math.max(this.sofort,1)},
+ ruesteVor(p){const{S,St}=this.ctx,L=STAEMME.filter(s=>!this.bereit.has(s)&&(weit(S.Orte.lager[s],p)<VORAB||St.v5.zuege.some(z=>z.von===s&&z.ziel==='clan')));if(!L.length)return;for(const s of L)this.bereit.add(s);bereiteVor(S,L.flatMap(s=>St.leute(s)))},
  ab(){for(const P of[...this.leute.M.values()])this.leute.weg(P);this.leere()},
  leere(){
   this.leute?.leer();this.gaeste?.leer();
@@ -87,6 +91,7 @@ export const fremde={
   if(r?.fremd&&(r.t.fall||r.d.tot||J.leben<=0))Lb.schluss(1)},
  viertel(dt){
   const{J,S,St}=this.ctx,p=S.Orte.ort();
+  this.ruesteVor(p);
   let H=null,d=1e9;
   for(const s of STAEMME){const q=this.lager[s];if(!q)continue;/* nach leere() stehen keine Lager */const e=weit(q,p);if(e<d){d=e;H=q}}
   // in der Hoehle ist der Spieler fuer alle draussen fort
@@ -107,9 +112,10 @@ export const fremde={
  // Wer gerade in seinem Lager ist: nicht auf einem Zug, nicht zu Besuch, nicht als Gast vor dem Tor
  daheim(s){
   const{St}=this.ctx,v=this.ctx.v5(),weg=St.unterwegs();
+  for(const id of this.ctx.S.mitFort?.keys()||[])weg.add(id);// fuehrt gerade ein anderer Spieler (mitgeher.js)
   for(const k of v.kaempfe)if(!(k.art==='lager'&&k.b===s))for(const id of[...k.A,...k.B])if(!this.leute.von(id))weg.add(id);
   // Saeuglinge schlafen im Zelt: als eigene Figur saessen sie wie ein grosses Kind allein am Feuer
-  return St.leute(s).filter(d=>stufe(d)!=='saeugling'&&!weg.has(d.id)&&d.id!==v.gast?.id&&!St.zuBesuch(d.id)&&!this.ctx.W.seefahrer?.fort(d.id))},
+  return St.leute(s).filter(d=>stufe(d)!=='saeugling'&&d.nieder==null&&!istDu(d.id)&&!weg.has(d.id)&&d.id!==v.gast?.id&&!St.zuBesuch(d.id)&&!this.ctx.W.seefahrer?.fort(d.id))},
  // der Kampf, der gerade in oder vor diesem Lager laeuft
  kampfHier(H){
   return this.ctx.v5().kaempfe.find(k=>k.art==='lager'?k.b===H.id:(k.a===H.id||k.b===H.id)&&Math.hypot(k.ort[0]-H.x,k.ort[1]-H.z)<70)||null},
@@ -143,7 +149,8 @@ export const fremde={
  faellt(P,von){
   const{J,St,S}=this.ctx,wer=von===J?'du':von?.d?.id||von?.art||null;
   S.ton.spiel('nieder_'+P.d.w,.9,P.p);
-  St.tod(P.d.id,von&&von!==J&&!von.d?'tier':'kampf',wer)},
+  const grund=von&&von!==J&&!von.d?'tier':'kampf';
+  if(St.mensch(P.d.stamm))St.nieder(P.d.id,grund,wer);else St.tod(P.d.id,grund,wer)},
 
  // ---------- Beziehung ----------
  // Beziehung aendern und sagen, was es bewirkt hat. tu: eigene Aenderung statt n
@@ -210,7 +217,7 @@ export const fremde={
  // Im Gespraech steht neben dem Namen, zu wem jemand gehoert und wie der Stamm zum Spieler steht
  zeigBez(){
   const P=this.ctx.Lb.rede?.P;
-  if(!P?.fremd||P.d.stamm==='clan'||P.d.haendler)return;
+  if(!P?.fremd||P.d.stamm==='clan'||P.d.stamm==='fahrende')return;
   const w=document.querySelector('#rede .wer');
   if(w.querySelector('.fr-bez'))return;
   const{St}=this.ctx,s=P.d.stamm,l=St.lage('clan',s),e=document.createElement('span');

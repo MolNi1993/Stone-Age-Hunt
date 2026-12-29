@@ -1,0 +1,134 @@
+/* Fremde Staemme, Kampf und der eigene Koerper */
+
+/* ==== fremde ==== */
+/* Fremde Staemme: Rufe ueber den Koepfen, Frist, Gespraech, Tauschblatt */
+.fr-rufe{position:absolute;inset:0;overflow:hidden}
+.fr-ruf{position:absolute;left:0;top:0;margin:0;max-width:min(17em,44vw);padding:.35em .8em .4em;background:#140c07cc;border-radius:9px 14px 8px 15px/14px 8px 15px 9px;color:var(--bein);font-size:1.05rem;line-height:1.3;text-align:center;width:max-content}
+.fr-ruf::after{content:'';position:absolute;left:50%;top:100%;margin-left:-.4em;border:.45em solid transparent;border-top-color:#140c07cc;border-bottom:0}
+.fr-laut{background:#7d2a12e0;font-weight:700}.fr-laut::after{border-top-color:#7d2a12e0}
+.fr-aus::after{display:none}
+.fr-band{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(500px,62vw);display:grid;grid-template-columns:auto 1fr;gap:.25em .8em;align-items:center;padding:.6em 1.1em .7em .9em;background:#140c07ee;border-radius:9px 15px 8px 16px/15px 8px 16px 9px;animation:auf .25s ease both}
+.fr-band[hidden]{display:none}
+.fr-band .fr-zeichen{grid-row:1/3;color:#ffd08a}.fr-band .fr-zeichen .bild{width:2.5em;height:2.5em;display:block}
+.fr-band>span{text-wrap:balance}.fr-band kbd{margin:0 .15em;vertical-align:.08em}.fr-band .strich{height:9px}.fr-band .strich i{background:var(--ocker);transition:transform .25s linear}
+.fr-boese .fr-zeichen{color:#ff8a5c}.fr-boese .strich i{background:linear-gradient(90deg,#8d2a14,#dc5b33)}
+.fr-bez{float:right;display:inline-flex;align-items:center;gap:.35em;color:var(--asche)}.fr-bez .bild{width:1.35em;height:1.35em}
+.fr-bez.fr-frieden,.fr-bez.fr-bund{color:#ffd08a}.fr-bez.fr-feind,.fr-bez.fr-krieg{color:#ff8a5c}
+.fr-bez em{font-style:normal;color:var(--asche);margin-right:.5em}
+.fr-fehlt{opacity:.55}
+.fr-kopf{display:flex;align-items:center;gap:1.1em;flex-wrap:wrap;margin-bottom:1.3em}.fr-kopf>.bild{width:3.2em;height:3.2em;color:var(--ocker)}
+.fr-kopf>div{min-width:min(17em,60vw)}.fr-kopf strong{display:block;font-size:1.2rem}.fr-kopf small{color:var(--asche)}.fr-kopf p{margin:0 0 0 auto;color:var(--asche)}
+.fr-waage{height:9px;margin-top:.35em;background:#e9dcc022}.fr-waage i{background:linear-gradient(90deg,#a8401f,var(--ocker))}
+.fr-markt{display:grid;gap:8px;max-width:860px;margin-bottom:1em}
+.fr-zeile{display:grid;grid-template-columns:1fr auto 1fr 9.5em;gap:1.2em;align-items:center;padding:.55em 1em;background:#e9dcc00d;border-bottom:1.5px solid #e9dcc026;border-radius:8px 13px 7px 14px/13px 7px 14px 8px}
+.fr-zeile em{display:block;font-style:normal;color:var(--asche);font-size:.92rem}.fr-zeile small{display:block;color:var(--asche)}
+.fr-zeile b{display:inline-flex;align-items:center;gap:.3em;font-size:1.35rem;margin-right:.45em;font-variant-numeric:tabular-nums}.fr-zeile .bild{width:1.35em;height:1.35em;color:var(--ocker)}
+.fr-zeile .fehlt,.fr-zeile .fehlt .bild{color:#dd7753}.fr-zu .fr-nimm{opacity:.6}
+.fr-pfeil{width:2.4em;height:1.1em;background:var(--ocker);clip-path:polygon(0 38%,62% 34%,58% 4%,100% 52%,57% 98%,62% 66%,0 62%)}.fr-zu .fr-pfeil{opacity:.4}
+@media(max-width:760px){.fr-zeile{grid-template-columns:1fr auto 1fr}.fr-zeile .knopf{grid-column:1/-1}.fr-kopf p{margin-left:0}.fr-band{top:76px}}
+/* wer dem Band weicht und wo es auf kleinen Bildschirmen steht: css/ordnung.css */
+/* fahrende Haendler (haendler.js) */
+.hd-rar{margin-top:.5em;background:#e0a85a14;border-color:#e0a85a55}.hd-rar .fr-nimm .hd-name{display:block;font-size:1.15rem;color:var(--ocker);margin:0}.hd-rar.fr-zu .fr-nimm{opacity:.8}
+.hd-liste{margin:.4em 0 1em}.hd-liste h3 .bild{width:1.1em;height:1.1em;vertical-align:-.15em}.hd-liste small{color:var(--asche)}
+
+/* ==== krieger ==== */
+/* Teil krieger: Mitkaempfer unter der Zielanzeige */
+.kr-liste{position:absolute;left:30px;display:grid;gap:5px;list-style:none;margin:0;padding:0;font-size:.95rem;color:var(--bein)}
+.kr-liste li{display:grid;grid-template-columns:5em 74px auto;justify-content:start;align-items:center;gap:.6em}
+.kr-liste b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-liste i{height:6px;background:#0008;border-radius:3px 4px 3px 5px;overflow:hidden;box-shadow:0 0 0 1px #e9dcc033}
+.kr-liste u{display:block;height:100%;background:var(--bein);transition:width .25s}
+.kr-liste small{color:#e9dcc0b8;font-size:.88em}
+.kr-liste .kr-schwach u{background:#ff8a5c}
+.kr-liste .kr-liegt b,.kr-liste .kr-liegt small{color:#ff8a5c}
+#hud.rede .kr-liste{opacity:0}
+/* Platz und Zahl der Zeilen auf kleinen Bildschirmen: css/ordnung.css und js/anzeige.js */
+/* Fadenkreuz: Freund oder Feind */
+#kreuz.kr-freund>u,#kreuz.kr-freund>i{background:#9fd8b4}
+#kreuz.kr-feind>u,#kreuz.kr-feind>i{background:#ff8a5c}
+#kreuz.kr-freund>u,#kreuz.kr-feind>u{opacity:1}
+
+/* ---- V8: Deckung, Parade, drohende Treffer rund ums Fadenkreuz ---- */
+#wehr{position:absolute;left:0;top:0;width:0;height:0}
+#wehr>s{position:absolute;width:11px;height:54px;margin:-27px -5.5px;border:0 solid #e9dcc0;border-radius:50%;opacity:0;transition:opacity .1s,transform .1s;filter:drop-shadow(0 0 2px #000c)}
+#wehr>s:nth-of-type(1){border-left-width:3px;transform:translateX(-26px)}#wehr>s:nth-of-type(2){border-right-width:3px;transform:translateX(26px)}
+#wehr.deckt>s{opacity:.85}#wehr.deckt>s:nth-of-type(1){transform:translateX(-36px)}#wehr.deckt>s:nth-of-type(2){transform:translateX(36px)}
+#wehr.traf>s{animation:nkTraf .3s}#wehr.pariert>s{animation:nkPar .55s}#wehr.bruch>s{opacity:.8;border-color:#ff5a2e;border-style:dashed}
+#wehr.voll>s{opacity:.9;border-color:#ffd08a}
+@keyframes nkTraf{0%{border-color:#fff;opacity:1;scale:1.25}100%{scale:1}}
+@keyframes nkPar{0%{border-color:#ffe9a8;opacity:1;scale:1.7}60%{opacity:1}100%{opacity:0;scale:1}}
+#wehr>i{position:absolute;width:0;height:0;opacity:0;transition:opacity .08s}
+#wehr>i::before{content:'';position:absolute;left:-26px;top:-84px;width:52px;height:20px;border-top:4px solid #f3e6cb;border-radius:50%;filter:drop-shadow(0 0 2px #000)}
+#wehr>i.jetzt::before{border-top-color:#ffb02e;border-top-width:6px}
+#wehr>i.gross::before{border-top-color:#ff5a2e;border-top-style:dotted;border-top-width:6px}
+#wehr>b{position:absolute;top:54px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:1.05rem;font-weight:700;color:#f3e6cb;text-shadow:0 1px 4px #000,0 0 2px #000;opacity:0}
+#wehr>b.gut{color:#ffd08a}#wehr>b.boese{color:#ff8a5c}#wehr>b.an{animation:nkWort 1.2s}
+@keyframes nkWort{0%{opacity:0;translate:0 -6px}12%{opacity:1;translate:0 0}70%{opacity:1}100%{opacity:0;translate:0 8px}}
+#waffen [data-nah]{padding-bottom:1.75em}#waffen [hidden]{display:none}
+#waffen [data-nah].mit::after{content:'';position:absolute;right:-.3em;bottom:1.9em;width:.72em;height:.72em;border:2px solid currentColor;border-radius:50%;background:#120b07cc}
+@media (prefers-reduced-motion:reduce){#wehr>b.an{animation-duration:1.2s;translate:none}}
+/* Finger: mit Keule und Bola sind es bis zu sechs Felder, auf schmalen Bildschirmen ruecken sie zusammen und vom Duck-Knopf weg */
+body[data-modus=touch] #waffen [data-nah].mit::after{right:.1em;bottom:.5em}
+@media(max-width:800px){
+ body[data-modus=touch] #waffen:has(:is([data-nah],[data-w=bola]):not([hidden])){gap:4px;left:calc(50% - 34px)}
+ body[data-modus=touch][data-hand=links] #waffen:has(:is([data-nah],[data-w=bola]):not([hidden])){left:calc(50% + 34px)}
+ body[data-modus=touch] #waffen:has(:is([data-nah],[data-w=bola]):not([hidden]))>div{min-width:45px;padding-left:2px;padding-right:2px}
+ body[data-modus=touch] #waffen:has(:is([data-nah],[data-w=bola]):not([hidden])) .heil{margin-right:0}}
+
+/* ==== gestalt ==== */
+/* Teil gestalt (V8): Blatt „Aussehen“. Tafel links, rechts bleibt die Figur frei zu sehen */
+#aussehen{background:linear-gradient(90deg,rgba(17,11,8,.93) 0,rgba(17,11,8,.88) 40%,rgba(17,11,8,0) 58%);backdrop-filter:none;touch-action:none;cursor:grab;overflow:hidden}
+#aussehen>header{position:static;margin:0 0 .9em;padding:0;background:none}
+#aussehen .inhalt{flex:1;min-height:0;display:flex}
+.ic{width:min(46vw,620px);display:flex;flex-direction:column;gap:.9em;min-height:0;cursor:auto}
+.ic-reiter{display:flex;gap:1.4em;border-bottom:1.5px solid #e9dcc033}
+.ic-reiter button{padding:.35em 0;font-size:1.15rem;color:var(--asche);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.ic-reiter button[aria-selected=true]{color:var(--bein);border-color:var(--ocker)}
+.ic-felder{overflow:auto;flex:0 1 auto;display:grid;gap:.75em;align-content:start;padding:3px .6em 3px 3px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c98a3cd9 #2b1c1199}
+.ic-z{display:grid;grid-template-columns:7.6em 1fr;gap:.8em;align-items:center}
+.ic-z>b{hyphens:auto;overflow-wrap:anywhere;font-weight:400;color:var(--asche)}
+.ic-z>div{display:flex;flex-wrap:wrap;gap:6px}
+.ic-z button,.ic-fuss button{padding:.28em .8em;border:1.5px solid #e9dcc044;border-radius:6px 9px 5px 10px/9px 5px 10px 6px}
+.ic-z button[aria-pressed=true]{background:var(--ocker);border-color:var(--ocker);color:#1c120b;font-weight:700}
+.ic-z .ic-f{width:2.1em;height:2.1em;padding:0;background:var(--f);border-radius:50%}
+.ic-z .ic-f[aria-pressed=true]{background:var(--f);border-color:#17110d;box-shadow:0 0 0 2.5px var(--ocker)}
+.ic-s{flex-wrap:nowrap!important;align-items:center;gap:.8em!important}.ic-s input{flex:1;min-width:0;max-width:15em;accent-color:var(--ocker)}.ic-s output{min-width:6.5em}
+.ic-fuss{display:flex;gap:8px}
+.ic-fuss button:nth-child(2){margin-right:auto}
+.ic button:hover{border-color:var(--ocker)}
+body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
+@media(max-height:480px){.ic{gap:.5em}.ic-felder{gap:.45em}#aussehen>header{margin-bottom:.4em}}
+/* hochkant: Figur oben, Tafel unten */
+@media(max-aspect-ratio:1.15){#aussehen{background:linear-gradient(0deg,rgba(17,11,8,.95) 0,rgba(17,11,8,.92) 50%,rgba(17,11,8,0) 60%)}#aussehen .inhalt{align-items:flex-end}.ic{width:100%;height:52vh}.ic-felder{flex:1}.ic-z{grid-template-columns:6em 1fr}}
+
+/* Befestigungen */
+.wa-blatt>p{max-width:64ch;margin:.2em 0 1em}
+.wa-blatt h3{margin:1.1em 0 .5em}
+.wa-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8em}
+.wa-teil{display:flex;flex-direction:column;align-items:flex-start;gap:.3em;text-align:left;padding:.8em .9em;border:1.5px solid #e9dcc033;border-radius:7px 10px 6px 11px/10px 6px 11px 7px;color:#ddd0b6;background:#0002}
+.wa-teil:not(:disabled):hover{border-color:var(--ocker)}
+.wa-teil:disabled{opacity:1;cursor:default}
+.wa-teil i .bild{width:2em;height:2em;display:block;color:#b8a88a}
+.wa-teil strong{color:#f4e6c8;font-size:1.05em}
+.wa-teil p{margin:0;font-size:.9em;line-height:1.35;flex:1}
+.wa-teil small{color:#cdbfa4}.wa-teil small.gut{color:#cfe3a0}.wa-teil small.boese{color:#ff9d7a}
+.wa-teil.steht i .bild,.wa-teil.laeuft i .bild,.wa-teil.steht strong{color:#ffd08a}
+.wa-teil .strich{display:block;width:100%;height:7px;background:#e9dcc022}.wa-teil .strich i{background:var(--ocker)}
+.wa-teil .preis{display:flex;gap:.7em}.wa-teil .preis .bild{width:1.2em;height:1.2em;display:inline-block;vertical-align:-.2em}.wa-teil .preis .fehlt{color:#ff9d7a}
+@media(max-height:480px){.wa-teil p{display:none}.wa-teil{padding:.5em .7em}.wa-reihe{grid-template-columns:repeat(5,1fr);gap:.5em}}
+
+/* Teil grosslager (V9): Lager ausbauen und Arbeitsgruppen */
+.gr-blatt>p{max-width:64ch;margin:.2em 0 1em}
+.gr-orte,.gr-gruppen{list-style:none;margin:0;padding:0}
+.gr-ort{display:grid;grid-template-columns:2.4em minmax(11em,1fr) minmax(12em,1.1fr);gap:.4em 1em;align-items:center;padding:.8em 0;border-top:1.5px solid #e9dcc022}
+.gr-ort>i .bild{width:2em;height:2em;color:#ffd08a}
+.gr-ort b{color:#f4e6c8;font-size:1.08em}.gr-ort small{color:#cdbfa4}.gr-ort small.gut{color:#cfe3a0}.gr-ort p{margin:.15em 0 .35em}
+.gr-voll,.gr-bau .strich{display:block;height:7px;background:#e9dcc022;overflow:hidden}.gr-voll{max-width:260px}
+.gr-voll i,.gr-bau .strich i{display:block;height:100%;background:var(--ocker);transform-origin:0 50%}
+.gr-bau{display:flex;flex-direction:column;align-items:flex-start;gap:.4em}.gr-bau .strich{width:100%}
+.gr-gruppen li{display:grid;grid-template-columns:9em 2.4em 2.6em 6em 2.6em 1fr;gap:.6em;align-items:center;padding:.35em 0}
+.gr-gruppen b{color:#f4e6c8}.gr-gruppen span{text-align:right;font-variant-numeric:tabular-nums}
+.gr-blatt h3{margin:1.4em 0 .3em}
+.gr-gruppen button{min-height:2.2em;text-align:center;justify-content:center;padding:0;font-size:1.1em;border:1.5px solid #e9dcc044;border-radius:7px;color:#f4e6c8;background:#0003}.gr-gruppen button:not(:disabled):hover{border-color:var(--ocker)}.gr-gruppen button:disabled{opacity:.35}
+.gr-gruppen i{font-style:normal;letter-spacing:.12em;color:var(--ocker);text-align:center}.gr-gruppen small{color:#cdbfa4}
+@media(max-width:760px){.gr-ort{grid-template-columns:2em 1fr}.gr-bau{grid-column:1/-1}.gr-gruppen li{grid-template-columns:1fr 2em 2.6em 5.4em 2.6em}.gr-gruppen small{display:none}}

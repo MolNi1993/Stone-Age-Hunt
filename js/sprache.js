@@ -1,17 +1,24 @@
 // Sprachen: Texte, Auswahl, Namen und Bilder der Tasten und Knoepfe
-import {Z} from './zeichen.js';
+import {Z} from './zeichen.js';import {TAFEL,NEU} from './stammtafel.js';import {WEIT} from './modus.js';
 import de from './texte/de.js';import en from './texte/en.js';import fr from './texte/fr.js';import it from './texte/it.js';import sv from './texte/sv.js';import zh from './texte/zh.js';import hi from './texte/hi.js';import ja from './texte/ja.js';import neu from './texte/v5.js';
 export const SPRACHEN={de,en,fr,it,sv,zh,hi,ja};
 // Texte von V5 (gebaut aus bau/texte5) in die Baeume einhaengen
 const haenge=(a,b)=>{for(const k in b)if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')haenge(a[k],b[k]);else a[k]=b[k]};
 for(const k in SPRACHEN)haenge(SPRACHEN[k],neu[k]||neu.en);
+// Was es fuer einen neuen Stamm nicht eigens gibt, sagt er wie der alte Nachbar, dem er aehnelt (stammtafel.js: redet oder art)
+const ergaenze=o=>{if(o.raben!==undefined&&o.otter!==undefined)for(const s of NEU)o[s]??=o[TAFEL[s].redet||TAFEL[s].art];for(const k in o)if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))ergaenze(o[k])};
+for(const k in SPRACHEN)ergaenze(SPRACHEN[k].v5);
+// Im Weiten Land sind es zwoelf Clans, nicht vier
+if(WEIT)for(const[k,a,b]of[['de','vier','zwölf'],['en','four','twelve'],['fr','quatre','douze'],['it','quattro','dodici'],['sv','fyra','tolv'],['zh','四个','十二个'],['hi','चार','बारह'],['ja','四つの','十二の']])SPRACHEN[k].unter=SPRACHEN[k].unter.replace(a,b);
 let L=en,jetzt='en',belegung=null;
 // gespeicherte Wahl, sonst Sprache des Browsers, sonst Englisch
 export function finde(wahl){if(SPRACHEN[wahl])return wahl;for(const s of navigator.languages||[navigator.language]){const k=(s||'').toLowerCase().split('-')[0];if(SPRACHEN[k])return k;if(['nb','nn','no','da'].includes(k))return'sv'}return'en'}
 export function waehle(id){jetzt=SPRACHEN[id]?id:'en';L=SPRACHEN[jetzt];document.documentElement.lang=L.html;document.title=L.titel;namen();return jetzt}
 export const sprache=()=>jetzt;
 const holen=k=>k.split('.').reduce((o,x)=>o?.[x],L)??k.split('.').reduce((o,x)=>o?.[x],en)??k;
-export const t=(k,...a)=>{const s0=holen(k),s=tausch.get(s0)??s0;return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
+// Namen, die erst in der Runde feststehen (gegen.js): Schluessel -> Funktion. echt() uebergeht sie
+const eigens=new Map;export const setzeName=(k,f)=>{if(f)eigens.set(k,f);else eigens.delete(k)},echt=k=>holen(k);
+export const t=(k,...a)=>{const s0=(eigens.size&&eigens.get(k)?.())||holen(k),s=tausch.get(s0)??s0;return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
 // {name} und andere benannte Luecken fuellen, auch in Listen; unbekannte bleiben stehen
 export const fuell=(s,o)=>typeof s==='string'?s.replace(/\{([a-z]+)\}/g,(g,k)=>o[k]??g):Array.isArray(s)?s.map(x=>fuell(x,o)):s;
 // ---------- Tasten und Knoepfe ----------

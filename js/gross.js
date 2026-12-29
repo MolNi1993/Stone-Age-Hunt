@@ -1,7 +1,7 @@
 // Lagergroesse: Stufen, Preise, Bauzeit, Arbeitsgruppen, Ertrag und Zuzug. Reine Rechnung ohne three.js, laeuft auch in node.
 // Stand: v5.gross={id:{s:Stufe,bau:{h}|null}}, id 'clan' oder ein Siedlungsplatz; v5.gruppen={jagd,sammeln,bau,wache} Anteile 0..5.
 // Wer in einer Gruppe arbeitet, traegt d.arbeit. Vor der ersten Erweiterung des Hauptlagers gibt es keine Gruppen, alles bleibt wie frueher.
-import {istErwachsen,stufe,wuerfel} from './personen.js';import {aufFeld} from './viertel.js';
+import {istErwachsen,stufe,wuerfel} from './personen.js';import {aufFeld} from './viertel.js';import {TAFEL} from './stammtafel.js';
 // platz: so viele Bewohner; viertel: Feuerstellen mit je vier Zelten rund um den alten Kern; ring, n: Halbmesser und Abschnitte der Palisade
 export const GROSS={
  clan:{platz:[16,30,50,75,100],viertel:[0,1,3,5,7],ring:[22.5,27,31,36,41],n:[24,28,32,38,44],vorrat:[120,200,320,460,620],
@@ -14,7 +14,7 @@ export const VORGABE={jagd:3,sammeln:3,bau:2,wache:2};
 const ERTRAG={jagd:{n:2.6,kalt:.85,fell:.07,knochen:.07},sammeln:{n:2.2,kalt:.55,kraut:.05}};
 const ZUZUG={je:.16,hoechst:5,tage:1.5,kind:.28};
 
-const art=id=>id==='clan'?GROSS.clan:GROSS.sonst;
+const art=id=>TAFEL[id]?GROSS.clan:GROSS.sonst;// ein Stammesname: das Hauptlager eines Spielers, sonst ein Siedlungsplatz
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const stand=(v5,id)=>v5?.gross?.[id]||{s:0,bau:null};
 export const hoechst=id=>art(id).platz.length-1;

@@ -137,7 +137,7 @@ export const graeber={
   const{S,St,Lb,Si}=this.ctx,h=S.Uhr.stunde,tag=tagVon(this.v);
   Si.still=Lb.trauer=this.trauer;
   this.kraenze();
-  if(St.sprung||feste.laeuft)return;
+  if(St.sprung||feste.laeuft||S.mitglied)return;
   const reif=this.offen().filter(g=>g.tag<tag);
   if(!reif.length)return;
   const ids=reif.map(g=>g.id),e=this.v.feste.find(e=>e.art==='grab');

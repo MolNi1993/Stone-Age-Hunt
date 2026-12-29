@@ -1,6 +1,6 @@
 // Weites Land: endlose Landschaft aus einer Formel, in der Mitte das Tal. Ohne three.js, laeuft auch in node.
 // Alles haengt nur von Ort und Saat ab: Wer zurueckkommt, findet dieselbe Gegend wieder.
-import {fluss,SIEDELN_WEIT,zertreten,INSELN,inselH,IT} from './plaetze.js';
+import {fluss,SIEDELN_WEIT,FERNLAGER,zertreten,INSELN,inselH,IT} from './plaetze.js';import {spur} from './pfade.js';
 const N=1024,PI=Math.PI;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mi=(a,b,t)=>a+(b-a)*t;
 // Zufall aus ganzen Zahlen, 0 bis 1. Kein Muster, das sich wiederholt
@@ -25,7 +25,11 @@ const TAL0=850,TAL1=1000,AUS=620;
 
 export class Land{
  // tal: {H, MI} Hoehen und Masken des Tals (1024 x 1024, 2 m), schon geebnet
- constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0}}
+ constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.kahlB={};this.kahlZ=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0,spur:9}}
+ // Kahle Erde draussen (weitewelt.js kahl): je Name Kreise [x,z,r], dazu Zellen zu 16 m
+ setzeKahl(name,L){if(L.length)this.kahlB[name]=L;else delete this.kahlB[name];const Z=this.kahlZ=new Map;
+  for(const q of Object.values(this.kahlB).flat()){const a=q[2]+2.6;for(let i=Math.floor((q[0]-a)/16);i<=Math.floor((q[0]+a)/16);i++)for(let j=Math.floor((q[1]-a)/16);j<=Math.floor((q[1]+a)/16);j++){const k=i*65536+j;let l=Z.get(k);if(!l)Z.set(k,l=[]);l.push(q)}}}
+ kahl(x,z){const L=this.kahlZ.get(Math.floor(x/16)*65536+Math.floor(z/16));let m=0;if(L)for(const q of L){const t=(q[2]+2.6-Math.hypot(x-q[0],z-q[1]))/2.6;if(t>0){const s=t>1?1:t*t*(3-2*t);if(s>m)m=s}}return m}
  // Hoehe des Tals bei 900 m vom Mittelpunkt, je Seite 0 Ost, 1 West, 2 Sued, 3 Nord, alle 8 m, auf rund 90 m geglaettet
  randHoehen(){const H=this.tal.H,n=257,o=[];for(let q=0;q<4;q++){const r=new Float64Array(n);for(let i=0;i<n;i++){let s=0,g=0;for(let k=-14;k<=14;k++)for(let l=-2;l<=2;l++){const a=kl((i-128)*8+k*8,-1000,1000),b=(q&1?-1:1)*(900+l*16),x=q<2?b:a,z=q<2?a:b,w=Math.exp(-k*k/60);s+=w*H[Math.round(z/2+511.5)*N+Math.round(x/2+511.5)];g+=w}r[i]=s/g}o.push(r)}return o}
  // Randhoehe, die zu einem Ort draussen gehoert; an den Ecken gehen die Seiten ineinander ueber
@@ -47,7 +51,7 @@ export class Land{
   const k=sm(1950,2900,r)*sm(5600,3900,r)*sm(-.42,.05,n),f=sm(3200,5200,r)*sm(.12,.42,n);return Math.max(k,f)*sm(330,1150,fd)}
  // Hoehe und Boden an einem Ort. Ergebnis in this.o (wird wiederverwendet)
  rechne(x,z){
-  const o=this.o,s=this.s,e=Math.max(Math.abs(x),Math.abs(z)),T=this.tal;
+  const o=this.o,s=this.s,e=Math.max(Math.abs(x),Math.abs(z)),T=this.tal;o.spur=9;
   if(T&&e<=TAL0){this.talWert(x,z,o);return o}
   const W=this.gewichte(x,z);
   const a=rau(x/520,z/520,s+21),b=rau(x/190,z/190,s+22),c=rau(x/64,z/64,s+23),d=rau(x/21,z/21,s+24),f=rau(x/7.3,z/7.3,s+25);
@@ -79,11 +83,18 @@ export class Land{
   if(z>1200&&z<1740&&x>-400&&x<560)for(let i=1;i<INSELN.length;i++){const q=INSELN[i],y=inselH(q,x,z);if(y>h){h=y+(d*.25+f*.12)*sm(.3,1.5,y);wald=q[5]*sm(.92,.55,IT)*sm(-.5,.1,c+q[5]*.8-.4);fels=q[6];feucht=0;kies=q[6]===1?1:q[6]>.8?sm(-.12,.18,c+d*.5):q[0]==='treib'?sm(.40,.56,IT):0}}
   // Der Fluss bleibt am Talrand schiffbar
   if(T&&e>840&&e<1260&&fd<13){const y=-1.25+(fd/10)**2*1.5;if(y<h)h=mi(h,y,sm(840,880,e)*sm(1260,1200,e))}
+  // Trampelpfade zwischen den Lagern; wo sie durch tiefes Wasser fuehren, liegt eine Furt wie im Tal
+  const sp=T&&e>860&&e<1810&&!this.ohnePfade?spur(x,z):9;if(sp<7&&h<-.40)h=mi(h,-.42+klein*.05,sm(6.5,2.6,sp));
+  // Lager der Staemme draussen: eben, am Rand weich auslaufend. Wo Wasser ist, bleibt es (Ufer der Biber)
+  let lager=null,ld=0;if(T&&e>900&&e<1800)for(const p of FERNLAGER){const u=x-p.x,v=z-p.z;if(u>48||u<-48||v>48||v<-48)continue;ld=Math.hypot(u,v);lager=p;if(h>.2||ld<18){const k=1-sm(p.r0,p.r1,ld);h=mi(h,p.h+klein*.05,k);fels*=1-k;feucht*=1-k*.6}}
   // Ufer: Kies am Wasser, kein Wald im Nassen und ueber der Baumgrenze
   kies=Math.max(kies,sm(1.05,.35,h+d*.35+f*.15)*(1-feucht*.55*(1-sm(0,.4,W[G.see]))));
   wald*=sm(.7,1.7,h)*(1-sm(215,285,h+b*30))*(1-kies);
   if(T&&e>=740){const q=zertreten(SIEDELN_WEIT,x,z);if(q>0){pfad=Math.max(pfad,q);wald*=1-q}}
-  o.h=h;o.wald=kl(wald,0,1);o.kies=kies;o.hoch=hoch;o.pfad=pfad;o.ao=ao;o.fels=fels;o.feucht=feucht;return o}
+  if(sp<9){const k=sm(860,890,e);pfad=Math.max(pfad,.85*k*sm(2.5,.7,sp+c*.5+d*.45)*sm(-.1,.15,h));wald*=1-k*sm(5.2,2.1,sp)}
+  if(lager){pfad=Math.max(pfad,zertreten([[0,lager.x,lager.z,lager.tor]],x,z));wald*=sm(17,30,ld)}
+  if(this.kahlZ.size)pfad=Math.max(pfad,this.kahl(x,z));
+  o.h=h;o.wald=kl(wald,0,1);o.kies=kies;o.hoch=hoch;o.pfad=pfad;o.ao=ao;o.fels=fels;o.feucht=feucht;o.spur=lager&&ld<27?0:sp;return o}
  talWert(x,z,o){const{H,MI}=this.tal,u=x/2+511.5,v=z/2+511.5,i=kl(u|0,0,1022),j=kl(v|0,0,1022),a=u-i,b=v-j,k=j*N+i;
   o.h=(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+N]*(1-a)+H[k+N+1]*a)*b;const q=(Math.round(v)*N+Math.round(u))*4;
   o.wald=MI[q]/255;o.pfad=MI[q+1]/255;o.kies=MI[q+2]/255;o.ao=MI[q+3]/255;o.hoch=0;o.fels=0;o.feucht=0}
@@ -118,6 +129,8 @@ export class Fenster{
     if(ny<.80)M[q]=M[q]*sm(.68,.80,ny)}
    if((++n&1023)===0)yield}
   this.ci=ci;this.cj=cj;this.x=ci*c;this.z=cj*c}
+ // Pfad um x,z neu rechnen: dort liegt jetzt kahle Erde oder keine mehr
+ pfad(x,z,r){const c=this.c,h=N/2,a=r+2.6+c,B=N-1;if(this.ci===null)return;for(let j=Math.max(this.cj-h,Math.floor((z-a)/c));j<=Math.min(this.cj+h-1,Math.ceil((z+a)/c));j++)for(let i=Math.max(this.ci-h,Math.floor((x-a)/c));i<=Math.min(this.ci+h-1,Math.ceil((x+a)/c));i++)this.M[((j+512&B)*N+(i+512&B))*4+1]=this.L.rechne((i+.5)*c,(j+.5)*c).pfad*255}
  // rechnet hoechstens ms Millisekunden weiter. true: gerade fertig geworden
  weiter(ms){if(!this.arbeit)return false;const t=performance.now();do{if(this.arbeit.next().done){this.arbeit=null;return true}}while(performance.now()-t<ms);return false}
  fertig(){while(this.arbeit)this.weiter(1e9)}

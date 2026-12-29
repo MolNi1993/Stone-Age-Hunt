@@ -1,6 +1,6 @@
 // Menschen auf der Buehne: Bewegung je Bild, Detailstufen, Fallen und Liegen, Waffen in der Hand und am Boden, Nahkampf.
 // Buehne reicht die oeffentlichen Teile durch: S.falle, S.aufstehen, S.bewaffne, S.waffeWeg, S.ziele, S.schlage, S.schiesse.
-import {T,U,Q} from './kern.js';import {MenschSturz} from './menschsturz.js';import {sehnenpunkt} from './kampf.js';import {geschont} from './personen.js';
+import {T,U,Q} from './kern.js';import {MenschSturz} from './menschsturz.js';import {sehnenpunkt,parteiVon} from './kampf.js';import {geschont} from './personen.js';
 import {Form,C,v3,teil,werkstoff,speerForm,bogenForm,keulenForm,beilForm,pfeilForm} from './form.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=T.MathUtils.lerp;
 const _a=new V,_b=new V,_c=new V,_x=new V,_y=new V,_z=new V,_q=new T.Quaternion,_m=new T.Matrix4,OBEN=new V(0,1,0),VORN=new V(0,0,-1);
@@ -274,7 +274,7 @@ export class Figuren{
  // Liefert {w,zone,p} oder null
  schlage(von,{weite=1.9,schaden=18,typ='keule',ziel=null,wucht=.7}={}){
   const S=this.S,J=S.J,a=von.auge(new V);a.y-=.28*von.gr;
-  const sp=ziel===J||!ziel&&von.partei!=='clan',L=ziel&&ziel!==J?[ziel]:ziel?[]:this.ziele(von.partei);
+  const ich=ziel&&(ziel===J||ziel.mitspieler),sp=ich?[ziel]:!ziel?[J,...S.gaeste||[]].filter(q=>parteiVon(q)!==von.partei):[],L=ich?[]:ziel?[ziel]:this.ziele(von.partei);
   let best=null;
   for(const w of L)if(w!==von&&!geschont(w)&&!w.tot){
    const z=_a.set(w.p.x,w.p.y+w.T.A.gr*(w.gr||1)*(w.art==='jaeger'?.70:.62),w.p.z);
@@ -284,9 +284,11 @@ export class Figuren{
    for(const h of[0,.18,-.22,-.5,.34]){
     const e=_c.set(r.x,r.y+h/Math.max(1,weite),r.z).normalize(),t=w.T.treffer(a,_z.copy(a).addScaledVector(e,weite+.35));
     if(t&&(!best||t.t*(weite+.35)<best.l))best={w,zone:t.zone,k:t.k,l:t.t*(weite+.35),d:e.clone(),p:a.clone().addScaledVector(e,t.t*(weite+.35))}}}
-  if(sp&&J.an&&J.leben>0&&!J.unter){
-   const dx=J.p.x-von.p.x,dz=J.p.z-von.p.z,l=Math.hypot(dx,dz);
-   if(l<weite+.3&&Math.abs(J.p.y-von.p.y)<1.6&&Math.abs(drehung(von.yaw,Math.atan2(dx,dz)))<.7&&(!best||l<best.l)){
+  for(const q of sp)if(q.an&&q.leben>0&&!q.unter){
+   const dx=q.p.x-von.p.x,dz=q.p.z-von.p.z,l=Math.hypot(dx,dz);
+   if(l<weite+.3&&Math.abs(q.p.y-von.p.y)<1.6&&Math.abs(drehung(von.yaw,Math.atan2(dx,dz)))<.7&&(!best||l<best.l)){
+    // ein Gast: Ob er abwehrt oder ausweicht, entscheidet sich bei ihm
+    if(q!==J){q.schaden(schaden,typ,von,{w:wucht,r:weite+1.2});return{w:q,zone:'Brust',p:q.auge(new V)}}
     J.schaden(schaden,typ,von);const n=1/(l||1),k=J.wehrte?.(von)?J.abw.art==='deckung'?1.1*wucht:0:2.2*wucht;J.v.x+=dx*n*k;J.v.z+=dz*n*k;
     return{w:J,zone:'Brust',p:J.auge(new V)}}}
   if(!best)return null;

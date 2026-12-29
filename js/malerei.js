@@ -8,7 +8,7 @@ export const MASS={haende1:.44,haende2:.64,haende3:.62,zeichen:1.1,jaeger:1.4,ja
 // Farben der Haende als Faktor auf den Fels (Weiss hellt auf)
 // dunkler als am Tag: im roten Licht der Fackel hebt sich sonst weder Roetel noch Ocker vom Fels ab
 export const PIGMENT={kohle:[.040,.032,.028],roetel:[.25,.026,.012],ocker:[.50,.15,.020],kalk:[2.6,2.5,2.3]};
-export const STAMM_PIGMENT={clan:'ocker',raben:'kohle',baeren:'roetel',otter:'kalk'};
+export const STAMM_PIGMENT={clan:'ocker',raben:'kohle',baeren:'roetel',otter:'kalk',luchse:'ocker',fuechse:'roetel',adler:'kalk',kraniche:'kalk',biber:'ocker',wisente:'roetel',woelfe:'kohle',steinboecke:'kalk'};
 const V=T.Vector3,Z=new V(0,0,1);
 const v=/*glsl*/`varying vec2 q;varying vec3 vP,vN;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 // Dicke der Farbe: nur am Rand sichtbar, aus der Richtung des naechsten Feuers

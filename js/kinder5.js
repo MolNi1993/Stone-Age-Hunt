@@ -50,6 +50,7 @@ export const kinder={
   const d=P.d,v=this.v,{Lb}=this.ctx;
   if(v.gast?.id===d.id){this.gastWahl(P,L);return}
   if(!istErwachsen(d)){if(d.stamm==='clan')this.kindWahl(P,L);else this.fremdesKind(P,L);return}
+  if(d.stamm!=='clan'&&this.ctx.St.mensch(d.stamm))return;// gehoert zum Clan eines anderen Spielers
   const g=F.gabeGrund(v,d.id);
   if(!g)L.push({t:X('wahl.geschenk'),f:()=>this.gaben(P)});
   if(d.stamm==='clan'&&Lb.macht('feuer')&&darf(v,'lager'))L.push({t:X('wahl.fest'),f:()=>this.fest()});

@@ -1,9 +1,16 @@
 // Welcher Modus laeuft: „Das Tal“ oder „Weites Land“. Steht beim Laden fest, ein Wechsel laedt die Seite neu (wechsle).
-// Laeuft auch in node, dort immer das Tal
+// Laeuft auch in node, dort ohne Angabe das Tal
 const KEY='steinzeitjagd_modus';
 let m='tal';
+// in node waehlt die Umgebungsvariable SPIELMODUS=weit das Weite Land (Pruefwerkzeuge)
+if(typeof location==='undefined'&&globalThis.process?.env?.SPIELMODUS==='weit')m='weit';
 if(typeof location!=='undefined'){m=new URLSearchParams(location.search).get('modus');if(!m)try{m=localStorage.getItem(KEY)}catch{/* gesperrt */}}
 export const WEIT=m==='weit';
+// Clan gegen Clan: Wer als Gast einen Stamm fuehrt, wohnt an dessen Platz, und auf dem Platz im Tal steht der Clan des Gastgebers (mitsicht.js).
+// Der eigene Sitz steht beim Laden fest wie der Modus, sonst null. Als Sitz taugen nur flache Plaetze (v10/werk/sitzsuche.mjs)
+export const SITZE=['raben','luchse','kraniche','wisente'];
+const s=typeof location==='undefined'?globalThis.process?.env?.SITZ:new URLSearchParams(location.search).get('sitz');
+export const SITZ=WEIT&&SITZE.includes(s)?s:null;
 export const MODUS=WEIT?'weit':'tal';
 // Mitte der Hoehle: im Tal gleich nebenan, im Weiten Land weit draussen, damit dort kein Gelaende verloren geht
 export const HX=WEIT?30000:1300;

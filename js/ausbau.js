@@ -12,12 +12,13 @@ export const SITZE=STAMM.flatMap(([x,z,r])=>[-1,1].map(s=>{const px=x+Math.cos(r
 export const FELLE=[[-.80,2.30],[2.25,.85],[-2.35,-.40],[.10,-2.45],[-2.55,2.85],[.20,3.70],[3.15,2.10],[3.75,.45],[3.05,-2.60],[-3.35,1.70],
  [-1.5,3.0],[3.6,-.6],[1.2,3.6],[-4.2,1.1],[2.8,3.1],[2.2,-3.3],[-1.2,4.2],[-3.6,2.7],[2.3,4.2],[-2.1,-3.6],[4.0,2.7],[1.5,5.1],[3.5,-3.5],[3.7,3.9],[-4.1,3.8],[3.2,5.1]];
 // Neuer Ort fuer ORT in sippe.js: Eingang des Familienzelts (ab Stufe 2)
-const vorm=(cx,cz,r,w)=>({x:cx+Math.cos(w)*(r+.45),z:cz+Math.sin(w)*(r+.45),yaw:Math.atan2(-Math.cos(w),-Math.sin(w)),tuer:[cx+Math.cos(w)*r*.5,cz+Math.sin(w)*r*.5]});
-const Z5=[7.1,-8.2,2.35,3.6,2.18];
+export const vorm=(cx,cz,r,w)=>({x:cx+Math.cos(w)*(r+.45),z:cz+Math.sin(w)*(r+.45),yaw:Math.atan2(-Math.cos(w),-Math.sin(w)),tuer:[cx+Math.cos(w)*r*.5,cz+Math.sin(w)*r*.5]});
+export const Z5=[7.1,-8.2,2.35,3.6,2.18],Z4=[-9.3,1.6,2.15,3.35,-.10];// Mitte, Halbmesser, Hoehe, Tuer: ab Stufe 2, ab Stufe 3
 export const ORTE5={zelt5:vorm(Z5[0],Z5[1],Z5[2],Z5[4])};
 // Schlafplaetze: [ab Lagerstufe, wie viele]. Zusammen 17
 export const SCHLAF={zelt1:[0,3],zelt2:[0,4],zelt3:[0,3],zelt5:[2,4],zelt4:[3,3]};
-export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,mat=S.mat,y=(x,z)=>W.hoehe(lx+x,lz+z);const R=zufall(311);const A={stufe:-1,G:[],sp:[[],[],[],[]]};
+// Alle Stufen als Ablauf in Schritten, an jedem Ort (siehe lagerForm in lager.js). D: Gruppe, in die alles kommt. A: {G: Teile je Stufe, sp: Hindernisse je Stufe, fackeln, glut, fell}
+export function*ausbauForm(S,{lx,lz,D,stein,haut={}}){const W=S.W,mat=S.mat,y=(x,z)=>W.hoehe(lx+x,lz+z);const R=zufall(311);const A={stufe:-1,G:[],sp:[[],[],[],[]]};
  const neu=()=>{const f=new Form;f.stange=(a,b,r,m=RI,c=[1.1,1,.9])=>f.rohr([a,a.clone().lerp(b,.5).add(v3((R()-.5)*.04,(R()-.5)*.03,(R()-.5)*.04)),b],[r*1.1,r,r*.85],c,m,{seg:7,sub:3,rau:.05,uv:.18});return f};
  const{matte,klotz,korb}=kleinkram({R,y});
  // ---- Grundausstattung (immer) ----
@@ -34,36 +35,44 @@ export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,mat=S.mat,y=(x,z
   // Dako: Sitzstein am Tor, Schnitzspaene
   klotz(f,3.25,6.55,.21,.39);for(let i=0;i<26;i++){const a=R()*6.283,r=.25+R()*.5,x=3.05+Math.cos(a)*r,z=6.75+Math.sin(a)*r;f.rohr([v3(x,y(x,z)+.012,z),v3(x+.03*Math.cos(a*5),y(x,z)+.016,z+.03*Math.sin(a*5))],.0035,C.hell,0,{seg:3})}A.sp[0].push([3.25,6.55,.42]);
   // Beeteinfassung aus Steinen
-  for(const[x,z]of BEETE){const n=15;for(let i=0;i<n;i++){const u=(i+.5*R())/n*4,s=u|0,k=u-s;const[a,b]=s===0?[k*2-1,-1]:s===1?[1,k*2-1]:s===2?[1-k*2,1]:[-1,1-k*2];W.felsNeu('fels'+(i%3?1:0),lx+x+a*(BB[0]+.10),lz+z+b*(BB[1]+.10),.105+R()*.055,R()*6,.045,.9)}}
+  for(const[x,z]of BEETE){const n=15;for(let i=0;i<n;i++){const u=(i+.5*R())/n*4,s=u|0,k=u-s;const[a,b]=s===0?[k*2-1,-1]:s===1?[1,k*2-1]:s===2?[1-k*2,1]:[-1,1-k*2];stein('fels'+(i%3?1:0),lx+x+a*(BB[0]+.10),lz+z+b*(BB[1]+.10),.105+R()*.055,R()*6,.045,.9)}}
   A.G[0]=[teil(f,mat,0,1,3)]}
+ yield;
  // ---- Stufe 1: Koerbe, Holzvorrat ----
  {const f=neu();korb(f,-3.05,-1.55,.22,.30);korb(f,-2.62,-1.25,.16,.20,[.36,.24,.13]);korb(f,10.30,3.0,.20,.27);for(let i=0;i<9;i++){const r=i<5?0:1,k=i<5?i:i-5+.5,x=-.70+k*.17,z=-4.02,g=y(-.4,-4);f.rohr([v3(x,g+.08+r*.15,z-.40-R()*.08),v3(x+.01,g+.08+r*.15,z+.40+R()*.08)],.08,[1,1,1],i%2?RI:RI2,{seg:10,sub:9,uv:.35,rau:.04})}A.sp[1].push([-2.85,-1.42,.38]);A.G[1]=[teil(f,mat,0,1,3)]}
+ yield;
  // ---- Stufe 2: Flechtzaun um den Garten, zweites Trockengestell, Felle ----
  {const f=neu(),G_=GARTEN,eck=[[G_.x0,8.2],[G_.x0,G_.z1],[G_.x1,G_.z1],[G_.x1,G_.z0],[G_.x0,G_.z0],[G_.x0,5.9]];for(let e=0;e<eck.length-1;e++){const[a,b]=[eck[e],eck[e+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.round(L/.62));const pt=t=>{const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;return[x,z]};const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let i=0;i<=n;i++){const[x,z]=pt(i/n);const g=y(x,z);f.stange(v3(x,g-.12,z),v3(x+(R()-.5)*.05,g+.78+R()*.16,z+(R()-.5)*.05),.022)}for(let k=0;k<6;k++){const P=[];for(let i=0;i<=n*2;i++){const[x,z]=pt(i/(n*2)),g=y(x,z),s=(i%2?0:((i/2+k)%2?1:-1))*.030;P.push(v3(x+nx*s,g+.09+k*.115+.02*Math.sin(i*1.7+k),z+nz*s))}f.rohr(P,.0115+.004*R(),[.34+.12*R(),.23+.07*R(),.13],0,{seg:5,sub:2,deckel:0,uv:.3})}const m=Math.ceil(L/.5);for(let i=0;i<=m;i++){const[x,z]=pt(i/m);A.sp[2].push([x,z,.30])}}
   // zweites Trockengestell
   const a=v3(8.4,0,-.4),b=v3(9.7,0,-2.5);for(const q of[a,b]){const g=y(q.x,q.z),n=v3(b.z-a.z,0,a.x-b.x).normalize();for(const s of[-1,1])f.stange(v3(q.x+n.x*.45*s,g-.1,q.z+n.z*.45*s),v3(q.x-n.x*.11*s,g+1.75,q.z-n.z*.11*s),.027);q.y=g+1.54}f.stange(a.clone().lerp(b,-.1),a.clone().lerp(b,1.1),.026);const d=b.clone().sub(a),dn=d.clone().setY(0).normalize();for(let i=0;i<14;i++){const o=a.clone().addScaledVector(d,.07+i*.066),l=.30+R()*.3,w=.034+R()*.028,ph=R()*6;f.platte((u,v)=>{const p=o.clone().addScaledVector(dn,(u-.5)*w*2*(1-.3*v));p.y+=.03-v*l;p.x+=Math.sin(v*5+ph)*.016;p.z+=Math.cos(v*4+ph)*.016;return p},3,7,()=>[.19,.05,.032],1)}A.sp[2].push([9.05,-1.45,.55]);
   const sf=speerForm().geo(),G=[teil(f,mat,0,1,3)];for(let i=0;i<3;i++){const x=2.62+i*.15,z=-4.35+i*.04,m=teil(sf,mat,0,1,3);m.position.set(x,y(x,z)+1.02,z);m.rotation.set(Math.PI/2-.20,0,(i-1)*.06,'YXZ');G.push(m)}A.G[2]=G}
+ yield;
  // ---- Stufe 3: viertes Zelt, Schaedelpfahl, Fackeln am Tor ----
- {const f=neu();const cx=-9.3,cz=1.6,r=2.15,ho=3.35,tuer=-.10,ton=.88,n=11,ob=y(cx,cz),sp=v3(cx,ob+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29,u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const d=sp.clone().sub(u);f.stange(u,u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.031)}const art=zeltArt(cx,cz),o=.17,sw=u=>u*(6.283-o*2)+o+tuer,farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map(q=>q*ton));f.platte((u,v)=>{const a=sw(u),k=1-v*.90,falt=1.015-.06*Math.abs(Math.sin((a-tuer-.29)*n/2))*k*(1.2-v)+.012*Math.sin(a*23+v*9),rr=r*k*falt+.03,X=cx+Math.cos(a)*rr,Z=cz+Math.sin(a)*rr,yb=y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)-.04,p=v3(X,yb+(ob+ho*.93-yb)*v+.03*Math.sin(a*7)*(1-v),Z);p.tu=art+.0005+u*.999;p.tv=v;return p},120,24,()=>[ton*1.36,ton*1.36,ton*1.36],ZH);f.platte((u,v)=>{const a=tuer-.05-u*.42,k=1-v*.75,rr=r*k+.05+u*.28,p=v3(cx+Math.cos(a)*rr,y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)+v*ho*.62,cz+Math.sin(a)*rr);p.tu=art+30.1+u*.075;p.tv=.02+v*.55;return p},16,18,()=>[ton*1.36,ton*1.36,ton*1.36],ZH);A.sp[3].push([cx,cz,r+.25]);
+ {const f=neu();const[cx,cz,r,ho,tuer]=Z4,ton=.88,n=11,ob=y(cx,cz),sp=v3(cx,ob+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29,u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const d=sp.clone().sub(u);f.stange(u,u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.031)}const art=zeltArt(cx,cz),o=.17,sw=u=>u*(6.283-o*2)+o+tuer,farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map(q=>q*ton));f.platte((u,v)=>{const a=sw(u),k=1-v*.90,falt=1.015-.06*Math.abs(Math.sin((a-tuer-.29)*n/2))*k*(1.2-v)+.012*Math.sin(a*23+v*9),rr=r*k*falt+.03,X=cx+Math.cos(a)*rr,Z=cz+Math.sin(a)*rr,yb=y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)-.04,p=v3(X,yb+(ob+ho*.93-yb)*v+.03*Math.sin(a*7)*(1-v),Z);p.tu=art+.0005+u*.999;p.tv=v;return p},120,24,()=>[ton*1.36,ton*1.36,ton*1.36],ZH);f.platte((u,v)=>{const a=tuer-.05-u*.42,k=1-v*.75,rr=r*k+.05+u*.28,p=v3(cx+Math.cos(a)*rr,y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)+v*ho*.62,cz+Math.sin(a)*rr);p.tu=art+30.1+u*.075;p.tv=.02+v*.55;return p},16,18,()=>[ton*1.36,ton*1.36,ton*1.36],ZH);A.sp[3].push([cx,cz,r+.25]);
   // Pfahl mit Hirschgeweih und Fellstreifen
   {const x=-4.4,z=6.7,g=y(x,z);f.rohr([v3(x,g-.2,z),v3(x+.02,g+1.2,z),v3(x,g+2.35,z)],[.085,.075,.06],[1.2,1.05,.9],RI,{seg:11,sub:5,uv:.4,rau:.05});for(const s of[-1,1]){const b=v3(x+s*.05,g+2.22,z);const st=[b,v3(x+s*.30,g+2.42,z+.05),v3(x+s*.62,g+2.86,z+.02),v3(x+s*.60,g+3.30,z-.05)];f.rohr(st,[.034,.030,.022,.006],C.knochen,2,{seg:8,sub:5});for(const[t,l]of[[1,.26],[1.6,.34],[2.2,.30]]){const i=t|0,p=st[i].clone().lerp(st[Math.min(3,i+1)],t-i);f.rohr([p,p.clone().add(v3(s*.10,l*.6,.10)),p.clone().add(v3(s*.10,l,.16))],[.019,.014,.004],C.knochen,2,{seg:7,sub:4})}}f.rohr([v3(x,g+2.18,z+.02),v3(x,g+2.28,z+.12),v3(x,g+2.18,z+.30),v3(x,g+2.10,z+.44)],[.075,.105,.075,.035],C.knochen,2,{seg:11,sub:5,flach:.85});for(let i=0;i<9;i++){const a=i*.7,l=.35+R()*.35;f.platte((u,v)=>v3(x+Math.cos(a)*(.085+.02*v)+(u-.5)*.05*Math.sin(a),g+1.92-v*l+.02*Math.sin(v*6+i),z+Math.sin(a)*(.085+.02*v)-(u-.5)*.05*Math.cos(a)),2,6,()=>i%3?[.30,.10,.05]:[.42,.36,.28],1)}for(let k=0;k<4;k++)f.wickel(v3(x,g+.7+k*.32,z),v3(x,g+.78+k*.32,z),.083-k*.004,5,.006,k%2?C.ocker:C.sehne);A.sp[3].push([x,z,.35])}
   // Fackeln
   A.fackeln=[];const fg=neu();for(const[x,z]of[[-2.75,8.9],[2.75,8.9],[10.42,8.5]]){const g=y(x,z);f.stange(v3(x,g-.15,z),v3(x,g+1.55,z),.026);f.rohr([v3(x,g+1.48,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.78,z)],[.03,.052,.050,.025],[.11,.075,.055],RI,{seg:11,sub:4,rau:.12,uv:.4});/* Glut: nur im Dunkeln zu sehen */fg.rohr([v3(x,g+1.475,z),v3(x,g+1.58,z),v3(x,g+1.70,z),v3(x,g+1.785,z)],[.031,.0545,.0525,.026],[.9,.25,.33],6,{seg:11,sub:4,rau:.12});A.fackeln.push([lx+x,g+1.74,lz+z]);A.sp[3].push([x,z,.22])}
-  A.G[3]=[teil(f,mat,0,1,3)];const m=A.glut=teil(fg,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;K.D.add(m)}
+  A.G[3]=[teil(f,mat,0,1,3)];const m=A.glut=teil(fg,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;D.add(m)}
+ yield;
  mehrPlatz();
- for(const L of A.G)for(const m of L){m.position.x+=lx;m.position.z+=lz;m.visible=false;K.D.add(m)}
+ for(const L of A.G)for(const m of L){m.position.x+=lx;m.position.z+=lz;m.visible=false;D.add(m)}
  // eigene Zufallsreihe, damit alles Bisherige gleich bleibt
  function mehrPlatz(){
-  const R=zufall(517),f=new Form,h=new Form,b=bausatz(W,{lx,lz,R,f,h,stein:W.felsNeu,kreis:(x,z,r)=>A.sp[2].push([x,z,r])}),k=kleinkram({R,y}),[cx,cz,r,ho,tuer]=Z5;
-  b.zelt(cx,cz,r,ho,tuer,.90);k.korb(f,cx+Math.cos(tuer+.75)*(r+.35),cz+Math.sin(tuer+.75)*(r+.35),.18,.24);k.matte(f,cx+Math.cos(tuer)*(r+.6),cz+Math.sin(tuer)*(r+.6),.62,.5,-tuer);
+  const R=zufall(517),f=new Form,h=new Form,b=bausatz(W,{lx,lz,R,f,h,stein,kreis:(x,z,r)=>A.sp[2].push([x,z,r])}),k=kleinkram({R,y}),[cx,cz,r,ho,tuer]=Z5;
+  b.zelt(cx,cz,r,ho,tuer,.90,haut);k.korb(f,cx+Math.cos(tuer+.75)*(r+.35),cz+Math.sin(tuer+.75)*(r+.35),.18,.24);k.matte(f,cx+Math.cos(tuer)*(r+.6),cz+Math.sin(tuer)*(r+.6),.62,.5,-tuer);
   A.G[2].push(teil(f,mat,0,1,3),teil(h,S.matWind??=werkstoff(W,{wind:1}),0,1,3));
   const s=new Form;A.bis=[0];
   for(const[x,z]of FELLE){k.matte(s,x,z,.58,.50,Math.atan2(-x,-z)+.6*(R()-.5),[.85+.35*R(),.62+.2*R(),.44+.15*R()]);A.bis.push(s.i.length)}
-  const m=A.fell=teil(s,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;K.D.add(m)}
+  const m=A.fell=teil(s,mat,0,1,3);m.position.set(lx,0,lz);m.visible=false;D.add(m)}
+ return A}
+export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,g=ausbauForm(S,{lx,lz,D:K.D,stein:W.felsNeu});let r;while(!(r=g.next()).done);const A=r.value;
  // die ersten n Felle liegen aus
  A.felle=n=>{n=Math.min(n,FELLE.length);if(n===A.liegt)return;A.liegt=n;A.fell.visible=n>0;A.fell.geometry.setDrawRange(0,A.bis[n]);K.fernNeu=true};
  A.setze=n=>{if(n===A.stufe)return;A.stufe=n;W.kahl('familie',n>1?[[lx+Z5[0],lz+Z5[1],Z5[2]]]:[]);A.G.forEach((L,i)=>L.forEach(m=>m.visible=i<=n));W.sperren=(W.sperren||[]).filter(q=>!q.aus);A.sp.forEach((L,i)=>{if(i<=n)for(const[x,z,r]of L){const q=[lx+x,lz+z,r];q.aus=1;W.sperren.push(q)}});K.fernNeu=true;A.neu?.()};
  A.sicht=an=>A.G.forEach((L,i)=>L.forEach(m=>m.visible=an&&i<=A.stufe));
  const O=S.Orte=new Orte(S);
- A.schritt=(dt,dunkel,C)=>{O.schritt(dt);if(S.Si?.an){let n=0;for(const P of S.Si.L)if(P.platz?.startsWith('boden'))n=Math.max(n,+P.platz.slice(5)+1);A.felle(n)}const an=A.stufe>2&&dunkel>.25;A.glut.visible=an;if(!an)return;A.ft=(A.ft||0)+dt*34;while(A.ft>1){A.ft--;for(const[x,Y,z]of A.fackeln){if(Math.hypot(x-C.x,z-C.z)>45)continue;const s=.14+Math.random()*.14;S.P.neu({art:5,x:x+(Math.random()-.5)*.05,y:Y+s*.4,z:z+(Math.random()-.5)*.05,vy:.3,s0:s,s1:s*.5,l:.22+Math.random()*.18,a:.55,ein:.2});if(Math.random()<.04)S.P.neu({art:1,x,y:Y+.1,z,vx:(Math.random()-.5)*.4,vy:.9,vz:(Math.random()-.5)*.4,br:.6,w:.3,tr:.6,s0:.0035,s1:.001,l:1.2,c:[14,4.4,.8]})}}};
+ A.schritt=(dt,dunkel,C)=>{O.schritt(dt);if(S.Si?.an){let n=0;for(const P of S.Si.L)if(P.platz?.startsWith('boden'))n=Math.max(n,+P.platz.slice(5)+1);A.felle(n)}fackelLicht(S,A,dt,dunkel,C)};
  return A}
+// Fackeln am Tor, auch die im Lager eines anderen Spielers
+export function fackelLicht(S,A,dt,dunkel,C){const an=A.stufe>2&&dunkel>.25;A.glut.visible=an;if(!an)return;A.ft=(A.ft||0)+dt*34;while(A.ft>1){A.ft--;for(const[x,Y,z]of A.fackeln){if(Math.hypot(x-C.x,z-C.z)>45)continue;const s=.14+Math.random()*.14;S.P.neu({art:5,x:x+(Math.random()-.5)*.05,y:Y+s*.4,z:z+(Math.random()-.5)*.05,vy:.3,s0:s,s1:s*.5,l:.22+Math.random()*.18,a:.55,ein:.2});if(Math.random()<.04)S.P.neu({art:1,x,y:Y+.1,z,vx:(Math.random()-.5)*.4,vy:.9,vz:(Math.random()-.5)*.4,br:.6,w:.3,tr:.6,s0:.0035,s1:.001,l:1.2,c:[14,4.4,.8]})}}}

@@ -2,12 +2,14 @@
 // Rechnung: gross.js, Lage und Tageslauf der Viertel: viertel.js, Form: baueViertel in fremdlager.js. Andere Dateien fragen W.gross?.…
 import {T} from './kern.js';import * as GR from './gross.js';import * as F from './familie.js';import {viertelListe,feldPlan,DRAUSS,POSTEN} from './viertel.js';import {Feld} from './garten.js';
 import {baueViertel} from './fremdlager.js';import {istErwachsen,leute} from './personen.js';import {RAENGE} from './rang.js';import {PLAETZE_} from './gebiet.js';
-import {Z} from './zeichen.js';import {leiste} from './blaetter5.js';import {drinnen} from './modus.js';import {turmOrt} from './wallform.js';
+import {Z} from './zeichen.js';import {leiste} from './blaetter5.js';import {drinnen} from './modus.js';import {turmOrt} from './wallform.js';import {TAFEL} from './stammtafel.js';
 const hyp=Math.hypot,kl=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,SICHT=420,FEUER=130,HILF=.3,GRAD=PI/180;
 let C=null,B={},an=false,neu=false,ertragT=0,satz=null;
 const tx=(k,...a)=>C.t('v9.gross.'+k,...a),v5=()=>C.v5(),Ge=()=>C.St?.gebiete,eigen=id=>id==='clan'||Ge()?.herr(id)==='clan';
+// Lager eines anderen Spielers: wird gezeigt, gerechnet wird es bei ihm. Der Grundriss ist der des Clans
+const nachbar=id=>id!=='clan'&&!!TAFEL[id]&&C.St.mensch(id),grund=id=>TAFEL[id]?'clan':id;
 const name=id=>id==='clan'?C.t('v8.wall.lager'):C.t('v7.siedlung.ort.'+id);
-const ort=id=>{if(id==='clan'){const[x,z]=C.W.lager;return{id,x,z,tor:0}}return PLAETZE_.find(p=>p.id===id)};
+const ort=id=>{if(id==='clan'){const[x,z]=C.W.lager;return{id,x,z,tor:0}}if(nachbar(id)){const p=C.W.plaetze.find(q=>q.id===id&&!q.siedlung);return{id,x:p.x,z:p.z,tor:0}}return PLAETZE_.find(p=>p.id===id)};
 const bewohner=id=>id==='clan'?leute(v5(),'clan').filter(d=>d.id!=='du'):Ge()?.leute(id)||[];
 
 // ---------- Viertel an den Stand angleichen ----------
@@ -18,19 +20,19 @@ function loesche(G){if(!G)return;G.traverse(o=>{if(o.isMesh)o.geometry?.dispose(
 function richte(id,sofort=false){
  const{W,S}=C,v=v5(),s=GR.stufeVon(v,id),bau=GR.stand(v,id).bau,q=GR.naechste(v,id),steht=GR.viertel(v,id);
  let b=B[id];
- const p=id==='clan'?W.plaetze[0]:W.plaetze.find(q=>q.siedlung===id),R=GR.ring(v,id).r;
+ const p=id==='clan'?W.plaetze[0]:W.plaetze.find(q=>q.siedlung===id||q.spieler&&q.id===id),R=GR.ring(v,id).r;
  if(p){const alt=p.ring;p.ring=s?R:undefined;p.schutz=s?Math.max(16,R-6):undefined;if(alt!==p.ring&&id==='clan'&&S.Si)S.Si.wegeNeu=true}
  if(!s&&!bau){if(b)weg(b);if(id==='clan'){if(S.Si?.V?.length)S.Si.viertel([])}else heim(id);return}
- const o=ort(id);b??=B[id]={id,p:o,V:viertelListe(id,o.tor,99),L:[],F:[],kk:''};
+ const o=ort(id);b??=B[id]={id,p:o,V:viertelListe(grund(id),o.tor,99),L:[],F:[],kk:''};
  const m=bau&&q?q.viertel:steht,f=bau?GR.anteil(v,id)*(m-steht)*4:0,zelte=nr=>nr<steht?4:Math.floor(f-(nr-steht)*4);
  const L=b.V.slice(0,m).filter(V=>zelte(V.nr)>=0);
  for(const e of[...b.L])if(!L.includes(e.V)){raeume(e);b.L.splice(b.L.indexOf(e),1)}
  for(const V of L){let e=b.L.find(e=>e.V===V);if(!e){const y=W.hoehe(o.x+V.x,o.z+V.z);e={V,x:o.x+V.x,z:o.z+V.z,y,G:null,soll:-1,ist:-1,gen:null,f:null,licht:{x:o.x+V.x,y:y+.65,z:o.z+V.z,k:.85,an:false,viertel:1}};(W.feuer??=[]).push(e.licht);b.L.push(e)}
   const n=V.nr<steht?4:Math.min(3,zelte(V.nr));if(n!==e.soll){e.soll=n;e.gen=null}}
- const nF=GR.felderZahl(v,id);while(b.F.length>nF)b.F.pop().weg();while(b.F.length<nF)b.F.push(new Feld(S,feldPlan(id,o.tor,b.F.length),o));
+ const nF=GR.felderZahl(v,id);while(b.F.length>nF)b.F.pop().weg();while(b.F.length<nF)b.F.push(new Feld(S,feldPlan(grund(id),o.tor,b.F.length),o));
  const kk=[s,nF,bau?q.s:0,L.map(V=>V.nr<steht?4:Math.min(3,zelte(V.nr)))].join('|');
  if(kk!==b.kk){b.kk=kk;
-  const RR=bau&&q?(id==='clan'?GR.GROSS.clan:GR.GROSS.sonst).ring[q.s]:R,K=[];
+  const RR=bau&&q?(TAFEL[id]?GR.GROSS.clan:GR.GROSS.sonst).ring[q.s]:R,K=[];
   W.rode('gross_'+id,[[o.x,o.z,RR+2.8],...b.F.map(e=>[e.x,e.z,e.r+1.2])]);
   // Trampelboden: unter jedem Viertel und ein Pfad zur Mitte
   for(const V of L){K.push([o.x+V.x,o.z+V.z,5.2]);const l=hyp(V.x,V.z);for(let d=9;d<l-5;d+=3)K.push([o.x+V.x/l*d,o.z+V.z/l*d,.6])}
@@ -56,13 +58,13 @@ function mehr(b,R){
  for(const e of b.F)Object.assign(M,e.p.orte);
  return M}
 // die Siedlung kennt ihre Viertel ueber W.gross.von(id)
-function heim(id){const H=C.Sl?.L[id]?.heim;if(H)H.grenzen(von(id))}
+function heim(id){const H=nachbar(id)?C.fremdeLager?.(id):C.Sl?.L[id]?.heim;if(H)H.grenzen(von(id))}
 const von=id=>{const b=B[id];return b?.ganz?.length?{V:b.ganz,mehr:b.mehr,ring:GR.ring(v5(),id).r,felder:GR.feldPlaetze(v5(),id),weite:weite(id),F:b.F}:null};
 // so weit reichen die Felder von der Mitte aus: danach richtet sich das Raster der Wege
 const weite=id=>Math.max(0,...(B[id]?.F||[]).map(e=>e.p.weite));
 // ein Stueck weiterbauen, hoechstens ms Millisekunden
 function baue(e,ms){
- if(e.ist===e.soll)return;const b=Object.values(B).find(b=>b.L.includes(e)),t0=performance.now();e.gen??=baueViertel(C.S,b.p,e.V,{fertig:e.soll});
+ if(e.ist===e.soll)return;const b=Object.values(B).find(b=>b.L.includes(e)),t0=performance.now();e.gen??=baueViertel(C.S,b.p,e.V,{fertig:e.soll,...nachbar(b.id)?{stil:b.id}:{}});
  do{const r=e.gen.next();if(r.done){loesche(e.G);e.G=r.value;e.ist=e.soll;e.gen=null;C.K.D.add(e.G);C.K.fernNeu=true;C.W.neu=true;return}}while(performance.now()-t0<ms)}
 
 // ---------- Leute ----------
@@ -88,13 +90,13 @@ const kampf=id=>{const v=v5();return v.kaempfe.some(k=>id==='clan'?k.art==='lage
 const imBau=id=>{const b=B[id];return b?.L.find(e=>e.V.nr>=GR.viertel(v5(),id)&&e.soll<4&&(!b.L.some(q=>q.V.nr>e.V.nr)))};
 
 const API={
- von,richte,weite,
+ von,richte,weite,weg(id){if(B[id])weg(B[id])},
  // Arbeitsplaetze je Feld fuer den Tagesplan
  felder:(id='clan')=>GR.feldPlaetze(v5(),id),
  // Pflanzflaeche fuer das Raster der Wege: um die Felder geht man herum, nicht quer durch
  meide(id,sp){for(const e of B[id]?.F||[])for(const q of[-1,1])for(let a=.95;a<e.p.A-.7;a+=.55)for(let b=-e.p.B+.9;b<=e.p.B-.9;b+=.55)sp(...e.ort(a*q,b),.42)},
  // vor S.Si.auf(): alles steht, bevor die Leute kommen (spiel.js)
- stelle(){for(const id in B)if(id!=='clan'&&!eigen(id))weg(B[id]);GR.teileEin(v5());GR.wohne(v5(),'clan',bewohner('clan'));richte('clan',true);const Si=C.S.Si;if(Si?.wegeNeu){Si.wegeNeu=false;if(Si.L.length)Si.wegeGross();else Si.wege=null}},
+ stelle(){for(const id in B)if(id!=='clan'&&!eigen(id)&&!nachbar(id))weg(B[id]);GR.teileEin(v5());GR.wohne(v5(),'clan',bewohner('clan'));richte('clan',true);const Si=C.S.Si;if(Si?.wegeNeu){Si.wegeNeu=false;if(Si.L.length)Si.wegeGross();else Si.wege=null}},
  // Bauplatz fuer den Tagesplan: rund um das Zelt, das gerade entsteht. nr 0–5, ab 3 am naechsten Zelt
  baustelle(nr,id='clan'){
   const e=imBau(id);if(!e||kampf(id))return null;const o=B[id].p,V=e.V,z=V.zelte[Math.min(3,e.soll+(nr>2?1:0))];if(nr>2&&e.soll>=3)return null;const n=nr%3;
@@ -108,7 +110,7 @@ const API={
 const feldZeile=v=>{const L=GR.felder(v,'clan'),h=GR.feldWarten(v,'clan');return!L.length?'':`<p>${C.St.kalt?.()&&!GR.rar(v,'saat')?tx('felderKalt',L.length):L.some(f=>f.w>=1)?tx('felderReif',L.length):isFinite(h)?tx('felder',L.length,Math.max(1,Math.ceil(h))):tx('felder',L.length,'–')}</p>`};
 export const grosslager={name:'grosslager',suchRang:61,
  bereit(ctx){C=ctx;C.W.gross=API},
- auf(){an=true;ertragT=0;satz=null;neu=true;for(const p of PLAETZE_)if(eigen(p.id)&&v5().gross?.[p.id])richte(p.id);ordne()},
+ auf(){an=true;ertragT=0;satz=null;neu=true;for(const p of PLAETZE_)if(eigen(p.id)&&v5().gross?.[p.id])richte(p.id);for(const id in v5().gross||{})if(nachbar(id))richte(id);ordne()},
  ab(){an=false;for(const id in B)if(id!=='clan')weg(B[id])},
  bild(){
   if(!C)return;const c=C.S.K.C.position,innen=drinnen(c);let zeit=2.5;const regen=C.S.Uhr.w[1]>.3;
@@ -117,7 +119,7 @@ export const grosslager={name:'grosslager',suchRang:61,
    if(da&&e.ist!==e.soll&&zeit>0){const t=performance.now();baue(e,zeit);zeit-=performance.now()-t}
    if(e.G)e.G.visible=da;const ganz=e.ist===4&&!innen,brennt=ganz&&d<FEUER;e.licht.an=ganz&&d<500;
    if(brennt&&!C.S.P.sys.some(s=>s.st===e.f))e.f=C.S.P.feuer(e.x,e.y+.10,e.z,.82);else if(!brennt&&e.f){C.S.P.sys=C.S.P.sys.filter(s=>s.st!==e.f);e.f=null}}},
- selten(){if(neu)ordne();const Si=C.S.Si;if(Si?.wegeNeu){Si.wegeNeu=false;Si.wegeGross?.()}for(const id in B)if(id!=='clan'&&!eigen(id))weg(B[id])},
+ selten(){if(neu)ordne();const Si=C.S.Si;if(Si?.wegeNeu){Si.wegeNeu=false;Si.wegeGross?.()}for(const id in B)if(id!=='clan'&&!eigen(id)&&!nachbar(id))weg(B[id])},
  zeit(h,sprung){
   if(!an)return;const v=v5();if(!v.gross)return;const t=C.W.wall?.helle?C.W.wall.helle(h):h;
   for(const id in v.gross){if(id==='rest'||!v.gross[id]?.bau||!eigen(id)||kampf(id)||!t)continue;const k=API.kraft(id);if(k)arbeite(id,t*k)}

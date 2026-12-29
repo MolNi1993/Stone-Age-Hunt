@@ -1,9 +1,9 @@
 // Die Welt im Modus „Weites Land“: das Tal in der Mitte, rundherum endlose Landschaft aus land.js.
 // Zwei Raster (2 m und 8 m) wandern mit dem Auge mit; Baeume und Felsen entstehen kachelweise und verschwinden wieder
-import {T,U,Q,entpacke,bild,tex2} from './kern.js';
+import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2} from './kern.js';
 import {Welt,baumArt,bK,h32} from './welt.js';
 import {Land,Fenster,GEGEND,rau,hz} from './land.js';
-import {RAND} from './plaetze.js';import {HX} from './modus.js';
+import {RAND,felsfrei} from './plaetze.js';import {HX} from './modus.js';
 const N=1024,KA=256,FERN=1024,MASCHE=5.6,FMASCHE=21,PLATZ=2300,RING=4,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const G=Object.fromEntries(GEGEND.map((k,i)=>[k,i]));
 const ms_=()=>performance.now();
@@ -29,7 +29,14 @@ export class WeiteWelt extends Welt{
   const o=this.land.rechne(x,z);return c===0?o.wald:c===1?o.pfad:c===2?o.kies:o.ao}
  // Kahle Stellen werden im Tal gemerkt; liegt es im Raster, gleich dorthin uebernehmen (gleiche Nummern, siehe land.js)
  kahl(name,L){this.MI=this.talMI;super.kahl(name,L);const F=this.FN,M=F.M,A=this.talMI;
-  for(let j=90;j<934;j++){if(Math.abs((j-511.5)*2-F.z)>1020)continue;for(let i=90;i<934;i++)if(Math.abs((i-511.5)*2-F.x)<=1020){const k=(j*N+i)*4+1;M[k]=A[k]}}}
+  for(let j=90;j<934;j++){if(Math.abs((j-511.5)*2-F.z)>1020)continue;for(let i=90;i<934;i++)if(Math.abs((i-511.5)*2-F.x)<=1020){const k=(j*N+i)*4+1;M[k]=A[k]}}
+  // ausserhalb des Tals merkt sich das Land die Stellen, das Raster holt sie sich dort
+  const weit=L.filter(q=>Math.max(Math.abs(q[0]),Math.abs(q[1]))>836),alt=this.land.kahlB[name]||[];if(!weit.length&&!alt.length)return;
+  this.land.setzeKahl(name,weit);for(const q of[...alt,...weit])F.pfad(...q);this.hochNah()}
+ // Wege: im Tal sucht das Raster, draussen gibt es Trampelpfade. Zu einem Lager mit Ring dort fuehren sie aussen herum bis ans Tor
+ wegTal(a,b){if(!draussen(a,b))return super.wegTal(a,b);const w=weltweg(a,b,(u,v)=>super.wegTal(u,v)),E=q=>typeof q==='string'&&this.plaetze.find(p=>p.id===q&&p.fern&&(p.id==='clan'||p.spieler)),A=E(a),B=E(b);if(!w||!A&&!B)return w;
+  const nass=(x,z)=>this.hoehe(x,z)<-.4;let p=w.p,l=0;if(B)p=umRing(p,B,B.ring||22.5,nass);if(A)p=umRing([...p].reverse(),A,A.ring||22.5,nass).reverse();
+  for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return{p,laenge:l}}
  // Die Welt hat keinen Rand
  drin(x,z){return this.raum&&Math.abs(x-HX)<100&&Math.abs(z)<100?this.raum.wand(x,z)>.3:true}
  halte(p,rand=RAND,r=.35){if(this.raum&&Math.abs(p.x-HX)<100&&Math.abs(p.z)<100)return this.raum.schieb(p,r);return p}
@@ -65,10 +72,10 @@ export class WeiteWelt extends Welt{
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;
   // Felsen
   const F=[];this.fHin=null;const wahl=q=>hz(I*7919+q,J*104729-q,s+77),fe=L.rechne(x0+KA/2,z0+KA/2).fels,A=Math.round(34+fe*210);
-  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h;if(h<-2.5||wahl(i*8+2)>.22+l*.8)continue;
-   const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
+  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
+   const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)continue;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
   // umgestuerzte Staemme und Stuempfe im Wald
-  for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
+  for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
   for(const f of F){const key=bK(Math.floor(f.x/16),Math.floor(f.z/16));let l=this.fW.get(key);if(!l)this.fW.set(key,l=[]);if(!e.zf.includes(key))e.zf.push(key);l.push(f)}
   e.F=F;e.fertig=true;this.kC?.clear();this.neu=true;for(const f of this.beiKachel)f(e,true)}
  // sehr ferner Wald: weniger, etwas groessere Baeume je 1024 m

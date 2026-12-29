@@ -1,5 +1,6 @@
 // Gespraech mit Fremden und das Blatt zum Tauschen. Alle Funktionen bekommen den Teil fremde als F.
 // Geschenke an einzelne Personen und der Bund kommen ueber denselben Haken aus dem Teil der Familie, hier geht es um den Stamm
+import {WEIT,SITZ} from './modus.js';
 import {istErwachsen} from './personen.js';
 import {STAEMME,TAUSCH,GABEN,TAL,WESEN,kundeText,imSatz} from './staemme.js';
 import {RAENGE,RECHTE} from './rang.js';
@@ -7,7 +8,7 @@ import {Z} from './zeichen.js';
 const FISCH='<svg class="bild" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.5 12.200C5 7.200 11.500 6 16.200 10.300l5.800-4.100c-1 4-1 7.800.2 11.800l-6.200-4C11.500 18.200 5 17.200 1.500 12.200z"/><circle cx="6.300" cy="11.300" r="1.100" fill="#17110d"/></svg>';
 export const bild=w=>w==='fisch'?FISCH:Z[w==='pfeile'?'pfeil':w]||'';
 // was sie weitererzaehlen und wie viele Tage lang
-const NEUES=/^(ueberfall|treffen|lage|waffenruhe|zerfall|neubeginn|heirat|anfuehrer)/,TAGE=4;
+const NEUES=/^(ueberfall|treffen|lage|waffenruhe|zerfall|neubeginn|heirat|anfuehrer|bd\.(neu|dazu|aus|geht))/,TAGE=4;
 
 export function gruss(F,P){
  const{d}=P,s=d.stamm,{ctx}=F,{St,S}=ctx,v=ctx.v5(),fuell=x=>ctx.fuell(x,{name:ctx.name(d)});
@@ -17,7 +18,7 @@ export function gruss(F,P){
  F.v.kennt[d.id]=1;
  if(zorn)return fuell(F.zeile('wort.feind.'+s));
  if(P.gast)return fuell(F.zeile('wort.besuch.'+P.gast));
- if(neu)return fuell(F.t('wort.neu.'+(S_.anfuehrer===d.id?'fuehrt.':'')+s));
+ if(neu&&s!==SITZ)return fuell(F.t('wort.neu.'+(S_.anfuehrer===d.id?'fuehrt.':'')+s));
  const tot=Object.values(v.leute).some(q=>q.stamm===s&&q.tot&&St.tag-q.tot.tag<=1);
  if(tot)return fuell(F.zeile('wort.trauer'));
  const h=S.Uhr.stunde;
@@ -30,12 +31,14 @@ export function wahl(F,P,L){
  if(!istErwachsen(d)||v.gast?.id===d.id||!STAEMME.includes(s))return;
  const T=k=>F.t('wahl.'+k),lage=St.lage('clan',s),feind=St.bez('clan',s)<TAL.feind;
  if(!feind){
-  L.push({t:T('ueber'),f:()=>Lb.anfang(F.zeile('wort.ueber.'+s))},{t:T('neues'),f:()=>Lb.anfang(neues(F,s))});
+  if(St.ruht(s))return;
+  if(s!==SITZ)L.push({t:T('ueber'),f:()=>Lb.anfang(F.zeile('wort.ueber.'+s))});
+  L.push({t:WEIT?ctx.t('v9.haendler.wahl.neues'):T('neues'),f:()=>Lb.anfang(neues(F,s))});
   L.push({t:T('handel'),f:()=>{
    if(St.handelGrund(s,0)==='rang'){Lb.anfang(rang(F,'handel'));return}
    F.tausch={s,id:d.id};Lb.schluss(1);ctx.blatt('fremdhandel')}})}
- L.push({t:T('gabe'),f:()=>gaben(F,P)});
- const a=St.anfuehrer(s);
+ if(!St.ruht(s))L.push({t:T('gabe'),f:()=>gaben(F,P)});
+ const a=St.mensch(s)?null:St.anfuehrer(s);// mit einem anderen Spieler verhandelt man im Blatt der Staemme
  if(a?.id===d.id){
   if(lage!=='frieden'&&lage!=='bund')L.push({t:t('v5.staemme.tun.frieden'),f:()=>frieden(F,s)});
   else if(lage==='frieden')L.push({t:t('v5.staemme.tun.buendnis'),f:()=>buendnis(F,s)})}
@@ -78,12 +81,13 @@ function frieden(F,s){
  F.aendere(s,0,()=>r=St.friede(s));
  if(r==='ja'){ctx.S.ton.spiel('erfolg',.6);ctx.sichern();Lb.anfang(F.t('wort.friede.'+s));return}
  Lb.anfang(r==='nein'?t('v5.staemme.antwort.nein')+t('v5.zeichen.fuge')+F.t(nah>15?'wort.fern':'wort.nah'):r==='rang'?rang(F,'frieden'):t('v5.staemme.grund.'+r))}
+const bundGrund=r=>r==='voll'?'bundVoll':r;
 function buendnis(F,s){
  const{ctx}=F,{St,Lb,t}=ctx,nah=TAL.bundAb-St.bez('clan',s);
  let r='';
  F.aendere(s,0,()=>r=St.buendnis(s));
  if(r==='ja'){ctx.S.ton.spiel('trommel_bund',.6);ctx.sichern();Lb.anfang(F.t('wort.buendnis.'+s));return}
- Lb.anfang(r==='nein'?t('v5.staemme.antwort.nein')+t('v5.zeichen.fuge')+F.t(nah>15?'wort.fern':'wort.nah'):r==='rang'?rang(F,'buendnis'):t('v5.staemme.grund.'+r))}
+ Lb.anfang(r==='nein'?t('v5.staemme.antwort.nein')+t('v5.zeichen.fuge')+F.t(nah>15?'wort.fern':'wort.nah'):r==='rang'?rang(F,'buendnis'):t('v5.staemme.grund.'+bundGrund(r)))}
 
 // ---- Tauschblatt ----
 export function tauschBlatt(F,el){

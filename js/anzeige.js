@@ -88,7 +88,7 @@ function grenze(e){
 // bau(n) setzt n Zeilen; so viele, wie Platz haben, wenigstens eine
 export function passe(e,n,bau){for(bau(n);n>1&&e.getBoundingClientRect().bottom>grenze(e);)bau(--n)}
 // Ziele nach Dringlichkeit: Frist, Gefahr, Erledigtes, Laufendes
-const DRINGT=x=>x.frist?0:x.art==='boese'?1:x.art==='gut'?2:3;
+const DRINGT=x=>x.frist?0:x.art==='boese'?1:x.kapitel?1.5:x.art==='gut'?2:3;
 export function ordneZiele(L){return L.map((x,i)=>[x,i]).sort((a,b)=>DRINGT(a[0])-DRINGT(b[0])||a[1]-b[1]).map(x=>x[0])}
 // n Zeilen als HTML, der Rest als Zahl mit dem Weg ins Blatt der Sippe; im Kampf nur, was draengt
 export function zielZeilen(L,n){

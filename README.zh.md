@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>直接在浏览器中运行的写实冰河时代生存狩猎游戏</b><br>
-  两种模式 · 百人氏族 · 流动商人 · 船只 · 近身战斗 · 定居点与木栅栏 · 家庭 · 对手部落 · 骏马与狼 · 八场狩猎 · 八种语言
+  八章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 船只 · 近身战斗 · 定居点与木栅栏 · 家庭 · 骏马与狼 · 八种语言
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
+  <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 9.0" src="https://img.shields.io/badge/Version-9.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 10.0" src="https://img.shields.io/badge/Version-10.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -27,53 +27,57 @@
 
 ---
 
-一万五千年前。一座山谷，一个氏族，一个寒冬。你从阿尔卑斯山谷中一个小氏族的无名之辈起步，最终可以成为族长。你追踪驯鹿、野马、大角鹿、草原野牛、猛犸象和洞熊，辨认足迹和风向，采集、种植和烹饪，组建家庭，安葬逝者，养大一只小狼，并与三个对手部落共处一座山谷，或交换，或结盟，或交战。在第二种模式“辽阔大地”中，你可以骑着野马穿越无边无际的土地。你还会建造木筏和独木舟渡过湖泊，为营地修筑防御工事，用木棒、石斧和盾牌近身作战，带领狩猎队，建立定居点，熬过风暴、洪水和野火。你的营地可以从几顶帐篷成长为百人的家园，不属于任何氏族的流动商人也会在此歇脚。第 8 版及以前，本游戏名为 Stone Age Hunt。
+一万五千年前。一座山谷，一个氏族，一个寒冬。你从阿尔卑斯山谷中一个小氏族的无名之辈起步，最终可以成为族长。你追踪驯鹿、野马、大角鹿、草原野牛、猛犸象和洞熊，辨认足迹和风向，采集、种植和烹饪，组建家庭，安葬逝者，养大一只小狼，并与三个对手部落共处一座山谷，或交换，或结盟，或交战。在第二种模式“辽阔大地”中，你可以骑着野马穿越无边无际的土地。你还会建造木筏和独木舟渡过湖泊，为营地修筑防御工事，用木棒、石斧和盾牌近身作战，带领狩猎队，建立定居点，熬过风暴、洪水和野火。你的营地可以从几顶帐篷成长为百人的家园，不属于任何氏族的流动商人也会在此歇脚。山谷讲述一个八章的故事，而在辽阔大地上，你的氏族是十二个氏族之一。你可以独自游玩，也可以和朋友同在一个氏族，或者各自带领自己的氏族。第 8 版及以前，本游戏名为 Stone Age Hunt。
 
 **在浏览器中游玩：** 在线游戏的链接在 [Deployments 页面](../../deployments/github-pages)。
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 第 9 版的视频附在[最新版本](../../releases/latest)中。
+**预告片：** 第 10 版的视频附在[最新版本](../../releases/latest)中。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
-  <img src="docs/screenshots/02-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
-  <img src="docs/screenshots/03-quarter.jpg" width="49%" alt="人们在帐篷之间围火而坐，身后是同一营地的更多帐篷">
-  <img src="docs/screenshots/04-fields.jpg" width="49%" alt="人们在大营地前成熟的谷田里劳作">
-  <img src="docs/screenshots/05-trader.jpg" width="49%" alt="一名女商人在晨雾中走在拉车的马旁">
-  <img src="docs/screenshots/06-market.jpg" width="49%" alt="营地里女商人的摊位，毯子上摆着陶罐、毛皮和首饰">
-  <img src="docs/screenshots/07-sailing.jpg" width="49%" alt="挂着兽皮帆的木筏载着三个人和一只狼驶过湖面">
-  <img src="docs/screenshots/08-duel.jpg" width="49%" alt="夜晚在木栅栏前用木棒和盾牌对决">
-  <img src="docs/screenshots/09-palisade.jpg" width="49%" alt="夕阳下，建成的木栅栏、大门和壕沟围着定居点">
-  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="夜里火焰箭落向营地，一名战士举起藤编盾">
-  <img src="docs/screenshots/11-dugouts.jpg" width="49%" alt="渡鸦部落的战士划着独木舟穿过浓雾">
-  <img src="docs/screenshots/12-appearance.jpg" width="49%" alt="“外貌”页面：脸、头发和面部彩绘">
-  <img src="docs/screenshots/13-wide-land.jpg" width="49%" alt="在辽阔大地上骑马跟随一群野马">
-  <img src="docs/screenshots/14-settlement.jpg" width="49%" alt="夕阳下你的氏族的定居点">
-  <img src="docs/screenshots/15-hunting-party.jpg" width="49%" alt="身穿骨甲的狩猎队走过高高的草丛">
-  <img src="docs/screenshots/16-wildfire.jpg" width="49%" alt="驯鹿在草地上逃离野火">
-  <img src="docs/screenshots/17-raid.jpg" width="49%" alt="渡鸦部落在夜里袭击营地">
-  <img src="docs/screenshots/18-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
-  <img src="docs/screenshots/19-wolf-pup.jpg" width="49%" alt="小狼在窝前歪着头，抬眼看着你">
-  <img src="docs/screenshots/20-cave-bear.jpg" width="49%" alt="黄昏的林边，洞熊用后腿站了起来">
-  <img src="docs/screenshots/21-cave.jpg" width="49%" alt="火把照亮洞壁上的动物壁画">
-  <img src="docs/screenshots/22-rank.jpg" width="49%" alt="傍晚，氏族在火堆旁宣布新的地位">
-  <img src="docs/screenshots/23-tribes.jpg" width="49%" alt="标有四个营地的山谷地图">
-  <img src="docs/screenshots/24-woolly-rhino.jpg" width="49%" alt="在草原上用弓瞄准披毛犀">
+  <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="“章节”页面，列出故事的八个章节">
+  <img src="docs/screenshots/03-winter.jpg" width="49%" alt="雪夜里，三个人穿过象牙门回到营地，其中一人举着火把，氏族欢呼迎接">
+  <img src="docs/screenshots/04-pass.jpg" width="49%" alt="四个人和一匹狼从山口眺望辽阔大地的湖泊与森林">
+  <img src="docs/screenshots/05-twelve-clans.jpg" width="49%" alt="来自十二个氏族的十二个人在高处围着篝火站成一圈">
+  <img src="docs/screenshots/06-clan-sheet.jpg" width="49%" alt="辽阔大地的“部落”页面，显示十二个氏族及其同盟">
+  <img src="docs/screenshots/07-alliance.jpg" width="49%" alt="两位族长在河狸部落营地前的火堆旁握臂结盟">
+  <img src="docs/screenshots/08-allies.jpg" width="49%" alt="夜里，盟友举着火把冲过河流，去救援着火的营地">
+  <img src="docs/screenshots/09-together.jpg" width="49%" alt="四名玩家头顶显示名字，并肩走过高高的草丛">
+  <img src="docs/screenshots/10-rhino-together.jpg" width="49%" alt="四名玩家手持长矛和弓，迎战一头冲来的披毛犀">
+  <img src="docs/screenshots/11-raft-crew.jpg" width="49%" alt="四名玩家划着挂有兽皮帆的木筏渡过湖面">
+  <img src="docs/screenshots/12-rivals.jpg" width="49%" alt="来自对手氏族的两名玩家用石斧、木棒和盾牌交战">
+  <img src="docs/screenshots/13-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
+  <img src="docs/screenshots/14-fields.jpg" width="49%" alt="人们在大营地前成熟的谷田里劳作">
+  <img src="docs/screenshots/15-trader.jpg" width="49%" alt="一名女商人在晨雾中走在拉车的马旁">
+  <img src="docs/screenshots/16-market.jpg" width="49%" alt="营地里女商人的摊位，毯子上摆着陶罐、毛皮和首饰">
+  <img src="docs/screenshots/17-siege.jpg" width="49%" alt="夜里火焰箭落向营地，一名战士举起藤编盾">
+  <img src="docs/screenshots/18-appearance.jpg" width="49%" alt="“外貌”页面：脸、头发和面部彩绘">
+  <img src="docs/screenshots/19-wide-land.jpg" width="49%" alt="在辽阔大地上骑马跟随一群野马">
+  <img src="docs/screenshots/20-wildfire.jpg" width="49%" alt="驯鹿在草地上逃离野火">
+  <img src="docs/screenshots/21-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
+  <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="小狼在窝前歪着头，抬眼看着你">
+  <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="黄昏的林边，洞熊用后腿站了起来">
+  <img src="docs/screenshots/24-rank.jpg" width="49%" alt="傍晚，氏族在火堆旁宣布新的地位">
 </p>
 
-图片展示的是最高画质下的游戏画面，其中几张不带界面，有十张是预告片的截图。所有画面均由游戏引擎渲染。
+图片展示的是最高画质下的游戏画面，其中几张不带界面，有十四张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
 
 ## 游戏内容
 
+- **八章故事：** 山谷带你从第一道足迹走到严酷的寒冬。每一场大型狩猎都是一章的高潮。两名猎人在雪中失踪，邻居要和平还是要战争，你对待他们的方式决定三种结局中的哪一种。冰雪消融之后，氏族可以带着所有家当迁往辽阔大地。你也可以关闭故事
+- **辽阔大地上的十二个氏族：** 猞猁、狐狸、鹰、鹤、河狸、野牛、狼和山羊部落加入进来，与水獭、渡鸦、熊部落和你自己的氏族为邻。最多四个氏族结成同盟，他们互相求援、一同出征，也会反目和背叛，而你都可以参与其中
+- **一起玩：** 最多四名玩家同在一个氏族。你们在同一个世界里打猎、建造、划船、保卫营地。这需要下载版，因为其中一名玩家的电脑要运行一个小型服务器
+- **氏族对氏族：** 在辽阔大地上，每名玩家都可以带领自己的氏族。你们可以交换物品、结盟或交战，其余氏族由电脑控制
 - **从无名之辈到族长：** 共有七级地位。打猎、为营地增加存粮、完成任务和救人都会为你赢得声望，每次晋升都有相应的考验，新的地位由氏族傍晚在火堆旁宣布。每一级都会给你新的权利：设陷阱和交换、带队出征、给族人分工、讲和、结盟
 - **百人营地：** 主营地分五级扩建，从 16 人增加到 100 人；定居点分四级，从 6 人增加到 50 人。每升一级，都会增加带有自己火堆的新帐篷群和更多田地，木栅栏也随之加长，你可以看着族人动手建造。在大营地里，由你决定多少人打猎、采集、建造和守卫
 - **流动商人：** 带着驮犬的 Mirka、牵着驮马的 Torvin、赶着马车的 Salja 和划独木舟的 Ostro 不属于任何部落，总在路上。你会在途中遇见他们，他们会在你的营地过夜，交换物品，带来各部落的消息，每人还带着一件稀有物品。如果你袭击其中一人，消息很快就会传开
 - **自己的外貌：** 体形、身材、身高、肤色、头发、胡须、眼睛、面部彩绘、伤疤和衣着，全部免费，随时可以更改。在越肩视角中可以看到自己
-- **两种模式，存档各自独立：** “山谷”是原来的地图，有八场大型狩猎。“辽阔大地”的面积是它的四倍，有原始森林、沼泽、湖泊、草原、峡谷和高山，边界之外的土地无穷无尽
+- **两种模式，存档各自独立：** “山谷”是原来的地图，故事就发生在这里。“辽阔大地”的面积是它的四倍，有原始森林、沼泽、湖泊、草原、峡谷和高山，边界之外的土地无穷无尽
 - **延续几代人的家庭：** 与另一位成年人渐渐亲近，在火边庆祝你们的结合，生儿育女，或收养孤儿，其他部落的孤儿也可以。同性伴侣同样会收养孩子。孩子会长大、承担工作，并组建自己的家庭。家谱会显示谁与谁是一家人
 - **死亡无法挽回：** 战斗、猛兽、饥饿、疾病和衰老都可能永远带走族人。倒地的人在短时间内可以用药膏或蓍草救回。逝者安葬在营地边的石堆下，他们的工作由别人接替。孩子从不会遭到攻击，你自己则只会昏倒，然后被抬回营地
-- **三个对手部落：** 渡鸦部落、熊部落和水獭部落各有自己的营地，彼此袭击，也会袭击你的营地。你可以去拜访、交换物品、讲和、结盟，在号角响起时保卫营地，也可以亲自带队出征
+- **对手氏族：** 山谷中有三个，辽阔大地上有十一个。他们各有自己的营地，彼此袭击，也会袭击你的营地。你可以去拜访、交换物品、讲和、结盟，在号角响起时保卫营地，也可以亲自带队出征
 - **自己的定居点：** 在旧营地立起你的标志，在四波进攻中守住 15 分钟，族人就会搬来，并为你收集储备。其他部落也会建立定居点，并进攻你的定居点
 - **船只与航行：** 建造木筏，给它装上帆，或把树干凿成独木舟。木筏能载三名同伴和狼，绝不会翻。独木舟很快，但侧面打来的大浪会把它掀翻。你可以用手线钓鱼，发现岛屿（山谷里一座，辽阔大地上六座），与乘船而来的水獭部落交换物品，并抵御从水上来的袭击
 - **近身战斗：** 举起武器防御，在被击中前一刻格挡，让敌人踉跄，向旁或向后闪避，并用重击打破对方的防御。工坊可以制作木棒、石斧、藤编盾和飞石索，飞石索能缠住奔跑者的双腿
@@ -85,7 +89,7 @@
 - **与你一起长大的狼：** 找到呜咽的小狼，用三天时间喂肉赢得它的信任，再给它取个名字。之后它会嗅出猎物、提醒你有危险、叼回小猎物，并与你并肩战斗
 - **壁画山洞：** 16 幅壁画，每幅都有一个小故事，洞壁上有你家人的手印，还有一头白天在洞里睡觉的洞熊
 - **陷阱：** 绳套、落石陷阱和陷坑，设在林边和兽道上
-- **山谷中的八场大型狩猎**，其中有晨雾中的驯鹿、暴风雪中的洞狮、傍晚草原上的披毛犀和黄昏时分的洞熊
+- **山谷中的八场大型狩猎**，每章一场，其中有晨雾中的驯鹿、暴风雪中的洞狮、傍晚草原上的披毛犀和黄昏时分的洞熊。完成过的狩猎可以单独重玩
 - **靠存粮生活的营地：** 共同的存粮充足，营地就会扩大；存粮耗尽，营地就会衰败，族人也会挨饿
 - **技能树：** 狩猎、潜行和氏族三个分支，共 15 项技能
 - **野生菜园：** 采集浆果、根茎、蓍草、野谷和乌头，种在八块菜畦里，浇水、收获，并赶走野兔
@@ -206,6 +210,7 @@
 ## 在自己的电脑上运行
 
 - **Windows：** 从发布页下载 ZIP，解压后双击 `start-game.cmd`。系统会启动一个只有本机可以访问的小型网页服务器，并在浏览器中打开游戏。
+- **一起玩（Windows）：** 主机玩家双击 `play-together.cmd`，窗口会显示房间暗语和一个或多个地址。其他人在浏览器中打开其中一个地址并输入暗语。在家庭网络中可以直接使用；通过互联网时，主机玩家需要为端口 8765 设置端口转发，或使用虚拟专用网络（VPN）。连接没有加密，请只和认识的人一起玩。
 - **任何装有 Python 的系统：** 在项目文件夹中运行 `python -m http.server 8000`，然后打开 `http://localhost:8000`。
 - 直接打开 `index.html` 无法运行，因为浏览器会阻止从文件加载模块。
 
@@ -217,7 +222,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 版和第 8 版的存档则在各自的模式中继续。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 9 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 
@@ -226,4 +231,4 @@
 - 3D 库：[three.js](https://threejs.org)，MIT 许可证
 - 动物、服装、武器、营地、字体、音乐和所有音效均为本游戏制作。
 
-Hunt of the Clans 采用 [Apache 许可证 2.0](LICENSE) 发布。第三方素材的详细说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+你可以免费游玩 Hunt of the Clans，并发布游戏视频。不得出售或转发本游戏，也不得在其他项目中使用其代码、图像、声音或文字，详见 [LICENSE](LICENSE)（英文）。9.0 之前的版本仍采用 Apache 许可证 2.0。第三方素材保留各自的许可证，详细说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

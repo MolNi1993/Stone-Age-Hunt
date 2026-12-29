@@ -14,6 +14,15 @@ export const STAMM_BILD={
  raben:{haar:[[.15,.20,.30],[.12,.16,.24],[.22,.25,.32]],leder:[[.24,.24,.28],[.32,.31,.33],[.19,.20,.24]],west:[[.105,.10,.115,0],[.14,.13,.14,0],[.12,.12,.14,1]],westK:[[.13,.13,.15,1],[.20,.20,.22,1]],ton:[1,1,2,0],mus:1,musF:[.016,.015,.018],malF:SCHWARZ,mal:[[0,0],[1,0]],malKind:[2,0],pelz:[.27,.27,.31]},
  baeren:{haar:[[1.15,.62,.38],[.95,.60,.44],[.70,.46,.36]],leder:[[.84,.50,.38],[.70,.44,.35],[.95,.58,.42]],west:[[.36,.18,.115,0],[.28,.15,.105,0],[.25,.16,.12,1]],westK:[[.30,.18,.13,1],[.40,.22,.15,1]],ton:[0,1,1],mus:2,musF:[.200,.050,.021],malF:OCKER,mal:[[0,1],[1,1]],malKind:[2,1],pelz:[.46,.32,.22]},
  otter:{haar:[[1.55,1.22,.86],[1.20,.98,.74],[.80,.68,.58]],leder:[[1.9,2.05,2.2],[1.6,1.75,1.9],[2.1,2.2,2.25]],west:[[1.25,1.22,1.12,0],[1.05,1.06,1.02,0],[.26,.19,.15,1]],westK:[[.26,.19,.15,1],[.34,.27,.22,1]],ton:[0,0,1,2],mus:3,musF:[.62,.58,.50],malF:WEISS,mal:[[0,2],[1,2]],malKind:[2,2],pelz:[1.06,1.02,.95]},
+ // Weites Land (V10): je Stamm eigene Farben aus Fell, Stein, Schilf und Erde
+ luchse:{haar:[[.95,.72,.46],[.72,.55,.40],[1.10,.86,.58]],leder:[[.92,.80,.55],[.78,.68,.48],[1.05,.90,.62]],west:[[.44,.36,.20,0],[.36,.29,.17,0],[.30,.25,.16,1]],westK:[[.42,.34,.20,1],[.34,.28,.18,1]],ton:[0,1,1],mus:1,musF:[.045,.035,.020],malF:SCHWARZ,mal:[[1,0],[0,2]],malKind:[2,0],pelz:[.88,.72,.46]},
+ fuechse:{haar:[[1.25,.58,.30],[1.05,.50,.28],[.80,.46,.30]],leder:[[1.25,.66,.38],[1.05,.55,.34],[1.35,.76,.46]],west:[[.58,.24,.09,0],[.46,.19,.08,0],[.30,.16,.10,1]],westK:[[.50,.22,.10,1],[.40,.20,.11,1]],ton:[0,0,1,2],mus:3,musF:[.60,.55,.46],malF:WEISS,mal:[[0,2],[1,0]],malKind:[2,2],pelz:[1.10,.52,.26]},
+ adler:{haar:[[.40,.36,.34],[.55,.50,.46],[.28,.26,.26]],leder:[[.98,.96,.95],[.82,.81,.82],[1.12,1.08,1.04]],west:[[.62,.60,.57,0],[.50,.49,.48,0],[.24,.23,.24,1]],westK:[[.50,.49,.48,1],[.38,.37,.37,1]],ton:[1,1,2,0],mus:1,musF:[.075,.060,.048],malF:WEISS,mal:[[1,2],[0,0]],malKind:[2,2],pelz:[.94,.93,.92]},
+ kraniche:{haar:[[1.30,1.20,1.05],[1.00,.92,.80],[.66,.60,.54]],leder:[[1.35,1.42,1.45],[1.15,1.22,1.26],[1.5,1.52,1.48]],west:[[.66,.70,.70,0],[.52,.57,.58,0],[.34,.37,.34,1]],westK:[[.50,.54,.52,1],[.42,.46,.44,1]],ton:[0,0,1],mus:3,musF:[.17,.035,.022],malF:OCKER,mal:[[0,2],[0,1]],malKind:[2,1],pelz:[1.05,1.08,1.08]},
+ biber:{haar:[[.72,.50,.34],[.58,.42,.30],[.90,.64,.42]],leder:[[.66,.48,.34],[.56,.42,.31],[.76,.56,.40]],west:[[.24,.155,.095,0],[.20,.13,.085,0],[.30,.21,.14,1]],westK:[[.28,.19,.13,1],[.22,.15,.10,1]],ton:[0,1,1],mus:2,musF:[.44,.33,.19],malF:OCKER,mal:[[0,1],[1,2]],malKind:[2,1],pelz:[.50,.34,.22]},
+ wisente:{haar:[[.42,.30,.24],[.32,.24,.20],[.56,.38,.28]],leder:[[.52,.38,.30],[.44,.33,.27],[.62,.44,.34]],west:[[.17,.115,.085,0],[.14,.10,.075,0],[.21,.14,.10,1]],westK:[[.22,.15,.11,1],[.18,.125,.095,1]],ton:[1,1,2],mus:2,musF:[.52,.17,.05],malF:OCKER,mal:[[1,1],[0,1]],malKind:[2,1],pelz:[.34,.25,.20]},
+ woelfe:{haar:[[.60,.60,.62],[.44,.44,.46],[.26,.26,.28]],leder:[[.58,.59,.61],[.48,.49,.51],[.68,.68,.68]],west:[[.29,.30,.31,0],[.23,.235,.245,0],[.18,.18,.19,1]],westK:[[.27,.275,.28,1],[.21,.215,.22,1]],ton:[0,1,2],mus:1,musF:[.52,.50,.46],malF:SCHWARZ,mal:[[1,0],[1,1]],malKind:[2,0],pelz:[.58,.59,.61]},
+ steinboecke:{haar:[[.86,.74,.60],[.64,.55,.46],[1.05,.90,.72]],leder:[[1.15,1.02,.84],[.98,.88,.74],[1.28,1.14,.94]],west:[[.52,.45,.35,0],[.43,.38,.30,0],[.34,.30,.25,1]],westK:[[.42,.37,.30,1],[.35,.31,.25,1]],ton:[1,0,1],mus:2,musF:[.10,.080,.062],malF:WEISS,mal:[[0,2],[1,1]],malKind:[2,2],pelz:[.92,.82,.66]},
  // Fahrende Haendler (V9): ohne Stammesfarben, jeder mit eigener Tracht (tracht in haendler.js)
  fahrende:{haar:[[1,1,1]],leder:[[1.2,1.1,.95]],west:[[.40,.34,.26,0]],westK:[[.40,.34,.26,0]],ton:[0,1],mus:0,musF:[0,0,0],malF:CLAN,mal:[null],malKind:null,pelz:[1,1,1]}};
 // held und heldin (V8) sind die Koerper der eigenen Figur: Mann ohne Kapuze, Frau mit Kapuze
@@ -22,6 +31,14 @@ const SCHMUCK_STAMM={
  raben:{jaeger:['haengefeder'],jaegerin:['rabenfedern'],alter:[['rabenfedern',{n:2,gross:.9}]],aelteste:['rabenfedern','knochen'],kind:[['rabenfedern',{n:1,gross:.72}]]},
  baeren:{jaeger:['krallen'],jaegerin:['krallen'],alter:['krallen'],aelteste:[['krallen',{n:9}]],kind:['krallenspange']},
  otter:{jaeger:['muscheln'],jaegerin:['muscheln','muschelspange'],alter:['muscheln'],aelteste:[['muscheln',{n:11}],'muschelspange'],kind:['muschelspange']},
+ luchse:{jaeger:['haengefeder'],jaegerin:['krallen'],alter:['krallen'],aelteste:[['krallen',{n:7}],'knochen'],kind:['krallenspange']},
+ fuechse:{jaeger:['krallen'],jaegerin:['haengefeder'],alter:['knochen'],aelteste:['knochen','haengefeder'],kind:['krallenspange']},
+ adler:{jaeger:[['rabenfedern',{n:2,gross:1.1}]],jaegerin:['haengefeder','knochen'],alter:[['rabenfedern',{n:3}]],aelteste:['rabenfedern','knochen'],kind:[['rabenfedern',{n:1,gross:.72}]]},
+ kraniche:{jaeger:['haengefeder'],jaegerin:['kranz'],alter:['muscheln'],aelteste:['kranz','muscheln'],kind:['muschelspange']},
+ biber:{jaeger:['muscheln'],jaegerin:['muscheln'],alter:['krallen'],aelteste:[['muscheln',{n:9}]],kind:['muschelspange']},
+ wisente:{jaeger:['knochen'],jaegerin:['knochen'],alter:['knochen'],aelteste:['knochen','krallenspange'],kind:['krallenspange']},
+ woelfe:{jaeger:[['krallen',{n:7}]],jaegerin:['krallen','haengefeder'],alter:['krallen'],aelteste:[['krallen',{n:9}],'haengefeder'],kind:['krallenspange']},
+ steinboecke:{jaeger:['knochen'],jaegerin:['knochen','haengefeder'],alter:['knochen'],aelteste:['knochen'],kind:['krallenspange']},
  fahrende:{jaeger:[],jaegerin:[],alter:[],aelteste:[],kind:[]}};
 // Haar vom Pelzbesatz trennen: bei den Alten nach Hoehe (m), sonst nach Helligkeit des Grundtons (negativ)
 const HAARGRENZE=m=>m==='alter'||m==='aelteste'?1.47:-.3,DUNKEL=[.20,.22,.30],GRAU=[.80,.78,.76];

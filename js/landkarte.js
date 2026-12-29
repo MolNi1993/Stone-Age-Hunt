@@ -1,5 +1,5 @@
 // Weites Land: die Landkarte auf Haut. Gezeichnet wird, was man gesehen hat (Felder von 160 m in st.v5.weit.karte)
-import {T} from './kern.js';import {GEGEND,rau,ZELLE} from './land.js';import {drinnen} from './modus.js';import {FARBE} from './talkarte5.js';import {leiste} from './blaetter5.js';
+import {T} from './kern.js';import {GEGEND,rau,ZELLE} from './land.js';import {drinnen} from './modus.js';import {FARBE} from './talkarte5.js';import {leiste} from './blaetter5.js';import {linien} from './pfade.js';
 const FE=160,SICHT=430,B=720,WEITEN=[1300,3200,8000],kl=T.MathUtils.clamp,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mi=(a,b,t)=>a+(b-a)*t;
 let C=null,F=null,an=false,letzt=null,stufe=0,hier=-1,hT=0;
 const w5=()=>C.v5().weit??={},tx=(k,...a)=>C.t('v7.karte.'+k,...a),K=(i,j)=>(i+2048)*4096+j+2048;
@@ -25,12 +25,15 @@ function male(cv){const J=C.J,W=C.W,L=W.land,p=C.S.Orte.ort(),R=WEITEN[stufe],g=
   g.strokeStyle=h>150?'#33241a':'#40331c';g.lineWidth=h>150?2.1:1.7;g.beginPath();if(h>150){const s=(8+Math.min(9,h/60))*k;g.moveTo(a-s,b+s*.5);g.lineTo(a-s*.15,b-s*.8);g.lineTo(a+s*.2,b-s*.35);g.lineTo(a+s*.45,b-s*.6);g.lineTo(a+s*1.05,b+s*.5);g.moveTo(a+s*.05,b-s*.5);g.lineTo(a+s*.2,b+s*.35)}
   else if(w>.42&&h>.5){const s=5.4*k;g.moveTo(a,b+s);g.lineTo(a,b-s*1.3);g.moveTo(a-s*.8,b+s*.3);g.lineTo(a,b-s*.5);g.lineTo(a+s*.8,b+s*.3);g.moveTo(a-s*.6,b-s*.4);g.lineTo(a,b-s*1.2);g.lineTo(a+s*.6,b-s*.4)}
   else if(h>1&&zf(i,j,4)<.30){g.moveTo(a-4,b);g.lineTo(a-5,b-5);g.moveTo(a,b);g.lineTo(a,b-7);g.moveTo(a+4,b);g.lineTo(a+6,b-5)}g.stroke()}
+ // Trampelpfade zwischen den Lagern, soweit man sie gesehen hat
+ g.lineWidth=stufe===2?1.3:2;g.strokeStyle='#5b3a1fcc';g.setLineDash(stufe===2?[3,3]:[7,5]);
+ for(const P of linien()){g.beginPath();let auf=false;for(let i=0;i<P.length;i+=2){const[a,b]=zu(P[i],P[i+1]);if(a<26||b<26||a>B-26||b>B-26||bekannt(P[i],P[i+1])<.5){auf=false;continue}g[auf?'lineTo':'moveTo'](a,b);auf=true}g.stroke()}g.setLineDash([]);
  // Namen der Gegenden
  const schr=(s,x,y,gr,f,kur='')=>{g.font=`${kur} 700 ${gr}px ${getComputedStyle(document.body).fontFamily}`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='#d9b98acc';g.strokeText(s,x,y);g.fillStyle=f;g.fillText(s,x,y)},voll=[];
  const frei=(x,y,w,h)=>voll.every(v=>Math.abs(v[0]-x)>(v[2]+w)/2||Math.abs(v[1]-y)>(v[3]+h)/2)&&(voll.push([x,y,w,h]),true),orte=[],inselN=[];
  const marke=(x,z,name,f,mal)=>{const[a,b]=zu(x,z);if(a<34||b<34||a>B-34||b>B-34)return;orte.push([a,b,name,f,mal]);voll.push([a,b+8,Math.max(46,name.length*9),44])};
  const zelt=(a,b,f)=>{const s=stufe?11:15;g.lineWidth=3;g.strokeStyle=f;g.fillStyle='#d2ae7b';g.beginPath();g.moveTo(a-s,b+s*.6);g.lineTo(a,b-s);g.lineTo(a+s,b+s*.6);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(a,b-s);g.lineTo(a-s*.3,b-s*1.4);g.moveTo(a,b-s);g.lineTo(a+s*.3,b-s*1.4);g.stroke();g.fillStyle=f;g.beginPath();g.moveTo(a-s*.3,b+s*.6);g.lineTo(a,b-s*.3);g.lineTo(a+s*.3,b+s*.6);g.fill()};
- const tief=stufe<2;for(const l of C.W.plaetze){if(!l.stamm){marke(l.x,l.z,tief?C.t('v5.blaetter.karte.hoehle'):'','#1c1614',(a,b)=>{g.fillStyle='#1c1614';g.beginPath();g.ellipse(a,b,9,8,0,Math.PI,0);g.fill()});continue}if(l.stamm==='clan'&&!l.siedlung)continue;if(l.siedlung&&l.stamm!=='clan'&&bekannt(l.x,l.z)<.5)continue;marke(l.x,l.z,tief?l.siedlung?C.t('v7.siedlung.ort.'+l.siedlung):C.t('v5.staemme.name.'+l.stamm):'',FARBE[l.stamm]||'#333',(a,b)=>zelt(a,b,FARBE[l.stamm]||'#333'))}
+ const tief=stufe<2;for(const l of C.W.plaetze){if(!l.stamm){marke(l.x,l.z,tief?C.t('v5.blaetter.karte.hoehle'):'','#1c1614',(a,b)=>{g.fillStyle='#1c1614';g.beginPath();g.ellipse(a,b,9,8,0,Math.PI,0);g.fill()});continue}if(l.stamm==='clan'&&!l.siedlung)continue;if(l.stamm!=='clan'&&bekannt(l.x,l.z)<.5&&(l.siedlung||C.St.buende&&!C.St.buende.kennt(l.stamm)))continue;marke(l.x,l.z,tief?l.siedlung?C.t('v7.siedlung.ort.'+l.siedlung):C.t('v5.staemme.name.'+l.stamm):'',FARBE[l.stamm]||'#333',(a,b)=>zelt(a,b,FARBE[l.stamm]||'#333'))}
  if(tief)for(const q of C.Sl?.liste()||[])if(!q.herr&&bekannt(q.x,q.z)>.5){const[a,b]=zu(q.x,q.z);if(a<34||b<34||a>B-34||b>B-34)continue;g.save();g.setLineDash([4,4]);g.lineWidth=2.6;g.strokeStyle=q.nahme?'#a8401f':'#2b1c10';g.beginPath();g.arc(a,b,q.nahme?10:7,0,7);g.stroke();g.restore()}
  marke(W.lager[0],W.lager[1],C.t('v5.blaetter.karte.wir'),FARBE.clan,(a,b)=>zelt(a,b,FARBE.clan));
  for(const h of w5().pferde||[])marke(h.p[0],h.p[1],J.reitet?.h.pferd===h?'':h.name,'#5a3413',(a,b)=>{g.lineWidth=4;g.strokeStyle='#5a3413';g.beginPath();g.arc(a,b,7,.75*Math.PI,.25*Math.PI);g.stroke()});

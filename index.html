@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Hunt of the Clans</title>
-<meta name="version" content="9.0">
+<meta name="version" content="10.0">
 <link rel="icon" type="image/png" href="docs/icon.png">
-<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, let your camp grow into a home for a hundred, trade with travelling traders, hunt, build boats, fortify your camp, fight up close, ride wild horses and share the land with three rival tribes.">
+<meta name="description" content="A realistic Ice Age survival and hunting game in the browser: follow a story in eight chapters, rise from nobody to clan leader, let your camp grow into a home for a hundred, trade, build boats, fight up close, ride wild horses and share the land with eleven other clans, alone or with friends.">
 <meta property="og:title" content="Hunt of the Clans">
-<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: rise from nobody to clan leader, let your camp grow into a home for a hundred, trade with travelling traders, hunt, build boats, fortify your camp, fight up close, ride wild horses and share the land with three rival tribes.">
+<meta property="og:description" content="A realistic Ice Age survival and hunting game in the browser: follow a story in eight chapters, rise from nobody to clan leader, let your camp grow into a home for a hundred, trade, build boats, fight up close, ride wild horses and share the land with eleven other clans, alone or with friends.">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,13 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17110d">
 <link rel="stylesheet" href="stil.css">
-<link rel="stylesheet" href="css/fremde.css">
-<link rel="stylesheet" href="css/krieger.css">
-<link rel="stylesheet" href="css/gestalt.css">
+<link rel="stylesheet" href="css/leute.css">
 <link rel="stylesheet" href="css/blaetter5.css">
-<link rel="stylesheet" href="css/wolf.css">
-<link rel="stylesheet" href="css/fallen.css">
-<link rel="stylesheet" href="css/hoehle.css">
+<link rel="stylesheet" href="css/wildnis.css">
 <link rel="stylesheet" href="css/eingabe.css">
 <link rel="stylesheet" href="css/ordnung.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
@@ -73,7 +69,7 @@
  <nav>
   <button id="weiter" data-tu="weiter"><span></span></button>
   <button data-tu="modus"></button>
-  <button data-tu="jagden" data-t="jagden"></button>
+  <button data-tu="jagden" data-t="v10.kap.titel"></button>
   <button data-tu="faehig" data-t="faehig"></button>
   <button data-tu="werkstatt" data-t="werkstatt"></button>
   <button data-tu="aussehen" data-t="v8.ich.titel"></button>
@@ -86,7 +82,7 @@
 </section>
 
 <section id="jagden" class="blatt breit" hidden>
- <header><h2 data-ritz="jagden"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
+ <header><h2 data-ritz="v10.kap.titel"></h2><button class="zur" data-tu="menue" data-t="zurueck"></button></header>
  <div class="karten"></div>
 </section>
 
@@ -162,7 +158,6 @@
  <p class="was" role="status"></p>
 </div>
 
-<script type="module" src="js/oberflaeche.js"></script>
 <script type="module" src="js/spiel.js"></script>
 </body>
 </html>

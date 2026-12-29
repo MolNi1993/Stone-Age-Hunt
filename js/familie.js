@@ -1,6 +1,6 @@
 // Familie: Zuneigung, Bund, Nachkommen, Wachsen, Paare, Trauer, Stammbaum. Reine Rechnung, laeuft in node
 import {wuerfel,istErwachsen,verwandt,darfPartner,nachfolge,neuePerson,namen} from './personen.js';
-import {tagVon,kinderGrenze} from './rang.js';import * as GR from './gross.js';
+import {tagVon,kinderGrenze} from './rang.js';import * as GR from './gross.js';import {TAFEL} from './stammtafel.js';
 
 export const FAMILIE={
  kindJeTag:2,erwachsenJeTag:.5,erwachsen:18,alt:55,modellWechsel:12,
@@ -8,7 +8,7 @@ export const FAMILIE={
  dauer:2,abstand:2,vorrat:12,kostet:6,lagerstufe:2,// Kind: Tage bis zur Geburt, Pause danach, noetiger Vorrat, Mahlzeiten, Lagerstufe
  trauer:3,name:12,
  bund:60,bundRang:5,bundRangBis:3,bundRangAb:1,fremd:20,// noetige Zuneigung; je fehlendem Rang bis 3 kommen 5 dazu
- paarJeTag:.22,paarAlter:48,paarAbstand:14,paarGleich:.1,freiFuerDich:2,kindAlter:44,kindJeTagNpc:{clan:.07,raben:.12,baeren:.12,otter:.12},
+ paarJeTag:.22,paarAlter:48,paarAbstand:14,paarGleich:.1,freiFuerDich:2,kindAlter:44,kindJeTagNpc:Object.fromEntries(Object.keys(TAFEL).map(s=>[s,TAFEL[s].kind])),
  // Nachkommen des Spielers: Aussicht auf ein Kind je Tag, solange weniger als zwei Kinder im Lager sind. Wer zu ihnen zieht (zuPlatz) und ihre
  // Kinder (enkelPlatz) finden auch dann noch Platz, wenn seine eigenen Kinder das Lager schon fuellen
  enkelJeTag:.2,enkelPlatz:2,zuPlatz:1,
@@ -23,7 +23,7 @@ const AMT_NEIGUNG={jagd:'kampf',pirsch:'sammeln',sippe:'sammeln'};
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lebt=d=>!!d&&!d.tot;
 export const mitglieder=(v5,stamm)=>Object.values(v5.leute).filter(d=>d.stamm===stamm&&!d.tot&&!d.heim);
-export const grenze=(stamm,v5=null)=>stamm==='clan'?v5?GR.platz(v5,'clan'):FAMILIE.clanMax:FAMILIE.stammMax;
+export const grenze=(stamm,v5=null)=>stamm==='clan'||v5?.sitze?.[stamm]?v5?GR.platz(v5,stamm):FAMILIE.clanMax:FAMILIE.stammMax;
 // so viele leben im Clan, bevor sich die Paare mit Kindern zurueckhalten; waechst mit dem Lager
 export const clanGeburten=v5=>FAMILIE.clanGeburten+Math.round((GR.platz(v5,'clan')-FAMILIE.clanMax)*.55);
 // mehr Leute hat ein Lager nie
@@ -205,9 +205,9 @@ export function nimmFindel(v5){
 export const waise=(v5,d)=>lebt(d)&&!istErwachsen(d)&&!elternVon(d).some(id=>lebt(v5.leute[id]));
 // Paare aus zwei Frauen oder zwei Maennern bekommen keine eigenen Kinder. Sie nehmen Waisen auf, zuerst aus dem eigenen Stamm, dann aus jedem,
 // mit dem kein Krieg ist (darf). Ein Kind je Tag. Liefert {kind,a,b,von} oder null; den Umzug macht staemme.js
-export function findeAdoption(v5,staemme,darf){
+export function findeAdoption(v5,staemme,darf,mein=()=>true){
  const los=wuerfel(v5),L=Object.values(v5.leute).filter(d=>lebt(d)&&d.id!=='du'&&istErwachsen(d)&&!d.heim),P=[];
- for(const a of L){const b=v5.leute[a.partner];if(!lebt(b)||b.id==='du'||a.id>=b.id||a.w!==b.w||a.stamm!==b.stamm||b.heim||a.nieder!=null||b.nieder!=null||a.alter>=FAMILIE.alt)continue;
+ for(const a of L){const b=v5.leute[a.partner];if(!lebt(b)||b.id==='du'||!mein(a.stamm)||a.id>=b.id||a.w!==b.w||a.stamm!==b.stamm||b.heim||a.nieder!=null||b.nieder!=null||a.alter>=FAMILIE.alt)continue;
   if(mitglieder(v5,a.stamm).filter(k=>!istErwachsen(k)&&elternVon(k).includes(a.id)).length<FAMILIE.adoptMax)P.push([a,b])}
  if(!P.length||los>=FAMILIE.adopt)return null;
  const W=Object.values(v5.leute).filter(d=>waise(v5,d)&&d.id!=='lumi'&&staemme.includes(d.stamm));// Lumi gehoert zur ganzen Sippe
@@ -221,10 +221,10 @@ export function nimmWaise(v5,id){
  return true}
 
 // ---- Wachsen und Altern, einmal je Tag; liefert alle, die heute erwachsen wurden ----
-export function wachse(v5){
+export function wachse(v5,mein=()=>true){
  const gross=[];
  for(const d of Object.values(v5.leute)){
-  if(d.tot||d.id==='du')continue;
+  if(d.tot||d.id==='du'||!mein(d.stamm))continue;
   if(istErwachsen(d)){d.alter+=FAMILIE.erwachsenJeTag;continue}
   d.alter+=FAMILIE.kindJeTag;
   if(!istErwachsen(d)){koerper(d);continue}

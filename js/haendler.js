@@ -4,7 +4,7 @@
 // Die Runde rechnet rechne() allein aus der Uhr, Koerper gibt es nur in der Naehe des Spielers.
 import {T} from './kern.js';import {STAEMME,STUNDE,TAL} from './staemme.js';import {Fremdleute,Heim} from './fremdleute.js';import {Zahm} from './ki.js';
 import {Form,C as F_,v3,teil,zufall} from './form.js';import {kleinkram,RI,LE} from './lager.js';import {gemeint} from './sippe.js';import {stufeVon} from './gross.js';
-import {drinnen} from './modus.js';import {Z} from './zeichen.js';import {stelleAuf} from './wege.js';import {bild} from './fremdwort.js';import {bereiteVor} from './aussehen.js';
+import {drinnen,WEIT} from './modus.js';import {Z} from './zeichen.js';import {stelleAuf} from './wege.js';import {bild} from './fremdwort.js';import {bereiteVor} from './aussehen.js';
 const PI=Math.PI,hyp=Math.hypot,kl=T.MathUtils.clamp,$=s=>document.querySelector(s);
 export const WER={
  mirka:{w:'f',alter:58,modell:'aelteste',tracht:{ton:0,leder:[.86,.98,.62],weste:[.27,.31,.17,0],schmuck:['kranz']},mit:'hunde',start:'raben',namen:['Mirka','Jorunn','Tilde']},
@@ -22,21 +22,23 @@ const R_={TEMPO:96,BOOT:215,rarAb:3,zorn:4,teuer:14,mal:1.5,nachfolge:5,ruf:-8,s
  // so viele andere Orte, bis jemand wieder zum Clan kommt, je Ausbaustufe: Zu grossen Lagern lohnt sich der Weg oefter
  runde:[4,3,2,2,1],vorrat:[2,3,4,4,5]};
 const NAH=185,GRUSS=9;
-let C=null,an=false,A={},wer_=null,neuesI=0,sofort=0,takt=0;
+let C=null,an=false,A={},wer_=null,neuesI=0,sofort=0,takt=0,zugleich=0;
 const tx=(k,...a)=>C.t('v9.haendler.'+k,...a),v5=()=>C.v5(),W=()=>C.S.W,eins=L=>L[Math.random()*L.length|0],tag=()=>C.St.tag,gross=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const streu=(...a)=>{let h=2166136261;for(const c of a.join('|')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0)/4294967296};
 
 // ---------- Runde ----------
 const siedlungen=()=>C.St.gebiete?.L?.filter(p=>C.St.gebiete.herr(p.id))||[];
-const lagerort=id=>{const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'?p.ring||22.5:17,siedlung:!!g}};
-export const stand=()=>{const v=v5(),h=v.haendler??={L:{},zorn:0,teuer:0,hab:{},kennt:{},um:C.St.jetzt};let i=0;for(const id in WER){h.L[id]??={zu:'da',ort:WER[id].start,bis:C.St.jetzt+3+i*11,seit:i+(id==='ostro'?0:1),treu:0,n:0,z:i*7,rest:[]};i++}return h};
+const lagerort=id=>{const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'||p.spieler?p.ring||22.5:17,siedlung:!!g}};
+export const stand=()=>{const v=v5(),h=v.haendler??={L:{},zorn:0,teuer:0,hab:{},kennt:{},um:C.St.jetzt};if(!h.kennt||!h.L){/* ein eben uebernommener Clan kennt noch niemanden */h.L??={};h.zorn??=0;h.teuer??=0;h.hab??={};h.kennt??={};h.um??=C.St.jetzt}let i=0;for(const id in WER){h.L[id]??={zu:'da',ort:WER[id].start,bis:C.St.jetzt+3+i*11,seit:i+(id==='ostro'?0:1),treu:0,n:0,z:i*7,rest:[]};i++}return h};
 const dauer=(id,a,b)=>{const A_=lagerort(a),B=lagerort(b);return!A_||!B?7:hyp(A_.x-B.x,A_.z-B.z)*1.32/(WER[id].mit==='boot'?R_.BOOT:R_.TEMPO)};
 // Abgereist wird am Vormittag, ueber Nacht bleibt jeder
 const abreise=(an_,id,e)=>{let b=an_+(e.ort==='fort'?20:6.5),h=b%24;const s=streu(id,e.z,'b')*2.4;if(h<7.2+s)b+=7.2+s-h;else if(h>15)b+=24-h+7.2+s;return b};
 function ziel(id,e){const h=stand(),v=v5(),St=C.St,bleibtFern=tag()<h.zorn||!!v.alarm;
  if(e.ort!=='clan'&&!bleibtFern&&e.seit>=R_.runde[stufeVon(v,'clan')])return'clan';
  if(WER[id].mit==='boot')return e.ort==='otter'||!St.steht('otter')?'fort':'otter';
- const L=[...STAEMME.filter(s=>St.steht(s)),...siedlungen().map(p=>p.id)].filter(o=>o!==e.ort&&o!==e.von&&lagerort(o));
+ let L=[...STAEMME.filter(s=>St.steht(s)),...siedlungen().map(p=>p.id)].filter(o=>o!==e.ort&&o!==e.von&&lagerort(o));
+ // Im Weiten Land geht es zu einem der naechsten Lager, nie quer durchs ganze Land
+ if(WEIT&&L.length>4){const h_=lagerort(e.ort)||lagerort('clan'),c=lagerort('clan'),d=(o,q=lagerort(o))=>hyp(q.x-h_.x,q.z-h_.z);L=L.filter(o=>{const q=lagerort(o);return hyp(q.x-c.x,q.z-c.z)<1750}).sort((a,b)=>d(a)-d(b)).slice(0,4)}
  return L.length?L[Math.floor(streu(id,e.z,'z')*L.length)]:e.ort==='fort'?'clan':'fort'}
 function laden(id,e){const n=R_.vorrat[stufeVon(v5(),'clan')];e.rest=WARE[id].map(()=>n)}
 // bis zur Stunde j weiterrechnen. Springt die Uhr (neuer Beginn der offenen Welt), wandern alle Zeiten mit
@@ -216,6 +218,8 @@ export function neues(id){const{St}=C,v=v5(),die=s=>gross(C.t('v5.staemme.die.'+
  for(const z of v.zuege)if(z.ziel!=='clan'&&z.von!=='clan'&&z.zu!=='heim'&&STAEMME.includes(z.ziel))L.push(tx('neues.fehde',die(z.von),nm(z.ziel)));
  for(const s of STAEMME){if(!St.steht(s)){L.push(tx('neues.leer',nm(s)));continue}const S_=v.staemme[s],n=St.kaempfer(s,TAL.leben).length,b=St.bez('clan',s);
   L.push(tx(S_.vorrat<10?'neues.hunger':S_.vorrat>40?'neues.satt':'neues.staerke',die(s),n));if(b<TAL.feind)L.push(tx('neues.boese',die(s)));else if(b>TAL.frieden)L.push(tx('neues.gut',die(s)))}
+ // Wer sich mit wem zusammengetan hat (nur im Weiten Land)
+ for(const b of v.buende||[])if(!b.mit.includes('clan'))L.push(gross(C.t('v5.staemme.kunde.bd.neu',die(b.mit[0]),C.t('v5.staemme.die.'+b.mit[1]))));
  for(const o in WER){const e=stand().L[o];if(o!==id&&stand().kennt[o]&&e.tot==null)L.push(e.zu==='weg'?tx('neues.haendlerWeg',name(o),ortName(e.nach,'nach')):tx('neues.haendler',name(o),ortName(e.ort,'bei')))}
  return L[neuesI++%L.length]}
 
@@ -247,16 +251,16 @@ export const haendler={name:'haendler',suchRang:31,A,
  bereit(ctx){C=ctx;ctx.Hd=this;leute=this.leute=new Fremdleute(ctx.S);
   leute.beiTreffer=(P,n,von)=>{P.d.leben=Math.max(1,Math.round(P.huelle.leben));C.S.ton.spiel('schmerz_'+P.d.w,.7,P.p);if(von===C.J)ueberfall(P.d.haendler,P)};
   leute.beiTod=(P,von)=>stirbt(P.d.haendler,P,von);leute.ungesehen=p=>ungesehen(p);stand()},
- auf(){an=true;sofort=2;takt=0;wege.clear();plaetze.clear();for(const id in WER)A[id]=new Auftritt(id);rechne(C.St.jetzt);werte();bereiteVor(C.S,Object.keys(WER).map(person))},
+ auf(){an=true;sofort=2;takt=0;zugleich=1;wege.clear();plaetze.clear();for(const id in WER)A[id]=new Auftritt(id);rechne(C.St.jetzt);werte();bereiteVor(C.S,Object.keys(WER).map(person))},
  ab(){for(const id in A)A[id].weg();an=false},
  leere(){leute?.leer();for(const id in A)delete A[id];an=false},
  zeit(h,sprung){if(!sprung||!an)return;sofort=2;takt=0;for(const id in A)A[id].weg()},
- erwacht(){if(an){sofort=2;takt=0;this.schritt(1e-4)}},// das Bild ist noch schwarz: wer da ist, steht schon da
+ erwacht(){if(an){sofort=2;takt=0;zugleich=1;this.schritt(1e-4)}},// das Bild ist noch schwarz: wer da ist, steht schon da, auch wenn mehrere rasten
  schritt(dt){if(!an)return;leute.schritt(dt);sofort-=dt;
   if((takt-=dt)<=0){takt=.25;rechne(C.St.jetzt);const innen=drinnen(C.J.p);
    for(const id in A){const r=A[id],e=stand().L[id];if(e.tot!=null){if(r.stand&&hyp(r.stand.position.x-C.J.p.x,r.stand.position.z-C.J.p.z)>NAH||e.tot==null){r.liegenGeblieben=0;r.weg()}continue}
-    const q=innen?null:wo(id);if(!r.P){if(q&&hyp(q.x-C.J.p.x,q.z-C.J.p.z)<NAH)r.komm(q);else if(r.tiere.length)r.weg()}
-    else if(innen||hyp(r.P.p.x-C.J.p.x,r.P.p.z-C.J.p.z)>NAH+35)r.weg()}}
+    const q=innen?null:wo(id);if(!r.P){if(q&&hyp(q.x-C.J.p.x,q.z-C.J.p.z)<NAH){/* hinter der Blende alle auf einmal, sonst einer je Bild und Takt */if(zugleich){leute.holT=0;C.S.Ko.bild=-1}r.komm(q)}else if(r.tiere.length)r.weg()}
+    else if(innen||hyp(r.P.p.x-C.J.p.x,r.P.p.z-C.J.p.z)>NAH+35)r.weg()}zugleich=0}
   for(const id in A)A[id].schritt(dt)},
  bild(dt){if(an)for(const id in A)A[id].bild(dt)},
  suche(p){if(!an||drinnen(p))return null;const P=leute.naechste(C.J);if(P&&!A[P.d.haendler]?.eilig)return{art:'reden',rang:20,wer:P,wert:gemeint(C.J,P,2.6),text:C.t('tun.reden',C.name(P.d)),tu:()=>C.Lb.sprich(P)};

@@ -22,7 +22,7 @@ export const QUELLEN={
  frieden:{n:60,tag:120},buendnis:{n:60,tag:120},geeint:{n:150,tag:150},verschont:{n:12,tag:36},
  handel:{n:2,tag:6},gabe:{n:3,tag:6},malerei:{n:3,tag:9},
  bund:{n:20,tag:20},geburt:{n:10,tag:20},findel:{n:15,tag:15},gross:{n:30,tag:60},
- insel:{n:5,tag:20},hunger:{n:-8,tag:8},verloren:{n:-20,tag:60},grausam:{n:-40,tag:120},angriff:{n:-10,tag:20}};
+ insel:{n:5,tag:20},kapitel:{n:45,tag:90},hunger:{n:-8,tag:8},verloren:{n:-20,tag:60},grausam:{n:-40,tag:120},angriff:{n:-10,tag:20}};
 export const WILD={rentier:4,hirsch:6,wisent:8,pferd:6,wolf:3,loewe:15,mammut:20,baer:20,nashorn:18,klein:1};
 export const RECHTE={begleiter:0,garten:0,floss:1,fallen:2,einbaum:2,wall:2,handel:2,zug:3,zug4:4,aufgaben:4,frieden:4,buendnis:5,lager:6,kriegsziel:6,nachfolger:6};
 // Zustimmung: ab diesem Wert mag dich jemand; so viele muessen es sein; ab dann ist die Aelteste einverstanden

@@ -116,7 +116,7 @@ body[data-modus=touch] #karte1{top:calc(var(--o) + 66px + var(--tipp,0px))}
 
 /* Menues mit dem Finger */
 body[data-modus=touch] :is(.zur,.knopf,fieldset label span,.ei-geraete button,#wahl select){min-height:44px;display:inline-flex;align-items:center}
-body[data-modus=touch] nav button{min-height:46px}
+body[data-modus=touch] nav button{min-height:46px;min-width:46px}
 body[data-modus=touch] :is(.bl-chip,.wo-liste button,.wo-name .gross,#bl-wort button){min-height:44px}
 body[data-modus=touch] button.bl-chip{min-width:44px}
 body[data-modus=touch] .breit{backdrop-filter:none;background:rgba(17,11,8,.93)}
@@ -129,3 +129,12 @@ body[data-modus=touch] #drehen:not([hidden]){position:fixed;inset:0;z-index:15;d
 #drehen .bild{width:6em;height:6em;color:#ffd08a;animation:ei-dreh 2.6s ease-in-out infinite}
 @keyframes ei-dreh{0%,25%,100%{transform:none}55%,85%{transform:rotate(-90deg)}}
 @media(prefers-reduced-motion:reduce){#drehen .bild{animation:none}}
+/* Gemeinsam spielen (zusammen.js) */
+.nz{display:grid;gap:14px;max-width:560px}.nz>label{display:grid;grid-template-columns:13em 1fr;align-items:center;gap:1em}.nz input{font:inherit;color:var(--bein);background:rgba(0,0,0,.35);border:1px solid rgba(236,220,192,.35);padding:.5em .7em;min-width:0}.nz nav,#netz .inhalt>nav{display:flex;flex-wrap:wrap;gap:10px}
+.nz-f{color:#ffb39a}.nz-wort{font-size:2.4rem;letter-spacing:.22em;-webkit-user-select:text;user-select:text}.nz-adr code{font:inherit;-webkit-user-select:text;user-select:text;margin-right:1em}.nz-wer{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:.3em}
+.nz-art{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.nz-art label{display:grid;cursor:pointer}.nz-art label>span{padding:.7em .9em}.nz-art small,.nz-sitze small{display:block;opacity:.75;font-weight:400}
+.nz-sitze{list-style:none;padding:0;margin:0 0 1em;display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}.nz-sitze button{width:100%;text-align:left;display:flex;align-items:center;gap:.8em}.nz-sitze .bild{width:2em;height:2em;flex:none;color:var(--ocker)}.nz-sitze button:disabled{opacity:.45}
+#netz .inhalt button{padding:.45em 1em;border:1.5px solid #e9dcc055;border-radius:6px 9px 5px 10px/9px 5px 10px 6px}#netz .inhalt>h3{margin:1.2em 0 .5em}#netz .inhalt>nav{margin-top:1.3em}.nz h3{margin:.6em 0 0}
+@media(max-width:760px){.nz-art{grid-template-columns:1fr}}
+#mitnamen{position:absolute;inset:0;overflow:hidden;pointer-events:none}#mitnamen span{position:absolute;left:0;top:0;white-space:nowrap;font-size:.92rem;color:#d5e8ff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+@media(max-width:760px){.nz>label{grid-template-columns:1fr;gap:.3em}}

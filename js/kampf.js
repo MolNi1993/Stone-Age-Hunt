@@ -188,6 +188,10 @@ export function sehnenpunkt(z){
  for(let i=0;i<6;i++){const t=.795*(i+.5)/6,w=k*t*(.55+.75*t);y+=Math.cos(w)*.795/6;q+=Math.sin(w)*.795/6}
  return[k,y,q,q+z*.415]}
 
+// Ist w ein Spieler? Der eigene Jaeger oder die Huelle eines Mitspielers (mittiere.js)
+export const istSpieler=(S,w)=>w===S.J||!!w?.mitspieler;
+// Fuer welchen Clan ein Spieler steht: der eigene heisst immer 'clan', die Huelle eines anderen nennt seinen (Clan gegen Clan)
+export const parteiVon=J=>J?.partei||'clan';
 // Alter unter 18 kommt nie bis hierher; ist kind gesetzt, bleibt jede Wirkung aus (zweiter Riegel neben S.kaempfer, dritter in Geschosse)
 export class Kaempfer{
  // o: {t Figur, partei, leben, d Datensatz (Pflicht fuer jede Person aus v5.leute), P Person im Lager (ersetzt d), kind, schutz Faktor auf Schaden, schutzIch derselbe fuer Treffer des Spielers (sonst schutz),
@@ -203,12 +207,12 @@ export class Kaempfer{
  treffer(zone,schaden,d,wer,info){
   if(this.tot||this.kind)return 0;
   // nach einer Parade offen: mehr Schaden, und keine Deckung haelt
-  if(this.offen>this.S.J.t&&wer===this.S.J)schaden*=1.5;
+  const ich=istSpieler(this.S,wer);if(this.offen>this.S.J.t&&ich)schaden*=1.5;
   // Auge in Auge ist der Kopf selten frei: nur Geschosse treffen ihn mit voller Wirkung
   const f=ZONE_MENSCH[zone]??1,nah=wer?.p&&Math.hypot(wer.p.x-this.p.x,wer.p.z-this.p.z)<3.6;
   // Wer kaempft, haelt Arme und Waffe vor der Brust. Den Stoss des Spielers aus der Naehe haelt der Arm nur halb auf, sonst blieben zwei von drei Stoessen auf die Brust fast ohne Wirkung
-  const n0=schaden*(nah?zone==='Arm'&&wer===this.S.J?.8:Math.min(f,1.2):f)*(1-(info?.bricht?.3:this.K?.schutz(this.winkel(wer))||0));
-  const n=(wer===this.S.J?Math.min(n0,this.max*(info?.typ==='speer'?/Kopf|Hals|Herz/.test(zone)?9:.8:info?.schwer||this.offen>this.S.J.t?.9:.62)):n0)*(wer===this.S.J&&this.panzer&&/Brust|Rücken|Bauch|Herz/.test(zone)?this.panzer:1);
+  const n0=schaden*(nah?zone==='Arm'&&ich?.8:Math.min(f,1.2):f)*(1-(info?.bricht?.3:this.K?.schutz(this.winkel(wer))||0));
+  const n=(ich?Math.min(n0,this.max*(info?.typ==='speer'?/Kopf|Hals|Herz/.test(zone)?9:.8:info?.schwer||this.offen>this.S.J.t?.9:.62)):n0)*(ich&&this.panzer&&/Brust|Rücken|Bauch|Herz/.test(zone)?this.panzer:1);
   this.zone=zone;if(zone==='Arm')this.armBis=this.S.J.t+14;
   this.T.ruck(d,kl((info?.wucht??.6)*(1.5+2.6*n/this.max),.3,2.4),!/Bauch|Keule/.test(zone));
   if(info?.p&&this.S.blutAn!==false)this.wu=this.T.wunde(info.p,info.k,.055*(info.typ==='speer'?1.4:1)*WERTE.jaeger.wunde);
@@ -222,8 +226,8 @@ export class Kaempfer{
   this.T.ruck(d,kl(.8+2*n/this.max,.3,2.4));this.nimm(n,'Brust',d,von)}
  winkel(von){if(!von?.p)return Math.PI;const w=Math.atan2(von.p.x-this.p.x,von.p.z-this.p.z)-this.yaw;return Math.atan2(Math.sin(w),Math.cos(w))}
  nimm(n,zone,d,von){
-  if(this.nurVon&&von!==this.nurVon)return;
-  n*=von===this.S.J?this.schutzIch??this.schutz:this.schutz;this.leben-=n;this.wund=1;this.von=von;
+  const ich=istSpieler(this.S,von);if(this.nurVon&&von!==this.nurVon&&!(ich&&this.nurVon===this.S.J))return;
+  n*=ich?this.schutzIch??this.schutz:this.schutz;this.leben-=n;this.wund=1;this.von=von;
   this.beiTreffer?.(this,n,zone,von);
   if(this.leben<=0){
    this.leben=0;this.tot=true;this.K?.ende();

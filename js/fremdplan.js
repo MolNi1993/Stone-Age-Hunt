@@ -1,6 +1,6 @@
 // Tageslauf in den Lagern der fremden Staemme: wer ist um diese Zeit wo und tut was. Reine Rechnung ohne three.js, laeuft auch in node.
 // Haengt nur an Uhr, Wetter und den Leuten daheim, nicht daran, wer gerade wo steht: sonst liefe man hin und her
-import {rolle,stufe,istErwachsen} from './personen.js';
+import {rolle,stufe,istErwachsen} from './personen.js';import {artVon} from './stammtafel.js';
 
 // Arbeiten je Stamm: [Ort, Tat, Rollen, die sie gern tun]. sitz und zelt meinen den eigenen Platz, rund wechselt zwischen vier Stellen am Rand
 const ARBEIT={
@@ -42,7 +42,7 @@ export function sitzPlan(leute){
 // o: {id Stamm, orte, leute, anfuehrer, tag, stunde, regen, kalt, rueckzug: 0 niemand, 1 Kinder und Alte, 2 alle ausser den Wachen, 3 alle bleiben im Zelt}
 // Liefert Map id -> {ort,tat}
 export function tagesplan({id,stil=null,orte,leute,anfuehrer,zelte,tag=1,stunde:h,regen=false,kalt=false,rueckzug=0}){
- const posten=stil?['wache0']:WACHEN[id];
+ const posten=stil?['wache0']:WACHEN[artVon(id)];
  const M=new Map,weg=new Set,Z=zeltPlan(leute,zelte,anfuehrer),S=sitzPlan(leute),lauf=tag*24+h;
  const gib=(d,ort,tat)=>{M.set(d.id,{ort,tat});if(tat!=='schlaf')weg.add(ort)},frei=ort=>!!ort&&!weg.has(ort)&&(ort in orte||ort.startsWith('sitz'));
  const zelt=d=>'zelt'+Z[d.id],vor=d=>zelt(d)+'vor',eigen=d=>zahl(d.id)%7*.1;
@@ -85,7 +85,7 @@ export function tagesplan({id,stil=null,orte,leute,anfuehrer,zelte,tag=1,stunde:
  const paar=block.length>3?[block[k%block.length],block[(k+Math.ceil(block.length/2))%block.length]]:[],r=k%3;
  if(paar.length&&paar[0]!==paar[1]&&!regen)paar.forEach((d,i)=>gib(d,`rede${r}${'ab'[i]}`,'rede'));
  for(const d of block)if(!M.has(d.id)){
-  const i=block.indexOf(d),A=ARBEIT[stil||id],mag=a=>a[2].includes(rolle(d)),alt=stufe(d)==='alt';
+  const i=block.indexOf(d),A=ARBEIT[artVon(stil||id)],mag=a=>a[2].includes(rolle(d)),alt=stufe(d)==='alt';
   const ort=a=>a[0]==='sitz'?S[d.id]:a[0]==='zelt'?vor(d):a[0]==='rund'?'rund'+Math.floor(h*1.5)%4:a[0];
   const geht=a=>frei(ort(a))&&(a[0]!=='sitz'||+ort(a).slice(4)<6)&&(!alt||/sitz|zelt|herd/.test(a[0]))&&!(a[1]==='fisch'&&kalt);
   const reihe=A.map((_,q)=>A[(q+i+k)%A.length]).filter(geht),a=reihe.find(mag)||reihe[0];

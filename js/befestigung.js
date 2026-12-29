@@ -2,7 +2,7 @@
 //
 // Alle anderen Dateien fragen nur W.wall?.… (unten API). Stand: v5.wall[id], id: 'clan' oder ein Siedlungsplatz.
 // Das Holz sind Kreise in W.sperren mit q.wall=id; die des Tors haben q.torw, liegen bei offenem Tor weit weg und fehlen im Wegeraster.
-import {T,U} from './kern.js';import {drinnen} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {leiste} from './blaetter5.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';
+import {T,U} from './kern.js';import {drinnen} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {leiste} from './blaetter5.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';import {TAFEL} from './stammtafel.js';
 import * as R from './wall.js';import * as GR from './gross.js';import {Wallform,BUEHNE,HOCH,turmOrt,leiterOrt,holzOrt} from './wallform.js';
 const kl=T.MathUtils.clamp,hyp=Math.hypot,PI=Math.PI,zf=(a,b)=>a+Math.random()*(b-a),WEG=-9999,_v=new T.Vector3;
 const tx=(k,...a)=>C.t('v8.wall.'+k,...a);
@@ -11,16 +11,23 @@ const SICHT=650,HOLZ={speer:6,keule:10,axt:15},HILF=.25,FLICK=.22,STEIG=1.5,VORA
 let C=null,O=[],an=false,takt=0,rasterT=0,rasterNeu=false,klettert=null,stichT=0,nassT=0;
 const st=()=>C.v5().wall??={},Ge=()=>C.St?.gebiete;
 const eigen=id=>id==='clan'||Ge()?.herr(id)==='clan';
+// Lager eines anderen Spielers: Schaden und Bau rechnet sein Browser
+const nachbar=id=>id!=='clan'&&!!TAFEL[id]&&C.St.mensch(id);
 const kampfUm=id=>{const v=C.v5();return v.kaempfe.some(k=>id==='clan'?k.art==='lager'&&k.b==='clan':k.gebiet===id)};
 const name=id=>id==='clan'?tx('lager'):C.t('v7.siedlung.ort.'+id);
-// wer gerade gegen uns kaempft
-const feind=k=>!!k&&!k.tot&&k.partei!=='clan'&&!!k.kopf?.dabei&&!!k.kopf.G?.ich;
+// Wem gehoert der Platz?
+const herrVon=id=>id==='clan'||TAFEL[id]?id:Ge()?.herr(id);
+// wer gerade gegen uns kaempft, am Platz eines anderen Spielers gegen ihn. mitB: ein Abbild, den Kampf fuehrt der Gastgeber
+const feind=(k,id='clan')=>{
+ if(!k||k.tot||!k.kopf?.dabei)return false;if(eigen(id))return k.partei!=='clan'&&(!!k.kopf.G?.ich||!!k.kopf.mitB&&C.St.feind('clan',k.partei));
+ const h=herrVon(id);return!!h&&k.partei!==h&&(k.kopf.G?k.kopf.G.k.b===h:!!k.kopf.mitB&&C.St.feind(h,k.partei))};
 const bei=(x,z,r=40)=>{let b=null,d=r;for(const s of O){const e=hyp(x-s.p.x,z-s.p.z)-s.p.r;if(e<d){d=e;b=s}}return b};
 
 // ---------- Plaetze ----------
 function sammle(){
  const v=st(),L=[{id:'clan',x:C.W.lager[0],z:C.W.lager[1],tor:0}];
  for(const p of Ge()?.L||[])if(v[p.id]||eigen(p.id))L.push(p);
+ for(const p of C.W.plaetze)if(p.spieler&&v[p.id])L.push({id:p.id,x:p.x,z:p.z,tor:0});
  for(const s of[...O])if(!L.some(p=>p.id===s.id))raeume(s);
  for(const q of L)if(!O.some(s=>s.id===q.id)){
   const w=v[q.id]??=R.neu();
@@ -65,9 +72,10 @@ function tor(s,dt){
  const{p,w}=s,{S,J}=C;if(!w.hat.tor||w.t<=0||!R.steht(w,0)){s.offen=false;s.auf=s.soll=0;return}
  const[x,z]=R.punkt(p,p.tor,p.r),nah=q=>hyp(q.x-x,q.z-z);
  if((s.tT=(s.tT||0)-dt)<0){s.tT=.12;
-  s.feind=S.kaempfer.some(k=>feind(k)&&nah(k.p)<8);const ich=J.an&&J.leben>0?nah(J.p):99;
+  // Feinden macht am Lager eines anderen Spielers niemand auf, auch ihren Leuten nicht
+  const sperr=nachbar(s.id)&&C.St.feind('clan',s.id);s.feind=S.kaempfer.some(k=>feind(k,s.id)&&nah(k.p)<8);const ich=J.an&&J.leben>0&&!sperr?nah(J.p):99;
   if(s.feind){if(ich>3.8)s.hand=0;s.soll=s.hand?1:0}
-  else{s.hand=0;/* wer reitet, braucht frueher freie Bahn */const will=ich<3.2+hyp(J.v.x,J.v.z)*.3||S.leute.some(t=>!t.weit&&t.lieg==null&&(nah(t.g.position)<1.3||t.v>.2&&nah(t.g.position)<2.6))||S.gefolge.some(q=>!q.tot&&nah(q.p)<(q.v>.2?2.6+q.v*.3:1.5));
+  else{s.hand=0;/* wer reitet, braucht frueher freie Bahn */const will=ich<3.2+hyp(J.v.x,J.v.z)*.3||S.leute.some(t=>!t.weit&&t.lieg==null&&!(sperr&&(t.P||t.huelle?.partei==='clan'))&&(nah(t.g.position)<1.3||t.v>.2&&nah(t.g.position)<2.6))||S.gefolge.some(q=>!q.tot&&nah(q.p)<(q.v>.2?2.6+q.v*.3:1.5));
    if(will)s.zuT=1.3;s.soll=s.zuT>0?1:0}}
  s.zuT-=dt;const alt=s.auf;s.auf=kl(s.auf+Math.sign(s.soll-s.auf)*dt*1.5,0,1);if(Math.abs(s.auf-s.soll)<dt*1.5)s.auf=s.soll;
  if(s.soll!==s.sollAlt){s.sollAlt=s.soll;S.ton.spiel('schaben',.55,_v.set(x,p.y+1,z),.55)}
@@ -83,7 +91,7 @@ function bricht(s,i,feuer){
  if(s.plan?.i===i)s.plan=null;richte(s,true);
  if(eigen(s.id)&&hyp(C.J.p.x-x,C.J.p.z-z)<160)C.meldung(tx(i===0?'bruch.tor':feuer?'bruch.feuer':'bruch.wand'),'boese')}
 function brennt(s,dt){
- const{S,W,J}=C,{p,w}=s,u=S.Uhr;for(const i of R.brenne(p,w,dt,u.w[1]))bricht(s,i,1);
+ const{S,W,J}=C,{p,w}=s,u=S.Uhr;if(!nachbar(s.id))for(const i of R.brenne(p,w,dt,u.w[1]))bricht(s,i,1);
  for(const i in s.fl)if(!w.br[i]){aus(s.fl[i]);delete s.fl[i]}
  let nah=null,nd=1e9;
  for(const k in w.br){const i=+k,[x,z]=R.punkt(p,R.winkel(p,i),p.r),g=w.br[i];if(s.f){const F=s.fl[i]??=[-1,0,1].map(e=>{const[a,b]=R.punkt(p,R.winkel(p,i)+e*1.65/p.r,p.r+.12);return S.P.feuer(a,W.boden(a,b)+.4,b,.4)});F.forEach((f,n)=>{const q=n===1?g:kl(g*1.5-.5,.12,1);f.k=.35+.95*q;f.y=W.boden(f.x,f.z)+.25+.55*q})}const d=hyp(J.p.x-x,J.p.z-z);if(d<nd){nd=d;nah={x,z,g}}}
@@ -110,7 +118,9 @@ const API={
  // Das Lager ist gewachsen: dieselbe Wand steht weiter aussen (grosslager.js)
  wachse(id){const s=O.find(q=>q.id===id);if(!s)return;const n0=s.p.n;s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+id,[]);s.p=Object.assign(R.platz(id,s.p.x,s.p.z,s.p.tor,C.v5()),{y:s.p.y});if(n0!==s.p.n)R.versetze(s.w,n0,s.p.n);s.k=s.kk='';s.plan=null;if(C.J.turm?.id===id)C.J.turm=null;richte(s,true);sicht();ringe();C.W.neu=true},
  // naechster Punkt [x,z] um Holz herum und durch Tor und Luecken; null: geradeaus
- umweg(ax,az,bx,bz,freund){for(const s of O){const a=hyp(ax-s.p.x,az-s.p.z),b=hyp(bx-s.p.x,bz-s.p.z);if(Math.min(a,b)>s.p.r+60&&a+b>hyp(ax-bx,az-bz)+2*s.p.r+20)continue;const u=R.umweg(s.p,s.w,ax,az,bx,bz,freund&&eigen(s.id),s.offen);if(u)return u}return null},
+ umweg(ax,az,bx,bz,freund){for(const s of O){const a=hyp(ax-s.p.x,az-s.p.z),b=hyp(bx-s.p.x,bz-s.p.z);if(Math.min(a,b)>s.p.r+60&&a+b>hyp(ax-bx,az-bz)+2*s.p.r+20)continue;const u=R.umweg(s.p,s.w,ax,az,bx,bz,API.kennt(s,freund),s.offen);if(u)return u}return null},
+ // oeffnet sich dieses Tor fuer jemanden der Partei? 'clan', 1: unsere Leute
+ kennt(s,partei){return!partei?false:partei==='clan'||partei===1||partei===true?eigen(s.id):herrVon(s.id)===partei},
  // stehen a und b auf verschiedenen Seiten einer rundum geschlossenen Wand? Liefert den Platz
  trennt(a,b){for(const s of O){if((R.abstand(s.p,a.x,a.z)<s.p.r)===(R.abstand(s.p,b.x,b.z)<s.p.r)||!R.umzaeunt(s.p,s.w))continue;let zu=true;for(let i=0;i<s.p.n&&zu;i++)if(R.luecke(s.w,i,s.offen))zu=false;if(zu)return s}return null},
  // Holz in der Schusslinie; a, b Punkte mit Hoehe. Liefert {t,x,z,i} oder null
@@ -118,7 +128,7 @@ const API={
  deckt(a,b){return!!API.wand({x:a.x,y:a.y+1.5+(a.oben||0),z:a.z},{x:b.x,y:b.y+1.1,z:b.z})},
  gelaende(x,z){for(const s of O){const d=hyp(x-s.p.x,z-s.p.z)-s.p.r;if(d>.9&&d<5)return Object.assign(R.gelaende(s.p,s.w,x,z)||{},{s})}return null},
  // ringsum geschlossen und kein Gegner im Ring
- zu(id){const s=O.find(q=>q.id===id);if(!s||!R.umzaeunt(s.p,s.w))return false;for(let i=0;i<s.p.n;i++)if(R.luecke(s.w,i,s.offen))return false;return!C.S.kaempfer.some(k=>feind(k)&&hyp(k.p.x-s.p.x,k.p.z-s.p.z)<s.p.r)},
+ zu(id){const s=O.find(q=>q.id===id);if(!s||!R.umzaeunt(s.p,s.w))return false;for(let i=0;i<s.p.n;i++)if(R.luecke(s.w,i,s.offen))return false;return!C.S.kaempfer.some(k=>feind(k,id)&&hyp(k.p.x-s.p.x,k.p.z-s.p.z)<s.p.r)},
  // ein Gegner im Verhau tritt ihn nieder
  tritt(g,dt){const w=g.s?.w;if(!w||!(w.d[g.i]>0))return;const k=Math.ceil(w.d[g.i]*4);w.d[g.i]=Math.max(0,w.d[g.i]-.16*dt);if(Math.ceil(w.d[g.i]*4)!==k)g.s.f?.zeige(w)},
  // wo ein Angreifer ansetzt: {s,i,x,z,yaw,vorn}
@@ -142,9 +152,9 @@ const API={
   const a=R.winkel(p,s.druck)+((n%2?1:-1)*((n+1)>>1)*1.5)/(p.r-3.4),[x,z]=R.punkt(p,a,p.r-3.4-(n>4?1.4:0));return{x,z,yaw:R.winkel(p,s.druck)}},
  // Wachturm am Platz eines Kampfs, falls er steht
  turm(ort){const s=bei(ort.x,ort.z,0);return s?.w.hat.turm&&eigen(s.id)?{...turmOrt(s.p),leiter:leiterOrt(s.p),hoch:BUEHNE.hoch,s}:null},
- geschuetzt(ort){const s=bei(ort.x,ort.z,0);return!!s&&eigen(s.id)&&R.umzaeunt(s.p,s.w)&&s},
+ geschuetzt(ort){const s=bei(ort.x,ort.z,0);return!!s&&(eigen(s.id)||nachbar(s.id))&&R.umzaeunt(s.p,s.w)&&s},
  // fuer die gerechneten Kaempfe (staemme.js)
- wert(k){const id=k.b!=='clan'?null:k.art==='lager'?'clan':k.wie==='sturm'?k.gebiet:null,s=id&&O.find(q=>q.id===id);return s?R.wert(s.p,s.w):0},
+ wert(k){const id=!C.St.mensch(k.b)?null:k.art==='lager'?k.b:k.wie==='sturm'?k.gebiet:null,s=id&&O.find(q=>q.id===id);return s?R.wert(s.p,s.w):0},
  warnung(id='clan'){return O.find(s=>s.id===id)?.w.hat.turm?VORAN:0},
  // Bauplatz fuer den Tagesplan: Punkt innen am naechsten Abschnitt
  baustelle(nr){const s=O.find(q=>q.id==='clan'),b=s?.w.bau;if(!b||kampfUm('clan'))return null;const{p,w}=s,F=R.folge(p.n),k=Math.floor(R.anteil('clan',w,p.n)*p.n);
@@ -180,6 +190,8 @@ export const befestigung={name:'befestigung',O:()=>O,
   const g=!J.turm&&!J.schw&&!drinnen(J.p)?API.gelaende(J.p.x,J.p.z):null;J.zaeh=g?.bremst??1;
   if(g?.sticht&&J.boden&&(stichT-=dt)<0){stichT=.9;if(J.leben>14)J.schaden(g.sticht*.8,'falle');S.ton.spiel('knacks',.5,J.p)}},
  selten(){if(!an)return;sicht()},
+ // Der Stand hat sich von aussen geaendert: ein Mitspieler hat gebaut, geflickt oder Schaden gemeldet (zusammen.js)
+ nach(){if(!an)return;sammle();const v=st();for(const s of O){const w=v[s.id];if(w&&w!==s.w){w.z=Array.from(w.z||[],x=>x??undefined);w.d=Array.from(w.d||[],x=>x??undefined);w.br??={};s.w=w;s.k=s.kk=''}s.p.y??=C.W.boden(s.p.x,s.p.z);if(Math.abs(R.platz(s.id,s.p.x,s.p.z,s.p.tor,C.v5()).r-s.p.r)>.1){s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+s.id,[]);s.p=Object.assign(R.platz(s.id,s.p.x,s.p.z,s.p.tor,C.v5()),{y:s.p.y});s.plan=null}richte(s)}sicht();ringe()},
  zeit(h,sprung){
   if(!an)return;const t=helle(h);
   for(const s of O){if(!eigen(s.id)||kampfUm(s.id)||s.id==='clan'&&C.v5().alarm)continue;const n=kraft(s.id);if(!n)continue;
@@ -219,7 +231,7 @@ export const befestigung={name:'befestigung',O:()=>O,
   siedlung(){if(an){sammle();for(const s of O){s.p.y??=C.W.boden(s.p.x,s.p.z);if(!eigen(s.id)&&s.w.hat.tor)s.w.t=0;richte(s)}sicht()}},
   // ein brennender Pfeil im Holz
   brand(q){const s=bei(q.x,q.z,2);if(s&&Math.abs(R.abstand(s.p,q.x,q.z)-s.p.r)<.7&&R.zuende(s.w,R.abschnitt(s.p,q.x,q.z)))s.f?.zeige(s.w)},
-  kampfende(erg){const k=erg.kampf,s=O.find(q=>q.id===(k.b!=='clan'?null:k.art==='lager'?'clan':k.wie==='sturm'?k.gebiet:null));if(!s||!s.w.z.length)return;const weg=erg.sieger===k.a;
+  kampfende(erg){const k=erg.kampf,s=O.find(q=>q.id===(!C.St.mensch(k.b)?null:k.art==='lager'?k.b:k.wie==='sturm'?k.gebiet:null));if(!s||!s.w.z.length||!C.St.welt)return;const weg=erg.sieger===k.a;
    if(!k.echt)R.spuren(s.p,s.w,weg,Math.random);else if(weg&&s.w.hat.tor)s.w.t=0;s.plan=null;s.druck=0;richte(s)},
   alarm(){const w=st().clan;if(w&&!w.z.length&&darf(C.v5(),'wall'))C.tipp('v8wall',tx('tipp'),{gilt:()=>!C.v5().alarm&&!kampfUm('clan')})}}};
 const S_=(d)=>`<svg class="bild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;

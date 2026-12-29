@@ -12,6 +12,8 @@ export class Wesen{
  get partei(){return'wild'}
  // Ziel: gewaehlter Gegner (Huelle aus S.kaempfer oder S.gefolge), sonst der Spieler
  get F(){return this.feind||this.S.J}
+ // haelt der, den es angeht, eine Fackel?
+ get licht(){const F=this.feind;return F?.mitspieler?F.fackel:this.S.fackel}
  // Zielwahl unter Menschen und zahmen Woelfen. Raubtiere nehmen den naechsten, Wild flieht vor Fremden, Gereizte bleiben am Angreifer.
  waehle(dt){
   const S=this.S,w=this.w,J=S.J,H=this.herde;
@@ -24,8 +26,9 @@ export class Wesen{
   if(w.rudel){const a=H.L.find(x=>!x.tot);if(a!==this){if(this.feind!==a.feind)this.setzFeind(a.feind);return}}
   const da=J.leben>0&&J.an&&!J.unter&&!S.schutz?.(J.p);
   let b=null,bd=w.raub?Math.min(60,w.sicht*.5):32;
-  for(const L of[S.kaempfer,S.gefolge])for(const x of L){
-   if(!taugt(x)||!w.raub&&x.partei==='clan')continue;
+  // S.gaeste: Mitspieler (mittiere.js). Vor ihnen flieht Wild wie vor dem Spieler
+  for(const L of S.gaeste?[S.kaempfer,S.gefolge,S.gaeste]:[S.kaempfer,S.gefolge])for(const x of L){
+   if(!taugt(x)||!w.raub&&x.partei==='clan'&&!x.mitspieler)continue;
    const d=weit(x)*(x===this.feind?.7:1);
    if(d<bd&&(!da||d<this.d*.8)){bd=d;b=x}}
   if(b&&b!==this.feind){this.setzFeind(b);if(!w.raub)this.feindT=9}
@@ -37,7 +40,7 @@ export class Wesen{
  sinneF(){
   const F=this.feind,w=this.w,dx=F.p.x-this.p.x,dz=F.p.z-this.p.z,d=this.df=Math.hypot(dx,dz),wind=U.uWind.value;let s=0;
   const gegen=-(dx*wind.x+dz*wind.y)/(d+.1),na=w.nase*(.55+.45*wind.z);if(gegen>.25&&d<na)s+=(gegen-.2)*(1-d/na)*.55;
-  const wi=Math.abs(dw(this.yaw+(this.T.kopf.yaw||0),Math.atan2(dx,dz))),r=w.sicht*(this.S.nacht?.45:1)*(.45+.55*kl(F.v/3,0,1.4));
+  const wi=Math.abs(dw(this.yaw+(this.T.kopf.yaw||0),Math.atan2(dx,dz))),r=w.sicht*(this.S.nacht?.45:1)*(.45+.55*kl(F.v/3,0,1.4))*(F.hock?1-.62*F.hock:1);
   if(wi<2.3&&d<r)s+=(1-d/r)*(wi<1.2?1.5:.7);if(d<5)s+=1.6;
   return(s+(d<30?(1-d/30)*.5:0))*this.schlau}
  // im Schlaf: nur Laerm und ganz nahe Beruehrung
@@ -77,7 +80,7 @@ export class Wesen{
   if(this.blut>0&&!this.tot){this.leben-=this.blut*dt*.9;this.blut=Math.max(0,this.blut-dt*.012*this.max*.05);this.bt=(this.bt||0)+this.v*dt+dt*.4;if(this.bt>zf(1.1,3)){this.bt=0;S.Sp.neu(0,this.p.x+zf(-.25,.25),this.p.z+zf(-.25,.25),zf(0,6),zf(.07,.17),this);const wp=this.wu?T_.wundeWelt(this.wu,this._wp??=new V):this._wp=(this._wp||new V).set(this.p.x,this.p.y+T_.A.gr*.6,this.p.z);if(dc<30&&S.blutAn!==false)S.P.neu({art:2,x:wp.x,y:wp.y,z:wp.z,g:9.8,s0:.009,l:1.4,c:[.16,.006,.004],boden:1})}if(this.leben<=0){this.stirb('Blut');return}}
   if(this.gift>0&&!this.tot){this.gift-=dt;this.leben-=this.giftS*dt;if(Math.random()<dt*1.5&&dc<40)S.P.neu({art:2,x:this.p.x,y:this.p.y+T_.A.gr*.95,z:this.p.z,g:6,s0:.008,l:.8,c:[.5,.55,.35],a:.6});if(this.leben<=0){this.stirb('Blut');return}}
   if(this.brennt>0){this.brennt-=dt;if(!this.tot){this.leben-=9*dt;this.alarm=1.6;this.herde.panik=Math.max(this.herde.panik,.5)}const wp=this.wu?T_.wundeWelt(this.wu,this._bp??=new V):(this._bp??=new V).set(this.p.x,this.p.y+T_.A.gr*.8,this.p.z);if(dc<70){this.bf=(this.bf||0)+dt*30;while(this.bf>1){this.bf--;const s=.10+Math.random()*.13;S.P.neu({art:5,x:wp.x+zf(-.05,.05),y:wp.y+s*.35,z:wp.z+zf(-.05,.05),vx:Math.sin(this.yaw)*this.v*.6,vz:Math.cos(this.yaw)*this.v*.6,vy:.5,s0:s,s1:s*.4,l:.25,a:.6,ein:.2});if(Math.random()<.15)S.P.neu({art:0,x:wp.x,y:wp.y+.15,z:wp.z,vy:.7,s0:.08,s1:.4,l:1.3,a:.22,c:[.08,.07,.06]})}}if(this.leben<=0&&!this.tot){this.stirb('Blut');return}}
-  this.sinnT-=dt;if(this.sinnT<=0&&!this.tot){this.sinnT=.18;if(!this.zahm&&(S.kaempfer.length||S.gefolge.length||this.feind))this.waehle(.18);const s=this.zu==='schlafen'?this.sinneS():this.feind?this.sinneF():this.sinne(.18);this.reiz=s;if(s>.12)this.alarm=Math.min(1.6,this.alarm+s*.18*2.1);else this.alarm=Math.max(0,this.alarm-.18*.075)}
+  this.sinnT-=dt;if(this.sinnT<=0&&!this.tot){this.sinnT=.18;if(!this.zahm&&(S.kaempfer.length||S.gefolge.length||S.gaeste?.length||this.feind))this.waehle(.18);const s=this.zu==='schlafen'?this.sinneS():this.feind?this.sinneF():this.sinne(.18);this.reiz=s;if(s>.12)this.alarm=Math.min(1.6,this.alarm+s*.18*2.1);else this.alarm=Math.max(0,this.alarm-.18*.075)}
   const d=this.feind?this.df:this.d??99;o.droh=0;this.auf=this.ruhe=0;o.ruessel=0;T_.maul=0;const F=this[this.verhalten||w.verhalten];if(this.tot)this.taumle(dt,o);else if(w.raub&&!this.feind&&!this.zahm&&S.schutz?.(J.p)&&d<75){this.herde.jagd=0;this.herde.dran=null;this.alarm=Math.min(this.alarm,.24);if(d<27||this.schu&&d<44){this.fliehe(dt,J.p,w.v[1]);if(this.zu!=='flucht')this.setz('flucht');this.schu=1}else{if(this.schu||!/grasen|wandern|schauen/.test(this.zu)){this.schu=0;this.fl=0;this.herde.fa=undefined;this.setz('schauen')}this.weide(dt);if(this.zu==='schauen')o.blick=this.blickzu(J.p)}}else{/* wer sich wehrt, folgt niemandem bis ans Feuer: er laesst ab und zieht weg */if(w.verhalten==='wehrhaft'&&!this.feind&&!this.zahm&&/drohen|angriff/.test(this.zu)&&S.schutz?.(J.p)){this.durch=this.stossT=this.ruf=0;this.alarm=Math.min(this.alarm,.3);this.setz('flucht')}if(this.schu){this.schu=0;this.fl=0;this.herde.fa=undefined;this.zu='grasen';this.zt=0}F.call(this,dt,d)}
   if(this.auf||T_.auf)T_.auf=nahe(T_.auf||0,this.auf,dt*2.4);if(this.ruhe||T_.ruhe)T_.ruhe=nahe(T_.ruhe||0,this.ruhe,dt*.8);
   // vor Feuer und Flut: weg, was immer es gerade tat (brand.js, unwetter.js)
@@ -127,7 +130,7 @@ export class Wesen{
   if(this.zu==='drohen'){this.vz=0;this.ziel=null;this.zy=Math.atan2(J.p.x-this.p.x,J.p.z-this.p.z);o.fressen=0;o.blick=this.blickzu(J.p);o.droh=1;o.ruessel=el?ss(this.zt,.2,1.0)*(1-ss(this.zt,2,2.6)):0;T_maul(this,el&&this.zt<2?.45:0);if(this.zt>.25&&!this.ruf){this.ruf=1;this.S.ton?.tier(this.art,'droh',this.p)}if(this.zt>w.droh.t){this.ruf=0;if(d<w.droh.weit&&(this.wund||d<22||this.alarm>1.1)){this.setz('angriff');this.stossT=0}else if(d>45&&this.alarm<.5)this.setz('schauen');else if(this.zt>5)this.setz(Math.random()<this.w.wut?'angriff':'flucht')}return}
   if(this.zu==='angriff'){o.fressen=0;o.droh=1;o.blick=d<9?this.blickzu(J.p,.8):null;this.vz=this.w.v[2];if(this.fern(1.9)&&!this.wund){this.heim();return}if(this.zt<.1||d>(w.festAb||7)){const jv=vel(J,this.S);this.ziel=new V(J.p.x+jv.x*.35,0,J.p.z+jv.z*.35)}else if(this.ziel&&!this.durch){this.durch=1;const a=Math.atan2(J.p.x-this.p.x,J.p.z-this.p.z);this.ziel=new V(this.p.x+Math.sin(a)*24,0,this.p.z+Math.cos(a)*24)}
    if(d<this.w.reich&&!this.stossT&&this.v>2){const f=Math.abs(dw(this.yaw,Math.atan2(J.p.x-this.p.x,J.p.z-this.p.z)));if(f<1.15){this.stossT=1;J.schaden(this.w.biss*(.6+.4*this.v/this.w.v[2]),this.art,this);this.stosse(J,w.stoss.k,w.stoss.y)}}
-   if(this.S.fackel&&d<w.feuer&&Math.random()<dt*1.2){this.durch=0;this.setz('flucht')}if(this.zt>1.5&&(this.durch&&d>15||this.neuZiel)||this.zt>11||J.leben<=0){this.neuZiel=0;this.durch=0;this.stossT=0;this.setz(J.leben<=0?'schauen':this.leben<this.max*.35&&!w.standhaft?'flucht':'drohen')}return}
+   if(this.licht&&d<w.feuer&&Math.random()<dt*1.2){this.durch=0;this.setz('flucht')}if(this.zt>1.5&&(this.durch&&d>15||this.neuZiel)||this.zt>11||J.leben<=0){this.neuZiel=0;this.durch=0;this.stossT=0;this.setz(J.leben<=0?'schauen':this.leben<this.max*.35&&!w.standhaft?'flucht':'drohen')}return}
   if(this.alarm>.95||this.herde.panik>0){const k=this.wund||d<24;if(w.standhaft||k&&Math.random()<this.w.wut||this===this.herde.L[0]&&Math.random()<this.w.wut*.7)this.setz('drohen');else{this.setz('flucht');this.S.ton?.tier(this.art,'alarm',this.p)}return}
   if(this.alarm>.32){this.setz('wachsam');o.fressen=0;this.vz=0;this.ziel=null;o.blick=this.blickzu(J.p);if(w.spuert&&!this.fern(1)){if(this.zt>1.2)this.nah(this.nase(J,d),w.v[0]);if(this.zt>1&&!this.ruf2){this.ruf2=1;this.S.ton?.tier(this.art,'ruhe',this.p)}}return}this.ruf2=0;if(this.zu==='wachsam')this.setz('grasen');this.weide(dt)}
  // ausserhalb des eigenen Reviers (k: Vielfaches des Umkreises)
@@ -155,7 +158,7 @@ export class Wesen{
  // greift an, schlaegt mit der Tatze zu, weicht kurz und beginnt von vorn. Schwer verletzt trottet er zu herde.hoehle (sonst Herdenort).
  baer(dt,d){
   const o=this.o,J=this.F,H=this.herde,S=this.S,w=this.w,ton=(k)=>S.ton?.tier(this.art,k,this.p),zu=()=>Math.atan2(J.p.x-this.p.x,J.p.z-this.p.z);
-  o.fressen=0;const tot=J.leben<=0,angst=S.fackel&&d<w.feuer;
+  o.fressen=0;const tot=J.leben<=0,angst=this.licht&&d<w.feuer;
   if(this.pranke&&this.zu!=='schlag'){this.pranke.zielW=0;this.pranke=null}
   if(this.leben<this.max*.25&&this.zu!=='schlag'){
    const z=H.hoehle||H.ort,q=Math.hypot(z.x-this.p.x,z.z-this.p.z);
@@ -196,13 +199,13 @@ export class Wesen{
   if(H.schlaf&&H.hoehle){const q=Math.hypot(H.hoehle.x-this.p.x,H.hoehle.z-this.p.z);if(q<2){this.setz('schlafen');return}this.setz('wandern');this.nah(new V(H.hoehle.x,0,H.hoehle.z),w.v[0]);return}
   if(H.schlaf){this.setz('schlafen');return}
   if(this.zu==='wachsam')this.setz('grasen');this.weide(dt)}
- wolf(dt,d){const o=this.o,J=this.F,H=this.herde;o.fressen=0;const angst=this.S.fackel&&d<this.w.feuer;if(this.leben<this.max*.35||H.mut<.25){this.fliehe(dt,J.p);if(this.zu!=='flucht')this.setz('flucht');if(d>150)this.weg=1;return}
+ wolf(dt,d){const o=this.o,J=this.F,H=this.herde;o.fressen=0;const angst=this.licht&&d<this.w.feuer;if(this.leben<this.max*.35||H.mut<.25){this.fliehe(dt,J.p);if(this.zu!=='flucht')this.setz('flucht');if(d>150)this.weg=1;return}
   if(H.jagd||this.alarm>.8){if(!H.jagd){H.jagd=1;this.S.ton?.tier('wolf','heul',this.p)}
    if(this.zu==='sprung'){this.vz=this.w.v[2];this.ziel=J.p.clone();o.droh=1;T_maul(this,.4);if(angst&&Math.random()<dt*4){this.setz('kreisen');this.kt=zf(2,4);H.dran=null;return}if(d<this.w.reich&&this.zt>.15){J.schaden(this.w.biss,this.art,this);if(this.S.blutAn!==false&&!(J===this.S.J&&J.wehrte?.(this)))this.S.P.blut(J.auge().setY(J.p.y+1),{x:0,y:.2,z:0},.35);this.setz('weichen');this.kt=zf(1,1.8)+(this.offen>this.S.J.t?1.3:0);H.dran=null;H.pause=zf(.4,1.3)+(this.offen>this.S.J.t?.8:0)}else if(this.zt>5){this.setz('kreisen');H.dran=null}return}
    if(this.zu==='weichen'){this.vz=this.w.v[1]*1.4;const a=Math.atan2(this.p.x-J.p.x,this.p.z-J.p.z)+this.seite*.7;this.ziel=new V(this.p.x+Math.sin(a)*8,0,this.p.z+Math.cos(a)*8);if(this.zt>this.kt){this.setz('kreisen');this.kt=zf(1.5,4)}return}
    if(this.zu!=='kreisen'){this.setz('kreisen');this.kt=zf(2.5,6)}const n=H.L.filter(x=>!x.tot).indexOf(this);const R=angst?13:zf(8.6,8.9)+n*.9;const a=Math.atan2(this.p.x-J.p.x,this.p.z-J.p.z)+this.seite*(d<20?.55:.2);this.ziel=new V(J.p.x+Math.sin(a)*R,0,J.p.z+Math.cos(a)*R);this.vz=d>26?this.w.v[2]*.85:d>13?this.w.v[1]*1.5:this.w.v[1]*(angst&&d<9?1.8:.8);o.blick=this.blickzu(J.p,1);o.droh=d<14?.8:.2;T_maul(this,d<12?.12:0);if(Math.random()<dt*.35&&d<16)this.S.ton?.tier('wolf','knurr',this.p);if(this.zt>this.kt&&!H.dran&&H.pause<=0&&d<17&&!angst){H.dran=this;this.setz('sprung');this.S.ton?.tier('wolf','knurr',this.p)}if(Math.random()<dt*.08)this.seite*=-1;return}
   if(this.alarm>.3){this.vz=0;this.ziel=null;o.blick=this.blickzu(J.p);return}this.weide(dt)}
- loewe(dt,d){const o=this.o,J=this.F;o.fressen=0;const angst=this.S.fackel&&d<this.w.feuer;
+ loewe(dt,d){const o=this.o,J=this.F;o.fressen=0;const angst=this.licht&&d<this.w.feuer;
   if(this.leben<this.max*.18){this.fliehe(dt,J.p,this.w.v[2]*.7);if(this.zu!=='flucht')this.setz('flucht');return}
   if(this.zu==='sprung'){this.vz=this.w.v[2];this.ziel=J.p.clone().addScaledVector(vel(J,this.S),.25);o.droh=1;T_maul(this,.55);if(d<this.w.reich&&this.zt>.2){J.schaden(this.w.biss,this.art,this);this.stosse(J,6);J.lahm=.6;this.setz('weichen');this.kt=zf(2,3.5)}else if(this.zt>6||angst&&Math.random()<dt*3){this.setz('weichen');this.kt=2}return}
   if(this.zu==='weichen'){this.vz=this.w.v[1]*1.6;const a=Math.atan2(this.p.x-J.p.x,this.p.z-J.p.z)+this.seite*.6;this.ziel=new V(this.p.x+Math.sin(a)*12,0,this.p.z+Math.cos(a)*12);if(this.zt>this.kt){this.setz('schleichen');this.kt=zf(2,5)}return}

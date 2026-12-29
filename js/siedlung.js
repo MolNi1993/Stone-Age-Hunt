@@ -1,7 +1,7 @@
 // Siedlungen im Spiel: alte Lagerplaetze einnehmen und gegen Angriffe halten, eigene und fremde Siedlungen mit ihren Leuten.
 // Gerechnet wird in gebiet.js. Dieser Teil baut die Lager, holt die Leute auf die Buehne, solange man nah ist, und zeigt, was zu tun ist.
 // ctx.Sl: auftritt(g,r,i) und zurueck(o) fuer krieger.js
-import {T} from './kern.js';import {drinnen,WEIT} from './modus.js';
+import {T} from './kern.js';import {drinnen,WEIT} from './modus.js';import {TAFEL} from './stammtafel.js';
 import {Gebiete,GEB,PLAETZE_} from './gebiet.js';
 import {ORTE,STAEMME,STUNDE,TAL} from './staemme.js';
 import {RAENGE} from './rang.js';
@@ -10,7 +10,7 @@ import {Fremdleute,Stammlager} from './fremdleute.js';
 import {istErwachsen,stufe} from './personen.js';
 import {gemeint} from './sippe.js';
 import {Z} from './zeichen.js';import {leiste} from './blaetter5.js';
-const REICHT=260,SICHT=330,FARBE={clan:'#ffd08a',raben:'#9aa3b5',baeren:'#d98a4a',otter:'#7fc0cc'};
+const REICHT=260,SICHT=330,FARBE=Object.fromEntries(Object.entries(TAFEL).map(([s,x])=>[s,x.schild]));
 const weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),$=s=>document.querySelector(s);
 const uhr=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
 let C=null,Ge=null;
@@ -26,7 +26,7 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
   L.ungesehen=p=>this.ungesehen(p);
   const b=this.band=document.createElement('div');b.className='fr-band si-band';b.hidden=true;b.innerHTML='<i class="fr-zeichen"></i><span></span><div class="strich"><i></i></div>';$('#hud').append(b);
   this.rechnung()},
- rechnung(){if(C.St&&C.St.gebiete?.St!==C.St){Ge=C.St.gebiete=new Gebiete(C.St);Ge.mit=()=>C.Kr?.begleitung?.()||[];Ge.grad=()=>Math.min(2,Math.max(0,Math.round(C.ein?.grad??1)));Ge.nah=p=>!!C.jagd?.()?.d.frei&&!drinnen(C.J.p)&&weit(C.J.p,p)<170}},
+ rechnung(){if(C.St&&C.St.gebiete?.St!==C.St){Ge=C.St.gebiete=new Gebiete(C.St);Ge.mit=()=>C.Kr?.begleitung?.()||[];Ge.grad=()=>Math.min(2,Math.max(0,Math.round(C.ein?.grad??1)));Ge.nah=p=>!!C.jagd?.()?.d.frei&&(!drinnen(C.J.p)&&weit(C.J.p,p)<170||!!C.S.gaeste?.some(H=>!H.tot&&weit(H.p,p)<170))}},
  auf(){this.rechnung();this.sofort=2;this.takt=this.planT=this.belegT=0;this.nah=null;for(const p of PLAETZE_)this.stelle(p)},
  ab(){for(const P of[...this.leute.M.values()])this.leute.weg(P);this.leere();for(const id in this.L){this.L[id].weg();delete this.L[id]}for(const id in this.P){this.P[id].weg();delete this.P[id]}C.S.W.plaetze=C.S.W.plaetze.filter(p=>!p.siedlung);this.band.hidden=true},
  leere(){this.leute?.leer();this.nah=null},
@@ -55,8 +55,9 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
   else if(e==='verloren'){C.karte(tx('karte.verloren')[0],tx('karte.verloren')[1],6000);this.fort(p.id);C.sichern()}
   else if(e==='gewonnen'){this.stelle(p);C.karte(ort(p.id),tx('karte.neu'),7500);S.ton.spiel('erfolg',.8,J.p);C.D.ep(120);C.sichern()}},
  // Ohne Feinde lockt das Feuer Raubtiere an
- tiere(p){const{S}=C,W=S.W,n=Math.max(0,Ge.s.nahme.welle-1),art=n===2?'loewe':'wolf',zahl=art==='loewe'?1+(C.ein.grad>1?1:0):2+(n>0)+(n>2);
+ tiere(p){if(C.S.mitglied)return;const{S}=C,W=S.W,n=Math.max(0,Ge.s.nahme.welle-1),art=n===2?'loewe':'wolf',zahl=art==='loewe'?1+(C.ein.grad>1?1:0):2+(n>0)+(n>2);
   for(let i=0;i<16;i++){const a=Math.random()*6.283,x=p.x+Math.sin(a)*72,z=p.z+Math.cos(a)*72;if(W.hw(x,z)<.4||!W.drin(x,z)||i<12&&!this.ungesehen({x,z}))continue;
+   if(S.gast){S.mitTier?.hetz(art,zahl,x,z);S.ton.tier(art,art==='wolf'?'heul':'bruell',new T.Vector3(x,W.hoehe(x,z),z));break}
    const h=S.herde(art,zahl,x,z,{weit:1});h.jagd=1;for(const w of h.L){w.alarm=1.2;w.sinnT=0}S.ton.tier(art,art==='wolf'?'heul':'bruell',h.L[0].p);break}
   C.meldung(tx('welle.tiere'),'boese',6000)},
  viertel(){const{S,St}=C,p=S.K.C.position,innen=drinnen(C.J.p);

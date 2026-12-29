@@ -34,6 +34,7 @@
 //  auftrag(id,a)   Auftrag abgeschlossen; a.p: wer ihn vergeben hat, a.typ, a.xp
 //  treffer(e)      {w,zone,p,von,ich,waffe,g}: ein Geschoss oder Stoss hat ein Tier oder einen Menschen getroffen
 //  erlegt(e)       {art,w,zone,meins,allein,frei}: Beute des Spielers, seiner Begleitung oder einer Falle. Kleintiere: art 'klein', was
+//  zerlegt(w)      der Spieler zerlegt ein Tier
 //  vorrat(m)       der Spieler hat m Mahlzeiten in den Vorrat gebracht
 //  jagd(id,haende) grosse Jagd geschafft
 //  gespraech(d)    ein Gespraech beginnt

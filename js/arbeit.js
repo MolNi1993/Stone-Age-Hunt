@@ -5,7 +5,7 @@
 // art 's': steht kurz still, 'h': Treffer, wird bis dahin immer schneller und haelt schlagartig an.
 // Felder: g fuehrende Hand, d Richtung des Werkzeugs vom Griff zum Kopf, h zweite Hand am Schaft (Abstand vom Griff, + zum Kopf hin),
 //         l zweite Hand frei im Raum, f 0..1 wie frei sie ist, v Becken verschoben [seitlich, hoch, vor], be le br ko Winkel von Becken, Lende, Brust, Kopf
-import {T} from './kern.js';import {C,v3} from './form.js';
+import {artVon} from './stammtafel.js';import {T} from './kern.js';import {C,v3} from './form.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=T.MathUtils.lerp,S_=Math.sin,PI=Math.PI;
 
 // ---------- Beine (auch fuer sippe.js, bootleute.js) ----------
@@ -333,7 +333,7 @@ export const ARBEIT={
   setze(P,p,H,w,u>.20&&u<.76?'scheit':null);fuesse(P,.17,.05,-.17,-.05);if(!P.ort?.stoss)vorn(P,'stapel',.13,.60)},
  haeng(P,p,H,dt){
   const w=spiele(P,HAENG,dt,{name:'haeng',T:5.6,n:[4,6],pause:{A:PAUSE_FREI,D:3}}),u=P.ab.p>0?0:P.ab.u;
-  setze(P,p,H,w,u>.19&&u<.66?P.d?.stamm==='otter'?'fische':'fleisch':null);fuesse(P,.13,.05,-.14,-.05);vorn(P,'korbflach',-.26,.44)},
+  setze(P,p,H,w,u>.19&&u<.66?artVon(P.d?.stamm)==='otter'?'fische':'fleisch':null);fuesse(P,.13,.05,-.14,-.05);vorn(P,'korbflach',-.26,.44)},
  jaet(P,p,H,dt){
   P.sitz=.44;knie(p,.41);const w=spiele(P,JAET,dt,{name:'jaet',T:3.0,n:[9,14],streu:.10,pause:{A:PAUSE_KNIE,D:3},beiTreffer:()=>melde(P,'zupfen',0,0,.6)}),u=P.ab.p>0?0:P.ab.u;
   setze(P,p,H,w,u>.34&&u<.63?'kraut':null);p.hAL[0]-=p.becken[0];p.hAR[0]-=p.becken[0];if(u>.35&&u<.42&&!P.schl){P.schl=1;P.S.beiZupf?.(P)}if(u<.2)P.schl=0},

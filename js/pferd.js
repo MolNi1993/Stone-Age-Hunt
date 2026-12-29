@@ -26,10 +26,12 @@ function lockt(dt,d){const o=this.o,J=C.J,l=lock;o.fressen=0;o.blick=null;if(!l|
 function schreck(sag){const l=lock;lock=null;futterWeg();if(!l)return;const w=l.w;w.verhalten=null;if(w.tot)return;if(sag){w.trau=Math.max(0,(w.trau||0)-1);w.alarm=1.6;w.setz('flucht');w.herde.panik=1.5;C.meldung(tx('erschrickt'),'boese')}}
 // ---------- Zahme Pferde ----------
 function stelle(d,x,z,yaw){const h=new Zahm(C.S,'pferd',x,z,yaw??Math.random()*6.28,{gr:d.gr});h.kind=1;h.wasser=1;h.pferd=d;h.zu5='da';h.anker=[x,z];h.t5=zf(2,6);h.tu=tu;L.push(h);return h}
-const deins=()=>L.find(h=>h.pferd===w5().pferde[0])||L[0];
+// zu mehreren (S.mit): h.mitR ist gesetzt, solange ein Mitspieler darauf sitzt (mitritt.js), und jeder hat sein eigenes zuletzt gerittenes
+let meins='';
+const deins=()=>C.S.mit>0&&L.find(h=>!h.mitR&&h.pferd?.name===meins)||L.find(h=>!h.mitR&&h.pferd===w5().pferde[0])||L.find(h=>!h.mitR);
 // was ein Pferd ohne Reiter tut
 function tu(dt){const h=this,J=C.J,d=hyp(J.p.x-h.p.x,J.p.z-h.p.z),o=h.o;if(h===J.reitet?.h){h.nah(h.weit5,h.tempo5);return}
- if(h.zu5==='kommt'){const da=h.geh(J.p.x,J.p.z,d>14?13:4.2,3.2);if(d>5)h.o.blick=null;if(da||(h.kT-=dt)<0){h.zu5='da';h.anker=[h.p.x,h.p.z];h.t5=zf(3,7)}return}
+ if(h.zu5==='kommt'){const q=h.wem||J.p,e=h.wem?hyp(q.x-h.p.x,q.z-h.p.z):d,da=h.geh(q.x,q.z,e>14?13:4.2,3.2);if(e>5)h.o.blick=null;if(da||(h.kT-=dt)<0){h.zu5='da';h.wem=null;h.anker=[h.p.x,h.p.z];h.t5=zf(3,7)}return}
  h.t5-=dt;
  // Raubtiere: weg von ihnen
  let F=null,fd=24;for(const w of C.S.tiere)if(!w.tot&&w.w.raub){const e=hyp(w.p.x-h.p.x,w.p.z-h.p.z);if(e<fd){fd=e;F=w}}
@@ -42,7 +44,7 @@ function pfiff(){const t=C.S.ton,a=t.ac;if(!a||a.state!=='running'||t.stumm)retu
 function ruf(){const h=deins(),J=C.J;if(!h||J.reitet||drinnen(J.p))return;pfiff();let d=hyp(h.p.x-J.p.x,h.p.z-J.p.z);
  // von weit her: es taucht hinter dem Spieler auf und kommt angaloppiert
  if(d>130||drinnen(h.p)){let b=null;for(let i=0;i<40&&!b;i++){const a=J.yaw+zf(-1.5,1.5),r=zf(55,85),x=J.p.x+Math.sin(a)*r,z=J.p.z+Math.cos(a)*r;if(C.W.hw(x,z)>.3&&C.W.normale(x,z).y>.85)b=[x,z]}if(b){h.p.set(b[0],C.W.hoehe(...b),b[1]);h.v=0;h.yaw=h.zy=Math.atan2(J.p.x-b[0],J.p.z-b[1]);h.g_=null}}
- h.zu5='kommt';h.kT=26;setTimeout(()=>{if(L.includes(h))C.S.ton.tier('pferd','ruhe',h.p)},700);C.meldung(tx('kommt',h.pferd.name),'gut')}
+ h.zu5='kommt';h.kT=26;h.wem=null;C.S.mitRuf?.(h.pferd.name,h.p);setTimeout(()=>{if(L.includes(h))C.S.ton.tier('pferd','ruhe',h.p)},700);C.meldung(tx('kommt',h.pferd.name),'gut')}
 // ---------- Im Sattel ----------
 const _s=new V;
 class Ritt{
@@ -73,14 +75,14 @@ class Ritt{
   if(Math.abs(this.b)>1){abwurf();return true}
   if(this.t>ZUREITEN){this.wild=false;J.roll=0;haltAus();gezaehmt(h);this.want=h.yaw}return false}}
 const haltAus=()=>{const e=document.querySelector('#pferdhalt');if(e)e.hidden=true};
-function aufsitzen(h,wild){const J=C.J;J.ziel=0;J.zug=J.wurf=0;J.taste.hock=0;J.reitet=new Ritt(h,wild);J.yaw=h.yaw+PI;J.pit=-.08;C.S.ton.spiel('sprung',.4);if(!wild){const P=w5().pferde,i=P.indexOf(h.pferd);if(i>0){P.splice(i,1);P.unshift(h.pferd)}C.tipp('reiten7',tx('tippReiten'))}}
+function aufsitzen(h,wild){const J=C.J;J.ziel=0;J.zug=J.wurf=0;J.taste.hock=0;J.reitet=new Ritt(h,wild);J.yaw=h.yaw+PI;J.pit=-.08;C.S.ton.spiel('sprung',.4);h.wem=null;if(!wild){meins=h.pferd.name;const P=w5().pferde,i=P.indexOf(h.pferd);if(i>0&&!(C.S.mit>0)){P.splice(i,1);P.unshift(h.pferd)}C.tipp('reiten7',tx('tippReiten'))}}
 function platzNeben(h){const W=C.W;for(const[a,r]of[[1.57,1.05],[-1.57,1.05],[2.4,1.3],[-2.4,1.3],[PI,1.7]]){const x=h.p.x+Math.sin(h.yaw+a)*r,z=h.p.z+Math.cos(h.yaw+a)*r;let ok=true;W.stamm(x,z,1,(X,Z,q)=>{if(hyp(X-x,Z-z)<q+.3)ok=false});if(ok)return[x,z]}return[h.p.x,h.p.z]}
-function absitzen(){const J=C.J,r=J.reitet;if(!r)return;const h=r.h,pit=J.pit,yaw=J.yaw;J.reitet=null;haltAus();h.geritten=0;h.nah(null,0);h.zu5='da';h.anker=[h.p.x,h.p.z];h.t5=zf(4,8);J.roll=0;const[x,z]=platzNeben(h);J.setze(x,z,yaw);J.pit=pit;J.kraft=Math.max(J.kraft,60);if(h.pferd)h.pferd.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)]}
+function absitzen(){const J=C.J,r=J.reitet;if(!r)return;const h=r.h,pit=J.pit,yaw=J.yaw;J.reitet=null;haltAus();h.geritten=0;h.nah(null,0);h.zu5='da';h.anker=[h.p.x,h.p.z];h.t5=zf(4,8);J.roll=0;const[x,z]=platzNeben(h);J.setze(x,z,yaw);J.pit=pit;J.kraft=Math.max(J.kraft,60);if(h.pferd&&!C.S.gast)h.pferd.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)]}
 function abwurf(){const J=C.J,r=J.reitet,h=r.h,s=Math.sign(r.b)||1,S=C.S,yaw=h.yaw,p=h.p.clone(),gr=h.gr;absitzen();J.v.set(Math.cos(yaw)*-s*2.4,3.2,Math.sin(yaw)*s*2.4);J.boden=false;J.p.y+=.5;J.schaden(6,'sturz');C.meldung(tx('abgeworfen'),'boese');
  // es ist wieder wild, kennt den Spieler aber
- const i=L.indexOf(h);if(i>=0)L.splice(i,1);h.fort();const H=S.herde('pferd',1,p.x,p.z),w=H.L[0];w.p.copy(p);w.yaw=w.zy=yaw;w.gr=gr;w.T.g.scale.setScalar(gr);w.trau=MEHR-1;w.alarm=1.6;w.setz('flucht')}
-function gezaehmt(h){const P=w5().pferde,N=tx('namen'),frei=N.filter(n=>!P.some(p=>p.name===n)),d=h.pferd;d.name=(frei.length?frei:N)[Math.floor(Math.random()*(frei.length||N.length))];P.unshift(d);d.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)];C.S.ton.spiel('erfolg',.8);C.karte(tx('deins',d.name),C.satz(tx('deinsText')),7000);C.D.ep(40);C.Lb.sichern();C.sichern()}
-function spring(w){const S=C.S,gr=w.gr,x=w.p.x,z=w.p.z,yaw=w.yaw;lock=null;futterWeg();w.verhalten=null;const h0=w.herde,i=h0.L.indexOf(w);C.Lb.raus(w);if(i>=0)h0.L.splice(i,1);const h=stelle({name:'',gr:+gr.toFixed(3),p:[x,z]},x,z,yaw);h.wild=1;aufsitzen(h,true);C.meldung(C.satz(tx('halten')),'gut')}
+ const i=L.indexOf(h);if(i>=0)L.splice(i,1);h.fort();if(S.mitTier){S.mitTier.gib('pferd',p,gr);return}const H=S.herde('pferd',1,p.x,p.z),w=H.L[0];w.p.copy(p);w.yaw=w.zy=yaw;w.gr=gr;w.T.g.scale.setScalar(gr);w.trau=MEHR-1;w.alarm=1.6;w.setz('flucht')}
+function gezaehmt(h){const P=w5().pferde,N=tx('namen'),frei=N.filter(n=>!P.some(p=>p.name===n)),d=h.pferd;d.name=(frei.length?frei:N)[Math.floor(Math.random()*(frei.length||N.length))];meins=d.name;d.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)];h.wild=0;C.S.mit>0?P.push(d):P.unshift(d);C.S.ton.spiel('erfolg',.8);C.karte(tx('deins',d.name),C.satz(tx('deinsText')),7000);C.D.ep(40);C.Lb.sichern();C.sichern()}
+function spring(w){const S=C.S,gr=w.gr,x=w.p.x,z=w.p.z,yaw=w.yaw;lock=null;futterWeg();w.verhalten=null;const h0=w.herde,i=h0.L.indexOf(w);S.mitTier?.nimm(w);C.Lb.raus(w);if(i>=0)h0.L.splice(i,1);const h=stelle({name:'',gr:+gr.toFixed(3),p:[x,z]},x,z,yaw);h.wild=1;aufsitzen(h,true);C.meldung(C.satz(tx('halten')),'gut')}
 
 // Wer geduckt, langsam und gegen den Wind kommt, beunruhigt Wildpferde nur halb so schnell. Nach einem Schuss gilt das nicht
 function schleiche(){const J=C.J,ok=!J.reitet&&J.hock>.5&&J.tempo<2.2&&!J.ziel&&J.t-(J.letzt??-99)>12,w=U.uWind.value,l=hyp(w.x,w.y)||1;
@@ -90,8 +92,15 @@ export const pferd={name:'pferd',suchRang:27,
  bereit(ctx){C=ctx;const e=document.createElement('div');e.id='pferdhalt';e.hidden=true;e.innerHTML='<i></i><b></b>';document.querySelector('#hud').append(e)},
  auf(){an=true;L=[];for(const d of w5().pferde){let[x,z]=d.p;if(C.W.hw(x,z)<.1)[x,z]=C.S.platz(...C.W.lager,20);stelle(d,x,z)}},
  ab(){an=false;if(C.J.reitet)absitzen();schreck(false);this.merk()},
- merk(){for(const h of L)if(h.pferd?.name)h.pferd.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)]},
+ merk(){if(C.S.mitglied)return;for(const h of L)if(h.pferd?.name)h.pferd.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)]},
  leere(){if(C.J.reitet){C.J.reitet=null;haltAus();C.J.roll=0}lock=null;futterWeg();L=[]},
+ // zu mehreren: Die Liste im Stand hat sich geaendert
+ gleich(){if(!an)return;const P=w5().pferde;for(const h of[...L])if(!h.wild&&h!==C.J.reitet?.h&&!P.includes(h.pferd)){L.splice(L.indexOf(h),1);h.weg5=1;h.fort()}for(const d of P)if(d?.p&&!L.some(h=>h.pferd===d))stelle(d,...d.p)},
+ // ein Mitspieler hat es gerufen; wem: dessen Ort, der sich mitbewegt
+ komm(h,wem,p){if(h.geritten)return;if(p&&hyp(p[0]-h.p.x,p[1]-h.p.z)>25){h.p.set(p[0],C.W.hoehe(...p),p[1]);h.v=0;h.g_=null}h.zu5='kommt';h.kT=26;h.wem=wem},
+ hufe5:h=>Ritt.prototype.hufe(h),
+ // Gaeste: Wo ein Pferd steht, sagt der Gastgeber
+ folge(){for(const h of L){if(h.wild||h.geritten||h.zu5==='kommt')continue;const[x,z]=h.pferd.p,e=hyp(x-h.p.x,z-h.p.z);if(e>60){h.p.set(x,C.W.hoehe(x,z),z);h.anker=[x,z];h.g_=null}else if(e>5){h.anker=[x,z];h.zu6=[x,z];h.zu5='geht';h.t5=12}}},
  schritt(dt){const l=lock,J=C.J;schleiche();if(!l)return;const w=l.w,d=hyp(w.p.x-J.p.x,w.p.z-J.p.z);
   if(w.tot||w.weg||!C.S.tiere.includes(w)){lock=null;futterWeg();return}
   // ruhig bleiben: nicht rennen, nicht zielen, nichts Lautes
@@ -100,16 +109,16 @@ export const pferd={name:'pferd',suchRang:27,
   if((l.t-=dt)<0||d>60){w.verhalten=null;lock=null;futterWeg()}},
  selten(){if(!an)return;this.merk();const J=C.J;if(!w5().pferde.length&&!J.reitet&&C.S.tiere.some(w=>w.art==='pferd'&&!w.tot&&w.d<95))C.tipp('pferd7',tx('tipp'),{gilt:()=>!w5().pferde.length})
   // im Heimatlager steht ein zurueckgelassenes Pferd nach einem Tag von selbst wieder da
-  ;for(const h of L)if(h.pferd?.name&&!h.geritten&&h.d>900){const[a,b]=C.W.lager;if(hyp(h.p.x-a,h.p.z-b)>120&&(h.fern5=(h.fern5||0)+.5)>600){h.fern5=0;const q=C.S.platz(a+22,b+18,10);h.p.set(q[0],C.W.hoehe(q[0],q[1]),q[1]);h.anker=[q[0],q[1]]}}},
+  ;if(C.S.mitglied){this.folge();return}for(const h of L)if(h.pferd?.name&&!h.geritten&&h.d>900){const[a,b]=C.W.lager;if(hyp(h.p.x-a,h.p.z-b)>120&&(h.fern5=(h.fern5||0)+.5)>600){h.fern5=0;const q=C.S.platz(a+22,b+18,10);h.p.set(q[0],C.W.hoehe(q[0],q[1]),q[1]);h.anker=[q[0],q[1]]}}},
  // Schlaf und Ohnmacht: abgesessen, das Pferd kommt mit ins Lager, wenn es in der Naehe war
  erwacht(){if(C.J.reitet)absitzen()},
  suche(p){const J=C.J;if(drinnen(J.p))return null;
-  for(const h of L)if(!h.wild&&vorMir(h.p.x,h.p.z,2.7,1.0))return{art:'aufsitzen',text:tx('auf',h.pferd.name),tu:()=>aufsitzen(h,false),rang:24};
+  for(const h of L)if(!h.wild&&!h.mitR&&vorMir(h.p.x,h.p.z,2.7,1.0))return{art:'aufsitzen',text:tx('auf',h.pferd.name),tu:()=>aufsitzen(h,false),rang:24};
   const w=meint();if(!w)return null;const d=hyp(w.p.x-J.p.x,w.p.z-J.p.z),t=w.trau||0;
   if(t>=MEHR){if(w5().pferde.length>=3)return{art:'pferd',text:tx('voll'),rang:85};return d<2.9?{art:'zaehmen',text:tx('zaehmen'),tu:()=>spring(w),rang:23}:{art:'pferd',text:tx('langsam'),rang:85}}
   if(lock&&(lock.w!==w||lock.ph!=='schaut'))return null;const a=essen();if(!a)return{art:'pferd',text:tx('keinFutter'),rang:85};
   if(J.hock<.5&&J.tempo>.6&&!lock)return{art:'pferd',text:C.satz(tx('ducken')),rang:85};
   return{art:'pferdfutter',text:tx('futter',C.t('ding.'+a)),tu:()=>wirf(w,a),rang:33}},
- marken(){const o=[];if(C.J.reitet)return o;for(const h of L){const d=hyp(h.p.x-C.J.p.x,h.p.z-C.J.p.z);if(!h.wild&&d>14)o.push({x:h.p.x,z:h.p.z,zeichen:'pferd',text:d>60?(d>950?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m'):'',farbe:'#e8cf9c'})}return o},
+ marken(){const o=[];if(C.J.reitet)return o;for(const h of L){const d=hyp(h.p.x-C.J.p.x,h.p.z-C.J.p.z);if(!h.wild&&!h.mitR&&d>14)o.push({x:h.p.x,z:h.p.z,zeichen:'pferd',text:d>60?(d>950?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m'):'',farbe:'#e8cf9c'})}return o},
  tasten:{KeyX(a){if(a)ruf()}},
  knoepfe(){const h=deins();return h&&!C.J.reitet&&hyp(h.p.x-C.J.p.x,h.p.z-C.J.p.z)>8&&!drinnen(C.J.p)?[{code:'KeyX',zeichen:'pferd',text:tx('ruf',h.pferd.name)}]:[]}};

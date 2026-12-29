@@ -37,7 +37,7 @@ export class Mensch{
   this.weg0=t.weg;t.weg=()=>{this.raeume();this.weg0.call(t)};
   if(istErwachsen(d)){
    const alt=t.huelle;
-   this.huelle=new Kaempfer(S,{t,d,partei:d.stamm,leben:Math.max(1,d.leben),beiTreffer:(w,n,zone,von)=>F.beiTreffer?.(this,n,von),beiTod:(w,zone,von)=>F.beiTod?.(this,von)});
+   this.huelle=new Kaempfer(S,{t,d,partei:d.stamm,leben:Math.max(1,d.leben),nieder:F.mensch?.(d.stamm)?1:0,beiTreffer:(w,n,zone,von)=>F.beiTreffer?.(this,n,von),beiTod:(w,zone,von)=>F.beiTod?.(this,von)});
    // Bewohner und Besuch wissen, wo Fallen stehen; erst wer im Kampf steckt (Teil krieger), achtet nicht mehr darauf
    this.huelle.friedlich=1;
    if(alt){const i=S.kaempfer.indexOf(alt);if(i>=0)S.kaempfer.splice(i,1)}
@@ -336,7 +336,7 @@ export class Stammlager extends Heim{
   if(!L.an||L.gebaut===undefined||L.n>1)return false;
   if(this.stand!==L.gebaut||!this.wege){
    this.stand=L.gebaut;
-   const mehr=sp=>{for(const s of L.sitze)if(s.boden)sp(this.x+s.x,this.z+s.z,.30);if(this.g)this.S.W.gross?.meide(this.id,sp)};
+   const mehr=sp=>{for(const s of L.sitze)if(s.boden||L.spieler)sp(this.x+s.x,this.z+s.z,.30);if(this.g)this.S.W.gross?.meide(this.id,sp)};
    if(this.wege)this.wege.baue();else this.wege=new LagerWege(this.S.W,{x:L.x,z:L.z,seite:Math.max(60,2*((this.g?.ring||0)+6),2*Math.ceil((this.g?.weite||0)+2)),mehr})}
   return true}
  // wer beim Ausweichen an ein Zelt gedraengt wird, rutscht daran entlang
@@ -404,7 +404,7 @@ export class Fremdleute{
  plane(H,o){
   const VL=H.g?.V||[],kern=VL.length?o.leute.filter(d=>!VL[(d.vt||0)-1]):o.leute;
   H.zelte=zeltPlan(kern,H.L.zelte.length,o.anfuehrer);
-  H.plan=tagesplan({id:H.id,stil:H.L.siedlung?H.L.stil:null,orte:H.orte,zelte:H.L.zelte.length,...o,leute:kern});
+  H.plan=tagesplan({id:H.id,stil:H.L.siedlung?H.L.stil:H.L.spieler?'clan':null,orte:H.orte,zelte:H.L.zelte.length,...o,leute:kern});
   for(const V of VL){const L=o.leute.filter(d=>d.vt===V.nr+1),M=platzPlan(L,V,H.vp),weg=new Set;Object.assign(H.vp,M);
    for(const d of L){const m=M[d.id];let z=viertelTag(d,V,{h:o.stunde,tag:o.tag,regen:o.regen,kalt:o.kalt,gefahr:o.rueckzug>0,felder:H.g.felder,...m});H.zelte[d.id]=m.zelt.slice(4);if(o.rueckzug>1)z={ort:m.zelt,tat:'schlaf'};
     if(z.tat!=='schlaf'&&(weg.has(z.ort)||z.ort.startsWith('ring')&&[...H.plan.values()].some(q=>q.ort===z.ort))){const e=ersatz(V,z.ort,H.g.felder).find(e=>!weg.has(e[0])&&![...H.plan.values()].some(q=>q.ort===e[0]));z=e?{ort:e[0],tat:e[1]}:{ort:m.platz,tat:m.platz.startsWith('sitz')?'sitz':'boden'}}
@@ -427,7 +427,7 @@ export class Fremdleute{
   if(d>FORT){for(const P of[...H.menschen.values()])this.weg(P);return}
   const da=new Set(leute.map(q=>q.id));
   for(const P of[...H.menschen.values()]){
-   if(P.d.tot){this.vergiss(P);continue}
+   if(P.d.tot||P.d.nieder!=null){this.vergiss(P);continue}
    // aufgebrochen, umgezogen: zum Tor hinaus, dann weg
    if(!da.has(P.name)){
     if(P.nah>FERN||P.drin&&(P.nah>60||P.geht)||P.marschiert&&(P.marschiert.s>12&&this.ungesehen(P.p)||P.marschiert.s>=P.geht.laenge-1))this.weg(P);
@@ -445,7 +445,7 @@ export class Fremdleute{
    if(H.menschen.has(q.id))continue;
    const k=this.S.Ko.von(q.id);
    // aus dem Kampf zurueckgegeben: dort weitermachen, wo der Koerper steht
-   if(k){if(k.wer===this&&!this.M.has(k.id))this.nehme(k,H);continue}
+   if(k){if(k.wer?.frei===true&&k.t.lieg==null)this.S.Ko.gib(k,this);if(k.wer===this&&!this.M.has(k.id)){if(k.t.lieg==null)this.nehme(k,H);else if(!k.t.steht)this.S.aufstehen(k.t,2.6)/* ihm hat jemand geholfen */}continue}
    const z=H.plan.get(q.id);
    if(!z||z.tat==='schlaf')continue;
    // weit genug weg darf jemand einfach dasitzen, naeher kommt man aus dem Zelt

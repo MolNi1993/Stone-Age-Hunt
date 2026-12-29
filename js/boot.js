@@ -48,10 +48,11 @@ function arbeite(o,h){
  const b=st(),w=b.bau[o.id];if(!w)return;w.h+=h;if(w.h<WERFT[w.art].h){richte(o);return}
  delete b.bau[o.id];
  if(w.art==='segel'){const d=b.L.find(q=>q.id===w.an);if(d){d.segel=1;B.find(q=>q.d===d)?.mast()}}
- else{const i=b.L.filter(q=>q.ort===o.id).length,[x,z]=platz(o,i),d={id:(b.n=(b.n||0)+1),art:w.art,segel:0,p:[x,z],yaw:o.yaw,ort:o.id};b.L.push(d);stelle(d)}
+ else{const i=b.L.filter(q=>q.ort===o.id).length,[x,z]=platz(o,i),d={id:(b.n=(b.n||0)+1)+1e4*('rlkw'.indexOf(C.v5().zusatz||'-')+1),art:w.art,segel:0,p:[x,z],yaw:o.yaw,ort:o.id};b.L.push(d);stelle(d)}
  richte(o);C.S.ton.spiel('erfolg',.8);C.D.ep(w.art==='einbaum'?90:60);C.karte(tx('teil.'+w.art),tx('fertig.'+w.art),7000);C.sichern()}
 function stelle(d){let[x,z]=d.p;if(C.W.hoehe(x,z)>.6){const o=O.find(o=>o.id===d.ort)||O[0];if(o)[x,z]=platz(o,0)}const b=new Boot(C.S,d.art,x,z,d.yaw,{segel:d.segel});b.d=d;B.push(b);return b}
-const merke=()=>{for(const b of B)if(b.d){b.d.p=[+b.p.x.toFixed(1),+b.p.z.toFixed(1)];b.d.yaw=+b.yaw.toFixed(2)}};
+// zu mehreren: b.mitR ist gesetzt, solange ein Mitspieler darin faehrt (mitritt.js); wo ungenutzte Boote liegen, sagt der Gastgeber
+const merke=()=>{if(!C.S.gast)for(const b of B)if(b.d){b.d.p=[+b.p.x.toFixed(1),+b.p.z.toFixed(1)];b.d.yaw=+b.yaw.toFixed(2)}};
 
 // ---------- Fahren ----------
 // Punkt neben dem Boot, an dem man stehen kann; null: ringsum tief
@@ -123,7 +124,8 @@ function aussteigen(P){const q=P.boot5;if(!q||q.ab)return;const J=C.J,p=P.t.g.po
 function los(P){const t=P.t;if(P.boot5?.r){P.boot5.r.weg()}P.boot5=null;t.sitzH=null;t.pose={};t.hoch=0;t.g.rotation.x=t.g.rotation.z=0;t.hand.L=t.hand.R=null;if(t.w)t.w.visible=true;mit=mit.filter(q=>q!==P)}
 // steuert einen Gefaehrten, solange ein Boot im Spiel ist. true: er ist versorgt, gefaehrte.js hat Pause
 function gefaehrte(P,dt){
- const f=C.J.reitet?.boot?C.J.reitet:null,t=P.t,p=t.g.position,W=C.W;let q=P.boot5;
+ // P.fremd5: Fahrt eines Mitspielers, zu dem er gehoert (mitgeher.js)
+ const f=P.fremd5!==undefined?P.fremd5:C.J.reitet?.boot?C.J.reitet:null,t=P.t,p=t.g.position,W=C.W;let q=P.boot5;
  if(!q){if(!f||P.fo?.zu!=='folge'||P.fo.K?.art)return false;const b=f.b,da=crew(f),n=b.A.sitz.length-1-(b.A.wolf&&wolfDa?0:0);if(da.length>=n)return false;const d=b.abstand(p.x,p.z);if(d>6.5&&hyp(p.x-C.J.p.x,p.z-C.J.p.z)<34)return false;let i=1;while(da.some(o=>o.boot5.i===i))i++;
   q=P.boot5={b,i,k:0,von:[p.x,p.y,p.z],d:kl(d/3.2,.55,1.9),r:new Ruder(C.S),s:i%2?1:-1};q.r.zeige(0);mit.push(P);if(d>30)q.k=1}
  if(!q.ab&&(!f||f.b!==q.b||P.fo?.zu==='heim'))aussteigen(P);
@@ -177,7 +179,7 @@ function angle(f,dt){
 
 // ---------- Was die anderen Dateien fragen ----------
 const API={
- orte:()=>O,L:()=>B,flotte,gefaehrte,wolf,ufer:(x,z,w)=>ufer(C.W,x,z,w),
+ orte:()=>O,L:()=>B,flotte,gefaehrte,los5:los,wolf,ufer:(x,z,w)=>ufer(C.W,x,z,w),
  // [E] beim Schwimmen (lagerleben.js)
  schwimmer(p){return an&&!C.J.unter?anBord(p,1.25):null},
  fahrt:()=>C.J.reitet?.boot?C.J.reitet:null,
@@ -198,7 +200,7 @@ const API={
  karte:()=>B.filter(b=>b.d).map(b=>({x:b.p.x,z:b.p.z,art:b.art})),
  erbeute(b){const d={id:(st().n=(st().n||0)+1),art:b.art,segel:0,p:[b.p.x,b.p.z],yaw:b.yaw,ort:'clan'};st().L.push(d);b.d=d;b.fremd=0;B.push(b);st().zuletzt=d.id;merke()}};
 function anBord(p,weit){
- let b=null,d=weit;for(const q of B){const e=q.abstand(p.x,p.z);if(e<d){d=e;b=q}}if(!b)return null;
+ let b=null,d=weit;for(const q of B){if(q.mitR)continue;const e=q.abstand(p.x,p.z);if(e<d){d=e;b=q}}if(!b)return null;
  if(b.kentert)return{art:'richten',rang:21,halten:1.6,text:tx('tun.richten'),tu:()=>{b.kentert=0;C.S.ton.spiel('platsch',.7,b.p,.8);C.S.P.spritzer(b.p.x,Q()+.1,b.p.z,.9)}};
  return b.um>.05?null:{art:'einsteigen',rang:21,text:tx('tun.ein',tx('teil.'+b.art)),tu:()=>einsteigen(b)}}
 // ungenutzte Boote treiben, liegen am Ufer oder kehren heim, wenn sie lange niemand braucht
@@ -211,18 +213,21 @@ export const boot={name:'boot',B:()=>B,O:()=>O,ein5:b=>einsteigen(b),aus5:x=>rau
  ab(){if(C.J.reitet?.boot)raus(true);merke();an=false;for(const P of[...mit])los(P);for(const b of B)b.weg();B=[];for(const o of O)raeume(o);O=[];wolfDa=null;leineAn(0);spurLeer(C.S)},
  leere(){if(C.J.reitet?.boot){C.J.reitet=null;C.J.rudert=0;C.J.roll=0;H.g.visible=false}for(const P of[...mit])los(P);wolfDa=null;leineAn(0)},
  erwacht(){if(C.J.reitet?.boot){const f=C.J.reitet;einholen(f,1);C.J.reitet=null;C.J.rudert=0;C.J.roll=0;H.g.visible=false}},
- schritt(dt){if(!an)return;const f=C.J.reitet;for(const b of B){if(f?.b===b)continue;b.um=kl(b.um+(b.kentert?1.6:-1.1)*dt,0,1);ruht(b,dt)}},
+ // zu mehreren: Die Liste im Stand hat sich geaendert
+ gleich(){if(!an)return;const L=st().L;for(const b of[...B])if(b!==C.J.reitet?.b&&!L.includes(b.d)){B=B.filter(q=>q!==b);b.weg5=1;b.weg()}for(const d of L){const b=B.find(q=>q.d===d);if(!b)stelle(d);else if(d.segel&&!b.segel)b.mast()}O.forEach(richte)},
+ folge(){for(const b of B){if(b.mitR||b===C.J.reitet?.b||!b.d)continue;const[x,z]=b.d.p,e=hyp(x-b.p.x,z-b.p.z);if(e<1.2)continue;const k=e>25?1:.3;b.p.x+=(x-b.p.x)*k;b.p.z+=(z-b.p.z)*k;b.yaw+=dw(b.yaw,b.d.yaw)*k;if(k===1)b.lage(1)}},
+ schritt(dt){if(!an)return;const f=C.J.reitet;for(const b of B){if(f?.b===b||b.mitR)continue;b.um=kl(b.um+(b.kentert?1.6:-1.1)*dt,0,1);ruht(b,dt)}},
  bild(dt){
   if(!C)return;
   // Leute und Wolf sitzen fest im Boot: erst jetzt steht, wo es in diesem Bild ist
   for(const P of mit){const q=P.boot5,t=P.t;if(!q||q.ab||q.k<1)continue;const A=q.b.A,[a,z,art]=A.sitz[q.i],o=q.b.ort(a,z,A.deck,_a);t.g.position.copy(o);t.g.rotation.set(-q.b.nick,q.b.yaw,q.b.roll);t.g.updateMatrixWorld(true);q.r.zeige(art!=='hock','paddel',art==='steh'?1.35:1);if(art!=='hock')q.r.bild(t,q.s,q.b.yaw)}
   if(wolfDa&&C.J.reitet?.boot){const g=wolfDa.h.T.g,b=wolfDa.b;g.position.y=wolfDa.k>=1?b.ort(...b.A.wolf,b.A.deck,_a).y:wolfDa.y;g.rotation.order='YXZ';g.rotation.x=-b.nick;g.rotation.z=b.roll;g.updateMatrixWorld(true)}
   wasserBild(C.S,dt)},
- selten(){if(!an)return;const c=C.S.K.C.position;for(const b of B)b.zeige(hyp(b.p.x-c.x,b.p.z-c.z)<SICHT);O.forEach(richte);merke();
+ selten(){if(!an)return;const c=C.S.K.C.position;for(const b of B)b.zeige(hyp(b.p.x-c.x,b.p.z-c.z)<SICHT);O.forEach(richte);merke();if(C.S.gast)this.folge();
   const v=C.v5(),o=O[0];if(o&&!st().L.length&&!st().bau.clan&&darf(v,'floss')&&!v.alarm&&hyp(C.J.p.x-o.x,C.J.p.z-o.z)<40){if(!o.zeig){o.zeig=1;o.k='';richte(o)}C.tipp('boot8plan',tx('tipp'))}},
  zeit(h,sprung){if(!an)return;const e=C.S.Uhr.stunde,b=st();for(const o of O){if(!b.bau[o.id]||!eigen(o.id)||o.id==='clan'&&C.v5().alarm)continue;let t=h;if(h<.5)t=e>6.5&&e<20?h:0;else{t=0;for(let k=.25;k<h;k+=.5){const x=((e-k)%24+24)%24;if(x>6.5&&x<20)t+=.5}}if(t)arbeite(o,t*kraft(o.id))}
   // wer weit fort ist und schlaeft, findet sein Boot wieder an der Anlegestelle
-  if(sprung&&h>3)for(const q of B){const o=O.find(o=>o.id===q.d.ort)||O[0];if(!o||q===C.J.reitet?.b||hyp(q.p.x-C.J.p.x,q.p.z-C.J.p.z)<160||hyp(q.p.x-o.x,q.p.z-o.z)<40)continue;const i=B.filter(k=>k!==q&&hyp(k.p.x-o.x,k.p.z-o.z)<14).length,[x,z]=platz(o,i);q.p.x=x;q.p.z=z;q.yaw=o.yaw;q.v.set(0,0,0);q.kentert=q.um=0;q.hiss=q.auf=0;q.lage(1);q.stelle()}},
+  if(sprung&&h>3)for(const q of B){const o=O.find(o=>o.id===q.d.ort)||O[0];if(!o||q.mitR||q===C.J.reitet?.b||hyp(q.p.x-C.J.p.x,q.p.z-C.J.p.z)<160||hyp(q.p.x-o.x,q.p.z-o.z)<40)continue;const i=B.filter(k=>k!==q&&hyp(k.p.x-o.x,k.p.z-o.z)<14).length,[x,z]=platz(o,i);q.p.x=x;q.p.z=z;q.yaw=o.yaw;q.v.set(0,0,0);q.kentert=q.um=0;q.hiss=q.auf=0;q.lage(1);q.stelle()}},
  suchRang:21,
  suche(p){
   if(!an||drinnen(p)||C.J.reitet)return null;const e=anBord(p,1.5);if(e)return e;
@@ -238,7 +243,7 @@ export const boot={name:'boot',B:()=>B,O:()=>O,ein5:b=>einsteigen(b),aus5:x=>rau
   el.innerHTML=`${leiste('siedlungen')}<div class="wa-blatt"><p>${tx('text')}</p>${hat?`<p><b>${tx('hat')}</b> ${hat}</p>`:''}${O.filter(o=>eigen(o.id)).map(o=>`<section><h3>${name(o.id)}</h3><div class="wa-reihe">${['floss','einbaum','segel'].map(a=>kachel(o,a)).join('')}</div></section>`).join('')}</div>`;return tx('titel')}},
  klick(k){const q=k.dataset.bootbau;if(!q)return false;const[id,art]=q.split('|'),o=O.find(o=>o.id===id),b=st();if(!o||!eigen(id)||b.bau[id]||!darf(C.v5(),RECHT[art])||art!=='segel'&&b.L.length>=HOECHST)return true;const fl=b.L.find(x=>x.art==='floss'&&!x.segel);if(art==='segel'&&!fl||!C.D.zahle(WERFT[art].k))return true;
   b.bau[id]={art,h:0,...(art==='segel'?{an:fl.id}:{})};richte(o);C.S.ton.spiel('schaben',.7);C.sichern();C.zeige('boote');return true},
- marken(){const o=[];if(C.J.reitet)return o;const b=B.find(q=>q.d.id===st().zuletzt);if(b){const d=hyp(b.p.x-C.J.p.x,b.p.z-C.J.p.z);if(d>22&&d<900)o.push({x:b.p.x,z:b.p.z,zeichen:'boot',text:d>60?Math.round(d/10)*10+' m':'',farbe:'#9fd0dc'})}return o},
+ marken(){const o=[];if(C.J.reitet)return o;const b=B.find(q=>q.d.id===st().zuletzt);if(b&&!b.mitR){const d=hyp(b.p.x-C.J.p.x,b.p.z-C.J.p.z);if(d>22&&d<900)o.push({x:b.p.x,z:b.p.z,zeichen:'boot',text:d>60?Math.round(d/10)*10+' m':'',farbe:'#9fd0dc'})}return o},
  hoert:{siedlung(){if(an){sammle();O.forEach(richte)}}}};
 const S_=d=>`<svg class="bild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZEICHEN={floss:S_('<path d="M3 14h18M3 17h18M5 14l-1 3M9 14l-1 3M13 14l-1 3M17 14l-1 3M21 14l-1 3M2 20.500c2 1.500 4 1.500 6 0s4-1.500 6 0 4 1.500 6 0M16 14 10 3"/>'),einbaum:S_('<path d="M1.500 11c2 5 5 6.500 10.500 6.500S20.500 16 22.500 11c-3 1.500-6.500 2-10.500 2s-7.500-.5-10.500-2zM15 13 9 4M7.300 2.500l3 2.700M2 20.500c2 1.500 4 1.500 6 0s4-1.500 6 0 4 1.500 6 0"/>'),segel:S_('<path d="M12 2v18M5 4.500h14M6 4.500c1 5 1 6.500-1 11h14c-2-4.500-2-6-1-11M3 20h18"/>')};

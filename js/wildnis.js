@@ -14,7 +14,7 @@ const REVIER={
  schlucht:[['hirsch',2,4,1,3],['loewe',1,1,1,1.3],['wolf',2,4,1.2,2],['baer',1,1,1,1]],
  gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]]};
 const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36};
-let C=null,an=false,da=new Map,bau=[];
+let C=null,an=false,da=new Map,bau=[],reihe=0;
 const w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
 // was in einer Zelle lebt: {k,x,z,art,n,s} oder null
 export function herdeIn(W,i,j){
@@ -31,17 +31,17 @@ export const wildnis={name:'wildnis',da:()=>da,
  bereit(ctx){C=ctx},
  auf(){an=true;da=new Map;bau=[]},ab(){an=false},leere(){da=new Map;bau=[]},
  // je Bild hoechstens ein Tier aufstellen, sonst stockt es
- bild(){const e=an&&bau[0];if(!e)return;if(!da.has(e.q.k)||e.noch<=0){bau.shift();return}e.noch--;
+ bild(){const e=an&&bau[0];if(!e||C.S.gast)return;if(!da.has(e.q.k)||e.noch<=0){bau.shift();return}e.noch--;
   const S=C.S,q=e.q,r=3+q.n*1.7;let x,z,k=0;do{const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r*q.s;x=e.x+Math.sin(a)*d;z=e.z+Math.cos(a)*d;k++}while(k<24&&(S.W.hw(x,z)<.2||S.tiere.some(b=>Math.hypot(b.p.x-x,b.p.z-z)<2.6)));
   S.tiere.push(new Wesen(S,q.art,x,z,undefined,e.h))},
- selten(){if(!an)return;const{S,J}=C,W=S.W,p=J.p;if(drinnen(p))return;
+ selten(){const{S,J}=C;if(!an||S.gast)return;/* beim gemeinsamen Spiel reihum um jeden */const W=S.W,P=[J.p,...(S.gaeste||[]).map(g=>g.p)].filter(p=>!drinnen(p));if(!P.length)return;const p=P[reihe=(reihe+1)%P.length];
   for(const e of[...da.values()]){const m=e.h.mitte,L=e.h.L;if(bau.includes(e))continue;
    const tot=L.filter(w=>w.tot).length;if(tot!==e.tot){e.tot=tot;(w5().wild??={})[e.q.k]=[heute(),Math.max(0,e.n-tot-(e.minus||0))]}
-   if(Math.hypot(m.x-p.x,m.z-p.z)>WEG&&!L.some(w=>w.verhalten))fort(e)}
-  if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST)return;
+   if(P.every(p=>Math.hypot(m.x-p.x,m.z-p.z)>WEG)&&!L.some(w=>w.verhalten))fort(e)}
+  if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST*Math.min(2,P.length))return;
   const R=Math.ceil(DA[1]/ZE),ci=Math.floor(p.x/ZE),cj=Math.floor(p.z/ZE);let b=null,bd=1e9;
   for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(da.has(i+','+j))continue;const q=herdeIn(W,i,j);if(!q)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);
-   if(d>DA[1]||d<(sichtbar(q.x,q.z)?DA[0]:110)||d>=bd||!rest(q))continue;b=q;bd=d}
+   if(d>DA[1]||d<(p!==J.p||sichtbar(q.x,q.z)?DA[0]:110)||P.some(o=>o!==p&&Math.hypot(q.x-o.x,q.z-o.z)<110)||d>=bd||!rest(q))continue;b=q;bd=d}
   if(!b)return;const[x,z]=S.platz(b.x,b.z,46);if(W.hw(x,z)<.35||W.normale(x,z).y<.86){const m=da;m.set(b.k,{q:b,h:{L:[],mitte:new T.Vector3(b.x,0,b.z)},n:0,tot:0});return}
   const n=rest(b),h=S.herde(b.art,0,x,z,{weit:b.s});const e={q:b,h,n,tot:0,noch:n,x,z};da.set(b.k,e);bau.push(e)},
  tag(n){const w=w5().wild;if(w)for(const k in w)if(n-w[k][0]>=ERHOLT)delete w[k]}};

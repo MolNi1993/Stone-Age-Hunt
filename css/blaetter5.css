@@ -194,6 +194,26 @@ em.bl-l-bund{color:#ffd08a}
 .bl-kunde li{display:grid;grid-template-columns:4.3em 1fr;gap:.6em;padding:.22em 0}
 .bl-kunde small{color:var(--asche)}
 
+/* Weites Land: elf Staemme, nach Buendnissen geordnet. Nur der gewaehlte steht ausfuehrlich da */
+.bl-weit h3.bl-bund{margin:.9em 0 .25em;padding-left:.6em;border-left:5px solid var(--f);border-radius:3px;font-size:1.02rem;color:var(--asche);line-height:1.25}
+.bl-weit>h3.bl-bund:first-child{margin-top:0}
+.bl-zeile{display:flex;align-items:center;gap:.6em;width:100%;padding:.34em .5em;border:0;border-radius:7px 10px 6px 11px;background:none;color:var(--bein);font:inherit;text-align:left;cursor:pointer}
+.bl-zeile:hover,.bl-zeile:focus-visible{background:#e9dcc014}
+.bl-zeile .bild{width:1.45em;height:1.45em;color:var(--ocker);flex:none}
+.bl-zeile em{font-style:normal;font-size:.95rem;margin-left:auto}
+.bl-zeile.fremd,.bl-zeile.leer{color:var(--asche)}
+.bl-zeile.fremd .bild,.bl-zeile.leer .bild{color:var(--asche)}
+.bl-zeile.an{background:#e9dcc01a}
+.bl-weit .bl-stamm{margin:.35em 0 .5em;padding:.6em .5em .8em;border:0;border-radius:9px 13px 8px 14px;background:#e9dcc00f}
+.bl-weit .bl-zugwahl{margin:0 0 1em}
+.bl-weit .bl-stamm .bl-zugwahl{margin:.6em 0 0}
+.bl-ferne{display:flex;flex-wrap:wrap;gap:.35em 1.1em;margin:.2em .5em .9em;color:var(--asche)}
+.bl-ferne span{display:inline-flex;align-items:center;gap:.45em}
+.bl-ferne .bild{width:1.25em;height:1.25em}
+.bl-geh{margin:.1em .5em;font-size:.95rem}
+.bl-geh button{border:0;background:none;color:var(--asche);font:inherit;text-decoration:underline;cursor:pointer;padding:.2em .3em}
+.bl-geh button:hover{color:#ffd08a}
+
 /* ---- Name ---- */
 .bl-taufe{display:grid;justify-items:center;text-align:center;gap:1.1em;max-width:640px;margin:1vh auto 0}
 .bl-taufe .gross{font-size:1.25rem;margin:0}
@@ -259,3 +279,13 @@ body:not([data-blatt=""]) #bl-tafel{display:none}
 .bl-ware{font-style:normal}
 .bl-ware .bild{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.32em;margin-left:.35em}
 @media(prefers-reduced-motion:reduce){.bl-puls,#bl-wort.neu,#bl-tafel{animation:none}}
+/* Kampagne: Kopf des Blatts „Kapitel“, laufende Karte, Schluss */
+#ziel li.kapitel{color:#ffd08a;font-weight:600}
+.kap-nr{color:var(--ocker);font-size:.9em;letter-spacing:.04em}
+.kap-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1.4em;margin:0 0 18px;padding:.75em 1.1em;background:#120b0796;border-radius:8px 14px 7px 16px/14px 8px 15px 7px}
+.kap-kopf p{margin:0;flex:1 1 18em;line-height:1.4}.kap-kopf>div{display:flex;flex-wrap:wrap;gap:.6em}
+.kap-haupt{border-color:var(--ocker);color:#ffd08a}
+.jk.hier{outline:2px solid var(--ocker);outline-offset:-2px}
+.kap-ende{max-width:46em;margin:0 auto;display:grid;gap:1em;font-size:1.06rem;line-height:1.5}.kap-ende h3{font-size:1.5rem;color:#ffd08a;margin:0}.kap-ende p{margin:0}
+.kap-ende dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.8em;margin:.4em 0}.kap-ende dt{color:var(--ocker);font-size:.92rem}.kap-ende dd{margin:0;font-size:1.25rem}
+.kap-ende nav{flex-direction:row;flex-wrap:wrap;gap:.8em}.kap-ende nav button{font-size:1.1rem;padding:.45em 1.1em}.kap-achtung{color:#ffb59a}

@@ -31,7 +31,8 @@ export class Gebiete{
  kaempfer(id){const k=this.St.imKampf();return this.leute(id).filter(d=>istErwachsen(d)&&d.nieder==null&&!d.krank&&d.leben>=TAL.flucht+10&&!k.has(d.id))}
  // so viele Leute fasst der Platz: waechst nur bei uns (gross.js)
  fasst(id){return this.herr(id)==='clan'?GR.platz(this.v,id):GEB.voll}
- grenze(stamm){return GEB[stamm==='clan'?'hoechst':'fremd'][this.weit?'weit':'tal']}
+ // Bei elf fremden Staemmen hat jeder hoechstens eine Siedlung, und drei Plaetze bleiben frei
+ grenze(stamm){if(this.St.buende&&!this.St.mensch(stamm))return 1;return GEB[this.St.mensch(stamm)?'hoechst':'fremd'][this.weit?'weit':'tal']}
  // Tage, die der Stamm noch warten muss
  wartet(stamm='clan'){return Math.max(0,(this.s.pause[stamm]||0)-this.St.tag)}
  // Was hindert den Clan, hier sein Zeichen aufzustellen? null: nichts
@@ -54,7 +55,7 @@ export class Gebiete{
  // Wer greift an? Ein verfeindeter Stamm schickt echte Leute; ohne Feinde null, dann kommen Raubtiere
  welle(){
   const n=this.s.nahme,St=this.St;if(!n)return null;
-  const w=Math.max(0,n.welle-1),B=this.mit(),zahl=Math.max(1,GEB.zahl[w]+(B.length>4?1:B.length?0:-1)+this.grad()-1),K=STAEMME.filter(s=>St.steht(s)&&St.bez('clan',s)<=TAL.feind&&!this.v.kaempfe.some(k=>k.a===s||k.b===s)).map(s=>[s,St.kaempfer(s)]).filter(([,L])=>L.length>2);
+  const w=Math.max(0,n.welle-1),B=this.mit(),zahl=Math.max(1,GEB.zahl[w]+(B.length>4?1:B.length?0:-1)+this.grad()-1),K=STAEMME.filter(s=>St.steht(s)&&!St.mensch(s)&&St.bez('clan',s)<=TAL.feind&&!this.v.kaempfe.some(k=>k.a===s||k.b===s)).map(s=>[s,St.kaempfer(s)]).filter(([,L])=>L.length>2);
   if(!K.length)return null;
   const[s,L]=F.waehle(this.v,K),p=this.ort(n.id);
   return St.beginne({art:'feld',a:s,b:'clan',A:L.sort((a,b)=>(b.kraft+b.mut-a.kraft-a.mut)*(w>2?1:-1)).slice(0,Math.min(zahl,L.length-1)).map(d=>d.id),B,zug:null,zug2:null,ort:[p.x,p.z],gebiet:n.id,wie:'welle'})}
@@ -66,7 +67,7 @@ export class Gebiete{
   let n=GEB.zuzug;
   if(stamm!=='clan')for(const d of St.kaempfer(stamm).filter(d=>!d.partner&&d.id!==this.v.staemme[stamm].anfuehrer).slice(0,St.erwachsene(stamm).length>5?1:0)){d.heim=id;n--}
   while(n-->0)this.neuer(id);
-  St.melde('siedlung.'+(stamm==='clan'?'unser':'fremd'),['g:'+id,'s:'+stamm],stamm==='clan'?'gut':'wichtig');
+  St.melde('siedlung.'+(stamm==='clan'?'unser':'fremd'),['g:'+id,'s:'+stamm],stamm==='clan'?'gut':St.buende?'krieg':'wichtig');
   if(stamm==='clan')St.ansehen('siedlung');
   St.ruf('siedlung',id,stamm)}
  // Von draussen zieht jemand zu
@@ -93,17 +94,18 @@ export class Gebiete{
  falle(id,an){
   const alt=this.herr(id),St=this.St;if(!alt)return;
   // manche fallen, die anderen fliehen heim. Kinder sterben nie (St.tod)
-  if(an!=='clan'&&alt!=='clan')for(const d of this.leute(id))if(wuerfel(this.v)<GEB.stirbt)St.tod(d.id,'kampf',null);
+  if(!St.mensch(an)&&!St.mensch(alt))for(const d of this.leute(id))if(wuerfel(this.v)<GEB.stirbt)St.tod(d.id,'kampf',null);
   this.raeume(id);
   St.melde('siedlung.'+(alt==='clan'?'verloren':an==='clan'?'erobert':'gefallen'),['g:'+id,'s:'+alt,'s:'+an],alt==='clan'?'tod':an==='clan'?'gut':'krieg');
-  if(an!=='clan'&&this.von(an).length<this.grenze(an)&&wuerfel(this.v)<.5)this.gruende(id,an)}
+  if(!St.mensch(an)&&this.von(an).length<this.grenze(an)&&wuerfel(this.v)<.5)this.gruende(id,an)}
  // nach jedem Kampf (St.folgen)
  ende(erg){
   const k=erg.kampf,id=k.gebiet;if(!id)return;
+  if(!this.St.welt){/* Gast: nur sein eigenes Zeichen, alles andere traegt der Gastgeber ein */if(k.wie==='welle'&&k.b==='clan'&&erg.sieger===k.a&&this.s.nahme?.id===id)this.brichAb();else if(k.wie==='sturm'&&k.b==='clan'&&erg.sieger!==k.a){this.St.melde('siedlung.gehalten',['g:'+id,'s:'+k.a],'gut');this.St.ansehen('abwehr',.5)}return}
   for(const d of this.leute(id))if(d.nieder!=null){if(wuerfel(this.v)<GEB.stirbt)this.St.tod(d.id,'kampf',null);else{this.St.aufstehen(d);d.leben=TAL.wundLeben;d.wund=this.St.tag+TAL.wundTage}}
-  if(k.wie==='welle'){if(erg.sieger===k.a&&this.s.nahme?.id===id)this.brichAb()}
-  else if(k.wie==='sturm'){if(this.herr(id)!=='clan')return;if(erg.sieger===k.a)this.falle(id,k.a);else{this.St.melde('siedlung.gehalten',['g:'+id,'s:'+k.a],'gut');this.St.ansehen('abwehr',.5)}}
-  else if(erg.sieger==='clan'&&this.herr(id)===k.a)this.falle(id,'clan')}
+  if(k.wie==='welle'){if(k.b==='clan'&&erg.sieger===k.a&&this.s.nahme?.id===id)this.brichAb()}
+  else if(k.wie==='sturm'){if(this.herr(id)!==k.b)return;if(erg.sieger===k.a)this.falle(id,k.a);else if(k.b==='clan'){this.St.melde('siedlung.gehalten',['g:'+id,'s:'+k.a],'gut');this.St.ansehen('abwehr',.5)}}
+  else if(erg.sieger===k.b&&this.herr(id)===k.a)this.falle(id,k.b)}
  // jede Rechenstunde: naht ein Angriff?
  schritt(){
   const s=this.s,St=this.St,a=s.sturm;if(!a)return;
@@ -121,7 +123,7 @@ export class Gebiete{
  morgen(){
   const v=this.v,St=this.St,s=this.s,tag=St.tag;
   for(const p of this.L){
-   const o=s.orte[p.id];if(!o)continue;
+   const o=s.orte[p.id];if(!o||!St.mein(o.herr))continue;
    // Ein Stamm, der vergeht oder kaum noch Leute hat, ruft die Siedler heim
    if(o.herr!=='clan'&&(!St.steht(o.herr)||St.erwachsene(o.herr).length<3)){this.raeume(p.id);continue}
    const L=this.leute(p.id),n=L.filter(istErwachsen).length;
@@ -130,20 +132,20 @@ export class Gebiete{
    if(o.herr==='clan'&&GR.stufeVon(v,p.id)){for(let i=GR.zuzug(v,p.id,L.length,9);i>0;i--)this.neuer(p.id);continue}
    if(tag-o.wuchs>=GEB.wachs&&L.length<GEB.voll){o.wuchs=tag;this.neuer(p.id)}}
   if(St.seit()<GEB.ab)return;
-  for(const h of STAEMME){
+  if(St.welt)for(const h of STAEMME){
    const los=wuerfel(v),wahl=wuerfel(v);
-   if(!St.steht(h))continue;
+   if(!St.steht(h)||St.mensch(h))continue;
    if(this.von(h).length<this.grenze(h)&&!this.wartet(h)&&St.erwachsene(h).length>=GEB.abLeuten&&los<GEB.gruenden){
     const[x,z]=ORTE[h],frei=this.L.filter(p=>!this.herr(p.id)&&s.nahme?.id!==p.id&&!this.nah(p)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,3);
     // ein Platz bleibt immer fuer den Clan
-    if(frei.length>1||this.weit&&frei.length)this.gruende(frei[Math.floor(wahl*frei.length)].id,h);continue}
+    if(St.buende?frei.length&&Math.hypot(frei[0].x-x,frei[0].z-z)<1500&&this.L.filter(p=>!this.herr(p.id)).length>3:frei.length>1||this.weit&&frei.length)this.gruende(frei[Math.floor(wahl*frei.length)].id,h);continue}
    // Fremde nehmen einander Siedlungen ab
-   const Z=STAEMME.filter(b=>b!==h&&St.bez(h,b)<=TAL.feind).flatMap(b=>this.von(b)).filter(p=>!this.nah(p));
-   if(Z.length&&los>1-GEB.streit)this.falle(Z[Math.floor(wahl*Z.length)].id,h)}
+   const Z=STAEMME.filter(b=>b!==h&&!St.mensch(b)&&St.bez(h,b)<=TAL.feind).flatMap(b=>this.von(b)).filter(p=>!this.nah(p));
+   if(Z.length&&los>1-GEB.streit*(St.buende?.3:1))this.falle(Z[Math.floor(wahl*Z.length)].id,h)}
   if(s.sturm||tag-s.letzter<GEB.sturmAlle)return;
   const M=this.von('clan').filter(p=>tag-s.orte[p.id].seit>=2);
   for(const h of STAEMME){
-   const los=wuerfel(v);if(!M.length||!St.steht(h)||St.bez('clan',h)>TAL.feind||los>=GEB.sturm)continue;
+   const los=wuerfel(v);if(!M.length||!St.steht(h)||St.mensch(h)||St.bez('clan',h)>TAL.feind||los>=GEB.sturm)continue;
    const L=St.kaempfer(h);if(L.length<3)continue;
    const p=F.waehle(v,M);
    s.sturm={id:p.id,von:h,um:St.jetzt+4+8*wuerfel(v),leute:L.sort((a,b)=>b.kraft+b.mut-a.kraft-a.mut).slice(0,Math.min(4,L.length-1)).map(d=>d.id)};return}}}

@@ -1,6 +1,6 @@
-// Lager der drei fremden Staemme: Raben (dunkle Haeute, Federn, Boegen), Baeren (Ocker, Schaedel, Palisade), Otter (helles Leder, Fisch, Boote)
+// Lager der fremden Staemme. Im Tal: Raben (dunkle Haeute, Federn, Boegen), Baeren (Ocker, Schaedel, Palisade), Otter (helles Leder, Fisch, Boote)
 import {T} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall} from './form.js';
-import {bausatz,kleinkram,schneide,LE,RI,RI2} from './lager.js';import {lagerPlan,otterUfer} from './lagerplan.js';
+import {bausatz,kleinkram,schneide,LE,RI,RI2} from './lager.js';import {lagerPlan,otterUfer} from './lagerplan.js';import {TAFEL,artVon} from './stammtafel.js';
 const SICHT=360,FEUER=150,PI=Math.PI;
 const KOHLE=[.13,.12,.115],mal=(c,k)=>c.map(e=>e*k);
 // Zacken: 0..1..0 je Wiederholung
@@ -15,7 +15,24 @@ const STAMM={
  baeren:{saat:523,ton:.86,haut:[1.02,.50,.34],fell:[.62,.34,.20],holz:[1.05,.82,.66],
   muster:(u,v,c)=>{const b=v-.47-.11*zack(u,9);c=gleich(c,[1.30,.56,.33],.55);return Math.abs(b)<.030?[.20,.10,.07]:Math.abs(b-.075)<.016?[1.4,1.10,.75]:v<.13?mal(gleich(c,[.6,.42,.32],1),.45):c}},
  otter:{saat:307,ton:1.05,haut:[1.30,1.34,1.32],fell:[1.5,1.35,1.12],holz:[1.25,1.14,1.0],
-  muster:(u,v,c)=>{const w=.016*Math.sin(u*62);return[.20,.27,.34].some(q=>Math.abs(v-q-w)<.017)?[3.3,3.25,3.1]:v>.58&&v<.63?[.55,.60,.66]:gleich(c,[1.72,1.52,1.26],.75)}}};
+  muster:(u,v,c)=>{const w=.016*Math.sin(u*62);return[.20,.27,.34].some(q=>Math.abs(v-q-w)<.017)?[3.3,3.25,3.1]:v>.58&&v<.63?[.55,.60,.66]:gleich(c,[1.72,1.52,1.26],.75)}},
+ // ---- Weites Land. feder: Federn an Pfaehlen und Koechern, band: Wicklungen ----
+ luchse:{saat:641,ton:.98,haut:[.98,.84,.56],fell:[.80,.62,.36],holz:[.80,.72,.58],feder:[.30,.22,.11],band:[.52,.40,.14],
+  muster:(u,v,c)=>{c=gleich(c,[1.10,.88,.54],.6);const a=Math.sin(u*88+Math.floor(v*17)*2.1),b=Math.abs((v*17)%1-.5);return v>.12&&v<.62&&a>.72&&b<.24?[.17,.12,.07]:v>.84?mal(c,.55):c}},
+ fuechse:{saat:733,ton:.96,haut:[1.28,.60,.30],fell:[.95,.46,.22],holz:[.98,.82,.68],feder:[.62,.24,.08],band:[.95,.90,.80],
+  muster:(u,v,c)=>{c=gleich(c,[1.55,.66,.30],.65);return v<.16+.05*zack(u,16)?[2.1,1.95,1.7]:Math.abs(v-.30)<.014?[.16,.09,.06]:v>.82?mal(c,.45):c}},
+ adler:{saat:857,ton:1.02,haut:[1.62,1.60,1.54],fell:[.92,.90,.88],holz:[.74,.71,.70],feder:[.42,.36,.30],band:[.20,.19,.20],
+  muster:(u,v,c)=>{c=gleich(c,[2.15,2.08,1.98],.8);const b=v-.52+.17*zack(u,7);return Math.abs(b)<.026?[.16,.14,.13]:Math.abs(b-.09)<.026?[.50,.42,.35]:v<.10?[.24,.21,.20]:c}},
+ kraniche:{saat:967,ton:1.06,haut:[1.45,1.58,1.50],fell:[1.16,1.18,1.12],holz:[1.02,1.02,.90],feder:[1.25,1.28,1.26],band:[.52,.10,.05],
+  muster:(u,v,c)=>{c=gleich(c,[1.95,2.10,1.98],.8);const w=Math.abs((u*22)%1-.5);return v>.10&&v<.34&&w<.07*(1-(v-.10)/.24)+.012?[.24,.30,.20]:Math.abs(v-.42)<.012||Math.abs(v-.45)<.008?[.62,.12,.06]:c}},
+ biber:{saat:1091,ton:.90,haut:[.74,.54,.38],fell:[.52,.36,.23],holz:[1.18,.96,.74],feder:[.34,.22,.12],band:[.62,.46,.26],
+  muster:(u,v,c)=>{c=gleich(c,[1.10,.80,.50],.7);const x=(u*26)%1,y=(v*20)%1,g=Math.min(Math.abs(x+y-1),Math.abs(x-y));return v>.14&&v<.40&&g<.12?[1.35,1.05,.66]:v<.07?mal(c,.5):c}},
+ wisente:{saat:1213,ton:.84,haut:[.60,.40,.29],fell:[.40,.27,.20],holz:[.90,.72,.58],feder:[.17,.11,.08],band:[.55,.16,.05],
+  muster:(u,v,c)=>{c=gleich(c,[.76,.48,.33],.65);const w=((u*8)%1-.5)*2,b=v-.30-.10*w*w;return Math.abs(b)<.024?[1.35,.42,.14]:Math.abs(b-.055)<.010?[1.5,1.28,.95]:v>.80?mal(c,.5):c}},
+ woelfe:{saat:1361,ton:.90,haut:[.84,.88,.94],fell:[.54,.54,.55],holz:[.68,.65,.63],feder:[.24,.24,.25],band:[.72,.70,.66],
+  muster:(u,v,c)=>{c=gleich(c,[1.12,1.16,1.22],.85);const q=zack(u,20);return v<.12+.10*q?mal(gleich(c,[.34,.34,.36],1),.7):Math.abs(v-.44-.035*zack(u,5))<.016?[1.5,1.45,1.35]:v>.86?mal(c,.5):c}},
+ steinboecke:{saat:1487,ton:1.03,haut:[1.55,1.32,1.02],fell:[.98,.86,.68],holz:[.86,.80,.72],feder:[.50,.42,.32],band:[.30,.24,.18],
+  muster:(u,v,c)=>{c=gleich(c,[2.05,1.72,1.28],.75);const x=((u*11)%1-.5)*2,b=v-.40+.12*Math.sqrt(Math.max(0,1-x*x));return Math.abs(b)<.020?[.30,.22,.16]:Math.abs(b-.05)<.010?[.46,.36,.26]:v<.08?mal(c,.55):c}}};
 
 // geht von x,z (relativ zum Lager) in Richtung q, bis das Wasser ueber die Knoechel reicht (an der Kante selbst sieht der Boden noch trocken aus), und dreht sich dorthin, wo es am schnellsten tiefer wird
 function amWasser(W,L,x,z,q){
@@ -25,15 +42,21 @@ function amWasser(W,L,x,z,q){
  return{x,z,yaw}}
 
 // o: {ort,stil} fuer eine Siedlung (siedlung.js)
+// Farbe und Muster der Zelte eines Stamms, fuer das Lager eines Spielers
+export const haut=id=>({farbe:STAMM[id].haut,muster:STAMM[id].muster});
+// o.plan, o.form: fertiger Grundriss und eigener Bauablauf (mitlager.js)
 export function baueFremdlager(S,id,o={}){
- const{W,K,P}=S,A=STAMM[o.stil||id],L=lagerPlan(id,o),lx=L.x,lz=L.z,y=(x,z)=>W.hoehe(lx+x,lz+z);
- const mat=S.mat,wind=S.matWind??=werkstoff(W,{wind:1});
+ const{W,K,P}=S,A=STAMM[o.stil||id],L=o.plan||lagerPlan(id,o),lx=L.x,lz=L.z,y=(x,z)=>W.hoehe(lx+x,lz+z);
+ const mat=S.mat,wind=S.matWind??=werkstoff(W,{wind:1}),fern=!o.ort&&!!TAFEL[id].gegend;
  const fuss=y(0,0),licht={x:lx,y:fuss+.65,z:lz,k:1,an:false,lager:id};W.feuer.push(licht);
  L.y=fuss;L.n=0;L.wunsch=true;L.an=false;L.G=new T.Group;L.G.position.set(lx,0,lz);L.G.visible=false;K.D.add(L.G);
- if(id==='otter'){L.ufer=otterUfer(W,L);L.ufer.slice(0,2).forEach(([x,z,q])=>{for(const d of[-1.3,0,1.3])L.kreise.push([x-Math.sin(q)*(1.1+d),z-Math.cos(q)*(1.1+d),.45])});
+ if(!o.ort&&!o.plan&&TAFEL[id].ufer){L.ufer=otterUfer(W,L);L.ufer.slice(0,2).forEach(([x,z,q])=>{for(const d of[-1.3,0,1.3])L.kreise.push([x-Math.sin(q)*(1.1+d),z-Math.cos(q)*(1.1+d),.45])});
   // Platz zum Fischen: am Wasser, neben dem zweiten Boot
   const[x,z,q]=L.ufer[1],s=1.7;L.orte.ufer=amWasser(W,L,x+Math.cos(q)*s-Math.sin(q)*.5,z-Math.sin(q)*s-Math.cos(q)*.5,q)}
- L.sperren=L.kreise.map(([x,z,r])=>{const q=[lx+x,lz+z,r];q.stamm=id;return q});
+ const kreise=()=>L.kreise.map(([x,z,r])=>{const q=[lx+x,lz+z,r];q.stamm=id;return q});
+ L.sperren=kreise();
+ // der Grundriss hat sich geaendert
+ L.sperre=()=>{L.sperren=kreise();if(L.an)W.sperren=W.sperren.filter(q=>q.stamm!==id).concat(L.sperren)};
  // ganz fort: Siedlungen kommen und gehen
  L.weg=()=>{L.wunsch=false;setzeAn(false);bau=null;W.feuer=W.feuer.filter(q=>q!==licht);for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.G.removeFromParent();K.fernNeu=W.neu=true};
  // relativ -> Welt
@@ -52,7 +75,7 @@ export function baueFremdlager(S,id,o={}){
    if(art===1)asche(B,...q.mitte,q.r);
    yield}
   feuerstelle(B);sitze(B);yield;
-  for(const b of o.ort?KLEINBAU[o.stil]:BAUTEN[id]){b(B);yield}
+  for(const b of bauten(o.stil||id,!!o.ort,!!L.ufer)){b(B);yield}
   const G=new T.Group;G.add(teil(f,mat,0,1,3));yield;G.add(teil(h,wind,0,1,3));
   G.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   G.add(...W.steinSatz(steine),...W.steinSatz(herd,1));
@@ -61,7 +84,7 @@ export function baueFremdlager(S,id,o={}){
  const weiter=()=>{const r=bau.next();if(!r.done)return;
   for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();
   L.G.clear();L.G.add(r.value);L.gebaut=ziel;bau=null;K.fernNeu=true;W.neu=true};
- const fordere=()=>{if(L.gebaut!==L.n&&ziel!==L.n){ziel=L.n;bau=baue(L.n)}};
+ const fordere=()=>{if(L.gebaut!==L.n&&ziel!==L.n){ziel=L.n;bau=(o.form||baue)(L.n)}};
  // sofort fertig bauen (Laden, Pruefbilder)
  L.fertig=()=>{fordere();while(bau)weiter()};
  // 0 bewohnt, 1 nach einem verlorenen Ueberfall, 2 verlassen
@@ -71,8 +94,10 @@ export function baueFremdlager(S,id,o={}){
  const setzeAn=an=>{L.an=an;W.sperren=W.sperren.filter(q=>q.stamm!==id);if(an)W.sperren.push(...L.sperren);else feuerAus();L.beiWechsel?.(an)};
  // offen: nur im offenen Tal, in den klassischen Jagden bleibt der Platz leer
  L.schritt=(dt,offen=true)=>{
-  const c=K.C.position,d=Math.hypot(c.x-lx,c.z-lz),an=L.wunsch&&offen;
+  const c=K.C.position,d=Math.hypot(c.x-lx,c.z-lz),an=L.wunsch&&offen&&(!fern||d<900);
   if(an!==L.an)setzeAn(an);
+  // draussen gibt es viele Lager: weit fort gibt eines seinen Speicher wieder frei
+  if(fern&&d>1300&&L.gebaut!==undefined&&!bau){for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.gebaut=undefined;ziel=-1}
   L.nah=an&&d<SICHT;
   if(L.nah){fordere();if(bau)weiter()}
   L.G.visible=L.nah&&L.gebaut!==undefined;
@@ -152,8 +177,8 @@ function holzstoss({f,y,R,L,leer}){const[x,z,q]=L.bauten.holz,c=Math.cos(q),s=-M
 const B_HOLZ=[[1,1,1],[.9,.85,.8]];
 
 // ---- Raben ----
-const SCHWARZ=[.045,.045,.062];
-function rabenpfahl({f,h,y,R,stange,leer},x,z,ho,q){
+const SCHWARZ=[.045,.045,.062],FEDER=SCHWARZ;
+function rabenpfahl({f,h,y,R,stange,leer,A},x,z,ho,q){const SCHWARZ=A?.feder||FEDER;
  const g=y(x,z),n=v3(Math.sin(q),0,Math.cos(q)),s=v3(n.z,0,-n.x),kipp=leer?.28:0,top=v3(x+s.x*kipp*ho,g+ho,z+s.z*kipp*ho),fu=v3(x,g-.2,z);
  stange(fu,top,.036,RI,[.7,.65,.62]);const quer=top.clone().addScaledVector(v3(0,-1,0),.28);
  stange(quer.clone().addScaledVector(s,-.42),quer.clone().addScaledVector(s,.42),.018,RI,[.7,.65,.62]);
@@ -175,13 +200,13 @@ function rabentotem({f,h,y,L,leer}){
  for(const e of[-1,1]){f.rohr([um(0,2.42,0),um(-.02,2.60,e*.62),um(-.06,2.50,e*1.25)],[.05,.040,.022],[.7,.64,.6],RI,{seg:8,sub:5});
   for(let i=0;i<(leer?6:12);i++){const t=(i+.6)/12,o=um(-.03,2.47+.13*Math.sin(t*2.6),e*(.10+t*1.14)),w=.10+1.12*t,d=v3(0,-Math.cos(w),0).addScaledVector(s,e*Math.sin(w)).normalize(),nn=v3().crossVectors(d,v).normalize();feder(h,o,d,nn,.62+.42*t,.075,i%4===3?[.10,.10,.13]:SCHWARZ)}}
  for(let k=0;k<4;k++)f.wickel(um(0,.8+k*.34,0),um(0,.86+k*.34,0),.150-k*.005,5,.009,k%2?[.55,.52,.48]:C.ocker)}
-function bogengestell(B){const{f,h,L,R,leer}=B,[x,z,q]=L.bauten.gestell,[a,b]=gestell(B,x,z,q,2.7,1.75),d=b.clone().sub(a),n=v3(Math.sin(q),0,Math.cos(q));if(leer)return;
+function bogengestell(B){const{f,h,L,R,leer}=B,SCHWARZ=B.A?.feder||FEDER,[x,z,q]=L.bauten.gestell,[a,b]=gestell(B,x,z,q,2.7,1.75),d=b.clone().sub(a),n=v3(Math.sin(q),0,Math.cos(q));if(leer)return;
  for(let i=0;i<5;i++){const o=a.clone().addScaledVector(d,.12+i*.19),H=.80,m=o.clone().add(v3(0,-.72,0)).addScaledVector(n,.07),bi=t=>m.clone().add(v3(0,t*H,0)).addScaledVector(d.clone().normalize(),.17*(1-t*t));
   f.rohr([-1,-.6,-.2,.2,.6,1].map(bi),t=>.016-.008*Math.abs(t*2-1),[.20,.13,.08],0,{seg:8,sub:4});f.rohr([bi(-1),bi(1)],.0028,C.sehne,4,{seg:4});f.wickel(bi(-.09),bi(.09),.018,8,.003,C.leder)}
  // zwei Koecher
  for(const t of[-.02,1.02]){const o=a.clone().addScaledVector(d,t).add(v3(0,-.15,0)).addScaledVector(n,.10);f.rohr([o,o.clone().add(v3(0,-.55,0))],[.075,.055],[.42,.36,.36],LE,{seg:11,sub:7,uv:.5});for(let k=0;k<7;k++){const p=o.clone().add(v3((R()-.5)*.09,.0,(R()-.5)*.09));f.rohr([p,p.clone().add(v3(0,.16,0))],.005,C.hell,0,{seg:4});h.feder(p.clone().add(v3(0,.16,0)),v3(0,-1,0),v3(R()-.5,0,R()-.5).normalize(),.12,.018,SCHWARZ)}}}
 // Ausguck: Buehne auf vier Pfaehlen mit Leiter
-function ausguck({f,h,y,L,R,stange,leer,heil,A}){
+function ausguck({f,h,y,L,R,stange,leer,heil,A}){const SCHWARZ=A?.feder||FEDER;
  const[x,z,q]=L.bauten.ausguck,g=y(x,z),v=v3(Math.sin(q),0,Math.cos(q)),s=v3(v.z,0,-v.x),um=(a,b,c)=>v3(x,g+b,z).addScaledVector(v,a).addScaledVector(s,c),H=3.3,c=A.holz.map(e=>e*1.2);
  for(const a of[-1,1])for(const b of[-1,1])stange(um(a*1.15,-.25,b*1.15),um(a*.82,H+(leer&&a>0?.1:1.05),b*.82),.075,RI,c);
  for(const a of[-1,1]){stange(um(a*1.0,.9,-1.05),um(a*.88,2.4,.92),.035,RI,c);stange(um(-.92,2.4,a*.92),um(1.05,.9,a*1.02),.035,RI,c);for(const k of[0,.5,.95])if(!(leer&&k))stange(um(a*.86,H+.05+k,-1.0),um(a*.86,H+.05+k,1.0),.038,RI,c)}
@@ -193,7 +218,7 @@ function ausguck({f,h,y,L,R,stange,leer,heil,A}){
 const federpfaehle=B=>{for(const n of['pfahl0','pfahl1','pfahl2','pfahl3']){const[x,z,q]=B.L.bauten[n];rabenpfahl(B,x,z,n<'pfahl2'?3.5:2.9,q)}};
 
 // ---- Baeren ----
-const OCKER=[.42,.10,.035];
+const OCKER=[.42,.10,.035],ROT=OCKER;
 function schaedel(f,um,k=1){const K=C.knochen,D=[.035,.025,.02],dick=[.004,.098,.158,.150,.100,.080,.045];
  f.rohr([um(-.285*k,.035*k,0),um(-.245*k,.05*k,0),um(-.13*k,.09*k,0),um(.02*k,.08*k,0),um(.17*k,.00,0),um(.31*k,-.05*k,0),um(.37*k,-.07*k,0)],t=>{const i=Math.min(5,t*6|0),q=t*6-i;return k*(dick[i]+(dick[i+1]-dick[i])*(i?q:Math.sqrt(q)))},K,2,{seg:16,sub:6});
  for(const e of[-1,1]){
@@ -221,7 +246,7 @@ function keulengestell(B){const{f,L,leer,y}=B,[x,z,q]=L.bauten.gestell,[a,b]=ges
   if(i%3===2){f.rohr([o,o.clone().addScaledVector(dir,2.3)],[.017,.014],[.36,.20,.11],0,{seg:8,sub:8});f.klinge(o.clone().addScaledVector(dir,2.24),dir,v3(d.x,0,d.z).normalize(),.22,.075,.018,9+i);f.wickel(o.clone().addScaledVector(dir,2.16),o.clone().addScaledVector(dir,2.30),.018,10,.003,OCKER)}
   // Keulen lehnen mit dem Kopf nach unten
   else keule(f,o.clone().addScaledVector(dir,1.12),dir.clone().negate(),n,1.0,i%3)}}
-function palisade({f,y,L,R,n,leer}){let vor=null;
+function palisade({f,y,L,R,n,leer,A}){let vor=null;const OCKER=A?.band||ROT;
  L.wall.forEach(([x,z,q],i)=>{const g=y(x,z),fort=leer?i%5===2:n===1&&i%9===4,v=v3(Math.sin(q),0,Math.cos(q)),s=v3(v.z,0,-v.x),ho=1.95+R()*.45,r=.115+R()*.035,
    a=fort?v3(x,g+.12,z):v3(x,g-.3,z),e=fort?a.clone().addScaledVector(v,ho*.9).addScaledVector(s,(R()-.5)*1.2).setY(g+.14):v3(x,g+ho,z).addScaledVector(v,.16+R()*.10).addScaledVector(s,(R()-.5)*.10);
   f.rohr([a,a.clone().lerp(e,.5),a.clone().lerp(e,.84),e],[r*1.08,r,r*.95,.012],[.98,.74,.58],i%3?RI:RI2,{seg:10,sub:4,uv:.4,rau:.05});
@@ -303,3 +328,80 @@ const BAUTEN={
  raben:[rabentotem,bogengestell,trocken,ausguck,federpfaehle,holzstoss],
  baeren:[baerentotem,keulengestell,palisade,trocken,spannfell,knochen,holzstoss],
  otter:[ottertotem,fischgestelle,ufer,holzstoss]};
+
+// ---- Tierpfaehle der acht Staemme im Weiten Land: ein geschnitzter Kopf auf einem bemalten Pfahl, Blick nach draussen ----
+// um(a,b,c): a nach vorn, b hoch, c zur Seite; k: Groesse; e: Seite
+const DUNKEL=[.022,.017,.014],AUGE=[.66,.36,.05];
+const augen=(f,um,a,b,c,r)=>{for(const e of[-1,1]){f.rohr([um(a,b,e*c),um(a+.012,b+.004,e*(c+.030))],[r,r*.8],AUGE,1,{seg:11});f.rohr([um(a+.012,b+.004,e*(c+.026)),um(a+.014,b+.005,e*(c+.036))],[r*.55,r*.45],DUNKEL,1,{seg:8})}};
+// Ohr: Kegel mit dunkler Mulde; H Farbe, l Laenge, pin: Haarpinsel an der Spitze
+const ohr=(f,h,um,a,b,c,l,r,H,pin)=>{for(const e of[-1,1]){const p=um(a,b,e*c),q=um(a-.03,b+l,e*(c+l*.32));f.rohr([p,p.clone().lerp(q,.5),q],[r,r*.72,.010],H,0,{seg:9,sub:4,flach:.62});f.rohr([um(a+.028,b+l*.12,e*(c+l*.04)),um(a-.002,b+l*.74,e*(c+l*.25))],[r*.52,.006],DUNKEL,1,{seg:7,flach:.6});if(pin)for(let i=0;i<5;i++)f.rohr([q,um(a-.05+(i-2)*.012,b+l+.13,e*(c+l*.32+.02+(i-2)*.010))],[.007,.002],DUNKEL,1,{seg:4})}};
+const KOPF={
+ luchse(f,h,um,{A}){const H=[.40,.235,.105];
+  f.rohr([um(-.10,2.44,0),um(-.09,2.64,0),um(-.02,2.80,0),um(.09,2.80,0),um(.19,2.72,0),um(.255,2.69,0)],[.13,.175,.195,.172,.112,.055],H,0,{seg:16,sub:6,uv:.8,rau:.03});
+  ohr(f,h,um,-.02,2.92,.115,.20,.066,H,1);augen(f,um,.150,2.838,.108,.030);f.rohr([um(.13,2.655,0),um(.215,2.655,0),um(.262,2.672,0)],[.105,.074,.040],[.74,.66,.50],0,{seg:12,sub:4});
+  for(const e of[-1,1]){/* Backenbart */for(let i=0;i<7;i++){const t=i/6;feder(h,um(.04-.10*t,2.72-.05*t,e*(.165+.012*t)),v3(0,-1,0).addScaledVector(um(0,0,e).sub(um(0,0,0)),.42).normalize(),um(1,0,0).sub(um(0,0,0)),.24-.05*t,.030,i%2?[.80,.72,.55]:[.36,.27,.15])}
+   for(let i=0;i<3;i++)f.rohr([um(.225,2.700-i*.014,e*.045),um(.20,2.715-i*.03,e*.21)],[.004,.0012],[.8,.76,.68],1,{seg:4})}
+  f.rohr([um(.250,2.728,0),um(.268,2.712,0)],[.030,.022],DUNKEL,1,{seg:8});for(let i=0;i<9;i++){const w=i*2.4;f.rohr([um(-.07+.02*Math.cos(w),2.60+i*.030,.165*Math.sin(w)),um(-.075+.02*Math.cos(w),2.615+i*.030,.186*Math.sin(w))],[.018,.014],DUNKEL,1,{seg:6})}},
+ fuechse(f,h,um){const H=[.44,.125,.028];
+  f.rohr([um(-.11,2.46,0),um(-.09,2.66,0),um(-.02,2.80,0),um(.09,2.79,0),um(.20,2.715,0),um(.33,2.655,0),um(.415,2.635,0)],[.115,.150,.170,.142,.083,.046,.022],H,0,{seg:16,sub:6,uv:.8,rau:.03});
+  f.rohr([um(-.02,2.53,0),um(.07,2.62,0),um(.20,2.645,0),um(.33,2.625,0)],[.110,.105,.056,.026],[.74,.66,.52],0,{seg:13,sub:5,uv:.8});
+  ohr(f,h,um,-.03,2.88,.100,.25,.070,H);augen(f,um,.140,2.795,.080,.024);f.rohr([um(.405,2.648,0),um(.436,2.640,0)],[.027,.020],DUNKEL,1,{seg:8});
+  // buschiger Schwanz um den Pfahl, weisse Spitze
+  f.rohr([um(-.14,2.05,0),um(-.24,1.80,.10),um(-.16,1.52,.24),um(.04,1.36,.26),um(.16,1.24,.16)],[.05,.085,.110,.095,.060],H,0,{seg:12,sub:6,rau:.10});f.rohr([um(.15,1.245,.17),um(.215,1.17,.05)],[.062,.012],[.78,.70,.58],0,{seg:10,sub:4,rau:.08})},
+ adler(f,h,um,{leer,A}){const H=[.075,.045,.026],W=[.27,.150,.058];
+  f.rohr([um(-.02,2.34,0),um(-.02,2.58,0),um(.00,2.80,0),um(.06,2.95,0),um(.15,2.95,0),um(.22,2.91,0)],[.150,.165,.130,.122,.092,.060],W,0,{seg:15,sub:6,uv:.8,rau:.03});
+  f.rohr([um(.20,2.935,0),um(.30,2.93,0),um(.385,2.875,0),um(.395,2.79,0)],[.058,.050,.034,.004],[.86,.58,.14],2,{seg:11,sub:5});f.rohr([um(.20,2.875,0),um(.31,2.862,0)],[.040,.016],[.72,.46,.10],2,{seg:9});
+  augen(f,um,.135,2.975,.072,.022);for(const e of[-1,1])f.rohr([um(.09,3.020,e*.070),um(.215,2.985,e*.072)],[.018,.012],H,0,{seg:6});
+  // Schwingen hoch erhoben
+  for(const e of[-1,1]){f.rohr([um(-.02,2.45,e*.10),um(-.08,2.82,e*.50),um(-.10,3.28,e*.78)],[.060,.045,.020],[.42,.32,.24],RI,{seg:8,sub:6});
+   for(let i=0;i<(leer?5:13);i++){const t=(i+.5)/13,o=um(-.09,2.50+.76*t,e*(.18+.58*t)),w=1.05-.75*t;feder(h,o,v3(0,-Math.cos(w)+(t>.75?(t-.75)*3.6:0),0).addScaledVector(um(0,0,e).sub(um(0,0,0)),Math.sin(w)+.25).normalize(),um(1,0,0).sub(um(0,0,0)).cross(v3(0,1,0)).normalize(),.60+.35*t,.075,i%3===2?[.34,.24,.13]:[.15,.095,.055])}}},
+ kraniche(f,h,um,{A,leer}){const W=[.66,.68,.68];
+  // schlanker Hals im Bogen, roter Scheitel, langer Schnabel
+  f.rohr([um(-.05,2.20,0),um(-.12,2.42,0),um(-.13,2.66,0),um(-.04,2.88,0),um(.04,3.06,0),um(.05,3.22,0)],[.150,.115,.072,.055,.050,.054],W,0,{seg:13,sub:7,uv:.8});
+  f.rohr([um(-.125,2.55,0),um(-.05,2.86,0),um(.055,3.12,0)],[.080,.060,.056],[.030,.030,.034],0,{seg:11,sub:6,flach:.8});
+  f.rohr([um(-.02,3.24,0),um(.05,3.285,0),um(.14,3.265,0),um(.20,3.245,0)],[.040,.075,.060,.028],W,0,{seg:12,sub:5});f.rohr([um(-.01,3.315,0),um(.06,3.350,0),um(.125,3.325,0)],[.020,.036,.018],[.55,.035,.018],0,{seg:9,sub:4,flach:.6});
+  f.rohr([um(.17,3.255,0),um(.36,3.215,0),um(.60,3.150,0)],[.026,.018,.003],[.52,.44,.30],2,{seg:8,sub:4});augen(f,um,.105,3.285,.042,.013);
+  // Schleier aus Schwungfedern
+  for(const e of[-1,1])for(let i=0;i<(leer?4:9);i++){const t=i/8;feder(h,um(-.16+.05*t,2.34-.05*t,e*(.05+.13*t)),v3(0,-1,0).addScaledVector(um(-1,0,e*(.4+t)).sub(um(0,0,0)),.35).normalize(),um(0,0,1).sub(um(0,0,0)),.62-.14*t,.055,i%3===1?[.22,.22,.24]:A.feder)}},
+ biber(f,h,um){const H=[.165,.080,.034];
+  f.rohr([um(-.02,2.02,0),um(-.02,2.24,0),um(.02,2.46,0),um(.02,2.62,0),um(.01,2.76,0)],[.170,.205,.185,.140,.105],H,0,{seg:15,sub:6,rau:.03});
+  f.rohr([um(-.09,2.68,0),um(.00,2.74,0),um(.11,2.73,0),um(.21,2.69,0),um(.265,2.675,0)],[.080,.150,.138,.094,.055],H,0,{seg:14,sub:5,rau:.03});
+  for(const e of[-1,1]){f.rohr([um(-.05,2.86,e*.092),um(-.06,2.90,e*.115)],[.036,.026],[.085,.040,.018],0,{seg:8});f.rohr([um(.262,2.655,e*.021),um(.285,2.560,e*.020)],[.021,.017],[1.35,.92,.42],2,{seg:7,flach:.5});f.rohr([um(.08,2.36,e*.15),um(.20,2.29,e*.13),um(.25,2.33,e*.05)],[.050,.040,.030],[.095,.046,.020],0,{seg:8,sub:4});f.rohr([um(.00,2.06,e*.14),um(.15,2.04,e*.16)],[.070,.045],[.095,.046,.020],0,{seg:8})}
+  augen(f,um,.130,2.790,.090,.018);f.rohr([um(.262,2.705,0),um(.285,2.692,0)],[.036,.026],DUNKEL,1,{seg:8});
+  // ein Ast in den Pfoten, die Kelle hinter dem Pfahl
+  f.rohr([um(.27,2.33,-.40),um(.28,2.34,.0),um(.27,2.32,.38)],[.034,.038,.030],[1.5,1.2,.82],RI2,{seg:8,sub:4});
+  f.platte((u,v)=>{const w=(.05+.13*Math.sin(Math.min(1,v*1.25)*PI*.62))*(v>.9?1-(v-.9)*4:1);return um(-.19-.05*Math.sin(v*2.4),2.02-v*.72,(u-.5)*2*w)},8,14,(u,v)=>{const x=(u*6)%1,y=(v*11)%1;return x<.14||y<.14?[.055,.042,.034]:[.17,.125,.095]},1)},
+ wisente(f,h,um,{leer}){const H=[.105,.056,.032];
+  f.rohr([um(-.20,2.42,0),um(-.14,2.66,0),um(-.02,2.80,0),um(.12,2.70,0),um(.24,2.52,0),um(.33,2.36,0)],[.17,.235,.215,.170,.125,.090],H,0,{seg:16,sub:6,rau:.05});
+  for(const e of[-1,1]){f.rohr([um(-.03,2.86,e*.13),um(-.03,2.90,e*.30),um(.00,3.04,e*.41),um(.04,3.22,e*.36)],[.058,.052,.036,.005],[.14,.115,.10],2,{seg:11,sub:6});f.rohr([um(-.06,2.74,e*.19),um(-.09,2.70,e*.31)],[.038,.012],H,0,{seg:7,flach:.6});f.rohr([um(.375,2.385,e*.032),um(.402,2.375,e*.044)],[.020,.016],DUNKEL,1,{seg:7})}
+  f.rohr([um(.315,2.36,0),um(.392,2.345,0)],[.086,.064],[.030,.022,.018],0,{seg:12});augen(f,um,.145,2.690,.140,.022);
+  // Zottelbart und Stirnhaar
+  if(!leer)for(let i=0;i<22;i++){const w=i*2.4,a=.10+.13*Math.cos(w)*.8,c=.10*Math.sin(w);feder(h,um(a,2.42-.02*(i%3),c),v3(0,-1,0).addScaledVector(um(.16,0,c).sub(um(0,0,0)),.5).normalize(),um(0,0,1).sub(um(0,0,0)),.34+.10*((i*7)%5)/5,.026,i%2?[.060,.034,.020]:[.115,.066,.038])}
+  for(let i=0;i<14;i++){const w=i*2.4,a=.02+.09*Math.cos(w),c=.12*Math.sin(w);feder(h,um(a,2.985-.35*Math.abs(c),c),v3(0,-.7,0).addScaledVector(um(.8,0,c*2).sub(um(0,0,0)),.8).normalize(),um(0,0,1).sub(um(0,0,0)),.17,.024,[.085,.048,.028])}},
+ woelfe(f,h,um){const H=[.205,.200,.200];
+  f.rohr([um(-.16,2.40,0),um(-.13,2.64,0),um(-.04,2.82,0),um(.08,2.84,0),um(.20,2.80,0),um(.34,2.785,0),um(.455,2.780,0)],[.150,.185,.178,.148,.090,.062,.040],H,0,{seg:16,sub:6,uv:.8,rau:.04});
+  // Unterkiefer offen, Zaehne
+  f.rohr([um(.06,2.70,0),um(.20,2.665,0),um(.38,2.655,0)],[.085,.050,.022],[.46,.44,.40],0,{seg:11,sub:5});f.rohr([um(.14,2.735,0),um(.36,2.715,0)],[.046,.030],[.34,.045,.035],1,{seg:9,flach:.5});
+  for(const e of[-1,1]){for(const[a,l]of[[.415,.075],[.355,.035],[.31,.032],[.265,.030]])f.rohr([um(a,2.752,e*(.030+(.42-a)*.10)),um(a-.004,2.752-l,e*(.028+(.42-a)*.10))],[.012,.002],C.knochen,2,{seg:6});f.rohr([um(.350,2.672,e*.018),um(.356,2.735,e*.020)],[.010,.002],C.knochen,2,{seg:6})}
+  ohr(f,h,um,-.06,2.93,.095,.215,.064,H);augen(f,um,.130,2.865,.082,.023);f.rohr([um(.452,2.805,0),um(.487,2.796,0)],[.033,.026],DUNKEL,1,{seg:9});
+  // Maehne
+  for(let r=0;r<3;r++)for(let k=0;k<11;k++){const w=(k+r*.5)/11*2*PI,q=.170-r*.006;feder(h,um(-.13+Math.cos(w)*q,2.66-r*.11,Math.sin(w)*q),v3(0,-1,0).addScaledVector(um(Math.cos(w),0,Math.sin(w)).sub(um(0,0,0)),.32).normalize(),um(-Math.sin(w),0,Math.cos(w)).sub(um(0,0,0)),.26,.040,k%3?[.22,.22,.23]:[.60,.59,.57])}},
+ steinboecke(f,h,um){const H=[.27,.170,.090],HO=[.125,.092,.062];
+  f.rohr([um(-.14,2.36,0),um(-.12,2.58,0),um(-.04,2.76,0),um(.07,2.74,0),um(.20,2.62,0),um(.30,2.52,0)],[.120,.130,.142,.120,.078,.055],H,0,{seg:14,sub:6,uv:.8,rau:.03});
+  for(const e of[-1,1]){// maechtige Hoerner im Bogen, mit Wuelsten
+   const P=[um(-.02,2.86,e*.055),um(-.03,3.10,e*.10),um(-.16,3.36,e*.17),um(-.40,3.50,e*.25),um(-.64,3.44,e*.32),um(-.78,3.26,e*.36)];f.rohr(P,[.062,.058,.050,.040,.027,.006],HO,2,{seg:11,sub:7});
+   for(let i=0;i<9;i++){const t=.25+i*.42,k=Math.min(4,Math.floor(t)),p=P[k].clone().lerp(P[k+1],t-k),d=P[k+1].clone().sub(P[k]).normalize(),r=[.062,.058,.050,.040,.027,.006];f.rohr([p,p.clone().addScaledVector(d,.030)],(r[k]+(r[k+1]-r[k])*(t-k))*1.17,[.175,.130,.088],2,{seg:10})}
+   f.rohr([um(-.06,2.74,e*.13),um(-.10,2.72,e*.25)],[.034,.010],H,0,{seg:7,flach:.6})}
+  augen(f,um,.085,2.765,.100,.020);f.rohr([um(.295,2.525,0),um(.330,2.505,0)],[.048,.034],[.24,.18,.14],1,{seg:9});
+  for(let i=0;i<7;i++)feder(h,um(.20-.012*i,2.52-.004*i,(i-3)*.014),v3(0,-1,0),um(0,0,1).sub(um(0,0,0)),.30,.022,i%2?[.24,.18,.12]:[.36,.27,.18])}};
+// Pfahl unter dem Kopf: h Hoehe des Pfahls je Tier, Ringe in den Farben des Stamms
+const PFAHL={luchse:2.44,fuechse:2.48,adler:2.40,kraniche:2.24,biber:2.06,wisente:2.46,woelfe:2.44,steinboecke:2.40};
+const tierpfahl=s=>B=>{const{f,h,y,L,leer,A}=B,[x,z,q0]=L.bauten.totem,q=artVon(s)==='baeren'?q0+PI:q0,g=y(x,z),v=v3(Math.sin(q),0,Math.cos(q)),c=v3(v.z,0,-v.x),kipp=leer?.11:0,um=(a,b,e)=>v3(x,g,z).addScaledVector(v,a).addScaledVector(c,e+kipp*b).add(v3(0,b,0)),H=PFAHL[s];
+ f.rohr([um(-.02,-.3,0),um(-.02,H*.5,0),um(-.04,H+.06,0)],[.165,.150,.135],A.holz.map(e=>e*1.05),RI,{seg:13,sub:5,uv:.45,rau:.05});KOPF[s](f,h,um,B);
+ for(let k=0;k<4;k++)f.wickel(um(-.02,.42+k*.34,0),um(-.02,.52+k*.34,0),.168-k*.005,6,.010,k%2?A.band:A.feder);
+ // Behang: Knochen und Zaehne an Schnueren
+ if(!leer)for(let i=0;i<8;i++){const w=i/8*2*PI,r=.17,b=1.86,l=.20+.10*((i*5)%3)/2;f.rohr([um(-.03+Math.cos(w)*r,b,Math.sin(w)*r),um(-.03+Math.cos(w)*(r+.02),b-l,Math.sin(w)*(r+.02))],.0045,[.42,.33,.22],0,{seg:4});f.rohr([um(-.03+Math.cos(w)*(r+.02),b-l,Math.sin(w)*(r+.02)),um(-.03+Math.cos(w)*(r+.024),b-l-.09,Math.sin(w)*(r+.024))],[.015,.004],C.knochen,2,{seg:6})}};
+// Welche Bauten ein Lager hat: die alten Staemme ihre eigenen, die neuen den Pfahl ihres Tiers und die Bauweise ihrer Art
+function bauten(stil,klein,amUfer){
+ const art=artVon(stil),L=(klein?KLEINBAU:BAUTEN)[art];if(stil===art)return L;
+ return[tierpfahl(stil),...L.slice(1).filter(b=>b!==ufer||amUfer)]}

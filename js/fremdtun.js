@@ -1,10 +1,11 @@
 // Haltungen und Dinge, die nur die fremden Staemme brauchen. Sitzen, Naehen, Schaben und so weiter stehen in sippe.js (TAT).
 // Raum der Figur: +x links, +z vorn, y ueber der Sohle, Masse fuer Koerpergroesse 1
-import {T} from './kern.js';import {TAT} from './sippe.js';import {C,v3} from './form.js';
+import {T} from './kern.js';import {TAT} from './sippe.js';import {TAFEL} from './stammtafel.js';import {C,v3} from './form.js';
 const ss=T.MathUtils.smoothstep,S_=Math.sin;
 
 // womit ein Stamm Wache steht; nr: feste Zahl der Person, damit nicht alle dasselbe tragen
-export const waffeVon=(stamm,nr)=>stamm==='raben'?(nr%4===3?'speer':'bogen'):stamm==='baeren'?(nr%3===1?'speer':'keule'):'speer';
+export const waffeVon=(stamm,nr)=>{const L=TAFEL[stamm]?.waffen;return L?L[nr%L.length].replace('axt','keule'):alteWaffe(stamm,nr)};
+const alteWaffe=(stamm,nr)=>stamm==='raben'?(nr%4===3?'speer':'bogen'):stamm==='baeren'?(nr%3===1?'speer':'keule'):'speer';
 // Richtung der Waffe beim Gehen
 export const RICHT_GEH={speer:[.02,.30,1],bogen:[.16,-.35,1],keule:[.02,-.45,1]};
 

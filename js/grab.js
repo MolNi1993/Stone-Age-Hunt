@@ -1,6 +1,6 @@
 // Huegelgraeber: laenglicher Steinhaufen auf Erde, am Kopfende ein Pfahl mit dem Zeichen des Stamms.
 // Erdhuegel und Pfahl teilen sich je Stamm eine Form, die Steine aller Graeber liegen in wenigen Sammelnetzen
-import {T} from './kern.js';import {Form,C,v3,teil,zufall} from './form.js';import {LE,RI,RI2} from './lager.js';
+import {T} from './kern.js';import {Form,C,v3,teil,zufall} from './form.js';import {LE,RI,RI2} from './lager.js';import {artVon} from './stammtafel.js';
 const SICHT=130;
 const ZEICHEN={
  // Tor aus zwei Zahnbogen, wie im eigenen Lager
@@ -13,7 +13,7 @@ function form(stamm){return formen[stamm]??=(()=>{const f=new Form,R=zufall(41);
  // Erde: flacher Huegel, der Rand taucht ein
  f.platte((u,v)=>{const a=u*6.2832,q=v*(1+.10*Math.sin(a*3+1)+.06*Math.sin(a*7)),h=.21*(1-q*q)-.03*q;return v3(Math.cos(a)*q*.74,h,Math.sin(a)*q*1.28)},32,8,(u,v)=>{const k=.8+.35*R();return[.115*k,.088*k,.060*k]},1);
  f.rohr([v3(0,-.35,0),v3(.01,.6,0),v3(0,1.36,0)],[.062,.057,.050],stamm==='baeren'?[1.1,.68,.5]:[1.1,1,.9],stamm==='otter'?RI2:RI,{seg:10,sub:5,uv:.35,rau:.05});
- (ZEICHEN[stamm]||ZEICHEN.clan)(f);const g=f.geo(),p=g.attributes.position;
+ (ZEICHEN[stamm]||ZEICHEN[artVon(stamm)]||ZEICHEN.clan)(f);const g=f.geo(),p=g.attributes.position;
  // der Pfahl steht am Kopfende
  for(let i=0;i<p.count;i++)if(i>=33*9)p.setZ(i,p.getZ(i)-1.42);g.computeBoundingSphere();return g})()}
 export class Graeber{

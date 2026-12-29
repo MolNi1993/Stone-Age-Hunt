@@ -2,9 +2,9 @@
 // verteilt Angriffsmarken, prueft den Mut und das Ende und gibt das Ergebnis zurueck. Endet immer: spaetestens nach GRENZE Sekunden zieht der Angreifer ab.
 // Was zaehlt, steht zu jedem Zeitpunkt in den Datensaetzen: Leben, Gefallene und Geflohene. Bricht der Kampf ab (Schlaf, Tod, Hoehle, Ferne),
 // rechnet die Stammesrechnung von dort aus weiter.
-import {ruestung} from './ruestung.js';import {TAL} from './staemme.js';
+import {TAFEL} from './stammtafel.js';import {ruestung} from './ruestung.js';import {TAL} from './staemme.js';
 import {Q} from './kern.js';
-import {GRAD,weit} from './streiter.js';
+import {GRAD,weit} from './streiter.js';import {istSpieler,parteiVon} from './kampf.js';
 
 // Wer ein Lager ueberfaellt, traegt dicke Felle: Anteil des Schadens, den der Spieler durchbringt, je Schwierigkeit.
 // Gegen eine Uebermacht schicken die Staemme ihre Zaehesten (zaeh), sonst waere ein grosses Lager nie in Gefahr
@@ -24,21 +24,40 @@ export class Gefecht{
  constructor(K_,k){
   const S=K_.ctx.S;
   Object.assign(this,{K_,S,St:K_.ctx.St,k,id:k.id,L:[],rest:[],leute:{},zeit:0,pT:0,aus:false,sieger:undefined,ort:{x:k.ort[0],z:k.ort[1]},lager:k.art==='lager',
-   ich:k.a==='clan'?'a':k.b==='clan'?'b':null,mitIch:false,dabeiT:0,nahBei:false,alleinT:0,ichUm:0,schussT:0,zugleich:GRAD[K_.grad()].zugleich,marken:new Map,abzug:false,sammeln:0});
+   ich:k.a==='clan'?'a':k.b==='clan'?'b':K_.ctx.St.buende?.seite(k)??null,wer:{},s_:{},ichUm:0,schussT:0,um:new Map,vorher:new Map,zugleich:GRAD[K_.grad()].zugleich,marken:new Map,abzug:false,sammeln:0});
   for(const s of['a','b'])for(const id of k[s==='a'?'A':'B'])this.rest.push({id,s});
   // Nach Menue oder Neuladen geht derselbe Kampf weiter: Anfangsstaerke und Frist bleiben, wie sie waren
   const[a0,b0]=k.stark||[0,0];
   this.am={a:Math.max(a0,k.A.length),b:Math.max(b0,k.B.length)};this.bisher=k.zeit||0;
-  this.heim=this.lager&&k.b==='clan';
+  // heim: ein Lager, das ein Mensch fuehrt; duell: Menschen auf beiden Seiten, da gleicht nichts aus
+  this.heim=this.lager&&this.St.mensch(k.b);this.duell=this.St.mensch(k.a)&&this.St.mensch(k.b);
   // Im eigenen Lager gehen auch auf schwer hoechstens zwei zugleich auf den Spieler los, sonst liegt er nach Sekunden
   if(this.heim)this.zugleich=Math.min(2,this.zugleich);
-  this.zaeh=Math.min(1,Math.max(.65,(this.am.a+1.5)/(this.am.b+1)));
+  this.zaeh=this.duell?1:Math.min(1,Math.max(.65,(this.am.a+1.5)/(this.am.b+1)));
   this.wut=this.heim?1+WUT[K_.grad()]*(1-this.zaeh):1;
   // Raben kommen nachts im Dunkeln heran und schiessen sofort, alle anderen stellen sich erst auf
-  this.still=k.a==='raben'&&S.nacht;
-  if(this.lager&&k.b==='clan'&&!K_.abwehrSpaet()&&!this.still)this.sammeln=9;
-  if(this.lager&&k.b!=='clan'){const o=S.Orte.lager[k.b];this.ort.x=o.x;this.ort.z=o.z}
-  else if(this.lager){[this.ort.x,this.ort.z]=S.W.lager;this.ort.z+=8}}
+  this.still=TAFEL[k.a]?.nacht&&S.nacht;
+  if(this.heim&&!this.duell&&!this.still&&(k.b==='clan'?!K_.abwehrSpaet():K_.stellung(k.b)))this.sammeln=9;
+  if(this.lager){const m=K_.lagerVon(k.b);this.ort.x=m.x;this.ort.z=m.z+(this.heim?8:0)}}
+ // ---- Die Spieler, jeder fuer seinen Clan ----
+ // zeit: Sekunden dabei, mit: hat mitgekaempft, da: steht noch im Kampf, allein: Sekunden ohne eigene Leute, nah: ruft seine Leute zu sich
+ bei(c='clan'){return this.wer[c]??={zeit:0,mit:false,da:false,allein:0,nah:false}}
+ get mitIch(){return this.bei().mit}
+ set mitIch(x){this.bei().mit=x}
+ get ichDa(){return this.bei().da}
+ set ichDa(x){this.bei().da=x}
+ get nahBei(){return this.bei().nah}
+ set nahBei(x){this.bei().nah=x}
+ // Auf welcher Seite steht der Clan c? 'a', 'b' oder null
+ seiteVon(c){if(c==='clan')return this.ich;const k=this.k;return this.s_[c]!==undefined?this.s_[c]:this.s_[c]=c===k.a?'a':c===k.b?'b':this.St.mensch(c)?this.St.buende?.seite(k,c)??null:null}
+ // kaempft hier jemand mit, der einen Menschen als Gegner hat?
+ get menschen(){return!!this.ich||this.St.mensch(this.k.a)||this.St.mensch(this.k.b)||this.St.fern().some(c=>this.seiteVon(c))}
+ // Der Spieler, der o gerade zu sich ruft (Taste R), oder null. Verbuendete folgen jedem auf ihrer Seite, die Leute eines Spielers nur ihm
+ ruftZu(o){
+  for(const c in this.wer){
+   if(!this.wer[c].nah||this.seiteVon(c)!==o.s||o.d.stamm!==c&&this.St.mensch(o.d.stamm))continue;
+   const j=c==='clan'?this.S.J:this.K_.spielerVon(c,o.p);if(j)return j}
+  return null}
  seite(s){return this.L.filter(o=>o.s===s&&o.dabei)}
  zahl(s){return this.L.reduce((n,o)=>n+(o.s===s&&o.dabei?1:0),0)+this.rest.reduce((n,r)=>n+(r.s===s?1:0),0)}
  // Koerper nach und nach auf die Buehne; wer schon einen Streiter hat, macht sofort mit
@@ -54,7 +73,7 @@ export class Gefecht{
    const o=this.K_.streiter(d,()=>this.K_.auftritt(this,r));
    if(!o)continue;
    if(o.raus){o.raus=false;o.heraus()}
-   else if(!this.lager&&d.stamm==='clan'&&weit(o.p,this.ort)>60)this.versetze(o,r);
+   else if(!this.lager&&this.St.mensch(d.stamm)&&weit(o.p,this.ort)>60)this.versetze(o,r);
    this.rest.splice(i,1);this.nimm(o,r.s);return}}
  // Leute der Sippe haben immer einen Koerper. Ziehen sie ohne den Spieler, steht er noch im Lager
  versetze(o,r){
@@ -72,34 +91,34 @@ export class Gefecht{
  // Anteil des Schadens, der bei Seite s ankommt
  fell(s,ich=false){
   const g=this.K_.grad();
-  if(this.heim)return s==='a'?(ich?FELLE:WEHR)[g]*this.zaeh:1;
-  return this.k[s]==='clan'?AUSZUG:this.ich?FELD[g]:1}
+  if(this.heim&&!this.duell)return s==='a'?(ich?FELLE:WEHR)[g]*this.zaeh:1;
+  return this.St.mensch(this.k[s])?AUSZUG:this.menschen?FELD[g]:1}
  // Angreifer stellen sich erst nebeneinander auf und stuermen dann zusammen
  reihe(o){
-  const L=this.L.filter(q=>q.s==='a'&&q.dabei),i=L.indexOf(o),[lx,lz]=this.S.W.lager,W=this.St.weg(this.k.a,'clan'),q=W.ort(Math.max(0,W.laenge-13)),l=Math.hypot(q.x-lx,q.z-lz)||1,b=(i-(L.length-1)/2)*2.4;
+  const L=this.L.filter(q=>q.s==='a'&&q.dabei),i=L.indexOf(o),{x:lx,z:lz}=this.K_.lagerVon(this.k.b),W=this.St.weg(this.k.a,this.k.b),q=W.ort(Math.max(0,W.laenge-13)),l=Math.hypot(q.x-lx,q.z-lz)||1,b=(i-(L.length-1)/2)*2.4;
   return{x:q.x-(q.z-lz)/l*b,z:q.z+(q.x-lx)/l*b,yaw:Math.atan2(lx-q.x,lz-q.z)}}
  // ---- Angriffsmarken: hoechstens zugleich Angreifer im Nahkampf an einem Ziel ----
  nimmMarke(o,F){
-  let n=0;const J=this.S.J;
+  let n=0;
   for(const F2 of this.marken.values())if(F2===F)n++;
-  if(n>=(F===J?this.zugleich:2))return false;
+  if(n>=(istSpieler(this.S,F)?this.zugleich:2))return false;
   this.marken.set(o,F);o.marke=F;return true}
  gib(o){this.marken.delete(o)}
  // Pfeile auf den Spieler kommen nacheinander, nie als Salve
  darfSchiessen(){if(this.schussT>0)return false;this.schussT=1.7/this.zugleich;return true}
  // darf o den Spieler angreifen?
- gegenIch(o){
-  const J=this.S.J;
-  if(J.leben<=0||!J.an||J.unter||this.S.Orte.innen)return false;
-  if(this.ich)return o.s!==this.ich&&weit(J.p,this.ort)<75;
-  return this.St.feind('clan',o.d.stamm)&&(o.sauer>0||weit(J.p,o.p)<16)}
+ gegenIch(o,J=this.K_.naechster(o.p)){
+  if(!J||J.leben<=0||!J.an||J.unter||J===this.S.J&&this.S.Orte.innen)return false;
+  const c=parteiVon(J),s=this.seiteVon(c);
+  if(s)return o.s!==s&&weit(J.p,this.ort)<75;
+  return this.St.feind(c,o.d.stamm)&&(o.sauer>0||weit(J.p,o.p)<16)}
 
  // ---- Verluste ----
  faellt(o,von){
   o.dabei=false;o.lass();
-  const wer=von===this.S.J?'du':von?.d?.id||von?.partei||von?.art||null,clan=o.d.stamm==='clan';
+  const ich=istSpieler(this.S,von),wer=ich?this.K_.nameVon(von):von?.d?.id||von?.partei||von?.art||null,clan=this.St.mensch(o.d.stamm);
   this.leute[o.id]={leben:0,lage:clan?'nieder':'tot',von:wer};
-  if(wer==='du'){this.mitIch=true;this.k.traf=1}
+  if(ich){this.bei(parteiVon(von)).mit=true;this.k.traf=1}
   if(clan)this.St.nieder(o.id,'kampf',wer);
   // in eine Grube gefallen: verletzt aus dem Kampf, aber am Leben
   else if(o.h.ausfall){this.leute[o.id].lage='flieht';this.St.ausKampf(o.id)}
@@ -111,23 +130,24 @@ export class Gefecht{
   if(!o.dabei)return;
   o.dabei=false;o.lass();o.K.ende();
   this.leute[o.id]={leben:o.h.leben,lage:wie,von:null};
-  if(o.d.stamm!=='clan'||this.heim)this.St.ausKampf(o.id);
-  if(o.d.stamm==='clan'&&this.heim)(this.k.weg??=[]).push(o.id);
+  const mensch=this.St.mensch(o.d.stamm),daheim=this.heim&&o.s==='b';
+  if(!mensch||daheim)this.St.ausKampf(o.id);
+  if(mensch&&daheim)(this.k.weg??=[]).push(o.id);
   if(wie==='ergeben'){o.h.nurVon=this.S.J;o.setze('ergibt')}
   else this.K_.fliehe(o,this)}
  // zu viele der Seite fehlen: haelt der Rest stand?
  mutprobe(s){
   const L=this.seite(s),n=this.zahl(s);
   if(!n||n>this.am[s]*(this.heim&&s==='b'?HALT[this.K_.grad()]:TAL.halt))return;
-  const mit=s===this.ich&&this.S.J.leben>0&&this.dabeiT>4?.14:0;
+  const mit=this.K_.spieler().length&&Object.keys(this.wer).some(c=>this.wer[c].zeit>4&&this.seiteVon(c)===s)?.14:0;
   // Im eigenen Lager entscheidet jeder fuer sich, sonst stuende der Spieler auf einen Schlag allein da
   if(this.heim&&s==='b'){for(const o of L)if(Math.random()>(o.d.mut??.5)*.8+mit)this.weicht(o,'flieht');return}
   const mut=L.reduce((m,o)=>m+(o.d.mut??.5),0)/Math.max(1,L.length)*.8+mit;
   if(Math.random()>mut)for(const o of L)this.weicht(o,'flieht')}
  // schwer verletzt: aufgeben oder fliehen
  schwer(o){
-  const allein=this.zahl(o.s)===1,um=this.L.filter(q=>q.s!==o.s&&q.dabei&&weit(q.p,o.p)<7).length+(this.gegenIch(o)&&weit(this.S.J.p,o.p)<7?1:0);
-  if(o.d.stamm!=='clan'&&Math.random()<(allein&&um?.6:TAL.ergibt))this.weicht(o,'ergeben');else this.weicht(o,'flieht')}
+  const allein=this.zahl(o.s)===1,um=this.L.filter(q=>q.s!==o.s&&q.dabei&&weit(q.p,o.p)<7).length+this.K_.spieler().filter(J=>weit(J.p,o.p)<7&&this.gegenIch(o,J)).length;
+  if(!this.St.mensch(o.d.stamm)&&Math.random()<(allein&&um?.6:TAL.ergibt))this.weicht(o,'ergeben');else this.weicht(o,'flieht')}
 
  // ---- Ablauf ----
  schritt(dt){
@@ -141,41 +161,44 @@ export class Gefecht{
   this.hole();
   if((this.pT-=dt)>0)return;
   this.pT=.25;this.k.zeit=this.bisher+this.zeit;
-  const J=this.S.J;
+  const J=this.S.J,alle=this.K_.spieler();
   for(const o of this.L)o.um=0;
-  this.ichUm=0;this.vorn=this.L.some(o=>o.dabei&&o.s==='b'&&!o.huete);
-  for(const o of this.L)if(o.dabei){if(o.F===J)this.ichUm++;else if(o.F?.kopf)o.F.kopf.um++}
-  if(this.ich){
-   const da=J.leben>0&&J.an&&!this.S.Orte.innen;
-   if(da&&weit(J.p,this.ort)<28)this.dabeiT+=.25;
-   if(this.dabeiT>8)this.mitIch=true;
-   // hat der Spieler im Kampf etwas abbekommen? Wer unverletzt davonkommt, ohne zu treffen, hat keinen Kampf verloren (staemme.js folgen)
-   if(J.leben<(this.lebenVor??J.leben)-.5)this.k.traf=1;
-   this.lebenVor=J.leben;
-   this.ichDa=da&&weit(J.p,this.ort)<(this.lager?45:60)}
+  this.ichUm=0;this.um.clear();this.vorn=this.L.some(o=>o.dabei&&o.s==='b'&&!o.huete);
+  for(const o of this.L)if(o.dabei){if(istSpieler(this.S,o.F)){this.um.set(o.F,(this.um.get(o.F)||0)+1);if(o.F===J)this.ichUm++}else if(o.F?.kopf)o.F.kopf.um++}
+  // jeder Clan, dessen Spieler auf einer Seite steht
+  const mit=new Map;if(this.ich)mit.set('clan',[]);
+  for(const j of alle){const c=parteiVon(j);if(this.seiteVon(c))mit.has(c)?mit.get(c).push(j):mit.set(c,[j])}
+  for(const c in this.wer)if(!mit.has(c))this.wer[c].da=false;
+  for(const[c,A]of mit){
+   const w=this.bei(c),nah=r=>A.some(j=>weit(j.p,this.ort)<r);
+   if(nah(28))w.zeit+=.25;
+   if(w.zeit>8)w.mit=true;
+   w.da=nah(this.lager?45:60)}
+  // hat der Spieler im Kampf etwas abbekommen? Wer unverletzt davonkommt, ohne zu treffen, hat keinen Kampf verloren (staemme.js folgen)
+  for(const j of[J,...this.S.gaeste||[]])if(this.seiteVon(parteiVon(j))){if(j.leben<(this.vorher.get(j)??j.leben)-.5)this.k.traf=1;this.vorher.set(j,j.leben)}
   if(this.heim&&this.sammeln<=0)this.rufeVor();
   // allein gelassene Angreifer im Lager nehmen sich, was sie wollen
-  if(this.ich&&this.ichDa&&!this.zahl(this.ich)){
-   const nah=this.L.some(o=>o.dabei&&o.s!==this.ich&&weit(o.p,J.p)<13);
-   this.alleinT+=nah?.06:.25;
-   if(this.lager&&this.ich==='b'&&this.alleinT>14)this.ichDa=false}
+  for(const[c,A]of mit){
+   const s=this.seiteVon(c),w=this.wer[c];if(!w.da||this.zahl(s))continue;
+   w.allein+=this.L.some(o=>o.dabei&&o.s!==s&&A.some(j=>weit(o.p,j.p)<13))?.06:.25;
+   if(this.lager&&s==='b'&&w.allein>14)w.da=false}
   this.pruefe()}
  // Wer die Zelte huetet, kommt nach vorn, sobald dort mehr Angreifer als eigene Leute stehen, einer nach dem anderen. Einer bleibt bei den Kindern,
  // solange es geht. Vorher standen in einem grossen Lager vier vorn, und die Haelfte sah zu, bis die vier gefallen waren
  rufeVor(){
-  const B=this.L.filter(o=>o.s==='b'&&o.dabei),H=B.filter(o=>o.huete),J=this.S.J;
-  const vorn=B.length-H.length+(this.ichDa&&weit(J.p,this.ort)<28?1:0);
+  const B=this.L.filter(o=>o.s==='b'&&o.dabei),H=B.filter(o=>o.huete);
+  const vorn=B.length-H.length+this.K_.spieler().filter(J=>weit(J.p,this.ort)<28&&this.seiteVon(parteiVon(J))==='b').length;
   if(H.length<2||vorn>=this.zahl('a'))return;
   const A=this.L.filter(o=>o.s==='a'&&o.dabei),nah=o=>Math.min(...A.map(q=>weit(q.p,o.p)));
   if(A.length)H.sort((x,y)=>nah(x)-nah(y))[0].huete=false}
  pruefe(){
   let a=this.zahl('a'),b=this.zahl('b');
-  if(this.ichDa){if(this.ich==='a')a++;else b++}
+  for(const c in this.wer)if(this.wer[c].da){const s=this.seiteVon(c);if(s==='a')a++;else if(s)b++}
   // eine Palisade kostet die Angreifer Zeit
   if(this.k.zeit>GRENZE[this.lager?'lager':'feld']+(this.wall??=this.S.W.wall?.geschuetzt(this.ort)?80:0)&&!this.abzug){
    // zu lange: der Angreifer zieht ab, auf freiem Feld beide
    this.abzug=true;
-   for(const o of[...this.L])if(o.dabei&&(o.s==='a'||!this.lager)&&o.d.stamm!=='clan')this.weicht(o,'flieht');
+   for(const o of[...this.L])if(o.dabei&&(o.s==='a'||!this.lager)&&!this.St.mensch(o.d.stamm))this.weicht(o,'flieht');
    this.ende(this.lager?'b':null);return}
   if(a&&b)return;
   this.ende(a?'a':b?'b':this.lager?'b':null)}
@@ -186,7 +209,9 @@ export class Gefecht{
   this.rest=[];
   // wer schon wieder aufgestanden ist, weil ihm jemand half, faellt am Ende nicht ein zweites Mal
   for(const[id,x]of Object.entries(this.leute)){const d=this.St.v5.leute[id];if(x.lage==='nieder'&&d&&!d.tot&&d.nieder==null)this.leute[id]={leben:d.leben,lage:'steht',von:null}}
-  const erg=this.St.fertig(this.id,{sieger,spieler:this.mitIch?this.ich:null,gnade:false,leute:this.leute});
+  // welche anderen Spieler mitgekaempft haben, und auf welcher Seite
+  const mit=Object.fromEntries(Object.keys(this.wer).filter(c=>c!=='clan'&&this.wer[c].mit&&this.seiteVon(c)).map(c=>[c,this.seiteVon(c)]));
+  const erg=this.St.fertig(this.id,{sieger,spieler:this.mitIch?this.ich:null,...Object.keys(mit).length?{mit}:{},gnade:false,leute:this.leute});
   this.K_.nachKampf(this,erg)}
  // die Rechnung hat ihn beendet, waehrend hier noch gekaempft wurde (Zeitsprung, Frist): wer noch steht, hoert auf
  vorbei(sieger){

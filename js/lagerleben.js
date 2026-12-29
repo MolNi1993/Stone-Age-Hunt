@@ -1,12 +1,14 @@
 // Leben im Lager: das freie Tal mit Sippe, Garten, Feuer, Gespraechen, Schlaf und Auftraegen
-import {taugt} from './jagdtrupp.js';import {nameIn} from './namen5.js';
+import {EIGEN} from './plaetze.js';import {taugt} from './jagdtrupp.js';import {nameIn} from './namen5.js';
 import {T,U} from './kern.js';import {WERTE} from './arten.js';import {t,satz,zahl,fuell} from './sprache.js';import {Z} from './zeichen.js';import {Dorf,REZEPT,AUF,PFLANZEN,SACHEN,GEMACHT} from './dorf.js';import {AESTE,EP,brauche,lage,lerne} from './koennen.js';import {ANBAU} from './garten.js';import {fluss} from './welt.js';
-import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
+import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,istDu,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
 const $=s=>document.querySelector(s),V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 // Wer oder was den Jaeger zu Boden brachte: durch=[Art des Schadens, Stamm]. Darunter steht, was daraus wird
 export const gefallen=durch=>{const[a,s]=durch||[],k='v5.anzeige.tod.'+a,x=STAEMME.includes(s)?imSatz(t,'v5.anzeige.tod.stamm',s):TOD.includes(a)?t(k):'';return(x?`<b>${x}</b><br>`:'')+t('verloren')};
 const TOD=['wolf','loewe','baer','mammut','nashorn','wisent','hirsch','sturz','luft','falle','brand','blitz','kaelte','baum','treibholz'];
 // Herden im Tal: Art, Zahl, Ort, Suchkreis, Streuung
+// Auf welcher Seite des Flusses liegt das Lager? Streunende Woelfe bleiben auf dieser Seite, mindestens r Meter vom Wasser
+const SEITE=EIGEN.fern?0:Math.sign(EIGEN.x-fluss(EIGEN.z)),hueben=(x,z,r)=>!SEITE||(x-fluss(z))*SEITE>r;
 const HERDEN=[['rentier',7,-25,-155,40,1.3],['hirsch',4,222,268,40,1],['wisent',7,350,140,50,1.3],['mammut',4,-165,262,40,1.5],['wolf',3,120,-330,50,1.4],['loewe',1,-120,-430,60,1],
  ['pferd',8,150,-95,45,1.4],['nashorn',2,-300,60,50,1.4],['baer',1,-265,-290,40,1]];
 // Zelte: Mitte, Halbmesser, Tuer (relativ zum Lager)
@@ -69,7 +71,7 @@ export class Leben{
  erlegt(w,zone){const{D}=this,mit=this.S.Si.L.filter(P=>P.folge).map(P=>P.name),allein=!w.meineT;let n=EP[w.art]||WERTE[w.art]?.ep||10;if(zone==='Herz'||zone==='Hals')n+=EP.herz;if(w.meineT===1&&!w.dakoT)n+=EP.sauber;if(allein)n=Math.round(n/2);D.ereignis('erlege',w.art,1,mit);D.ep(n);return n}
  klein(k){const a=FISCH.test(k.art)?'fisch':k.art;this.D.ereignis('klein',a);if(a==='hase')this.D.ereignis('hase');this.D.ep(EP.klein);V5.ruf('erlegt',{art:'klein',was:a,w:null,meins:true,allein:true,frei:this.an})}
  // ---------- Ablauf ----------
- schritt(dt,echt,frei){const{S,D}=this,J=S.J,u=S.Uhr;if(u.vergangen){D.vergeht(u.vergangen);V5.alle('zeit',u.vergangen,false)}this.wind();if((this.sT-=echt)<0){this.sT=30;this.sichern()}if((this.kT-=echt)<0){this.kT=.5;this.selten();V5.alle('selten')}V5.alle('schritt',dt,echt);
+ schritt(dt,echt,frei){const{S,D}=this,J=S.J,u=S.Uhr;if(u.vergangen&&!S.mitglied){D.vergeht(u.vergangen);V5.alle('zeit',u.vergangen,false)}/* wer im Clan des Gastgebers mitspielt, fuer den rechnet der (zusammen.js) */this.wind();if((this.sT-=echt)<0){this.sT=30;this.sichern()}if((this.kT-=echt)<0){this.kT=.5;this.selten();V5.alle('selten')}V5.alle('schritt',dt,echt);
   if(this.rede){this.blick(echt);this.akt=null;return}if((this.aT-=echt)<0){this.aT=.09;this.akt=frei?this.suche():null}this.halte(echt)}
  // Handlungen, die Zeit brauchen: [E] halten, Fortschritt hz 0..1. Danach erst wieder nach dem Loslassen
  halte(echt){const a=this.akt,J=this.S.J;if(!J.greif||!a?.halten){if(!J.greif||this.hz>0)this.hz=0;return}if(this.hz<0)return;if(this.hk!==a.art){this.hk=a.art;this.hz=0}this.hz+=echt/a.halten;if(this.hz>=1){this.hz=-1;a.tu?.()}}
@@ -89,11 +91,11 @@ export class Leben{
   if(L<13&&J.waffe&&(J.mun.pfeil<J.max.pfeil||J.mun.speer<J.max.speer||J.mun.bola<J.max.bola)&&!J.ziel){J.mun={...J.max};if(!V5.sammle('gefahr').some(n=>n>=.5)&&!(S.Uhr.zeit-this.vollZeit<1)){this.vollZeit=S.Uhr.zeit;S.ton.spiel('fund',.3);this.G.melde(t('ruf.koecher'))}}
   if(this.rudel){const l=this.rudel.L.filter(w=>!w.tot&&!w.weg);if(!l.length||!n&&l.every(w=>w.d>110))this.rudelFort();
    // im Bogen um den Feuerschein traben
-   else if((this.rudel.umT-=.5)<0){const R=this.rudel;R.umT=zf(6,10);for(let k=0;k<6;k++){R.wi+=zf(.35,.75)*R.dir;const q=n?zf(36,54):170,x=lx+Math.sin(R.wi)*q,z=lz+Math.cos(R.wi)*q;if(S.W.hoehe(x,z)>.4&&x>fluss(z)+10){R.m.set(x,0,z);break}if(k===2)R.dir*=-1}}}
-  else if(u.stunde>21.2||u.stunde<4){this.dunkelT+=.5;if(this.dunkelT>45&&L<140){const a=Math.random()*6.283,q=S.platz(lx+Math.sin(a)*88,lz+Math.cos(a)*88,24);if(q[0]>fluss(q[1])+12&&Math.hypot(q[0]-J.p.x,q[1]-J.p.z)>45){const R=this.rudel=S.herde('wolf',2+(v.tag>3?1:0),q[0],q[1],{weit:.6});R.streift=1;R.umT=2;R.wi=Math.atan2(q[0]-lx,q[1]-lz);R.dir=Math.random()<.5?-1:1;R.zt=1e9;S.ton.tier('wolf','heul',this.rudel.L[0].p)}}}}
+   else if((this.rudel.umT-=.5)<0){const R=this.rudel;R.umT=zf(6,10);for(let k=0;k<6;k++){R.wi+=zf(.35,.75)*R.dir;const q=n?zf(36,54):170,x=lx+Math.sin(R.wi)*q,z=lz+Math.cos(R.wi)*q;if(S.W.hoehe(x,z)>.4&&hueben(x,z,10)){R.m.set(x,0,z);break}if(k===2)R.dir*=-1}}}
+  else if(!S.gast&&(u.stunde>21.2||u.stunde<4)){this.dunkelT+=.5;if(this.dunkelT>45&&L<140){const a=Math.random()*6.283,q=S.platz(lx+Math.sin(a)*88,lz+Math.cos(a)*88,24);if(hueben(q[0],q[1],12)&&Math.hypot(q[0]-J.p.x,q[1]-J.p.z)>45){const R=this.rudel=S.herde('wolf',2+(v.tag>3?1:0),q[0],q[1],{weit:.6});R.streift=1;R.umT=2;R.wi=Math.atan2(q[0]-lx,q[1]-lz);R.dir=Math.random()<.5?-1:1;R.zt=1e9;S.ton.tier('wolf','heul',this.rudel.L[0].p)}}}}
  raus(w){const S=this.S,i=S.tiere.indexOf(w);if(i>=0){for(const g of[...S.Ge.L])if(g.halt===w)S.Ge.weg(g);S.tiere.splice(i,1);w.T.weg();w.weg=1}}
  ohne(h){const L=this.S.herden,i=L.indexOf(h);if(i>=0)L.splice(i,1)}
- neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();V5.alle('tag',n)}
+ neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();if(!this.S.mitglied)V5.alle('tag',n)}
  // ---------- Was [E] gerade tut ----------
  suche(){const J=this.S.J;if(J.reitet)return J.reitet.wild||J.ziel||J.reitet.h.v>2.5?null:J.reitet.tun;if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
  lagerTun(){const{S,D}=this,J=S.J,p=J.p,Ga=S.Ga,[lx,lz]=S.W.lager,sx=-Math.sin(J.yaw),sz=-Math.cos(J.yaw),vor=(x,z)=>{const d=Math.hypot(x-p.x,z-p.z)||1;return((x-p.x)*sx+(z-p.z)*sz)/d};
@@ -123,7 +125,7 @@ export class Leben{
  // ---------- Tod ----------
  // Einziger Weg, auf dem jemand aus dem Spielstand stirbt. grund: kampf, tier, jagd, hunger, krankheit, alter;
  // von: Kennung oder Partei des Urhebers. Liefert den Datensatz, null bei Kindern, beim Spieler und bei schon Toten
- tod(id,grund='sonst',von=null){const{S,D,v,G}=this,d=D.wer(id);if(!d||id==='du'||d.tot||!istErwachsen(d))return null;
+ tod(id,grund='sonst',von=null){const{S,D,v,G}=this,d=D.wer(id);if(!d||istDu(id)||d.tot||!istErwachsen(d))return null;
   const clan=d.stamm==='clan',P=S.Si.von(id),vorher=dienste(D.v5);
   Object.assign(d,{tot:{tag:this.an?S.Uhr.tag:v.tag,grund,von},nieder:null,leben:0,krank:0});
   if(this.rede?.n===id){this.danach=null;this.schluss()}this.akt=null;
@@ -134,19 +136,22 @@ export class Leben{
   // gesichert wird in regeln.js, wenn die laufende Rechnung fertig ist
   V5.ruf('tod',d);G.ziel?.();return d}
  // Tote der Sippe, deren Koerper nicht (mehr) daliegt, bekommen ein Grab in v5.graeber; wann(P): diese Koerper jetzt wegraeumen
- begrabe(wann){const{S,D}=this,g=D.v5.graeber;for(const P of[...S.Si.tote])if(wann?.(P))S.Si.fort(P);
+ begrabe(wann){const{S,D}=this,g=D.v5.graeber;for(const P of[...S.Si.tote])if(wann?.(P))S.Si.fort(P);if(S.mitglied)return;
   for(const d of leute(D.v5))if(d.tot&&d.stamm==='clan'&&d.id!=='du'&&!g.some(x=>x.id===d.id)&&!S.Si.tote.some(P=>P.d===d))g.push({id:d.id,tag:d.tot.tag-(d.tot.nacht||0)})}
  // ---------- Schlafen, ohnmaechtig werden ----------
  stunden(w){const h=this.S.Uhr.stunde,b=z=>{let d=z-h;while(d<.5)d+=24;return d};return w==='morgen'?b(6.5):w==='abend'?b(18):3}
  // Wer bis in den Tag schlaeft, trifft das Rudel der Nacht nicht mehr: sonst wartet es am Morgen vor dem Lager, etwa auf dem Weg zum Bau des Welpen
  rudelFort(){for(const w of this.rudel.L)if(!w.tot&&!w.weg)this.raus(w);this.ohne(this.rudel);this.rudel=null;this.dunkelT=0}
  vergeh(h){const{S,D}=this;S.Uhr.vor(h);if(!abend(S.Uhr.stunde)&&this.rudel&&!this.rudel.L.some(w=>w.verhalten))this.rudelFort();S.Ga.schritt(0,h);D.vergeht(h);V5.alle('zeit',h,true);this.begrabe(()=>h>=3);for(const P of S.Si.L)if(P.folge)S.Si.zumir(P);else{P.rede=0;P.zuvor=null;S.Si.stelle(P,S.Si.plan(P))}this.nachtS=abend(S.Uhr.stunde);this.dunkelT=0;for(const h_ of S.herden){h_.panik=0;h_.jagd=0;h_.dran=null}S.K.lumNeu=true}
+ // als Gast: Die Uhr ist gesprungen, jeder steht, wo er jetzt hingehoert
+ springe(){const{S}=this;for(const n of['krieger','fremde','haendler','seefahrer'])V5.teile.find(x=>x.name===n)?.zeit(1,true);for(const P of S.Si.L)if(P.folge)S.Si.zumir(P);else if(!P.rede){P.zuvor=null;S.Si.stelle(P,S.Si.plan(P))}this.nachtS=abend(S.Uhr.stunde);S.K.lumNeu=true}
  // Stunden bis zum naechsten Horn oder null; ein Fehler in der Vorausschau darf niemanden wach halten
  horn(h){try{return V5.ctx.St.horcht(h)}catch(e){console.error('V5 horcht',e);return null}}
- schlafe(w){if(this.wach()){this.G.weiter();return}return this.schlaf(w).catch(e=>this.G.panne(e))}
- async schlaf(w){const{S,G}=this,J=S.J,h0=this.stunden(w),h=Math.max(.1,Math.min(h0,this.horn(h0)??h0));$('#schlafen').hidden=true;S.ton.pause(false);await G.schwarz(true,700);const m=J.maxLeben;this.vergeh(h);J.leben=Math.min(m,J.leben+m*h/7);J.kraft=100;if(this.zelt){const[x,z,r,a,b]=this.zelt,[lx,lz]=S.W.lager,q=Math.atan2(a-x,b-z);J.setze(lx+x+Math.sin(q)*(r+.7),lz+z+Math.cos(q)*(r+.7),q+PI);J.pit=0}this.sichern();G.weiter();V5.alle('erwacht');G.karte(t('tag',S.Uhr.tag),t('reicht',zahl(this.D.tage,1)),undefined,'tag');await G.schwarz(false,1300)}
+ schlafe(w){if(this.wach()||this.S.mitSchlaf?.(w)){this.G.weiter();return}return this.schlaf(w).catch(e=>this.G.panne(e))}
+ wielange(w){const h=this.stunden(w);return Math.max(.1,Math.min(h,this.horn(h)??h))}
+ async schlaf(w,h=this.wielange(w)){const{S,G}=this,J=S.J;$('#schlafen').hidden=true;S.ton.pause(false);await G.schwarz(true,700);const m=J.maxLeben;if(S.mitglied){await S.mitNacht?.();this.springe()}else this.vergeh(h);J.leben=Math.min(m,J.leben+m*h/7);J.kraft=100;if(this.zelt){const[x,z,r,a,b]=this.zelt,[lx,lz]=S.W.lager,q=Math.atan2(a-x,b-z);J.setze(lx+x+Math.sin(q)*(r+.7),lz+z+Math.cos(q)*(r+.7),q+PI);J.pit=0}this.sichern();G.weiter();V5.alle('erwacht');G.karte(t('tag',S.Uhr.tag),t('reicht',zahl(this.D.tage,1)),undefined,'tag');await G.schwarz(false,1300)}
  ohnmacht(){return this.sinkt().catch(e=>this.G.panne(e))}
- async sinkt(){const{S,G,D}=this,J=S.J,[lx,lz]=S.W.lager;await G.schwarz(true,900);const durch=D.v5.leib?.durch;delete D.v5.leib;for(const k in this.weg){const n=Math.floor(this.weg[k]/2);D.gib(k,-Math.min(n,D.hab(k)));this.weg[k]=0}for(const P of S.Si.L)if(P.folge)S.Si.da(P);for(const w of[...S.tiere])if(!w.tot&&WERTE[w.art].raub&&Math.hypot(w.p.x-lx,w.p.z-lz)<140)this.raus(w);this.vergeh(7);J.leben=J.maxLeben*.5;J.kraft=100;J.roll=0;J.hock=0;J.taste={};J.lahm=0;J.setze(lx+2.1,lz+4.4,.42);J.pit=-.05;S.K.look.schwarz=0;S.K.look.rand=0;this.sichern();G.wach();V5.alle('erwacht');G.karte(t('gefallen'),gefallen(durch),6500);await G.schwarz(false,1500)}
+ async sinkt(){const{S,G,D}=this,J=S.J,[lx,lz]=S.W.lager;await G.schwarz(true,900);const durch=D.v5.leib?.durch;delete D.v5.leib;for(const k in this.weg){const n=Math.floor(this.weg[k]/2);D.gib(k,-Math.min(n,D.hab(k)));this.weg[k]=0}for(const P of S.Si.L)if(P.folge)S.Si.da(P);for(const w of[...S.tiere])if(!w.tot&&WERTE[w.art].raub&&Math.hypot(w.p.x-lx,w.p.z-lz)<140)this.raus(w);if(!(S.mit>0))this.vergeh(7);/* zu mehreren laeuft die Zeit weiter */J.leben=J.maxLeben*.5;J.kraft=100;J.roll=0;J.hock=0;J.taste={};J.lahm=0;J.setze(lx+2.1,lz+4.4,.42);J.pit=-.05;S.K.look.schwarz=0;S.K.look.rand=0;this.sichern();G.wach();V5.alle('erwacht');G.karte(t('gefallen'),gefallen(durch),6500);await G.schwarz(false,1500)}
  // ---------- Gespraech ----------
  // P: jemand der Sippe aus Si.L, oder mit fremd:1 jeder andere Koerper {name:Kennung,d:Datensatz,t:Figur,o:{gr},fremd:1,wende(an){}};
  // Fremde haben nur die Wahl, die die Teile ueber den Haken wahl(P,liste) anbieten. gruss(P) liefert [Text] statt der ueblichen Begruessung
@@ -185,7 +190,7 @@ export class Leben{
   if(this.macht('jagd'))L.push({t:W('jagden'),f:blatt('jagden')});
   if(this.macht('feuer'))L.push({t:W('essen'),f:()=>this.essen()},{t:W('kochen'),f:blatt('feuer')});
   if(!istErwachsen(P.d))L.push({t:W('neues'),f:erz('n','neues')});
-  V5.alle('wahl',P,L);L.push(this.bald());this.seite(text,L)}
+  V5.alle('wahl',P,L);/* die Kampagne spricht zuerst; mitten in ihrer Rede gibt es nichts anderes */if(L.some(o=>o.kap)){const q=L.filter(o=>o.kap);if(!q[0].auch)L.length=0;else L.splice(0,L.length,...L.filter(o=>!o.kap));L.unshift(...q)}L.push(this.bald());this.seite(text,L)}
  erledigt(n){const{D,S,G}=this,a=D.schliesse(n);if(!a)return;S.ton.spiel('erfolg',.45);const l=Object.entries(a.lohn||{}).map(([x,k])=>`+${k} ${ding(x)}`);G.melde([t('ruf.ep',a.xp),...l].join(' &nbsp; '),'gut');this.sichern();this.pruefe();const d=D.wer(n);V5.ruf('auftrag',a.id,a);this.anfang(AUF[a.id]?this.aufText(a)[2]:eigen(d)?t('dank.'+n):t('v5.personen.dank.'+rolle(d)));G.ziel?.()}
  // Essen fuer den Vorrat: alles oder eine Sorte; was ein Auftrag braucht, bleibt im Beutel
  essbar(){const r={};for(const a of this.D.offene)if(a.k&&rolle(this.D.wer(a.p))!=='feuer')for(const x in a.k)r[x]=(r[x]||0)+a.k[x];return this.D.essbar().map(([a,n])=>[a,Math.max(0,n-(r[a]||0))]).filter(x=>x[1]>0)}

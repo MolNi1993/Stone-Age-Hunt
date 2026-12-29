@@ -362,7 +362,7 @@ const teil={
   for(const f of this.L){
    const F=f.F;
    if(F.bis>u)F.bis=u;
-   if(f.due&&sprung){this.brichAb(f);const a=f.due.art;f.due=null;this.fange(f,a,F.bis)}
+   if(f.due&&(sprung||S.gast)){/* Tiere fuehrt der Gastgeber: Beim Gast tritt keines eigens auf, es liegt gleich darin */this.brichAb(f);const a=f.due.art;f.due=null;this.fange(f,a,F.bis)}
    if(f.due||F.zu!=='scharf'&&F.zu!=='beute'){F.bis=u;continue}
    while(F.bis+TAKT<=u){
     F.bis+=TAKT;
@@ -723,7 +723,7 @@ const teil={
  // Fliehende Herden laufen in die Grube, wenn sie ungefaehr auf ihrem Weg liegt: So kann man sie treiben.
  // Die Herde nimmt die Richtung an, das naechste Tier haelt genau darauf zu
  treibe(){
-  const{S}=this.ctx;
+  const{S}=this.ctx;if(S.gast)return;// das rechnet der Gastgeber
   for(const f of this.L){
    const F=f.F,heil=F.art==='grube'&&F.zu==='scharf'&&f.m;
    if(f.vorn&&(!heil||f.vorn.tot||f.vorn.zu!=='flucht'||!(f.treib>0))){delete f.vorn.fliehe;f.vorn=null}

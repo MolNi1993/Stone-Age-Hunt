@@ -2,7 +2,7 @@
 // Ein Streiter hat einen Koerper, eine Huelle (Kaempfer), eine Bewegung (Kampfart) und einen Zustand zu; jeder Zustand ist eine Methode.
 // Gefecht (gefecht.js) entscheidet, wer wen angreifen darf und wann es vorbei ist. Hier steht, was einer daraus macht.
 import {istErwachsen} from './personen.js';import {ruestSchmuck} from './schmuck.js';import {T,U} from './kern.js';
-import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH} from './kampf.js';
+import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH,istSpieler} from './kampf.js';import {TAFEL} from './stammtafel.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a);
 export const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -19,7 +19,16 @@ const STIL={
  clan:{kraft:1.12,lauf:5.0,pause:[1.4,2.6],block:.42,fern:FERN,ruf:.25,ring:0},
  raben:{kraft:1.06,lauf:5.1,pause:[1.4,2.6],block:.26,fern:[20,30],ruf:.15,ring:0,ich:1.45},
  baeren:{kraft:1,lauf:5.4,pause:[1.7,2.9],block:.36,fern:FERN,ruf:.75,ring:-.2,sturm:1,ich:1.55},
- otter:{kraft:.84,lauf:5.0,pause:[1.9,3.2],block:.44,fern:FERN,ruf:.2,ring:.8,wurf:1,ich:.82,raub:.95}};
+ otter:{kraft:.84,lauf:5.0,pause:[1.9,3.2],block:.44,fern:FERN,ruf:.2,ring:.8,wurf:1,ich:.82,raub:.95},
+ // Weites Land
+ luchse:{kraft:1.02,lauf:5.2,pause:[1.4,2.5],block:.30,fern:[20,30],ruf:.10,ring:.3,ich:1.4},
+ fuechse:{kraft:.98,lauf:5.5,pause:[1.3,2.4],block:.26,fern:FERN,ruf:.15,ring:.5,ich:1.35},
+ adler:{kraft:1.04,lauf:5.2,pause:[1.5,2.6],block:.40,fern:FERN,ruf:.45,ring:0,wurf:1,ich:1.4},
+ kraniche:{kraft:.82,lauf:5.0,pause:[2.0,3.3],block:.42,fern:FERN,ruf:.15,ring:.8,wurf:1,ich:.8},
+ biber:{kraft:.96,lauf:4.7,pause:[1.9,3.1],block:.48,fern:FERN,ruf:.2,ring:.2,ich:1.1},
+ wisente:{kraft:1.02,lauf:5.5,pause:[1.7,2.8],block:.32,fern:FERN,ruf:.8,ring:-.2,sturm:1,ich:1.5},
+ woelfe:{kraft:1.05,lauf:5.6,pause:[1.3,2.4],block:.28,fern:FERN,ruf:.5,ring:-.1,sturm:1,ich:1.5},
+ steinboecke:{kraft:1.0,lauf:5.0,pause:[1.7,2.8],block:.46,fern:FERN,ruf:.3,ring:0,ich:1.3}};
 // Schwierigkeit 0..2: Schaden am Spieler, Streuung der Pfeile auf ihn, Pausen, Tempo des Ausholens
 export const GRAD=[{schaden:.40,streu:.050,pause:1.5,holt:.68,zugleich:1},{schaden:.60,streu:.032,pause:1,holt:.84,zugleich:2},{schaden:.62,streu:.026,pause:.92,holt:.94,zugleich:3}];
 
@@ -28,6 +37,7 @@ const DOPPEL=[0,.24,.36];
 export const zahlAus=id=>parseInt(id.replace(/\D/g,''))||id.length*7+id.charCodeAt(0);
 // Welche Waffe jemand nimmt; i: Platz in der Gruppe, damit nie alle dasselbe tragen
 export function waffeFuer(d,i=zahlAus(d.id)){
+ const L=TAFEL[d.stamm]?.waffen;if(L)return L[i%L.length];
  if(d.stamm==='raben')return i%3===2?'axt':'bogen';
  if(d.stamm==='baeren')return i%3===2?'axt':'keule';
  if(d.stamm==='otter')return'speer';
@@ -60,7 +70,8 @@ export function freieBahn(S,a,b,wer){
  if(B.frei&&S.W.wall?.deckt(a,b))return false;
  if(B.frei&&wer){
   for(const w of S.kaempfer)if(w!==wer&&w.partei===wer.partei&&!w.tot)baum(w.p.x,w.p.z,.42);
-  if(wer.partei==='clan'&&S.J.an)baum(S.J.p.x,S.J.p.z,.65)}
+  if(wer.partei==='clan'&&S.J.an)baum(S.J.p.x,S.J.p.z,.65);
+  if(S.gaeste)for(const j of S.gaeste)if(j.partei===wer.partei&&j.leben>0)baum(j.p.x,j.p.z,.65)}
  return B.frei}
 
 const _z=new V;
@@ -84,12 +95,12 @@ export class Laeufer{
   if(this.oben&&this.zu!=='turm'){this.hinab(dt);this.ruecke(dt);return}
   if(this.hinaus>0)this.tritt(dt);else this[this.zu](dt);
   if(!this.imBoot)this.ruecke(dt)}
- // Freunden oeffnet sich das eigene Tor
- get freund(){return!!this.P||this.h?.partei==='clan'}
+ // Zu wem er haelt: Dessen Tor oeffnet sich ihm
+ get partei(){return this.P?'clan':this.h?.partei||this.d.stamm}
  // erst um Palisaden herum oder durch das Tor (befestigung.js), dann um alles, was im Lager steht
  denke(){
   if(this.zx===null)return;
-  const u=this.umw=this.S.W.wall?.umweg(this.p.x,this.p.z,this.zx,this.zz,this.freund)||null;
+  const u=this.umw=this.S.W.wall?.umweg(this.p.x,this.p.z,this.zx,this.zz,this.partei)||null;
   this.bahn(u?u[0]:this.zx,u?u[1]:this.zz)}
  // vom Wachturm herunter
  hinab(dt){
@@ -214,7 +225,7 @@ export class Laeufer{
 export class Streiter extends Laeufer{
  constructor(K_,d,t,o={}){
   super(K_,d,t,o);
-  const S=this.S,clan=d.stamm==='clan';
+  const S=this.S,clan=K_.ctx.St.mensch(d.stamm);// Leute, die ein Mensch fuehrt
   Object.assign(this,{stil:STIL[d.stamm]||STIL.clan,G:null,s:null,dabei:false,F:null,marke:null,mT:0,pause:zf(.4,1.6),dreh:Math.random()<.5?-1:1,kreisT:0,rueckT:0,weichT:0,blindT:0,duckT:0,deckT:0,huete:false,frei:false,seitT:0,neu:null,wurf:0,um:0,alt:null,bogner:false,stueck:null,ruhigT:0});
   const h=this.h=new Kaempfer(S,{t,d,partei:o.partei||d.stamm,leben:Math.max(1,d.leben),nieder:clan?1:0,
    beiTreffer:(w,n,zone,von)=>K_.getroffen(this,n,zone,von),beiTod:(w,zone,von)=>K_.faellt(this,von)});
@@ -243,7 +254,7 @@ export class Streiter extends Laeufer{
   if(was==='wirkt')this.wirkt();else if(was==='fertig')this.fertig(war);
   // Graben und Dornen halten auf, der Verhau sticht Gegner und wird dabei niedergetreten
   const g=this.oben?null:this.S.W.wall?.gelaende(this.p.x,this.p.z);this.zaeh=g?.bremst??1;
-  if(g?.sticht&&!this.freund){this.S.W.wall.tritt(g,dt);if((this.stichT=(this.stichT||0)-dt)<0){this.stichT=.8;h.schaden(g.sticht*.8,'falle',null);if(h.tot)return}}
+  if(g?.sticht&&!this.S.W.wall.kennt(g.s,this.partei)){this.S.W.wall.tritt(g,dt);if((this.stichT=(this.stichT||0)-dt)<0){this.stichT=.8;h.schaden(g.sticht*.8,'falle',null);if(h.tot)return}}
   super.schritt(dt);
   h.v=Math.abs(t.v)}
  denke(){
@@ -256,7 +267,7 @@ export class Streiter extends Laeufer{
 
  // ---- Ziel ----
  waehle(){
-  const{G,S}=this,J=S.J,p=this.p;let b=null,bs=1e9;
+  const{G,S}=this,J=S.J,p=this.p,ruft=G.ruftZu(this);let b=null,bs=1e9;
   const fern=this.t.wa==='bogen';
   for(const o of G.L){
    if(o.s===this.s||!o.dabei||o.t.weit)continue;
@@ -268,21 +279,21 @@ export class Streiter extends Laeufer{
    // im eigenen Lager gilt das auch fuer den Spieler, sobald ihn zwei bedraengen oder er verletzt ist
    if(G.heim&&this.s===G.ich&&o.F===J&&d<18&&(G.ichUm>1||J.leben<J.maxLeben*.7))q-=5;
    if(fern&&d<5)q-=4;
-   if(G.nahBei&&this.s===G.ich&&weit(o.p,J.p)>10)continue;
+   if(ruft&&weit(o.p,ruft.p)>10)continue;
    if(q<bs){bs=q;b=o.h}}
-  if(G.gegenIch(this)){
-   const d=weit(J.p,p),q=(J.turm&&!fern?30:0)+d+G.ichUm*(fern?1.2:2.4)-(this.F===J?2.4+G.zugleich:0)-(this.sauer>0?5:this.sauer<0?-7:0)-1.5;
-   if(q<bs){bs=q;b=J}}
+  for(const j of S.gaeste?[J,...S.gaeste]:[J])if(G.gegenIch(this,j)){
+   const d=weit(j.p,p),q=(j.turm&&!fern?30:0)+d+(G.um.get(j)||0)*(fern?1.2:2.4)-(this.F===j?2.4+G.zugleich:0)-(this.sauer>0?5:this.sauer<0?-7:0)-1.5;
+   if(q<bs){bs=q;b=j}}
   if(this.sauer)this.sauer=this.sauer>0?Math.max(0,this.sauer-.26):Math.min(0,this.sauer+.26);
   // Raubtiere im Lager oder am Zug
-  if(this.h.partei==='clan')for(const w of S.tiere)if(!w.tot&&/angriff|sprung|schlag|kreisen/.test(w.zu)){const d=weit(w.p,p);if(d<14&&d-3<bs){bs=d-3;b=w}}
+  if(this.K_.ctx.St.mensch(this.h.partei))for(const w of S.tiere)if(!w.tot&&/angriff|sprung|schlag|kreisen/.test(w.zu)){const d=weit(w.p,p);if(d<14&&d-3<bs){bs=d-3;b=w}}
   if(b!==this.F){this.lass();this.F=b;if(this.K.art==='bogen')this.K.ende()}
   const F=this.F;
   if(!F)return;
   const d=weit(F.p,p);
   // Holz dazwischen und nirgends eine Luecke: drinnen wartet man dahinter, draussen schlaegt man es ein
   const M=S.W.wall,zu=M?.trennt(p,F.p);
-  if(zu&&this.freund){if(!(G.nahBei&&weit(J.p,p)>6)){this.lass();this.wand=zu;this.setzeKampf('lauert');return}}
+  if(zu&&M.kennt(zu,this.partei)){if(!(ruft&&weit(ruft.p,p)>6)){this.lass();this.wand=zu;this.setzeKampf('lauert');return}}
   else if(zu){
    this.lass();if(!M.haelt(this.br)||this.br.s!==zu||!this.br.vorn&&Math.random()<.2)this.br=M.vorhaben(this,zu);
    if(this.t.wa==='bogen'&&(!this.K.art||this.K.art==='bereit'))this.zieh('axt');
@@ -291,7 +302,7 @@ export class Streiter extends Laeufer{
   if(this.t.wa==='bogen'){
    this.frei=d<44&&freieBahn(S,p,F.p,this.h);
    // zu nah fuer den Bogen: Beil
-   if(this.K.art!=='griff'&&(d<(F===J?3.2:4.2)||this.weichT>2.4&&d<9)){this.K.ende();this.zieh('axt')}
+   if(this.K.art!=='griff'&&(d<(istSpieler(S,F)?3.2:4.2)||this.weichT>2.4&&d<9)){this.K.ende();this.zieh('axt')}
    this.setzeKampf('fern')}
   else if(this.bogner&&d>13&&this.pause<=0&&(!this.K.art||this.K.art==='bereit')){this.lass();this.zieh('bogen')}
   else if(this.wurf&&d>8.5&&d<17&&F.art!=='wolf'&&freieBahn(S,p,F.p,this.h)){this.frei=true;this.setzeKampf('fern')}
@@ -366,7 +377,7 @@ export class Streiter extends Laeufer{
    this.lenke(dt,F.p.x,F.p.z,e<3.6?3.5:this.stil.lauf,.2);return}
   const r=X.ring+this.stil.ring;
   // gegen den Spieler immer wieder die Waffe quer vor den Koerper: er muss auf die Luecke warten
-  if(F===this.S.J&&e<3.9&&(this.deckT-=dt)<0){
+  if(istSpieler(this.S,F)&&e<3.9&&(this.deckT-=dt)<0){
    this.deckT=zf(.45,1.1)/this.stil.block*.42;this.blockT=zf(.6,1.25);K.beginne('block',{ziel:this.zielP});return}
   if(this.pause<=0&&e<r+8&&this.G.nimmMarke(this,F)){
    this.mT=0;
@@ -388,18 +399,18 @@ export class Streiter extends Laeufer{
    if(this.stau>.4)this.dreh=-this.dreh}
   else if(Math.abs(dw(this.yaw,w))>.5||this.eck){this.eck=this.wende(dt,w,3.2)>.12}}
  holeAus(X,F,noch=0){
-  const J=this.S.J,g=GRAD[this.K_.grad()];
-  this.K.beginne(X.art,{ziel:this.zielP,hoch:F.T&&F.art!=='jaeger'?F.T.A.gr*.6:F===J&&J.hock>.5?.75:1.15,tempo:(F===J?g.holt:.92)*(noch?1.12:1)});
+  const ich=istSpieler(this.S,F),g=GRAD[this.K_.grad()];
+  this.K.beginne(X.art,{ziel:this.zielP,hoch:F.T&&F.art!=='jaeger'?F.T.A.gr*.6:ich&&F.hock>.5?.75:1.15,tempo:(ich?g.holt:.92)*(noch?1.12:1)});
   this.hieb=X;
   if(Math.random()<.6)this.S.ton.spiel('muehe_'+this.d.w,.5,this.p,zf(.94,1.06));
-  if(F===J){J.bedroht?.(this.h,BEWEGUNG[X.art].wirkt/this.K.tempo);if(!noch)this.nochmal=Math.random()<DOPPEL[this.K_.grad()]*(this.geuebt?1:.4)?1:0}
+  if(ich){F.bedroht?.(this.h,BEWEGUNG[X.art].wirkt/this.K.tempo);if(!noch)this.nochmal=Math.random()<DOPPEL[this.K_.grad()]*(this.geuebt?1:.4)?1:0}
   F.kopf?.droht(this,BEWEGUNG[X.art].wirkt/this.K.tempo)}
  imHieb(dt,w,e){
   const K=this.K,b=BEWEGUNG[K.art];
   if(K.art==='taumel'){this.vz=K.zeit<.42?-2.3:K.zeit<.9?-.5:0;return}
   if(K.art==='stich'||K.art==='keule'){
    // gleich noch einmal, ohne zurueckzutreten
-   if(this.nochmal===1&&K.zeit>b.bis+.12){if(this.F===this.S.J&&e<this.hieb.weite+.7){this.nochmal=2;K.ende()}else this.nochmal=0}
+   if(this.nochmal===1&&K.zeit>b.bis+.12){if(istSpieler(this.S,this.F)&&e<this.hieb.weite+.7){this.nochmal=2;K.ende()}else this.nochmal=0}
    if(K.zeit<b.wirkt)this.wende(dt,w,3.4);
    if(e<1.15&&K.zeit<b.wirkt)this.vz=-1.2;
    else if(K.zeit>b.wirkt*.45&&K.zeit<b.wirkt+.03&&e>1.3)this.schub=this.stil.sturm?2.7:1.7;
@@ -424,10 +435,10 @@ export class Streiter extends Laeufer{
   if(l<6||l>38||Math.abs(dw(J.yaw+Math.PI,Math.atan2(x,z)))>.07||Math.random()>.22*(.6+.8*(this.d.mut??.5)))return;
   this.duckT=this.takt+2.2;K.beginne('ducken')}
  // vom Spieler getroffen. Pariert: gleich zurueckschlagen, und der Stoss hat Kraft gekostet. Sonst einen Schritt zurueck, Deckung hoch
- wehre(){
-  const K=this.K,J=this.S.J;
+ wehre(J=this.S.J){
+  const K=this.K;
   if(!this.dabei||this.h.unten||K.art==='taumel'||this.t.wa==='bogen'||weit(this.p,J.p)>4.5)return;
-  if(K.art==='block'){this.blockT=.1;this.pause=0;this.F=J;J.kraft=Math.max(0,J.kraft-9);this.S.ton.spiel('schild',.7,this.p);return}
+  if(K.art==='block'){this.blockT=.1;this.pause=0;this.F=J;if(J===this.S.J)J.kraft=Math.max(0,J.kraft-9);this.S.ton.spiel('schild',.7,this.p);return}
   if((K.art==='stich'||K.art==='keule')&&K.zeit>BEWEGUNG[K.art].wirkt*.5)return;
   this.lass();this.rueckT=.5;
   if(Math.random()<.55+this.stil.block){K.ende();K.beginne('block',{ziel:()=>J.p});this.blockT=zf(.8,1.3)}}
@@ -461,20 +472,20 @@ export class Streiter extends Laeufer{
    const a=w+this.dreh*1.35;this.lenke(dt,p.x+Math.sin(a)*3,p.z+Math.cos(a)*3,2.4);return}
   this.blindT=0;
   if(this.pause<=0&&Math.abs(this.t.v)<.2){
-   const J=this.S.J;
-   if(F!==J||this.G.darfSchiessen(this)){
-    if(bogen){if(this.wende(dt,w-BOGENDREH,6)<1.2)K.beginne('bogen',{ziel:this.zielP,hoch:F===J&&J.hock>.5?.8:1.2,tempo:F===J?1:1.12})}
+   const ich=istSpieler(this.S,F);
+   if(!ich||this.G.darfSchiessen(this)){
+    if(bogen){if(this.wende(dt,w-BOGENDREH,6)<1.2)K.beginne('bogen',{ziel:this.zielP,hoch:ich&&F.hock>.5?.8:1.2,tempo:ich?1:1.12})}
     else if(this.wende(dt,w,6)<.3)K.beginne('wurf',{ziel:this.zielP,hoch:1.2});
     return}}
   if(Math.abs(dw(this.yaw,w))>.7)this.wende(dt,w,3)}
  schiesse(speer){
   const F=this.F,S=this.S,J=S.J;
   if(!F||F.tot)return;
-  const l=weit(F.p,this.p),ti=l/(speer?19:45)*1.09,ich=F===J,g=GRAD[this.K_.grad()];
-  const vx=ich?J.v.x*.7:Math.sin(F.yaw)*(F.v||0),vz=ich?J.v.z*.7:Math.cos(F.yaw)*(F.v||0);
-  const h=F.T&&F.art!=='jaeger'?F.T.A.gr*(F.gr||1)*.6:ich&&J.hock>.5?.75:1.16;
+  const l=weit(F.p,this.p),ti=l/(speer?19:45)*1.09,ich=istSpieler(S,F),g=GRAD[this.K_.grad()];
+  const vx=F===J?J.v.x*.7:Math.sin(F.yaw)*(F.v||0),vz=F===J?J.v.z*.7:Math.cos(F.yaw)*(F.v||0);
+  const h=F.T&&F.art!=='jaeger'?F.T.A.gr*(F.gr||1)*.6:ich&&F.hock>.5?.75:1.16;
   _z.set(F.p.x+vx*ti,F.p.y+h,F.p.z+vz*ti);
-  const nacht=S.nacht&&this.d.stamm!=='raben'?1.35:1;
+  const nacht=S.nacht&&!TAFEL[this.d.stamm]?.nacht?1.35:1;
   S.schiesse(this.h,{ziel:_z,streu:(ich?g.streu:.031-.010*(this.kraft-.7))*nacht,schaden:(speer?WURF:PFEIL)*this.kraft*(ich?g.schaden*this.ich():this.wut())})}
 
  // Angreifer im Lager der Sippe schlagen haerter zu, siehe gefecht.js. Den Spieler schuetzt die Schwierigkeit davor
@@ -488,9 +499,9 @@ export class Streiter extends Laeufer{
   if(K.art==='packen'&&this.zu==='bricht'){this.G.zuendler=null;if(this.br)S.W.wall?.zuende(this.br);return}
   if(K.art==='stich'||K.art==='keule'){
    const X=this.hieb,F=this.F;if(!F)return;
-   const n=X.schaden*this.kraft*(this.h.armBis>S.J.t?.6:1)*(F===J?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
+   const n=X.schaden*this.kraft*(this.h.armBis>S.J.t?.6:1)*(istSpieler(S,F)?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
    if(!r)S.ton.spiel('schwung',.5,this.p,zf(.85,1));
-   else if(r.w===J&&J.wehrte?.(this.h)){/* Ton und Bild macht nahkampf.js */}
+   else if(r.w.mitspieler||r.w===J&&J.wehrte?.(this.h)){/* Ton und Bild macht nahkampf.js */}
    else{const zu=r.w.K?.art==='block';S.ton.spiel(zu?'schild':X.ton,zu?.8:.7,r.p,zf(.94,1.06))}}
   else if(K.art==='bogen')this.schiesse(0);
   else if(K.art==='wurf'){this.schiesse(1);this.wurf=0}
@@ -499,7 +510,7 @@ export class Streiter extends Laeufer{
   else if(K.art==='jubel'&&this.laut){this.laut=0;S.ton.spiel('jubel',.55,this.p)}
   else if(K.art==='packen')S.ton.spiel('schaben',.4,this.p)}
  fertig(art){
-  const g=this.F===this.S.J?GRAD[this.K_.grad()].pause:1;
+  const g=istSpieler(this.S,this.F)?GRAD[this.K_.grad()].pause:1;
   if(this.zu==='bricht'){this.pause=zf(.3,.9);if(art==='griff'||art==='packen')return}
   else if(this.zu==='lauert'&&art==='stich'){this.lass();this.pause=zf(2.6,4.6);return}
   if((art==='stich'||art==='keule')&&this.nochmal===2){this.nochmal=0;if(this.F&&this.hieb&&!this.h.unten){this.holeAus(this.hieb,this.F,1);return}}
@@ -511,11 +522,11 @@ export class Streiter extends Laeufer{
 
  // ---- Ohne Gegner im Kampf: beim Spieler sammeln oder am Platz warten ----
  sammle(dt){
-  const{G,S}=this,J=S.J;
+  const{G,S}=this,J=G?.ruftZu(this);
   this.seh(null);this.bereit();
   if(this.huete){this.wache(dt);return}
-  if(G&&this.s===G.ich&&G.nahBei){
-   const i=G.L.indexOf(this),a=J.yaw+(i%2?1:-1)*(1.2+.5*(i>>1)),r=2.6+.4*(i%3);
+  if(J){
+   const i=G.L.indexOf(this),a=(J===S.J?J.yaw:J.yaw+Math.PI)+(i%2?1:-1)*(1.2+.5*(i>>1)),r=2.6+.4*(i%3);
    this.lenke(dt,J.p.x+Math.sin(a)*r,J.p.z+Math.cos(a)*r,this.stil.lauf,.8);return}
   if(G&&weit(this.p,G.ort)>9)this.lenke(dt,G.ort.x,G.ort.z,3.2,6)}
 
@@ -553,7 +564,7 @@ export class Streiter extends Laeufer{
   this.t.hocke+=((this.zug.still?.55:0)-this.t.hocke)*Math.min(1,dt*3);
   const v=m.v+(m.vor-(this.zug.wach?0:.2))*.9;
   this.lenke(dt,m.x,m.z,kl(v,0,5.8),.2);
-  if(this.zug.wach)this.seh(this.S.J.p);else this.seh(null)}
+  if(this.zug.wach)this.seh((this.zug.J||this.S.J).p);else this.seh(null)}
  // vor dem Ansturm in die Reihe
  stellt(dt){
   const o=this.reihe??=this.G.reihe(this),e=this.lenke(dt,o.x,o.z,4.4,.4);

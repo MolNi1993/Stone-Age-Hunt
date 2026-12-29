@@ -35,30 +35,42 @@ export function kleinkram({R,y}){
  const klotz=(f,x,z,r,h)=>f.rohr([v3(x,y(x,z)-.05,z),v3(x+.01,y(x,z)+h,z)],[r*1.05,r*.96],[1,1,1],RI,{seg:14,sub:9,uv:.5,rau:.05});
  const korb=(f,x,z,r,h,c=[.42,.29,.15])=>{const g=y(x,z);for(let i=0;i<9;i++){const t=i/8,q=r*(.78+.30*Math.sin(t*2.2));f.rohr(Array.from({length:25},(_,k)=>{const a=k/24*6.2832;return v3(x+Math.cos(a)*q,g+.02+t*h+.006*Math.cos(a*6+i*3.1416),z+Math.sin(a)*q)}),.013,tont(c,.75,.5,R),0,{seg:5,sub:1,deckel:0})}for(let k=0;k<12;k++){const a=k/12*6.2832;f.rohr([0,.5,1].map(t=>{const q=r*(.78+.30*Math.sin(t*2.2))+.004;return v3(x+Math.cos(a)*q,g+.01+t*h,z+Math.sin(a)*q)}),.009,c,0,{seg:4,sub:3,deckel:0})}f.rohr([v3(x,g+.01,z),v3(x,g+h*.72,z)],[r*.7,r*.9],[.05,.035,.025],1,{seg:12,sub:2})};
  return{matte,klotz,korb}}
-export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=werkstoff(W),matF=werkstoff(W,{wind:1});W.sperren=W.sperren||[];const f=new Form,h=new Form;const R=zufall(77);
- const{y,stange,zelt}=bausatz(W,{lx,lz,R,f,h,stein:W.felsNeu,kreis:(x,z,r)=>W.sperren.push([lx+x,lz+z,r])});
- zelt(-5.2,-3.4,2.3,3.5,.55,.95);zelt(1.2,-7.0,2.6,3.9,1.60,.78);zelt(6.8,-2.6,2.2,3.4,2.75,1.05);
+// Die ersten drei Zelte: Mitte, Halbmesser, Hoehe, Tuer (Winkel), Ton
+export const ZELT3=[[-5.2,-3.4,2.3,3.5,.55,.95],[1.2,-7.0,2.6,3.9,1.60,.78],[6.8,-2.6,2.2,3.4,2.75,1.05]];
+// Zelte, Feuerstelle, Gestelle und Tor als Ablauf in kleinen Schritten, an jedem Ort: das eigene Lager und das eines anderen Spielers (spielerlager.js) sind dasselbe.
+// G: hier kommen die Speere hinein. stein, kreis: wie beim Bausatz. haut: Farbe und Muster der Zelte (fremdlager.js). Liefert {f,h,fy}
+export function*lagerForm(W,{lx,lz,G,mat,stein,kreis,haut={}}){
+ const f=new Form,h=new Form,R=zufall(77),{y,stange,zelt}=bausatz(W,{lx,lz,R,f,h,stein,kreis});
+ for(const q of ZELT3){zelt(...q,haut);yield}
  // Feuerstelle
- const fy=y(0,0);for(let i=0;i<13;i++){const a=i/13*6.283;W.felsNeu('fels'+(i%3===0?1:0),lx+Math.cos(a)*.74,lz+Math.sin(a)*.74,.135+R()*.07,R()*6,.05,.9)}f.platte((u,v)=>{const a=u*6.283,r=v*.62;return v3(Math.cos(a)*r,fy+.09*(1-v*v)+.02,Math.sin(a)*r)},24,6,(u,v)=>[1.4*(1-v*v),1,1],6);
- for(let i=0;i<8;i++){const a=i/8*6.283+R()*.4;f.rohr([v3(Math.cos(a)*.62,fy+.03,Math.sin(a)*.62),v3(Math.cos(a+.1)*.12,fy+.34+R()*.12,Math.sin(a+.1)*.12)],[.055,.045],i%3?[.9,.9,.9]:[.9,.5,1],i%3?RI:6,{seg:9,sub:9,uv:.3,rau:.06})}W.sperren.push([lx,lz,.95]);
+ const fy=y(0,0);for(let i=0;i<13;i++){const a=i/13*6.283;stein('fels'+(i%3===0?1:0),lx+Math.cos(a)*.74,lz+Math.sin(a)*.74,.135+R()*.07,R()*6,.05,.9)}f.platte((u,v)=>{const a=u*6.283,r=v*.62;return v3(Math.cos(a)*r,fy+.09*(1-v*v)+.02,Math.sin(a)*r)},24,6,(u,v)=>[1.4*(1-v*v),1,1],6);
+ for(let i=0;i<8;i++){const a=i/8*6.283+R()*.4;f.rohr([v3(Math.cos(a)*.62,fy+.03,Math.sin(a)*.62),v3(Math.cos(a+.1)*.12,fy+.34+R()*.12,Math.sin(a+.1)*.12)],[.055,.045],i%3?[.9,.9,.9]:[.9,.5,1],i%3?RI:6,{seg:9,sub:9,uv:.3,rau:.06})}kreis(0,0,.95);
  // Sitzstaemme
  for(const[x,z,r]of[[-2.4,1.0,1.9],[1.4,2.5,.55],[2.7,-.9,-1.25]]){const dx=Math.cos(r),dz=Math.sin(r);const L=.95;f.rohr([v3(x-dx*L,y(x-dx*L,z-dz*L)+.18,z-dz*L),v3(x,y(x,z)+.19,z),v3(x+dx*L,y(x+dx*L,z+dz*L)+.18,z+dz*L)],[.21,.20,.19],[1,1,1],RI,{seg:16,sub:8,uv:.6,rau:.03})}
+ yield;
  // Trockengestell mit Fleisch
- {const a=v3(4.4,0,3.4),b=v3(6.6,0,1.7);for(const q of[a,b]){const g=y(q.x,q.z);const n=v3(b.z-a.z,0,a.x-b.x).normalize();for(const s of[-1,1])stange(v3(q.x+n.x*.5*s,g-.1,q.z+n.z*.5*s),v3(q.x-n.x*.12*s,g+1.85,q.z-n.z*.12*s),.03);q.y=g+1.62}stange(a.clone().lerp(b,-.12),a.clone().lerp(b,1.12),.028);const d=b.clone().sub(a);for(let i=0;i<15;i++){const t=.06+i*.063,o=a.clone().addScaledVector(d,t),l=.34+R()*.3,w=.035+R()*.03,dn=d.clone().setY(0).normalize(),ph=R()*6;h.platte((u,v)=>{const p=o.clone().addScaledVector(dn,(u-.5)*w*2*(1-.35*v));p.y+=.03-v*l;p.x+=Math.sin(v*5+ph)*.018;p.z+=Math.cos(v*4+ph)*.018;return p},3,8,()=>[.20,.045,.03],1)}W.sperren.push([lx+5.5,lz+2.55,.5])}
+ {const a=v3(4.4,0,3.4),b=v3(6.6,0,1.7);for(const q of[a,b]){const g=y(q.x,q.z);const n=v3(b.z-a.z,0,a.x-b.x).normalize();for(const s of[-1,1])stange(v3(q.x+n.x*.5*s,g-.1,q.z+n.z*.5*s),v3(q.x-n.x*.12*s,g+1.85,q.z-n.z*.12*s),.03);q.y=g+1.62}stange(a.clone().lerp(b,-.12),a.clone().lerp(b,1.12),.028);const d=b.clone().sub(a);for(let i=0;i<15;i++){const t=.06+i*.063,o=a.clone().addScaledVector(d,t),l=.34+R()*.3,w=.035+R()*.03,dn=d.clone().setY(0).normalize(),ph=R()*6;h.platte((u,v)=>{const p=o.clone().addScaledVector(dn,(u-.5)*w*2*(1-.35*v));p.y+=.03-v*l;p.x+=Math.sin(v*5+ph)*.018;p.z+=Math.cos(v*4+ph)*.018;return p},3,8,()=>[.20,.045,.03],1)}kreis(5.5,2.55,.5)}
+ yield;
  // Aufgespanntes Fell
- {const c=v3(-5.6,0,3.0),g=y(c.x,c.z);const dx=v3(.62,0,.78),W_=1.15,H_=1.7,n=v3(-.78,.18,.62);const e=(u,v)=>c.clone().addScaledVector(dx,(u-.5)*W_*2).add(v3(0,g+.15+v*H_,0)).addScaledVector(n,v*.35);stange(e(0,-.12),e(0,1.12),.035);stange(e(1,-.12),e(1,1.12),.035);stange(e(-.07,.0),e(1.07,.0),.03);stange(e(-.07,1),e(1.07,1),.03);const form=(u,v)=>{const q=.80+.10*Math.sin(u*9+v*4)+.10*Math.cos(v*11);const a=(u-.5)*q+.5,b=(v-.5)*(q*.97)+.5;const p=e(a,b);p.tu=u*1.4;p.tv=v*1.3;return p};h.platte(form,16,16,(u,v)=>{const r=Math.hypot(u-.5,v-.5);const s=Math.sin(u*31)*Math.sin(v*27);return[1.9,1.6,1.25].map(q=>q*(.8+.25*r+.08*s))},LE);for(let i=0;i<22;i++){const t=i/22*4,s=t|0,k=t-s;const uv=s===0?[k,0]:s===1?[1,k]:s===2?[1-k,1]:[0,1-k];f.rohr([form(...uv),e(...uv)],.0035,C.sehne,4,{seg:4,sub:1})}stange(e(.5,1).addScaledVector(n,-1.3).setY(g-.1),e(.5,1),.03);for(const k of[-.75,0,.75])W.sperren.push([lx+c.x-.08+dx.x*k,lz+c.z+.06+dx.z*k,.47])/* schmal entlang des Rahmens: wer daran schabt, steht dicht davor */}
+ {const c=v3(-5.6,0,3.0),g=y(c.x,c.z);const dx=v3(.62,0,.78),W_=1.15,H_=1.7,n=v3(-.78,.18,.62);const e=(u,v)=>c.clone().addScaledVector(dx,(u-.5)*W_*2).add(v3(0,g+.15+v*H_,0)).addScaledVector(n,v*.35);stange(e(0,-.12),e(0,1.12),.035);stange(e(1,-.12),e(1,1.12),.035);stange(e(-.07,.0),e(1.07,.0),.03);stange(e(-.07,1),e(1.07,1),.03);const form=(u,v)=>{const q=.80+.10*Math.sin(u*9+v*4)+.10*Math.cos(v*11);const a=(u-.5)*q+.5,b=(v-.5)*(q*.97)+.5;const p=e(a,b);p.tu=u*1.4;p.tv=v*1.3;return p};h.platte(form,16,16,(u,v)=>{const r=Math.hypot(u-.5,v-.5);const s=Math.sin(u*31)*Math.sin(v*27);return[1.9,1.6,1.25].map(q=>q*(.8+.25*r+.08*s))},LE);for(let i=0;i<22;i++){const t=i/22*4,s=t|0,k=t-s;const uv=s===0?[k,0]:s===1?[1,k]:s===2?[1-k,1]:[0,1-k];f.rohr([form(...uv),e(...uv)],.0035,C.sehne,4,{seg:4,sub:1})}stange(e(.5,1).addScaledVector(n,-1.3).setY(g-.1),e(.5,1),.03);for(const k of[-.75,0,.75])kreis(c.x-.08+dx.x*k,c.z+.06+dx.z*k,.47)/* schmal entlang des Rahmens: wer daran schabt, steht dicht davor */}
  // Stosszahn-Tor am Eingang (Sueden)
- for(const s of[-1,1]){const g=y(s*1.75,8.2);f.rohr([v3(s*1.85,g-.3,8.2),v3(s*2.25,g+.9,8.15),v3(s*1.95,g+2.1,8.1),v3(s*.95,g+2.95,8.1),v3(s*.05,g+3.15,8.15)],[.12,.118,.10,.07,.02],[.74,.64,.46],2,{seg:14,sub:9});for(let i=0;i<4;i++)W.felsNeu('fels'+(i%2),lx+s*1.85+Math.cos(i*1.6)*.3,lz+8.2+Math.sin(i*1.6)*.3,.22+R()*.08,R()*6,.06,.9);W.sperren.push([lx+s*2,lz+8.2,.4])}f.wickel(v3(-.14,y(0,8.2)+3.08,8.13),v3(.14,y(0,8.2)+3.08,8.13),.062,12,.006,C.leder);
+ for(const s of[-1,1]){const g=y(s*1.75,8.2);f.rohr([v3(s*1.85,g-.3,8.2),v3(s*2.25,g+.9,8.15),v3(s*1.95,g+2.1,8.1),v3(s*.95,g+2.95,8.1),v3(s*.05,g+3.15,8.15)],[.12,.118,.10,.07,.02],[.74,.64,.46],2,{seg:14,sub:9});for(let i=0;i<4;i++)stein('fels'+(i%2),lx+s*1.85+Math.cos(i*1.6)*.3,lz+8.2+Math.sin(i*1.6)*.3,.22+R()*.08,R()*6,.06,.9);kreis(s*2,8.2,.4)}f.wickel(v3(-.14,y(0,8.2)+3.08,8.13),v3(.14,y(0,8.2)+3.08,8.13),.062,12,.006,C.leder);
+ yield;
  // Holzstapel
  for(let i=0;i<14;i++){const r=i<6?0:i<11?1:2,k=i<6?i:i<11?i-6+.5:i-11+1;const x=-1.9+k*.17,z=-4.0,g=y(-1.5,-4);f.rohr([v3(x,g+.08+r*.15,z-.42-R()*.08),v3(x+.01,g+.08+r*.15,z+.42+R()*.08)],.08,[1,1,1],i%2?RI:RI2,{seg:10,sub:9,uv:.35,rau:.04})}
  // Speerstaender
  {const sf=speerForm().geo();for(let i=0;i<4;i++){const x=3.4+i*.16,z=-4.2+i*.05,m=new T.Mesh(sf,mat);m.position.set(x,y(x,z)+1.02,z);m.rotation.set(Math.PI/2-.22-i*.03,0,(i-1.5)*.05,'YXZ');G.add(m)}stange(v3(3.1,y(3.1,-4.5)-.1,-4.55),v3(3.1,y(3.1,-4.5)+1.35,-4.55),.03);stange(v3(4.2,y(4.2,-4.5)-.1,-4.5),v3(4.2,y(4.2,-4.5)+1.35,-4.5),.03);stange(v3(2.95,y(3.1,-4.5)+1.28,-4.55),v3(4.35,y(4.2,-4.5)+1.28,-4.5),.025)}
+ return{f,h,fy}}
+export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=werkstoff(W),matF=werkstoff(W,{wind:1});W.sperren=W.sperren||[];const kreise=[];
+ const g=lagerForm(W,{lx,lz,G,mat,stein:W.felsNeu,kreis:(x,z,r)=>{kreise.push([x,z,r]);W.sperren.push([lx+x,lz+z,r])}});let r;while(!(r=g.next()).done);const{f,h,fy}=r.value;
  G.add(teil(f,mat,0,1,3),teil(h,matF,0,1,3));G.position.set(lx,0,lz);G.traverse(o=>{if(o.isMesh){o.layers.enable(1)}});K.D.add(G);
- const L={G,x:lx,z:lz,y:fy,an:1};U.uFeuer.value[0].set(lx,fy+.65,lz,1);U.uFeuerF.value.setRGB(...FEUERFARBE);const eig={x:lx,y:fy+.65,z:lz,k:1,an:true};W.feuer=[eig];
+ const L={G,x:lx,z:lz,y:fy,an:1,kreise};U.uFeuer.value[0].set(lx,fy+.65,lz,1);U.uFeuerF.value.setRGB(...FEUERFARBE);const eig={x:lx,y:fy+.65,z:lz,k:1,an:true};W.feuer=[eig];
  L.zuendeAn=()=>{if(P&&!P.sys.some(s=>s.st===L.f))L.f=P.feuer(lx,fy+.10,lz,1)};
  // Alle Feuerstellen der Welt stehen in W.feuer {x,y,z,k,an}. Das naechste brennende leuchtet in uFeuer[0], mit vier Lichtern die zwei folgenden in [2] und [3]
+ // Fackeln der Mitspieler stehen in W.fackeln (mitspieler.js): Sie leuchten nur und waermen nicht. Das Feuer in der Naehe behaelt den ersten Platz
  L.schritt=(t,nacht)=>{eig.an=!!L.an;const F=U.uFeuer.value,c=K.C.position,ab=q=>(q.x-c.x)**2+(q.z-c.z)**2;
-  const nah=W.feuer.length>1?W.feuer.filter(q=>q.an&&q.k>0).sort((a,b)=>ab(a)-ab(b)):W.feuer.filter(q=>q.an);
-  const setze=(v,q,p)=>{if(!q){v.set(0,-99,0,0);return}const fl=.82+.12*Math.sin(t*11+p)+.10*Math.sin(t*17.3+1+p)+.07*Math.sin(t*29+2+p);v.set(q.x+Math.sin(t*9+p)*.03,q.y,q.z,fl*q.k*(1+.6*nacht))};
+  let nah=W.feuer.length>1?W.feuer.filter(q=>q.an&&q.k>0).sort((a,b)=>ab(a)-ab(b)):W.feuer.filter(q=>q.an);
+  if(W.fackeln?.length){const fk=W.fackeln.filter(q=>q.an).sort((a,b)=>ab(a)-ab(b));if(fk.length)nah=nah[0]&&ab(nah[0])<1600?[nah[0],...fk,...nah.slice(1)]:[...fk,...nah]}
+  const setze=(v,q,p)=>{if(!q){v.set(0,-99,0,0);return}const fl=.82+.12*Math.sin(t*11+p)+.10*Math.sin(t*17.3+1+p)+.07*Math.sin(t*29+2+p);v.set(q.x+Math.sin(t*9+p)*.03,q.y,q.z,fl*q.k*(q.fackel?1:1+.6*nacht))};
   setze(F[0],nah[0],0);if(Q.feuer>2){setze(F[2],nah[1],2.1);setze(F[3],nah[2],4.4)}};
  return L}

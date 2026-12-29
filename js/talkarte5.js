@@ -1,10 +1,10 @@
 // Karte des Tals auf einer Tierhaut, gezeichnet aus den Daten der Welt: Fluss, See, Wald, Berge, Lager, Hoehle. Ein Meter ist eine Einheit
 import {fluss,SEE,FURT,PORTAL,INSELN} from './plaetze.js';
-import {ORTE} from './staemme.js';
+import {ORTE} from './staemme.js';import {TAFEL} from './stammtafel.js';
 import {Z} from './zeichen.js';
 
 const X0=-560,X1=640,Z0=-560,Z1=740,HAUT='#c69f6d',KOHLE='#2a190f',ROT='#8e2c14',WEISS='#f2e6cb';
-export const FARBE={clan:ROT,raben:'#1c1614',baeren:'#7a4310',otter:'#3d5a5f'};
+export const FARBE=Object.fromEntries(Object.entries(TAFEL).map(([s,x])=>[s,x.farbe]));
 const n1=x=>x.toFixed(1),kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 // Zufall mit festem Anfang: die Karte sieht jedes Mal gleich aus
 const zufall=s=>()=>(s=(s*16807+11)%2147483647,s/2147483647);
@@ -60,9 +60,9 @@ function untergrund(W){
 
 // Verbindung zweier Lager: gebogen, damit sich die Linien nicht decken
 const STRICH={krieg:{f:ROT,b:7},feind:{f:ROT,b:5,d:'16 13'},kuehl:{f:'#5b4128',b:3.4,d:'3 13'},frieden:{f:WEISS,b:5.5},bund:{f:WEISS,b:10}};
-function verbindung({a,b,lage}){
- const[ax,az]=ORTE[a],[bx,bz]=ORTE[b],l=Math.hypot(bx-ax,bz-az),ex=(bx-ax)/l,ez=(bz-az)/l,s=.10*l,mx=(ax+bx)/2+ez*s,mz=(az+bz)/2-ex*s,S=STRICH[lage];
- const p=t=>[(1-t)**2*ax+2*t*(1-t)*mx+t*t*bx,(1-t)**2*az+2*t*(1-t)*mz+t*t*bz],r=58/l,P=Array.from({length:15},(_,i)=>p(r+(1-2*r)*i/14));
+function verbindung({a,b,lage},wo=ORTE,R=58){
+ const[ax,az]=wo[a],[bx,bz]=wo[b],l=Math.hypot(bx-ax,bz-az),ex=(bx-ax)/l,ez=(bz-az)/l,s=.10*l,mx=(ax+bx)/2+ez*s,mz=(az+bz)/2-ex*s,S=STRICH[lage];
+ const p=t=>[(1-t)**2*ax+2*t*(1-t)*mx+t*t*bx,(1-t)**2*az+2*t*(1-t)*mz+t*t*bz],r=R/l,P=Array.from({length:15},(_,i)=>p(r+(1-2*r)*i/14));
  let zacken='';
  // Krieg: Speerspitzen quer zur Linie
  if(lage==='krieg')for(const i of[4,7,10]){const[x,y]=P[i],[u,v]=[P[i+1][0]-P[i-1][0],P[i+1][1]-P[i-1][1]],q=13/Math.hypot(u,v);zacken+=`M${n1(x-v*q-u*q*.6)} ${n1(y+u*q-v*q*.6)}L${n1(x+v*q+u*q*.6)} ${n1(y-u*q+v*q*.6)}M${n1(x-v*q+u*q*.6)} ${n1(y+u*q+v*q*.6)}L${n1(x+v*q-u*q*.6)} ${n1(y-u*q-v*q*.6)}`}
@@ -72,7 +72,7 @@ const schrift=(x,y,text,f=KOHLE,klasse='')=>`<text x="${n1(x)}" y="${n1(y)}" fil
 
 // o: {inseln:[{x,z,name}], boote:[{x,z}], W, linien:St.linien(), lager:[{id,name,zerfallen}], zuege:[{von,x,z,zx,zz,text}], ich:{x,z,yaw}|null, hoehle, titel}
 export function talkarte(o){
- let s=o.linien.map(verbindung).join('');
+ let s=o.linien.map(l=>verbindung(l)).join('');
  s+=zeichen('hoehle',PORTAL.x+8,PORTAL.z-6,64,KOHLE)+schrift(PORTAL.x+6,PORTAL.z+56,o.hoehle,KOHLE,'klein');
  for(const l of o.lager){
   const[x,z]=ORTE[l.id],f=l.zerfallen?'#7b6347':FARBE[l.id];
@@ -91,3 +91,39 @@ export function talkarte(o){
   const{x,z,yaw}=o.ich,nah=Object.values(ORTE).find(([a,b])=>Math.hypot(a-x,b-z)<62),X=nah?nah[0]-78:kl(x,X0+50,X1-50),Y=nah?nah[1]-6:kl(z,Z0+50,Z1-50);
   s+=`<g transform="translate(${n1(X)} ${n1(Y)}) rotate(${n1(-yaw*57.296)})"><circle r="25" fill="${WEISS}" stroke="${KOHLE}" stroke-width="4"/><path d="M0-19 12.500 14 0 6.500-12.500 14z" fill="${ROT}"/></g>`}
  return`<svg class="bl-karte" viewBox="${X0} ${Z0} ${X1-X0} ${Z1-Z0}" role="img" aria-label="${o.titel}">${untergrund(o.W)}<g clip-path="url(#bl-rand)">${s}</g></svg>`}
+
+// ---------- Das ganze Weite Land ----------
+// Dieselbe Haut, aber ein Punkt sind rund drei Meter. Land steht nur da, wo man schon war; wo die Staemme lagern, weiss jeder ungefaehr
+const WX=x=>30+x*.315,WZ=z=>18+z*.36,WO=Object.fromEntries(Object.entries(ORTE).map(([s,[x,z]])=>[s,[WX(x),WZ(z)]]));
+// Im Tal stehen vier Lager dicht beisammen: auf der Karte ruecken sie auseinander
+Object.assign(WO,{raben:[WO.raben[0]-34,WO.raben[1]-22],baeren:[WO.baeren[0]+22,WO.baeren[1]-26],otter:[WO.otter[0]-8,WO.otter[1]+10],clan:[WO.clan[0]+16,WO.clan[1]]});
+for(const s in WO)WO[s]=[kl(WO[s][0],X0+132,X1-140),kl(WO[s][1],Z0+84,Z1-112)];
+function weitgrund(W,bekannt){
+ const R=zufall(77),Baum=[],Berg=[],Gras=[],See=[],land=W.land;
+ for(let y=Z0+52;y<Z1-50;y+=27)for(let x=X0+52;x<X1-50;x+=26){
+  const X=x+(R()-.5)*17,Y=y+(R()-.5)*17,wx=(X-30)/.315,wz=(Y-18)/.36,g=.7+.35*R(),los=R();
+  if(!land||bekannt(wx,wz)<.5)continue;
+  const o=land.rechne(wx,wz);
+  if(o.h<-.2){See.push(`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="21" ry="20"/>`);continue}
+  if(Object.values(WO).some(([a,b])=>Math.abs(a-X)<46&&Y-b>-40&&Y-b<62))continue;
+  if(o.h>150){if(los<.55&&!Berg.some(([a,b])=>Math.abs(a-X)<34&&Math.abs(b-Y)<24))Berg.push([X,Y,.42+.3*kl((o.h-150)/250,0,1)+.1*R()])}
+  else if(o.wald>.42){Baum.push(`M${n1(X)} ${n1(Y)}v${n1(-19*g)}M${n1(X-7*g)} ${n1(Y-4*g)}l${n1(7*g)} ${n1(-7*g)} ${n1(7*g)} ${n1(7*g)}M${n1(X-5*g)} ${n1(Y-10*g)}l${n1(5*g)} ${n1(-6*g)} ${n1(5*g)} ${n1(6*g)}`)}
+  else if(los<.12)Gras.push(`M${n1(X-4)} ${n1(Y)}l-2-6M${n1(X)} ${n1(Y)}v-8M${n1(X+4)} ${n1(Y)}l3-6`)}
+ const berge=Berg.sort((a,b)=>a[1]-b[1]).map(([x,y,g])=>{const p=(a,b)=>`${n1(x+a*g)} ${n1(y+b*g)}`;return`<path fill="${HAUT}" d="M${p(-34,0)}L${p(-9,-40)} ${p(0,-29)} ${p(13,-47)} ${p(37,0)}z"/><path d="M${p(-34,0)}L${p(-9,-40)} ${p(0,-29)} ${p(13,-47)} ${p(37,0)}M${p(17,-31)}L${p(25,-1)}"/>`}).join('');
+ const rand=haut(zufall(9));
+ return`<defs><radialGradient id="bl-haut" cx=".5" cy=".46" r=".72"><stop offset="0" stop-color="#d2ae7b"/><stop offset=".62" stop-color="${HAUT}"/><stop offset="1" stop-color="#8f6337"/></radialGradient><clipPath id="bl-rand"><path d="${rand}"/></clipPath></defs>
+<path d="${rand}" fill="url(#bl-haut)" stroke="#4a2d17" stroke-width="7"/><g clip-path="url(#bl-rand)"><g fill="#4c666b" opacity=".85">${See.join('')}</g><g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><path d="${Gras.join('')}" stroke="#6d4b27" stroke-width="2.2"/><path d="${Baum.join('')}" stroke="#3a2c17" stroke-width="2.5"/><g stroke="${KOHLE}" stroke-width="3">${berge}</g></g></g>`}
+// o: {W, titel, bekannt(x,z), wahl:Stamm|null, ich, lager:[{id,name,kennt,zerfallen}], buende:[{kopf,mit,f}], linien, zuege:[{von,x,z,zx,zz}]}
+export function weitkarte(o){
+ let s='';const R=36;
+ // Buendnisse: breite helle Bahnen vom ersten zu den uebrigen, alle im Bund mit demselben Ring
+ const ring={};
+ for(const b of o.buende)for(const m of b.mit){ring[m]=b.f;if(m!==b.kopf)s+=verbindung({a:b.kopf,b:m,lage:'bund'},WO,R+6)}
+ s+=o.linien.map(l=>verbindung(l,WO,R+6)).join('');
+ for(const l of o.lager){const[x,z]=WO[l.id],f=l.zerfallen?'#7b6347':FARBE[l.id],an=o.wahl===l.id;
+  s+=`<g class="bl-ort" ${l.id==='clan'?'':`data-bl-stamm="${l.id}"`} opacity="${l.kennt?1:.55}"><circle cx="${n1(x)}" cy="${n1(z)}" r="${R}" fill="${an?WEISS:HAUT}" stroke="${ring[l.id]||f}" stroke-width="${ring[l.id]?7:2.5}" ${l.kennt?'':'stroke-dasharray="7 8"'}/>${zeichen(l.id,x,z,48,f,an?WEISS:HAUT)}${schrift(x,z+62,l.name,f)}</g>`}
+ for(const q of o.zuege){const x=WX(q.x),z=WZ(q.z),zx=WX(q.zx),zz=WZ(q.zz),w=Math.atan2(zz-z,zx-x),c=Math.cos(w),n=Math.sin(w),f=FARBE[q.von],l=Math.hypot(zx-x,zz-z);
+  s+=`<g class="bl-zug" stroke="${f}" stroke-linecap="round" fill="none">${l>60?`<path d="M${n1(x)} ${n1(z)}L${n1(zx-c*44)} ${n1(zz-n*44)}" stroke-width="4" stroke-dasharray="2 13"/>`:''}<g class="bl-puls"><circle cx="${n1(x)}" cy="${n1(z)}" r="19" fill="${HAUT}" stroke-width="4.500"/>${[-6,0,6].map(d=>`<path stroke-width="3.500" d="M${n1(x-c*9-n*d)} ${n1(z-n*9+c*d)}L${n1(x+c*(10-Math.abs(d)*.5)-n*d)} ${n1(z+n*(10-Math.abs(d)*.5)+c*d)}"/>`).join('')}</g></g>`}
+ if(o.ich){const{x,z,yaw}=o.ich,nah=Object.entries(ORTE).find(([,[a,b]])=>Math.hypot(a-x,b-z)<90),X=nah?WO[nah[0]][0]-52:kl(WX(x),X0+50,X1-50),Y=nah?WO[nah[0]][1]-6:kl(WZ(z),Z0+50,Z1-50);
+  s+=`<g transform="translate(${n1(X)} ${n1(Y)}) rotate(${n1(-yaw*57.296)}) scale(.8)"><circle r="25" fill="${WEISS}" stroke="${KOHLE}" stroke-width="4"/><path d="M0-19 12.500 14 0 6.500-12.500 14z" fill="${ROT}"/></g>`}
+ return`<svg class="bl-karte" viewBox="${X0} ${Z0} ${X1-X0} ${Z1-Z0}" role="img" aria-label="${o.titel}">${weitgrund(o.W,o.bekannt)}<g clip-path="url(#bl-rand)">${s}</g></svg>`}

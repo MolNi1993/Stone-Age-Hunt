@@ -1,8 +1,9 @@
 // Personen als Datensaetze: Zugriff, Altersstufen, Verwandtschaft, Partnerregel, Aemter. Reine Rechnung, laeuft in node
 // Die Regeln darauf (Altern, Geburten, Rang, Staemme) stehen in familie.js, rang.js und staemme.js
-export const STAEMME=['clan','raben','baeren','otter'];
+import {FREMDE,BEZ_ANFANG,NAMEN_NEU,TAFEL,artVon} from './stammtafel.js';
+export const STAEMME=['clan',...FREMDE];
 // Beziehungen zu Beginn; Schluessel: beide Kennungen alphabetisch
-const BEZ={'baeren|raben':-75,'otter|raben':-35,'baeren|otter':-10,'clan|raben':-30,'baeren|clan':-15,'clan|otter':10};
+const BEZ=BEZ_ANFANG;
 export const paar=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 
 // ---- Namen: erfunden, kurz, in allen Sprachen sprechbar ----
@@ -19,6 +20,7 @@ const NAMEN={
  otter:{
   f:'Liva Sanni Marei Onda Welina Finia Alva Nerea Tuli Suvi Luma Nila Ilva Malia Osia Peli Ronia Selva Tisa Ulia Vianu Yola Zelia Dela Halia Inea',
   m:'Lauro Nilo Joki Pelio Arvo Olli Kalo Sielo Tarmo Veli Aro Bilo Delo Elio Filo Ivo Jaro Luvo Milo Novi Omeo Runo Sulo Toivo Usko Vilo Wilmo'}};
+for(const s in NAMEN_NEU)NAMEN[s]={...NAMEN_NEU[s]};
 for(const s in NAMEN)for(const w in NAMEN[s])NAMEN[s][w]=NAMEN[s][w].split(' ');
 export const namen=(stamm,w)=>(NAMEN[stamm]||NAMEN.clan)[w==='m'?'m':'f'];
 
@@ -33,12 +35,14 @@ export const stufe=d=>d.alter<3?'saeugling':d.alter<12?'kind':d.alter<18?'jugend
 export const rolle=d=>istErwachsen(d)?d.amt||'sammeln':stufe(d);
 
 // ---- Zugriff ----
+// Der Spieler selbst: 'du', die Spieler anderer Clans heissen 'stamm~du' (mitsicht.js)
+export const istDu=id=>id==='du'||id.endsWith('~du');
 let jetzt=null;// zuletzt geladener Stand, damit person(id) ohne ihn auskommt
 export const person=(id,v5=jetzt)=>v5?.leute?.[id]||null;
 // ohne Filter alle Datensaetze, auch Tote und 'du'; Funktion: Filter darueber; Stammkennung: die Lebenden des Stamms ohne 'du'
 export function leute(v5=jetzt,filter){
  const L=Object.values(v5.leute);
- if(typeof filter==='string')return L.filter(d=>d.stamm===filter&&!d.tot&&d.id!=='du'&&!d.heim);// ohne die Leute in den Siedlungen (gebiet.js)
+ if(typeof filter==='string')return L.filter(d=>d.stamm===filter&&!d.tot&&!istDu(d.id)&&!d.heim);// ohne die Leute in den Siedlungen (gebiet.js)
  return filter?L.filter(filter):L}
 
 // Zufall mit gespeichertem Zustand (mulberry32), Werte 0 bis unter 1
@@ -70,6 +74,7 @@ export function darfPartner(d,ich,v5=jetzt){
 // ---- Aemter ----
 // Aemter, die ein Stamm immer besetzt haben will; der Rest kaempft oder sammelt
 export const AEMTER={clan:['aelteste','jagd','feuer','heilkunde','steinschlag'],raben:['aelteste','heilkunde'],baeren:['aelteste','feuer'],otter:['aelteste','heilkunde']};
+for(const s of FREMDE)AEMTER[s]??=AEMTER[TAFEL[s].art];
 const NEIGT={aelteste:'sippe',jagd:'jagd',feuer:'sippe',heilkunde:'pirsch',steinschlag:'jagd',kampf:'jagd',sammeln:'pirsch'};
 const eignung=(d,amt)=>amt==='aelteste'?d.alter/10:(d.neigung?.[0]===NEIGT[amt]?2:d.neigung?.[1]===NEIGT[amt]?1:0)-(stufe(d)==='alt'&&(amt==='jagd'||amt==='kampf')?5:0);
 const beste=(L,amt,last={})=>L.reduce((b,d)=>!b||eignung(d,amt)-(last[d.id]||0)*1.5>eignung(b,amt)-(last[b.id]||0)*1.5?d:b,null);
@@ -112,8 +117,8 @@ const streu=(id,n)=>{let h=n*7919+17;for(const c of id)h=Math.imul(h^c.charCodeA
 const HAAR=[null,[.27,.25,.24,1.45],[.62,.52,.46,1.45],[.80,.64,.52,1.45]],LEDER=[null,[.74,.58,.48],[1.12,.98,.84],[.86,.80,.74]];
 export function neuePerson(v5,o={}){
  let n=Object.keys(v5.leute).length;
- while(v5.leute['p'+n])n++;
- const id=o.id||'p'+n,w=o.w==='m'?'m':'f',alter=o.alter??20,stamm=o.stamm||'clan',gross=alter>=18,s=k=>streu(id,k);
+ const zs=v5.zusatz||'';while(v5.leute['p'+n+zs])n++;// zusatz: Clan gegen Clan, damit zwei Browser nie dieselbe Kennung vergeben
+ const id=o.id||'p'+n+zs,w=o.w==='m'?'m':'f',alter=o.alter??20,stamm=o.stamm||'clan',gross=alter>=18,s=k=>streu(id,k);
  const da=new Set(leute(v5).map(d=>d.name)),L=namen(stamm,w),frei=L.filter(x=>!da.has(x));
  const d={id,name:(frei.length?frei:L)[Math.floor(s(1)*(frei.length||L.length))],w,alter,stamm,amt:null,
   modell:alter<12?'kind':alter<55?(w==='m'?'jaeger':'jaegerin'):w==='m'?'alter':'aelteste',haut:null,haar:HAAR[Math.floor(s(2)*4)],leder:LEDER[Math.floor(s(3)*4)],
@@ -139,7 +144,7 @@ const spieler=(v5,tag)=>Object.assign(neuePerson(v5,{id:'du',name:'',alter:24,ke
 
 // ---- Spielstand ----
 const LEER=()=>({fassung:1,wuerfel:1234567,leute:{},
- staemme:Object.fromEntries(STAEMME.map(s=>[s,{vorrat:s==='otter'?40:30,stimmung:.6,anfuehrer:s==='clan'?'oruna':null,letzterZug:0,zerfallen:false}])),
+ staemme:Object.fromEntries(STAEMME.map(s=>[s,{vorrat:artVon(s)==='otter'?40:30,stimmung:.6,anfuehrer:s==='clan'?'oruna':null,letzterZug:0,zerfallen:false}])),
  bez:{...BEZ},zuege:[],kunde:[],ansehen:0,stand:0,proben:{},partner:null,erwartet:[],graeber:[],welpe:null,fallen:[],hoehle:{},geschenk:{},alarm:null,gefaehrte:null});
 const nurObjekt=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const art=x=>Array.isArray(x)?'liste':nurObjekt(x)?'objekt':typeof x==='number'?'zahl':'sonst';

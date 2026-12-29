@@ -28,7 +28,7 @@ export class Hausbaer{
 
  // alle .5 s: erscheinen und verschwinden, immer ungesehen
  selten(innen){
-  const{S}=this,w=this.w;
+  const{S}=this,w=this.w;if(S.gast)return;// den Baeren fuehrt der Gastgeber
   if(w&&!S.tiere.includes(w)){this.vergiss();return}
   if(w?.tot){if(this.stand().baer!==S.Uhr.tag&&!w.gezaehlt){w.gezaehlt=1;this.stand().baer=S.Uhr.tag}
    // was liegen blieb, ist am naechsten Tag fort, wenn niemand dabei ist
@@ -59,7 +59,7 @@ export class Hausbaer{
 function drinnen(dt,d){
  const B=this.bau,{R,S}=B,H=this.herde,F=this.F,J=S.J,ich=F===J,ruhig=!/angriff|schlag|drohen|aufrecht|weichen|flucht|kauern/.test(this.zu);
  // naher Lichtschein weckt ihn langsam
- if(this.zu==='schlafen'&&ich&&S.fackel&&d<HELL&&!S.friedlich&&J.leben>0&&R.frei(this.p,J.p,.05))this.alarm+=dt*(.05+.30*(1-d/HELL));
+ if(this.zu==='schlafen'&&(ich?S.fackel:F.mitspieler&&F.fackel)&&d<HELL&&!S.friedlich&&F.leben>0&&R.frei(this.p,F.p,.05))this.alarm+=dt*(.05+.30*(1-d/HELL));
  // am Abend steht er auf und geht hinaus
  if(!B.schlafenszeit()&&!this.hinaus){this.hinaus=1;H.schlaf=0;if(this.zu==='schlafen')this.setz('schauen');S.ton?.tier('baer','ruhe',this.p)}
  // hinter Fels merkt er nichts Genaues

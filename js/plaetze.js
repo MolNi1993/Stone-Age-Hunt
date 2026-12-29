@@ -1,5 +1,5 @@
 // Orte im Tal: Fluss, tiefe Stellen, Lager der Staemme, Hoehle, Furt. Ohne three.js, laeuft auch in node
-import {WEIT} from './modus.js';
+import {WEIT,SITZ,SITZE} from './modus.js';import {TAFEL,FREMDE} from './stammtafel.js';
 export const fluss=z=>70*Math.sin(z/310)+38*Math.sin(z/137+1.1)-40;
 // Tiefe Stellen im Fluss: [z, Laenge, Vertiefung]
 export const BECKEN=[[62,24,3.1],[196,26,3.3],[-306,28,3.4],[-486,26,3.2],[-806,28,3.2],[722,28,3.3]];
@@ -12,11 +12,24 @@ const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t
 export const RAND=880;
 // tor: Richtung, in die das Lager offen ist (0 = Sueden, +z). r0/r1: ganz eben / wie vorher.
 // kahl: Trampelflaeche. frei: keine Baeume und Felsen. weit: Umkreis, der als Lager zaehlt.
-export const PLAETZE=[
+const geo=s=>TAFEL[s===SITZ?'clan':s];// die Stammtafel ist auf einem Sitz schon getauscht
+const ALLE=[
  {id:'raben',stamm:'raben',x:-242,z:-170,r0:15,r1:38,kahl:[10,17],frei:24,weit:24,tor:.95},
  {id:'baeren',stamm:'baeren',x:376,z:-158,r0:14,r1:24,kahl:[10,17],frei:24,weit:24,tor:-1.05},
  {id:'otter',stamm:'otter',x:34,z:562,r0:14,r1:24,kahl:[10,17],frei:24,weit:24,tor:-1.45},
- {id:'hoehle',stamm:null,x:455,z:-15,r0:0,r1:0,kahl:[4,11],frei:15,weit:20,tor:-1.18}];
+ {id:'hoehle',stamm:null,x:455,z:-15,r0:0,r1:0,kahl:[4,11],frei:15,weit:20,tor:-1.18},
+ // Staemme ausserhalb des Tals (fern): das Gelaende dort rechnet land.js, geebnet wird auf die Hoehe aus der Stammtafel
+ ...FREMDE.filter(s=>geo(s).gegend).map(s=>({id:s,stamm:s,fern:1,x:geo(s).ort[0],z:geo(s).ort[1],h:geo(s).hoehe,r0:15,r1:36,kahl:[10,17],frei:24,weit:24,tor:geo(s).tor}))];
+export const FERNLAGER=ALLE.filter(p=>p.fern);
+// Hier kann der Clan eines Spielers wohnen: Felsen bleiben so weit weg, wie das groesste Lager reicht
+const SITZORTE=WEIT?ALLE.filter(p=>SITZE.includes(p.id)):[];
+export const felsfrei=(x,z)=>SITZORTE.some(p=>Math.abs(x-p.x)<50&&Math.hypot(x-p.x,z-p.z)<50);
+// Das eigene Lager. Das Gelaende (ALLE) ist in jedem Browser dasselbe, nur wer wo wohnt, wechselt mit dem Sitz.
+// Das Tor des Clans zeigt immer nach Sueden, land.js und ebne kennen weiter die alte Richtung
+const TALPLATZ={x:75.64,z:70,frei:0,weit:24,tor:0},HIER=SITZ&&ALLE.find(p=>p.id===SITZ);
+export const EIGEN=HIER?{id:'clan',stamm:'clan',x:HIER.x,z:HIER.z,get h(){return HIER.h},frei:0,weit:24,tor:0,fern:HIER.fern}:{id:'clan',stamm:'clan',...TALPLATZ};
+// Alle fremden Plaetze
+export const PLAETZE=SITZ?ALLE.map(p=>p===HIER?{id:SITZ,stamm:SITZ,...TALPLATZ}:p):ALLE;
 // Eingang der Hoehle: Fusspunkt der Wand, Richtung in den Berg
 export const PORTAL={x:455,z:-15,rx:.924,rz:-.383};
 // Alte Lagerplaetze, die ein Stamm einnehmen kann (gebiet.js): id, x, z, Richtung des Tors. Eben, trocken, ohne Baeume und ueber dem Hochwasser.
@@ -53,8 +66,8 @@ function kreis(cx,cz,r,f){
 const welle=(x,z)=>Math.sin(x*.41+z*.23)*.5+Math.sin(z*.57-x*.19+1.7)*.35+Math.sin(x*.93+z*.71+.6)*.15;
 
 // ebnet die Lagerplaetze und hebt die Furt. H: Hoehen, MI: Masken (Wald, Pfad, Kies, Verschattung)
-export function ebne(H,MI,plaetze=PLAETZE){
- for(const p of plaetze){
+export function ebne(H,MI,plaetze=ALLE){
+ for(const p of plaetze){if(p.fern)continue;
   if(p.r1){
    const L=[];
    kreis(p.x,p.z,15,o=>L.push(H[o]));
@@ -88,9 +101,9 @@ export function ebne(H,MI,plaetze=PLAETZE){
   if(MI&&k>.3)MI[o*4+2]=Math.max(MI[o*4+2],235*k)});
 }
 // naechster Platz, sein Abstand steht in `d`
-export function naechster(x,z,plaetze=PLAETZE){
+export function naechster(x,z,plaetze=ALLE){
  let b=null,d=1e9;
  for(const p of plaetze){const e=Math.hypot(x-p.x,z-p.z);if(e<d){d=e;b=p}}
  return{p:b,d}}
 // steht hier ein Lagerplatz, der frei bleiben muss?
-export const belegt=(x,z,rand=0)=>PLAETZE.some(p=>p.stamm&&Math.hypot(x-p.x,z-p.z)<p.frei+rand);
+export const belegt=(x,z,rand=0)=>ALLE.some(p=>p.stamm&&Math.hypot(x-p.x,z-p.z)<p.frei+rand);

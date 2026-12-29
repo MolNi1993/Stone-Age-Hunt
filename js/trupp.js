@@ -1,9 +1,9 @@
 // Gruppen, die der Teil krieger fuehrt: Marsch (fremder Zug auf dem Talweg), Schar (eigener Zug hinter dem Spieler), Abwehr (das Lager nach dem Horn)
 import {drinnen} from './modus.js';
 import {TAL,ORTE,imSatz} from './staemme.js';
-import {ORT} from './sippe.js';
+import {ORT} from './sippe.js';import {TAFEL} from './stammtafel.js';
 import {U} from './kern.js';
-import {weit,dw} from './streiter.js';
+import {weit,dw} from './streiter.js';import {parteiVon} from './kampf.js';
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 // ---------- Zug unterwegs ----------
@@ -13,8 +13,8 @@ export class Marsch{
   const S=K_.ctx.S;
   Object.assign(this,{K_,S,St:K_.ctx.St,z,id:z.id,L:[],weg:K_.ctx.St.wegZ(z),s0:0,merk:0,wach:false,wachT:0,sT:0,getan:{},warnT:0})}
  get hin(){return this.z.zu!=='heim'}
- // Raben schleichen sich nachts geduckt an ihr Ziel
- get still(){return this.z.von==='raben'&&this.z.zu==='hin'&&this.S.nacht&&this.z.strecke-this.s0<120}
+ // Raben, Fuechse und Woelfe schleichen sich nachts geduckt an ihr Ziel
+ get still(){return TAFEL[this.z.von]?.nacht&&this.z.zu==='hin'&&this.S.nacht&&this.z.strecke-this.s0<120}
  stelle(){
   const z=this.z,j=this.St.jetzt;
   return z.zu==='hin'?kl((j-z.ab)*TAL.tempo,0,z.strecke):z.zu==='heim'?kl(z.s-(j-z.um)*TAL.tempo*TAL.heimwaerts,0,z.strecke):z.s||0}
@@ -41,7 +41,7 @@ export class Marsch{
    const d=v5.leute[id],da=K_.L.get(id);
    if(da){
     // Sieger im Lager des Clans holen erst die Beute. Wer aus einem Kampf kommt, laeuft hinterher
-    if(da.G?.aus&&da.G.lager&&da.G.k.b==='clan'&&da.G.sieger==='a'&&da.zu==='steh')continue;
+    if(da.G?.aus&&da.G.heim&&da.G.sieger==='a'&&da.zu==='steh')continue;
     if(!this.L.includes(da)&&(!da.G||da.G.aus)&&(da.zu==='steh'||da.zu==='geht'||da.zu==='flieht'&&da.zt>4)){
      if(!this.hin)this.rueckeVor(da.p);
      da.K.ende();da.zug=this;da.G=null;da.setze('marsch');this.L.push(da)}
@@ -55,9 +55,10 @@ export class Marsch{
   if((this.sT-=dt)<0){this.sT=.3;this.sinne(.3)}}
  // Sehen und Hoeren wie beim Wild: Abstand, Ducken, Gras, Wald, Nacht, Tempo
  sinne(dt){
-  const{S,K_,z}=this,J=S.J,W=S.W,a=this.L[0];
-  if(!a||J.leben<=0||!J.an||J.unter||S.Orte.innen||z.zu==='kampf')return;
-  let d=1e9,o=a;for(const q of this.L){const e=weit(q.p,J.p);if(e<d){d=e;o=q}}
+  const{S,K_,z}=this,W=S.W,a=this.L[0];
+  if(!a||z.zu==='kampf')return;
+  let d=1e9,o=a,J=null;for(const j of K_.spieler())if(!j.unter)for(const q of this.L){const e=weit(q.p,j.p);if(e<d){d=e;o=q;J=j}}
+  if(!J)return;this.J=J;
   this.d=d;
   const offen=W.maske(J.p.x,J.p.z,1)<.3&&W.maske(J.p.x,J.p.z,2)<.3;
   const r=72*(1-J.hock*.55)*(offen?1-.4*J.hock:1)*(1-.35*W.maske(J.p.x,J.p.z,0))*(S.nacht?.5:1)*(.55+.45*kl(J.tempo/3,0,1.3));
@@ -66,30 +67,32 @@ export class Marsch{
   this.merk=kl(this.merk+(s>0?s:-.35)*dt,0,1.2);
   if(this.merk>=1)this.bemerkt(d)}
  bemerkt(d){
-  const{K_,St,z,S}=this,{t}=K_.ctx,s=z.von,lage=St.lage('clan',s);
-  if(s==='clan')return;
+  const{K_,St,z,S}=this,s=z.von,P=parteiVon(this.J),lage=St.lage(P,s);// P: der Clan dessen, den sie sehen
+  if(s===P)return;
   const erst=!this.getan.bemerkt;this.getan.bemerkt=1;this.wach=true;this.wachT=6;
   // wer von einem Ueberfall auf die Sippe kommt, geschlagen oder mit Beute, laeuft nur noch heim. Schlaegt der Spieler zu, wehren sie sich (treffer)
-  if(z.zu==='heim'&&z.ziel==='clan')return;
+  if(z.zu==='heim'&&z.ziel===P)return;
   // vom Boot aus faengt niemand einen Kampf an
-  if(S.W.seefahrer?.aufWasser(this.weg,this.s0)){if(erst&&St.feind('clan',s)){this.L[0].ruf(.9);K_.ctx.meldung(imSatz(t,'v5.krieger.zug.weiter',s),'boese')}return}
-  if(St.feind('clan',s)||lage==='feind'||lage==='krieg'){
-   // gleich am eigenen Lager gibt es den Ueberfall, nicht noch ein Gefecht davor
-   const gleich=z.ziel==='clan'&&z.zu==='hin'&&z.strecke-this.s0<150;
+  if(S.W.seefahrer?.aufWasser(this.weg,this.s0)){if(erst&&St.feind(P,s)){this.L[0].ruf(.9);K_.sage(this.J,'v5.krieger.zug.weiter',s,'boese')}return}
+  if(St.feind(P,s)||lage==='feind'||lage==='krieg'){
+   // gleich am eigenen Lager gibt es den Ueberfall, nicht noch ein Gefecht davor. Ebenso am Lager eines Verbuendeten im Weiten Land
+   const gleich=(z.ziel===P||!!St.buende?.eins(P,z.ziel))&&z.zu==='hin'&&z.strecke-this.s0<150;
    if(gleich)return;
-   const sie=this.L.reduce((n,o)=>n+o.kraft*o.lebt(),0),wir=K_.staerke();
-   if(d<62&&(sie>wir*1.02||d<9)){this.L[0].ruf(1);K_.feld(this);return}
-   if(erst){for(const o of this.L.slice(0,2))o.ruf(.9);K_.ctx.meldung(imSatz(t,'v5.krieger.zug.weiter',s),'boese')}
+   const sie=this.L.reduce((n,o)=>n+o.kraft*o.lebt(),0),wir=K_.staerke(this.J);
+   if(d<62&&(sie>wir*1.02||d<9)){this.L[0].ruf(1);K_.feld(this,false,this.J);return}
+   if(erst){for(const o of this.L.slice(0,2))o.ruf(.9);K_.sage(this.J,'v5.krieger.zug.weiter',s,'boese')}
    return}
   if(this.L[0].K.frei||this.L[0].K.art==='bereit')if(erst||d<9&&this.warnT<=0){this.L[0].K.ende();this.L[0].K.beginne('gruss');this.warnT=8}
   this.warnT-=.3;
-  if(erst)K_.ctx.meldung(imSatz(t,lage==='kuehl'?'v5.krieger.zug.warnt':'v5.krieger.zug.gruesst',s),lage==='kuehl'?'':'gut')}
+  if(erst)K_.sage(this.J,lage==='kuehl'?'v5.krieger.zug.warnt':'v5.krieger.zug.gruesst',s,lage==='kuehl'?'':'gut')}
  ende(){for(const o of this.L)if(o.zug===this){o.zug=null;if(o.zu==='marsch')o.setze('steh')}this.L=[]}}
 
 // ---------- Eigener Zug ----------
 const PLATZ=[[-1.7,-2.3],[1.8,-2.5],[-3.2,-3.9],[3.3,-4.1],[0,-4.6],[-1.6,-6.0],[1.7,-6.2]];
 export class Schar{
- constructor(K_,z){Object.assign(this,{K_,S:K_.ctx.S,St:K_.ctx.St,z,L:[],befehl:'zumir',fort:false,yaw:K_.ctx.J.yaw+Math.PI,mx:K_.ctx.J.p.x,mz:K_.ctx.J.p.z,entdeckt:false})}
+ constructor(K_,z){Object.assign(this,{K_,S:K_.ctx.S,St:K_.ctx.St,zid:z.id,z0:z,L:[],befehl:'zumir',fort:false,yaw:K_.ctx.J.yaw+Math.PI,mx:K_.ctx.J.p.x,mz:K_.ctx.J.p.z,entdeckt:false})}
+ // der Abgleich mit anderen Spielern darf den Eintrag ersetzen
+ get z(){return this.St.v5.zuege.find(z=>z.id===this.zid)||this.z0}
  schritt(dt){
   const{K_,z,S,St}=this,J=S.J,v5=St.v5;
   for(const id of z.leute){
@@ -106,7 +109,7 @@ export class Schar{
   if(Math.hypot(dx,dz)>1.2){this.yaw+=kl(dw(this.yaw,Math.atan2(dx,dz)),-.6,.6);this.mx=J.p.x;this.mz=J.p.z}
   const d=weit(J.p,{x:S.W.lager[0],z:S.W.lager[1]});
   if(d>75)this.fort=true;
-  if(this.fort&&d<27&&!K_.G.some(g=>!g.aus))K_.heimkehr();
+  if(this.fort&&d<27&&!(S.gast?K_.imNetz().length:K_.G.some(g=>!g.aus)))K_.heimkehr();
   if(!z.gekaempft&&z.zu==='spieler'&&!S.Orte.innen&&!this.entdeckt){
    const e=Math.hypot(J.p.x-ORTE[z.ziel][0],J.p.z-ORTE[z.ziel][1]);
    if(e<(S.nacht||J.hock>.5?20:28)){this.entdeckt=true;K_.ctx.meldung(K_.ctx.t('v5.krieger.zug.entdeckt'),'boese');K_.greifAn()}}}
@@ -138,7 +141,7 @@ export class Abwehr{
   // vorn stehen hoechstens vier, alle weiteren bleiben bei den Zelten
   while(vorn.length+hinten.length>4)schutz.push((hinten.length>2?hinten:vorn).pop());
   // eine Wache auf den Turm, am liebsten mit dem Bogen
-  const M=S.W.wall,tu=M?.turm({x:lx,z:lz}),fest=M?.geschuetzt({x:lx,z:lz}),oben=tu&&vorn.length+hinten.length>1?hinten.length?hinten.pop():vorn.pop():null;
+  const M=S.W.wall,tu=M?.turm({x:lx,z:lz}),fest=M?.geschuetzt({x:lx,z:lz}),oben=tu&&!S.gast&&vorn.length+hinten.length>1?hinten.length?hinten.pop():vorn.pop():null;
   // ist niemand fuer die vordere Reihe da, stellen sich die anderen hinein
   if(!vorn.length)vorn.push(...schutz.splice(0,Math.ceil(schutz.length/2)));
   const reihe=(R,r,b,huete)=>R.forEach(([d,waffe],i)=>{

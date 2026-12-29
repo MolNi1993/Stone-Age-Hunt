@@ -694,7 +694,7 @@ function horche(w){
 function ruehrBau(w){// Bau und Welpe stehen, solange der Spieler in der Gegend ist
  const J=C.J,d=hyp(w.ort[0]-J.p.x,w.ort[1]-J.p.z);if(w.st!=='bau'&&w.st!=='mit'){if(Bau&&d>60)raeumeBau();return}
  if(d<230&&Bau?.o!==w.ort.join()&&(w.st==='bau'||d<230))baue(w.ort);if(Bau)Bau.G.visible=d<240;
- if(w.st!=='bau')return;if(d<130&&!H){const[x,z]=ortB(0,-.7);N={zu:'drin',t:0,angst:0,warte:satt(w)?14:3,n:0,a:.5};stelle(x,z,w.ort[2]);H.kind=1;H.T.g.visible=false;H.tu=tu}else if(d>160&&H){raeum();N=null}}
+ if(w.st!=='bau'||C.S.mitglied)return;if(d<130&&!H){const[x,z]=ortB(0,-.7);N={zu:'drin',t:0,angst:0,warte:satt(w)?14:3,n:0,a:.5};stelle(x,z,w.ort[2]);H.kind=1;H.T.g.visible=false;H.tu=tu}else if(d>160&&H){raeum();N=null}}
 
 // ---------- Aufpassen: alle halbe Sekunde ----------
 function wache(w){
@@ -721,7 +721,8 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
  // fuer andere Teile und Pruefungen
  stand:()=>C&&wd(),koerper:()=>H,akt:()=>A,bau:()=>N,starte5:(n,o)=>starte(n,o),tippen5:()=>tippen(),halten5:()=>halten(),leer5:()=>leereHand(),bauort,stufe:()=>H?art3(H.alt):0,
  bereit(ctx){C=ctx},
- auf(){an=true;gebaut=null;const w=wd();if(!w)return;w.nacht??=-1;if(w.st==='mit')w.name||=vorschlag();
+ // beim gemeinsamen Spiel fuehrt ihn der Gastgeber; Gaeste sehen sein Abbild (mittiere.js), den Bau und die Graeber
+ auf(){an=true;gebaut=null;const w=wd();if(!w)return;if(C.S.mitglied){graeberBauen();return}w.nacht??=-1;if(w.st==='mit')w.name||=vorschlag();
   if(w.st==='mit'&&!w.weg){const l=lager(),p=w.wo==='mit'?null:w.p;const x=p?p[0]:l[0]+3,z=p?p[1]:l[1]-6;stelle(x,z,0);const im=imLager(C.J.p.x,C.J.p.z,30);if(!p&&!im)hole(H,3);else if(!p){const q=punktBei(l[0],l[1],5,13);if(q)setz(H,q[0],q[1],Math.random()*6)}if(w.nieder!=null){H.liegtNieder=1;H.kind=1;H.leben=1;if(w.p)setz(H,w.p[0],w.p[1])}}
   else if(w.st==='tot')begrabe(true);graeberBauen()},
  ab(){an=false;leer_=null;hand(0)},
@@ -740,7 +741,7 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
   const T=A.T;if(A.mund&&!T?.lag)insMaul(A.mund,H,1);
   if(A.traeg&&!C.jagd()?.pause){const b=A.traeg.b,Kl=C.S.Kl,n=A.traeg.art==='hase'?'hase_l':A.traeg.art+(A.traeg.art==='lemming'?'':'_s');if(Kl.m[n]){H.T.punkt('kopf',_m,.9);_m.y-=.05;const a=Math.atan2(S_(H.yaw),C_(H.yaw));b.p.copy(_m);Kl.zeig(n,_m,b.s||1,a+PI/2,.15,1.5,1.2,.4,.3,A.traeg.w);for(const l of Kl.m[n].l)if(l.n){l.X.visible=true;l.g.instanceCount=l.n;for(const k of['iP','iQ','iA']){const x=l.g.attributes[k];x.clearUpdateRanges();x.addUpdateRange(0,l.n*4);x.needsUpdate=true}}}}},
  selten(){
-  const w=wd();stockWeg();if(!w||!C.St)return;
+  const w=wd();stockWeg();if(!w||!C.St)return;if(C.S.mitglied){if(H)raeum();if(w.ort)ruehrBau(w);return}
   if(A?.mk&&(A.mk.t-=.5)<=0)A.mk=null;if(A?.mw&&(A.mw.t-=.5)<=0)A.mw=null;
   if(w.st==='fort'&&zeit()>=w.ab&&C.St.seit()>=2&&!C.St.sprung){neuerWelpe(w)}
   if(w.st==='ruf')horche(w);if(w.ort)ruehrBau(w);
@@ -756,12 +757,12 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
   // Halbwuechsige und Woelfe melden sich an, wenn sie gross geworden sind
   const st=art3(H.alt);if((w.st5??0)<st&&H.d<25&&C.zustand()==='jagd'&&C.St.alarmRest()==null&&!C.Lb.rede){w.st5=st;C.karte(tx('gross')[st-1].replace('{name}',w.name),tx('kann')[st-1]);ton('fund',.7);if(st===1)C.tipp('wolf_v',tx('tippV',nm()));C.sichern()}},
  zeit(h,sprung){
-  const w=wd();if(!w)return;if(w.st==='mit'&&w.weg>0){w.weg=Math.max(0,w.weg-h);if(w.weg===0){if(sprung){w.satt=heute();w.weg=0}else if(!drinnen(C.J.p)&&!C.J.schw)kommtHeim(w);else w.weg=.1}return}
+  const w=wd();if(!w||C.S.mitglied)return;if(w.st==='mit'&&w.weg>0){w.weg=Math.max(0,w.weg-h);if(w.weg===0){if(sprung){w.satt=heute();w.weg=0}else if(!drinnen(C.J.p)&&!C.J.schw)kommtHeim(w);else w.weg=.1}return}
   if(sprung){if(w.nieder!=null&&(w.nieder-=h*STUNDE)<=0&&H)stirbt();if(w.st==='tot')begrabe(true);if(H&&w.st==='mit'&&w.wo!=='dort'){const l=lager(),q=feuerplatz(H)||punktBei(l[0],l[1],5,12);if(q&&imLager(C.J.p.x,C.J.p.z,40)){setz(H,q[0],q[1],Math.random()*6);A.T=null;A.pause=.5}}if(H)wuchs(true)}
   // wer nicht gefuettert wurde, jagt am Morgen selbst
   const u=C.S.Uhr.stunde;if(w.st==='mit'&&!w.weg&&w.nieder==null&&w.satt<heute()-1&&u>5&&u<10&&!A?.auftrag&&!A?.streich&&C.St?.alarmRest?.()==null&&w.da<zeit()-20)losJagen(w)},
  tag(n){
-  const w=wd();if(!w)return;w.schreck=0;
+  const w=wd();if(!w||C.S.mitglied)return;w.schreck=0;
   if(w.st==='bau'&&w.v>0&&n-w.am>2){w.v--;w.am=n-1;C.meldung(tx('gewartet'),'boese')}},
  suche(p){
   const w=wd();if(!w||!H&&!w.graeber.length)return null;const J=C.J;if(!drinnen(J.p))for(const g of w.graeber)if(vorMir(g.x,g.z,2.4,.8))return{art:'wolfgrab',text:tx('hierLiegt',{name:g.name}),rang:85};
@@ -780,7 +781,7 @@ export const wolf={name:'wolf',gestalt,suchRang:25,
   if(A.mk){const m=A.mk.h?A.mk.h.mitte:A.mk.p;if(m)L.push({x:m.x,z:m.z,zeichen:'wittern',farbe:'#cfe6a0'})}if(A.mw)L.push({x:A.mw.w?A.mw.w.p.x:A.mw.x,z:A.mw.w?A.mw.w.p.z:A.mw.z,zeichen:'wolf',farbe:'#ff8a5c'});return L},
  ziele(){
   const w=wd();if(!w)return[];
-  if(w.st==='bau'){if(w.v>=3)return[];const J=C.J,nah=hyp(w.ort[0]-J.p.x,w.ort[1]-J.p.z)<45||w.v>0||w.gesehen;if(nah&&!w.gesehen)w.gesehen=1;return[satt(w)?tx('ziel.morgen'):nah?tx('ziel.fleisch')[Math.min(2,w.v)]:tx('ziel.suche',{richtung:himmel(w.ort[0]-J.p.x,w.ort[1]-J.p.z)})]}
+  if(w.st==='bau'){if(w.v>=3||C.S.mitglied)return[];const J=C.J,nah=hyp(w.ort[0]-J.p.x,w.ort[1]-J.p.z)<45||w.v>0||w.gesehen;if(nah&&!w.gesehen)w.gesehen=1;return[satt(w)?tx('ziel.morgen'):nah?tx('ziel.fleisch')[Math.min(2,w.v)]:tx('ziel.suche',{richtung:himmel(w.ort[0]-J.p.x,w.ort[1]-J.p.z)})]}
   if(w.st==='mit'&&w.nieder!=null)return[{text:tx('ziel.nieder',nm()),art:'boese'}];return[]},
  blatt:{wolfname(el){
   const w=wd(),L=tx('namen'),klein=!H||art3(H.alt)===0,kurz=x=>x.replace(/</g,'&lt;');if(w.st==='mit')w.name||=vorschlag();el.innerHTML=`<div class="wo-name"><div class="wo-bild">${Z.welpe||''}</div><p>${C.satz(tx('blatt.text'))}</p><div class="wo-liste">${L.map(n=>`<button type="button" data-wolfname="${n}" class="${n===w.name?'an':''}">${n}</button>`).join('')}</div><label><span>${tx('blatt.eigen')}</span><input type="text" maxlength="12" autocomplete="off" spellcheck="false" value="${kurz(w.name)}"></label><h3>${tx('blatt.koennen')}</h3><ul>${tx('blatt.punkte').slice(0,klein?4:2).map(x=>`<li>${C.satz(x)}</li>`).join('')}</ul><button type="button" class="gross" data-tu="menue">${tx('blatt.fertig')}</button></div>`;

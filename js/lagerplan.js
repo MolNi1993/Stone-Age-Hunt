@@ -1,9 +1,10 @@
 // Grundrisse der fremden Lager: Zelte, Sitze, Orte, Hindernisse. Reine Rechnung ohne three.js, laeuft auch in node
 // Alle Punkte sind relativ zur Lagermitte (wie ORT in sippe.js): x Osten, z Sueden, yaw Blickrichtung (sin, cos)
-import {PLAETZE} from './plaetze.js';
+import {PLAETZE} from './plaetze.js';import {TAFEL,FREMDE,artVon} from './stammtafel.js';
 const G=Math.PI/180;
 // Orte in L.orte: x,z,yaw; mit ax,az fuehrt der Weg dorthin (Sitz, Leiter); hoch: Standhoehe ueber dem Boden
-export const RIVALEN=['raben','baeren','otter'];
+export const RIVALEN=FREMDE;
+// Drei Bauweisen; welche ein Stamm hat, sagt die Stammtafel (art), dazu gespiegelt und mit eigenen Zelten
 // Zelte: [Winkel zum Tor in Grad, Abstand, Radius, Hoehe]; das erste gehoert dem Anfuehrer
 const ZELTE={
  raben:[[180,10.6,2.45,4.7],[62,9.7,2.0,3.9],[101,10.2,2.1,4.1],[140,10.4,2.0,3.8],[-140,10.4,2.1,4.0],[-101,10.1,2.0,3.9]],
@@ -25,10 +26,10 @@ const pol=(tor,w,r)=>[Math.sin(tor+w*G)*r,Math.cos(tor+w*G)*r];
 const blick=(x,z,X,Z)=>Math.atan2(X-x,Z-z);
 // o: {ort:{x,z,tor},stil} fuer eine Siedlung, sonst das Lager des Stamms id
 export function lagerPlan(id,o={}){
- const ort=o.ort||PLAETZE.find(p=>p.id===id),stil=o.stil||id,tor=ort.tor,P=(w,r)=>pol(tor,w,r),L={id,stil,x:ort.x,z:ort.z,tor,zelte:[],sitze:[],orte:{},bauten:{},kreise:[]};
+ const ort=o.ort||PLAETZE.find(p=>p.id===id),stil=o.stil||id,bau=artVon(stil),B=TAFEL[stil]||{},sp=B.spiegel?-1:1,[zr,zh]=B.zelt||[1,1],tor=ort.tor,P=(w,r)=>pol(tor,w*sp,r),L={id,stil,x:ort.x,z:ort.z,tor,zelte:[],sitze:[],orte:{},bauten:{},kreise:[]};
  const kreis=(x,z,r)=>L.kreise.push([x,z,r]);
  // Zelte: mitte, r, ho, wand = Richtung der Oeffnung (cos, sin); x,z Platz vor der Oeffnung, tuer Punkt innen
- (o.ort?KLEINZELT[stil]:ZELTE[id]).forEach(([w,d,r,ho],i)=>{
+ (o.ort?KLEINZELT[bau]:ZELTE[bau]).forEach(([w,d,r,ho],i)=>{r*=zr;ho*=zh;
   const[x,z]=P(w,d),l=Math.hypot(x,z),ex=-x/l,ez=-z/l;
   L.zelte.push({name:'zelt'+i,mitte:[x,z],r,ho,wand:Math.atan2(ez,ex),x:x+ex*(r+.45),z:z+ez*(r+.45),yaw:Math.atan2(-ex,-ez),tuer:[x+ex*r*.5,z+ez*r*.5],anfuehrer:i===0});
   kreis(x,z,r+.25)});
@@ -39,27 +40,27 @@ export function lagerPlan(id,o={}){
   for(const s of[-1,1]){const px=x+cx*.5*s,pz=z+cz*.5*s,yaw=blick(px,pz,0,0);L.sitze.push({x:px,z:pz,yaw,h:.505,ax:px+Math.sin(yaw)*.52,az:pz+Math.cos(yaw)*.52})}
   kreis(x+cx*.7,z+cz*.7,.38);kreis(x-cx*.7,z-cz*.7,.38);kreis(x,z,.38)}// dicht an dicht, sonst fuehrt ein Weg mitten durch den Stamm
  L.felle=[];for(const w of[14,120,-120,-14]){const[x,z]=P(w,Math.abs(w)<20?3.1:2.9),yaw=blick(x,z,0,0);L.felle.push([x,z,yaw]);L.sitze.push({x,z,yaw,h:.27,boden:1,ax:x,az:z})}
- for(const[n,[w,d,r]]of Object.entries(o.ort?KLEIN[stil]:BAUTEN[id])){const[x,z]=P(w,d);L.bauten[n]=[x,z,tor+w*G];if(r)kreis(x,z,r)}
+ for(const[n,[w,d,r]]of Object.entries(o.ort?KLEIN[bau]:BAUTEN[bau])){const[x,z]=P(w,d);L.bauten[n]=[x,z,tor+w*sp*G];if(r)kreis(x,z,r)}
  // Orte zum Stehen und Arbeiten. Ausgerichtet auf das, was dort zu tun ist
  const O=L.orte,vor=(n,ziel,ab,seite=0)=>{const[x,z]=L.bauten[ziel],l=Math.hypot(x,z),ex=-x/l,ez=-z/l,X=x+ex*ab-ez*seite,Z=z+ez*ab+ex*seite;O[n]={x:X,z:Z,yaw:blick(X,Z,x,z)}};
- const ort_=(n,w,d,yaw)=>{const[x,z]=P(w,d);O[n]={x,z,yaw:yaw??tor+w*G}};
- vor('totem','totem',1.15);vor('werk','gestell',stil==='otter'?.95:1.35);vor('trocken','trocken',stil==='otter'?.95:.56);vor('holz','holz',1.25);
- /* wie am Spannfell: erst davor anhalten, dann der letzte Schritt gerade heran */if(stil!=='otter'){const f=O.trocken,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.65;f.az=f.z-f.z/l*.65}
+ const ort_=(n,w,d,yaw)=>{const[x,z]=P(w,d);O[n]={x,z,yaw:yaw??tor+w*sp*G}};
+ vor('totem','totem',1.15);vor('werk','gestell',bau==='otter'?.95:1.35);vor('trocken','trocken',bau==='otter'?.95:.56);vor('holz','holz',1.25);
+ /* wie am Spannfell: erst davor anhalten, dann der letzte Schritt gerade heran */if(bau!=='otter'){const f=O.trocken,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.65;f.az=f.z-f.z/l*.65}
  const c=L.zelte[0];O.anfuehrer={x:c.x+Math.sin(c.yaw+Math.PI)*.8,z:c.z+Math.cos(c.yaw+Math.PI)*.8,yaw:c.yaw+Math.PI};
  ort_('tor',0,14.5);ort_('wache0',11,12.4);ort_('wache1',-9,12.4);ort_('wache2',-170,13.6);
  ort_('kampf0',0,6.2,tor+Math.PI);ort_('kampf1',0,8.0,tor);
  ort_('spiel0',36,6.0,tor-2);ort_('spiel1',-30,5.6,tor+1.4);
  ort_('rund0',80,14.2);ort_('rund1',160,14.4);ort_('rund2',-155,14.4);ort_('rund3',-82,14.2);
- if(id==='raben'){
+ if(!o.ort&&bau==='raben'){
   vor('ausguck','ausguck',2.0);
   // oben auf dem Ausguck; hinauf geht es ueber die Leiter vor O.ausguck
   const[x,z,q]=L.bauten.ausguck;O.warte={x,z,yaw:q,hoch:3.5,ax:O.ausguck.x,az:O.ausguck.z}}
- if(id==='baeren'){
-  vor('fell','fell',.49);{const f=O.fell,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.7;f.az=f.z-f.z/l*.7}L.wall=[];for(const s of[-1,1]){for(let w=17;w<=57;w+=1.6){const[x,z]=P(w*s,14.1+.25*Math.sin(w));L.wall.push([x,z,tor+w*s*G]);if(Math.round((w-17)/1.6)%3===0)kreis(x,z,.46)}}}
+ if(!o.ort&&bau==='baeren'){
+  vor('fell','fell',.49);{const f=O.fell,l=Math.hypot(f.x,f.z);f.ax=f.x-f.x/l*.7;f.az=f.z-f.z/l*.7}L.wall=[];for(const s of[-1,1]){for(let w=17;w<=57;w+=1.6){const[x,z]=P(w*s,14.1+.25*Math.sin(w));L.wall.push([x,z,tor+w*s*sp*G]);if(Math.round((w-17)/1.6)%3===0)kreis(x,z,.46)}}}
  alltag(L,P);
  return L}
 // Plaetze fuer den Alltag, die sich aus dem Grundriss ergeben: neben den Zelten, am Herd, zum Reden und zum Spielen
-function alltag(L,P){
+export function alltag(L,P){
  const O=L.orte,da=[],
   // Abstand zum naechsten Hindernis und zu allen schon vergebenen Plaetzen
   luft=(x,z)=>Math.min(...L.kreise.map(k=>Math.hypot(k[0]-x,k[1]-z)-k[2]),...da.map(q=>Math.hypot(q.x-x,q.z-z)-.45)),
@@ -84,7 +85,7 @@ function alltag(L,P){
   O['rede'+i+'a']={x:A[0],z:A[1],yaw:blick(...A,...B)};O['rede'+i+'b']={x:B[0],z:B[1],yaw:blick(...B,...A)};
   da.push({x:m[0],z:m[1]},O['rede'+i+'a'],O['rede'+i+'b'])});
  for(let i=2;i<5;i++){const m=suche(i===2?20:-70,i===2?80:70,4.4,7.6);belege('spiel'+i,m[0],m[1],i*2.1)}}
-// Ufer der Otter: Punkte am Wasser vom Lager aus in Blickrichtung des Tors
+// Ufer eines Lagers am Wasser: Punkte am Wasser vom Lager aus in Blickrichtung des Tors
 export function otterUfer(W,plan){
  const O=[];
  for(const s of[-7.5,-2.5,5]){let d=16;const px=Math.sin(plan.tor),pz=Math.cos(plan.tor),q=t=>[px*t+pz*s,pz*t-px*s];

@@ -9,7 +9,7 @@ import * as F from './familie.js';
 import * as R from './rang.js';
 import {kundeText,imSatz,STAEMME,TAL} from './staemme.js';
 import {ordne,MASS} from './stammbaum5.js';
-import {talkarte} from './talkarte5.js';import {WEIT} from './modus.js';
+import {talkarte} from './talkarte5.js';import {stammblatt,klickStamm} from './stammblatt.js';import {WEIT,SITZ} from './modus.js';
 import {feste} from './feste5.js';
 import {kinder} from './kinder5.js';
 import {faden} from './faden5.js';
@@ -44,7 +44,11 @@ export const blaetter5={
  // Zwei Hinweise fuer alle, die neu sind: nach dem ersten Geschenk und nach der ersten Kunde aus dem Tal
  hoert:{
   geschenk(){this.ctx.tipp('sippe5',T('tipp.sippe'))},
-  kunde(){if(this.v.vorgestellt&&this.ctx.Lb.an)this.ctx.tipp('tal5',T('tipp.tal'))}},
+  kunde(){if(this.v.vorgestellt&&this.ctx.Lb.an)this.ctx.tipp('tal5',T('tipp.tal'))},
+  // Clan gegen Clan: Nachrichten der anderen Spieler (staemme.js)
+  antrag(s,art){this.ctx.S.ton.spiel('horn_fest',.4);this.ctx.meldung(t('v10.netz.antrag.'+art,this.werFuehrt(s))+fuge()+t('v10.netz.antrag.wo'),'gut',9000);this.frisch()},
+  antwort(s,art,ja,selbst){const nm=this.werFuehrt(s);if(ja){this.ctx.S.ton.spiel(art==='bund'?'trommel_bund':'erfolg',.6);this.ctx.meldung(t('v10.netz.antrag.ja.'+art,nm),'gut');this.ctx.sichern()}else if(!selbst)this.ctx.meldung(t('v10.netz.antrag.nein',nm),'');this.frisch()},
+  ware(s,g){const w=x=>t(x==='fisch'?'v5.fremde.mahlzeiten':x==='pfeile'?'v5.fremde.pfeile':/^(fleisch|fell|knochen)$/.test(x)?x:'ding.'+x);this.ctx.S.ton.spiel('fund',.5);this.ctx.meldung(t('v10.netz.ware',this.werFuehrt(s),Object.entries(g).map(([x,n])=>n+' '+w(x)).join(t('v5.zeichen.liste'))),'gut');this.ctx.sichern()}},
  // Wer etwas gilt, wird schon von weitem gesehen und gegruesst
  selten(){const n=this.v.stand;this.ctx.Si.ehre=n?3.2+n*.9:0},
  get v(){return this.ctx.v5()},
@@ -167,7 +171,7 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
  staemme(el){
   const{Lb,St,S,W}=this.ctx,v=this.v,U_=St.uebersicht(),p=S.Orte.ort(),text=e=>kundeText(e,t,v,this.ctx.name),an=this.offen;
   const zuege=v.zuege.filter(z=>z.zu!=='sammeln'&&!z.spieler&&(z.von==='clan'||z.horn||St.bez('clan',z.von)>TAL.frieden)).map(z=>({z,o:St.zugOrt(z)})).filter(q=>q.o).map(({z,o})=>{const[zx,zz]=(z.zu==='heim'?U_.find(s=>s.id===z.von)?.ort:z.ziel==='clan'?[W.lager[0],W.lager[1]]:U_.find(s=>s.id===z.ziel)?.ort)||[W.lager[0],W.lager[1]];return{von:z.von,x:o.x,z:o.z,zx,zz,text:t('v5.staemme.name.'+z.von)}});
-  const karte=talkarte({W,titel:T('karte.titel'),hoehle:T('karte.hoehle'),linien:St.linien(),zuege,ich:an?{x:p.x,z:p.z,yaw:this.ctx.J.yaw}:null,
+  const karte=St.buende?'':talkarte({W,titel:T('karte.titel'),hoehle:T('karte.hoehle'),linien:St.linien(),zuege,ich:an?{x:p.x,z:p.z,yaw:this.ctx.J.yaw}:null,
    lager:[{id:'clan',name:T('karte.wir')},...U_.map(s=>({id:s.id,name:t('v5.staemme.name.'+s.id),zerfallen:s.zerfallen}))],siedlungen:this.ctx.Sl?.liste(),
    inseln:(W.inseln?.liste()||[]).filter(q=>q[0]==='nest').map(q=>({x:q[1],z:q[2],name:W.inseln.name(q[0])})),boote:W.boot?.karte()});
   const legende=['krieg','feind','kuehl','frieden','bund'].map(l=>`<span class="bl-l-${l}"><i></i>${t('v5.staemme.lage.'+l)}</span>`).join('');
@@ -177,9 +181,10 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
    if(s.zerfallen)return`<section class="bl-stamm leer"><h3>${bild(s.id)}${t('v5.staemme.name.'+s.id)}</h3><p class="bl-leise">${t('v5.staemme.blatt.zerfallen')}</p></section>`;
    return`<section class="bl-stamm" id="bl-s-${s.id}"><h3>${bild(s.id)}${t('v5.staemme.name.'+s.id)} <em class="bl-l-${s.lage}">${t('v5.staemme.lage.'+s.lage)}</em></h3>
 <div class="bl-waage"><i style="left:${((s.bez+100)/2).toFixed(1)}%"></i></div>
-<p>${t('v5.staemme.wesen.'+s.id)}</p>
-<p>${d?t('v5.staemme.blatt.anfuehrer',`<b>${this.name5(d)}</b>`):''}</p><p>${t('v5.staemme.blatt.leute',s.erwachsene,s.kinder)} · ${t('v5.staemme.blatt.staerke',s.kaempfer)}</p>
-<p>${t('v5.staemme.vorrat')[s.vorrat]}${fuge()}${T('stimmung')[s.stimmung<.3?0:s.stimmung<.65?1:2]}${s.unterwegs?`${fuge()}<span class="boese">${t('v5.staemme.blatt.unterwegs')}</span>`:''}</p>${e?`<p class="bl-leise">${T('tag',e.tag)}${t('v5.zeichen.doppel')}${text(e)}</p>`:''}${eigen}${this.taten(s)}</section>`};
+${s.id===SITZ?'':`<p>${t('v5.staemme.wesen.'+s.id)}</p>`}
+<p>${St.mensch(s.id)?t('v5.staemme.blatt.anfuehrer',`<b>${this.werFuehrt(s.id)}</b>`):d?t('v5.staemme.blatt.anfuehrer',`<b>${this.name5(d)}</b>`):''}</p><p>${t('v5.staemme.blatt.leute',s.erwachsene,s.kinder)} · ${t('v5.staemme.blatt.staerke',s.kaempfer)}</p>
+<p>${St.mensch(s.id)?'':t('v5.staemme.vorrat')[s.vorrat]+fuge()+T('stimmung')[s.stimmung<.3?0:s.stimmung<.65?1:2]}${s.unterwegs?`${fuge()}<span class="boese">${t('v5.staemme.blatt.unterwegs')}</span>`:''}</p>${e?`<p class="bl-leise">${T('tag',e.tag)}${t('v5.zeichen.doppel')}${text(e)}</p>`:''}${eigen}${this.taten(s)}</section>`};
+  if(St.buende)return stammblatt(this,el,{leiste,stamm});
   const K=v.kunde.slice(-7).reverse();
   el.innerHTML=`${leiste('staemme')}<div class="bl-tal"><div class="bl-links"><div class="bl-haut">${karte}</div><div class="bl-legende">${legende}</div></div><div class="bl-rechts">${U_.map(stamm).join('')}${this.ctx.Hd?.zeile()||''}<h3>${t('v5.staemme.blatt.kunde')}</h3>${K.length?`<ul class="bl-kunde">${K.map(e=>`<li><small>${T('tag',e.tag)}</small><span>${text(e)}</span></li>`).join('')}</ul>`:`<p class="bl-leise">${t('v5.staemme.blatt.keine')}</p>`}</div></div>`;
   // ein Lager auf der Karte antippen: zu seiner Beschreibung
@@ -192,10 +197,11 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
  taten(s){
   const{St,Lb}=this.ctx,v=this.v,Q=this.zug,o=[];
   if(!this.offen)return'';
-  const hin=!St.friedenGrund(s.id)?'frieden':!St.buendnisGrund(s.id)?'buendnis':null;
+  const spieler=St.mensch(s.id);if(spieler)o.push(this.spieler(s.id));if(St.ruht(s.id))return o.join('');
+  const hin=spieler?null:!St.friedenGrund(s.id)?'frieden':!St.buendnisGrund(s.id)?'buendnis':null;
   // Nur versprechen, was der Stamm beim Gespraech auch haelt (friede und buendnis in staemme.js)
-  if(hin&&s.bez<=TAL.bund){
-   const reif=hin==='frieden'?St.bereitschaft(s.id)>=TAL.friedenAb:s.bez>=TAL.bundAb;
+  if(hin&&!St.verbuendet(s.id)){
+   const reif=hin==='frieden'?St.bereitschaft(s.id)>=TAL.friedenAb:s.bez>=TAL.bundAb&&!St.buende?.grund('clan',s.id);
    o.push(`<p class="${reif?'gut':'bl-leise'}">${T((reif?'hin.':'fern.')+hin)}</p>`)}
   const g=St.zugGrund(s.id);
   if(Q?.ziel===s.id){
@@ -203,8 +209,19 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
    const K=St.kaempfer('clan',50),max=R.zugGroesse(v),chip=d=>{const will=d.zu>=TAL.willig,an=Q.ids.has(d.id);return`<button class="bl-chip ${an?'an':''}" data-bl-mit="${d.id}" aria-pressed="${an}" ${will&&(an||Q.ids.size<max)?'':'disabled'}>${an?'✓ ':''}${Lb.name(d.id)}${will?'':` <small>${T('zug.will')}</small>`}</button>`};
    o.push(`<div class="bl-zugwahl"><p>${T('zug.wer',Q.ids.size,max)}</p><div class="bl-chips">${K.map(chip).join('')||`<p class="bl-leise">${T('zug.niemand')}</p>`}</div><div class="bl-knoepfe">${knopf(T('zug.los'),'data-bl-los="1"',!St.zugGrund(s.id,[...Q.ids]))}${R.darf(v,'kriegsziel')?knopf(T('zug.ohne'),'data-bl-los="2"',!ohne):''}${knopf(T('zug.nein'),'data-bl-los="0"')}</div>${ohne&&K.length?`<small>${t('v5.staemme.grund.'+ohne)}</small>`:''}</div>`)}
   else if(!g)o.push(knopf(bild('krieg')+t('v5.staemme.tun.zug'),`data-bl-zug="${s.id}"`,true,'bl-mit'));
-  else if(g==='rang')o.push(`<small>${T('zug.ab',rangName(R.RECHTE.zug))}</small>`);
+  else if(g==='rang')o.push(`<small${spieler?' style="display:block;margin-top:.6em"':''}>${T('zug.ab',rangName(R.RECHTE.zug))}</small>`);
   return o.join('')},
+
+ // Clan gegen Clan: Einem anderen Spieler bietet man Frieden oder ein Buendnis hier an, und hier antwortet man ihm
+ spieler(s){
+  const{St}=this.ctx,N=(k,...a)=>t('v10.netz.'+k,...a),nm=this.werFuehrt(s);if(St.ruht(s))return`<p class="bl-leise">${N('ruht',nm)}</p>`;
+  const q=St.antrag(s,1),aus=St.antrag(s),kann=q&&!St.antragGrund(s,q.art);
+  if(kann)return`<div class="bl-zugwahl"><p>${N('antrag.'+q.art,nm)}</p><div class="bl-knoepfe">${knopf(t('v5.staemme.bund.ja'),`data-bl-antwort="1" data-s="${s}"`)}${knopf(t('v5.staemme.bund.nein'),`data-bl-antwort="0" data-s="${s}"`)}</div></div>`;
+  const art=['frieden','bund'].find(a=>!St.antragGrund(s,a)&&(a==='frieden'||St.bez('clan',s)>TAL.frieden));
+  if(aus&&aus.tag===St.tag&&aus.art===art)return`<p class="bl-leise">${N('antrag.wartet',nm)}</p>`;
+  return art?knopf(bild(art)+t('v5.staemme.tun.'+(art==='bund'?'buendnis':'frieden')),`data-bl-biete="${art}" data-s="${s}"`,true,'bl-mit'):''},
+ frisch(){if(document.body.dataset.blatt==='staemme')this.ctx.zeige('staemme')},
+ werFuehrt(s){return String(this.v.sitze?.[s]?.name||'?').replace(/[<>&"]/g,'')},
 
  // ---------- Name fuer ein Kind ----------
  namen(el){
@@ -254,6 +271,9 @@ ${d.tot?'':`<h3>${T('gesund.titel')}</h3>${strich(d.nieder!=null?0:d.leben/d.max
   if(d.blNachfolge){if(St.bestimme(d.blNachfolge))ton('erfolg');fest();zeige('person');return true}
   if(d.blTaufe){ton('klick',.4);this.taufe=d.blTaufe;zeige('namen');return true}
   if(d.blGast!==undefined){kinder.gast(d.blGast==='1');zeige('sippe');return true}
+  if(klickStamm(this,b))return true;
+  if(d.blBiete){const g=St.biete(d.s,d.blBiete);if(g)this.ctx.meldung(t('v5.staemme.grund.'+(g==='voll'?'bundVoll':g)),'');else ton('horn_fest',.5);fest();zeige('staemme');return true}
+  if(d.blAntwort!==undefined){ton('klick',.4);St.antworte(d.s,d.blAntwort==='1');fest();zeige('staemme');return true}
   if(d.blZug){ton('klick',.4);this.zug={ziel:d.blZug,ids:new Set};zeige('staemme');document.querySelector('.bl-zugwahl')?.scrollIntoView({block:'nearest'});return true}
   if(d.blMit){const I=this.zug.ids;ton('klick',.4);if(!I.delete(d.blMit))I.add(d.blMit);zeige('staemme');document.querySelector(`[data-bl-mit="${d.blMit}"]`)?.focus();return true}
   if(d.blLos!==undefined){

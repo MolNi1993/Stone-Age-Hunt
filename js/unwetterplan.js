@@ -12,8 +12,11 @@ export function plan(b){
 // das laufende oder naechste Unwetter
 export function naechstes(zeit,zwang){
  if(zwang)return zwang;
- for(let b=Math.max(0,Math.floor(zeit/48)-1),i=0;i<12;i++,b++){const p=plan(b);if(p&&p.bis>zeit)return p}
+ for(let b=Math.max(0,Math.floor(zeit/48)-1),i=0;i<12;i++,b++){const p=plan(b);if(p&&p.bis>zeit&&!stoert(p))return p}
  return null}
+// Winter der Kampagne (kapitel.js): [ab,bis) in Abschnitten zu sechs Stunden, dann faellt Schnee, und anderes Unwetter bleibt aus
+let winter=null;export const setzeWinter=w=>{winter=w},winterlich=n=>!!winter&&n>=winter[0]&&n<winter[1];
+const stoert=p=>!!winter&&p.art!=='schneesturm'&&Math.floor((p.ab-24)/6)<winter[1]&&Math.floor((p.bis-24)/6)>=winter[0];
 const RUHE={art:null,k:0,sturm:0,dicht:0,pegel:0,blitz:0,w:[0,0,0,0]};
 // Lage zur Zeit: k Staerke 0..1, w Mindestwerte fuer bedeckt, Regen, Nebel, Schnee
 export function lage(zeit,zwang){

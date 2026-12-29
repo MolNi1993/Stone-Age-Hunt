@@ -1,16 +1,17 @@
 // Regeln des Tals: haengt die Stammesrechnung (staemme.js, familie.js, rang.js) an das laufende Spiel.
 // Gerechnet wird dort. Hier: Wege und Wetter anschliessen, Kunde melden, Zuneigung aus dem Alltag, speichern
 import {V5} from './anschluss.js';
+import {ALT} from './stammtafel.js';import {WEIT} from './modus.js';
 import {alsTeil,kundeText,imSatz,STAEMME,ORTE} from './staemme.js';
 import {anlass,gespraech} from './familie.js';
 import {Z} from './zeichen.js';
-import {stelleAuf} from './wege.js';
+import {stelleAuf} from './wege.js';import {draussen,pfadlaenge} from './pfade.js';
 import {wetterArt} from './tag.js';
 
 // ---------- Welche Kunde als Meldung erscheint ----------
 // Wert je Art und je Schluessel; ohne Wert steht sie nur in v5.kunde (Blatt der Staemme)
 const WERT={gefahr:3,frage:3,rang:3,wichtig:3,kampf:3,gut:2,bez:2,krieg:1,amt:1,gastGeht:1,findelWeg:1,neubeginn:3,kindWeg:3};
-const FARBE={gefahr:'boese',gut:'gut',rang:'gut',geeint:'gut','ueberfall.clan.sieg':'boese','ueberfall.clan.abwehr':'gut','liegt.beute':'boese'};
+const FARBE={gefahr:'boese',gut:'gut',rang:'gut',geeint:'gut',geeintWeit:'gut','bd.hilfe':'boese','bd.allein':'boese','bd.geht.verrat':'boese','ueberfall.clan.sieg':'boese','ueberfall.clan.abwehr':'gut','liegt.beute':'boese'};
 const LAGE={'lage.krieg':'boese','lage.feind':'boese','lage.frieden':'gut','lage.bund':'gut'};
 // nach einem Zeitsprung ist manches schon vorbei
 const NOCH={horn:v=>!!v.alarm,schwer:(v,d)=>d?.wund>0,hungert:v=>v.hungerH>0,anfuehrer:(v,d)=>!!d&&v.staemme[d.stamm]?.anfuehrer===d.id,nieder:(v,d)=>d?.nieder!=null,/* das eigene Kind hat schon seinen Namen: das Blatt dafuer sagte es */geburt:(v,d)=>!d?.eltern?.includes('du')||v.namen.includes(d.id),krank:(v,d)=>d?.krank>0,gast:v=>!!v.gast,findel:v=>!!v.findel};
@@ -52,7 +53,10 @@ const teil={
   if(this.umbau)this.lager();
   // Wer zum ersten Mal auf ein fremdes Lager zugeht, erfaehrt vor der ersten Warnung, wer dort lebt
   const{S,Lb,J}=this.ctx,v=this.ctx.v5();
-  if(!v.vorgestellt&&Lb.an&&!S.Orte.innen&&this.ctx.zustand()==='jagd'&&STAEMME.some(s=>this.ctx.St.steht(s)&&Math.hypot(J.p.x-ORTE[s][0],J.p.z-ORTE[s][1])<NAHE))this.stelleVor()},
+  if(!v.vorgestellt&&Lb.an&&!S.Orte.innen&&this.ctx.zustand()==='jagd'&&ALT.some(s=>this.ctx.St.steht(s)&&Math.hypot(J.p.x-ORTE[s][0],J.p.z-ORTE[s][1])<NAHE))this.stelleVor();
+  // Weit draussen: beim ersten Mal sagt eine Karte, wessen Lager das ist
+  const X=this.ctx.St.buende;
+  if(X&&Lb.an&&!S.Orte.innen&&this.ctx.zustand()==='jagd')for(const s of STAEMME)if(!X.kennt(s)&&this.ctx.St.steht(s)&&Math.hypot(J.p.x-ORTE[s][0],J.p.z-ORTE[s][1])<NAHE*1.6){X.entdecke(s);const{t}=this.ctx;this.ctx.karte(t('v5.staemme.name.'+s),`<span class="nachbarn"><span>${Z[s]}<span>${t('v5.staemme.wesen.'+s)}</span></span></span>`,7000);S.ton.spiel('fund',.4);this.ctx.D?.ep?.(15);this.merke();break}},
  // was gestern zerstoert wurde, ist am naechsten Tag geflickt
  tag(){this.heile=this.umbau=true},
  ab(){this.kunde=[]},
@@ -60,7 +64,7 @@ const teil={
  stelleVor(){
   const{t,St,karte}=this.ctx;
   this.ctx.v5().vorgestellt=1;this.vor={t:0,alt:0};
-  karte(t('v5.staemme.nachbarn.titel'),`<span class="nachbarn">${STAEMME.filter(s=>St.steht(s)).map(s=>`<span>${Z[s]}<span><b>${t('v5.staemme.name.'+s)}</b> ${t('v5.staemme.nachbarn.'+s)}</span></span>`).join('')}</span>`,LESEN*1000+1500,'ruhig')},
+  karte(t('v5.staemme.nachbarn.titel'),`<span class="nachbarn">${ALT.filter(s=>St.steht(s)).map(s=>`<span>${Z[s]}<span><b>${t('v5.staemme.name.'+s)}</b> ${t('v5.staemme.nachbarn.'+s)}</span></span>`).join('')}${WEIT?`<span><i></i><span>${t('v5.staemme.bund.weitere')}</span></span>`:''}</span>`,LESEN*1000+1500,'ruhig')},
  // Neuigkeiten warten, bis die Karte mit den Nachbarn da war und gelesen ist, auch wenn sie erst hinter einer anderen an die Reihe kommt. Gefahr wartet nicht
  liest(echt){
   const V=this.vor;if(!V)return false;
@@ -97,7 +101,8 @@ const teil={
  ziele(){
   const{St,t}=this.ctx,a=this.ctx.v5().alarm,h=!a&&St.hungert();
   if(h)return[{text:t('v5.staemme.alarm.hunger',this.ctx.name(h)),art:'boese'}];
-  if(!a)return[];
+  const H=this.ctx.v5().hilferuf;
+  if(!a)return H?[{text:t('v5.staemme.bund.ziel',t('v5.staemme.name.'+H.von)),art:'boese'}]:[];
   const n=Math.ceil(St.alarmRest()),L=[{text:imSatz(t,n<=0&&this.ctx.W.wall?.zu('clan')?'v8.wall.davor':n>0&&this.ctx.v5().zuege.some(z=>z.id===a.zug&&z.wasser)?'v8.see.alarm':'v5.staemme.alarm.'+(n>0?'text':'da'),a.von,n),art:'boese',frist:n>0}];
   if(a.helfer.length)L.push({text:t('v5.staemme.alarm.hilfe'),art:'gut'});
   return L},
@@ -118,11 +123,14 @@ const teil={
   // gemeinsame Beute, im offenen Tal wie auf den grossen Jagden
   erlegt(e){if(e.art!=='klein')for(const P of this.ctx.Si.L)if(P.folge)anlass(this.ctx.v5(),P.name,'jagd')}}};
 
+const WEGE=new Map;
 // Vor V5.bereit rufen. Setzt ctx.St; Teile, die es schon in bereit brauchen, melden sich danach
 export function regeln(){
  const W=()=>V5.ctx.W;
  V5.melde(alsTeil(V5,{
-  pfad(a,b){const w=W().wegTal(a,b);return w&&{laenge:w.laenge,ort:s=>stelleAuf(w,s)}},
+  // Wen ein Stamm ueberfaellt, haengt an der Laenge aller Wege: im Weiten Land steht sie in pfade.js. Den Weg selbst sucht erst, wer ihn geht
+  pfad(a,b){const suche=()=>W().wegTal(a,b),l=WEIT&&draussen(a,b)?pfadlaenge(a,b):null;if(!l){const w=suche();return w&&{laenge:w.laenge,ort:s=>stelleAuf(w,s)}}
+   return{laenge:l,ort(s){const k=a+'>'+b;let w=WEGE.get(k);if(!w)WEGE.set(k,w=suche()||{laenge:l,p:[ORTE[a],ORTE[b]].map(q=>[q[0],q[1]])});return stelleAuf(w,s*w.laenge/l)}}},
   wasser:z=>W().seefahrer?.raubt(z)||false,wasserweg:von=>W().seefahrer?.raubweg(von)||null,
   wall:k=>W().wall?.wert(k)||0,warnung:id=>W().wall?.warnung(id)||0,
   kalt:n=>[0,1,2,3].some(q=>wetterArt((n-1)*4+q)==='schnee')}));

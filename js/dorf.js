@@ -51,7 +51,7 @@ export class Dorf{
  ep(n,still){const v=this.v;v.xp+=n;let neu=0;while(v.xp>=brauche(v.rang)){v.xp-=brauche(v.rang);v.rang++;v.punkte++;neu++}if(neu&&!still)this.ruf('punkt',neu);return neu}
  // ---- Vorrat ----
  // eine Mahlzeit je Kopf und Tag, Saeuglinge die Haelfte; der Spieler versorgt sich selbst (sechs Leute wie in V4: 6)
- get jeTag(){return Math.max(1,this.sippe.reduce((n,d)=>n+(stufe(d)==='saeugling'?.5:1),0))*(this.v.koennen.vorrat?.7:1)*(this.v5?.haendler?.hab?.salz?.9:1)}
+ get jeTag(){return Math.max(1,this.sippe.reduce((n,d)=>n+(stufe(d)==='saeugling'?.5:1),0))*(this.v.koennen.vorrat?.7:1)*(this.v5?.haendler?.hab?.salz?.9:1)*(this.v5?.winterHunger||1)}
  get tage(){return this.v.vorrat/this.jeTag}
  // alles Essbare, das man gerade traegt (ohne Braten): [[art,n,mahlzeiten]…]
  essbar(){return Object.keys(SATT).map(a=>[a,this.hab(a),this.hab(a)*SATT[a]]).filter(x=>x[1]>0)}

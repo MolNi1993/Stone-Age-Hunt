@@ -22,6 +22,7 @@ const ARTEN={
  aufstieg:{von:6.4,bis:22.8,tage:999,musik:'horn_fest',dauer:19.5,nah:.6},// nah: so weit geht es waehrend der Szene an die Person heran, die spricht
  gross:{von:18.5,bis:22.8,tage:3,musik:'trommel_rang',dauer:16},
  fest:{von:18.5,bis:22.8,tage:2,musik:'trommel_bund',dauer:20,ich:[2.35,3.75]},// ich: beim Fest steht der Spieler weiter weg und sieht die ganze Runde
+ kapitel:{von:0,bis:24,tage:999,musik:null,dauer:20},// eine Szene der Kampagne, Zeilen aus kapitel.js; n: 'Kapitel:Schritt'
  grab:{von:6.4,bis:11.5,tage:2,musik:null,dauer:19}};
 const RUHE=/^(angriff|drohen|sprung|kreisen|weichen|aufrecht|schlag)/;
 const a_=new V,b_=new V;
@@ -213,6 +214,10 @@ export const feste={
    [6,()=>{this.still(F);F.blick={x:this.ctx.W.lager[0],z:this.ctx.W.lager[1],h:.9};this.jubel(F,4);this.funken(90)}],
    [11,()=>{F.singt=1;this.sag(F,null,X('fest.mitte'))}],
    [15,()=>{this.jubel(F,3);this.funken(60)}]]},
+ takte_kapitel(F){
+  const L=V5.teile.find(x=>x.name==='kapitel')?.drehbuch(F,F.e.n)||[];let s=1.2;F.takte=[];
+  for(const[R,text]of L){F.takte.push([s,()=>{F.blick=R;this.sag(F,R,text)}]);s+=Math.max(3.4,1.7+text.length*.058)}
+  F.dauer=s+.4;if(L.length){F.blick=L[0][0];if(/heim$/.test(F.e.n))F.takte.push([s-1.2,()=>{this.still(F);this.jubel(F,2.4);this.funken(50)}])}F.dauer+=/heim$/.test(F.e.n)?1.6:0},
  takte_grab(F){
   const G=V5.teile.find(x=>x.name==='graeber'),ids=F.e.ids,D=ids.map(id=>G.wer(id)).filter(Boolean),d=D[0],alt=this.rolle(F,'sprecher');
   const w={name:D.map(x=>this.ctx.name(x)).join(t('v5.zeichen.liste'))},nah=F.L.find(R=>R!==alt&&istErwachsen(R.P.d)&&this.standNah(R.P.d,ids));
@@ -311,7 +316,8 @@ export const feste={
   this.streiche(e);
   this.raeume(true);
   this.letzt={art:e.art,wie:vorher?'uebersprungen':'ganz'};
-  this.ctx.sichern()},
+  this.ctx.sichern();
+  V5.ruf('szene',e)},
  // abgebrochen: spaeter noch einmal
  brichAb(){
   this.letzt={art:this.F?.e.art,wie:'abgebrochen'};
