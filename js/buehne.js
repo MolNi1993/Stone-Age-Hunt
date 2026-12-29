@@ -43,5 +43,5 @@ export class Buehne{
   W.schritt(dt,K.C);K.dt=dt;this.ton.schrittBild();this.beiBild?.(dt)}
  // sichtbare und hoerbare Wirkung eines Treffers; k: Wucht 0.3..1.25
  einschlag(w,zone,p,d,k,typ){const sp=typ==='speer',tot=w.tot,P=this.P,s=(sp?1.5:1)*k;const hart=/Kopf|Rücken|Bein/.test(zone);this.ton.spiel('treffer_fleisch',(tot?.6:1)*Math.min(1.2,.6+.5*k),p,sp?.86:1.06);if(hart)this.ton.spiel('treffer_knochen',.8*k,p,sp?.8:1.1);const r=d.clone().multiplyScalar(-1);if(this.blutAn!==false)P.blut(p,r.clone().multiplyScalar(.55),(tot?.25:hart?.5:zone==='Hals'||zone==='Herz'?1.5:1)*s,Math.sin(w.yaw)*w.v,Math.cos(w.yaw)*w.v);const haar=WERTE[w.art]?.haar;if(haar)P.haare(p,d,haar,(12+10*s)|0);for(let i=0;i<4;i++)P.neu({x:p.x+r.x*.04,y:p.y,z:p.z+r.z*.04,vx:r.x*(.6+Math.random())+zf(-.4,.4),vy:.2+Math.random()*.5,vz:r.z*(.6+Math.random())+zf(-.4,.4),br:3.2,w:.3,s0:.03,s1:.20*s+.06,a:.20,l:.55+Math.random()*.4,c:U.uSchnee.value>.4?[.85,.88,.94]:[.40,.33,.25]})}
- zeichne(){this.K.bildRechnen()}
+ zeichne(){this.K.figuren??=()=>[...this.leute,...this.tiere.map(h=>h.T),...this.gefolge.map(h=>h.T)];this.K.bildRechnen()}
 }

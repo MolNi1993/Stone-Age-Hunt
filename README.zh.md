@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 10.0" src="https://img.shields.io/badge/Version-10.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 第 10 版的视频附在[最新版本](../../releases/latest)中。
+**预告片：** 第 10 版的视频在[发布页面](../../releases)上，附在 10.0 版中。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
@@ -60,6 +60,8 @@
   <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="小狼在窝前歪着头，抬眼看着你">
   <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="黄昏的林边，洞熊用后腿站了起来">
   <img src="docs/screenshots/24-rank.jpg" width="49%" alt="傍晚，氏族在火堆旁宣布新的地位">
+  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="画质测试的结果，显示四个场景的每秒帧数和建议的设置">
+  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="展开“高级”后的画质设置，从分辨率到每秒帧数">
 </p>
 
 图片展示的是最高画质下的游戏画面，其中几张不带界面，有十四张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
@@ -101,6 +103,7 @@
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
 - **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，以及步态各异的动物
+- **适合你电脑的画面：** 四档画质，在“高级”中可以单独调整分辨率、阴影、草地、可视距离等选项；画质测试用大约一分钟播放四个场景，然后按流畅、均衡或精美的目标给出设置建议
 - **游戏内支持八种语言：** 德语、英语、法语、意大利语、瑞典语、简体中文、印地语和日语
 
 ## 操作
@@ -214,7 +217,7 @@
 - **任何装有 Python 的系统：** 在项目文件夹中运行 `python -m http.server 8000`，然后打开 `http://localhost:8000`。
 - 直接打开 `index.html` 无法运行，因为浏览器会阻止从文件加载模块。
 
-在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中选择较低的画质。首次启动约需加载 180 MB。
+在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中运行画质测试，或选择较低的画质。首次启动约需加载 180 MB。
 
 ## 自行部署
 
@@ -222,7 +225,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 9 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 10 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 

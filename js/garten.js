@@ -55,7 +55,7 @@ const BLATT={beere:[['busch0',.46,'beere_busch0'],['busch2',.60,'beere_busch2']]
 export class Garten{
  constructor(S){this.S=S;const W=S.W,K=S.K;this.beete=BEETE.map(()=>({art:null,w:0,f:0}));this.weg=new Map;this.wasser=0;this.an=false;this.bonus=1;this.mehr=0;this.Z=new Map;this.nah=[];this.ref=new V(1e9,0,0);this.hz=20;this.zt=0;this.E=baueTeile(W);const mF=fruchtStoff(W);this.M={};
   for(const k of new Set(Object.values(BLATT).flat().map(q=>q[0]))){const G=W.G[k],n=/busch/.test(k)?60:220;this.M[k]=G.lod.filter(g=>g.index.count>30).slice(0,2).map((g0,l)=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return W.instM(g,n,W.mKraut,l?[0]:[0,1],2)})}
-  this.F={};for(const k in this.E)this.F[k]=W.instM(this.E[k],k==='korn'?260:120,mF,[0,1],2);
+  this.F={};/* setz: ein Stueck mit Matrix m, Ort p, Groesse s und drei Werten */for(const k in this.E){const Z=W.satz([this.E[k]],k==='korn'?260:120,mF,{bild:[0],sonne:()=>0,lagen:()=>[1],reicht:r=>r*8});this.F[k]={material:mF,alle:Z.alle,setz:(m,p,s,a,b,c)=>{const d=Math.hypot(p.x-this.ref.x,p.z-this.ref.z);for(const x of Z.alle)x.stein(m,p.x,p.y,p.z,Z.R*s,d,a,b,c)}}}
   // Erde der Beete
   this.uF={value:new Float32Array(8)};{const g=beetErde(W,...W.lager);this.erde=lagen(new T.Mesh(g,erdStoff(W,this.uF)),0);this.erde.visible=false;K.D.add(this.erde)}
   this.frei()}
@@ -63,7 +63,7 @@ export class Garten{
  frei(){const f=this.S.W.drueck.uFrei.value,[lx,lz]=this.S.W.lager;f[0].set(lx+14.2,lz+4.5,5.6,.10);f[1].set(lx+14.2,lz+9.0,5.6,.10)}
  get jetzt(){return this.S.Uhr.tag*24+this.S.Uhr.stunde}
  auf(){this.an=true;this.ref.set(1e9,0,0);this.hz=zf(12,30)}
- ab(){this.an=false;this.S.W.drueck.uFrei.value[2].set(0,0,0,0);for(const k in this.M)if(this.M[k])for(const M of this.M[k])M.count=0;for(const k in this.F)this.F[k].count=0;this.beetZeichnen()}
+ ab(){this.an=false;this.S.W.drueck.uFrei.value[2].set(0,0,0,0);for(const k in this.M)if(this.M[k])for(const M of this.M[k])M.count=0;this.leerF();this.beetZeichnen();this.fertigF()}
  laden(o){o??={};this.beete=BEETE.map((_,i)=>{const b=o.b?.[i];return b?{art:ANBAU[b[0]]?b[0]:null,w:+b[1]||0,f:+b[2]||0}:{art:null,w:0,f:0}});this.weg=new Map(o.weg||[]);this.wasser=o.wasser??0;this.ref.set(1e9,0,0)}
  sichern(){const j=this.jetzt;for(const[k,t]of this.weg)if(j-t>NACH)this.weg.delete(k);return{b:this.beete.map(b=>[b.art,+b.w.toFixed(4),+b.f.toFixed(3)]),weg:[...this.weg].slice(-90).map(([k,t])=>[k,+t.toFixed(1)]),wasser:this.wasser}}
  // ---------- Fundstellen ----------
@@ -79,9 +79,11 @@ export class Garten{
  // ---------- Zeichnen ----------
  stell(art,v,x,z,yaw,s,w,fe,ph,d){const W=this.S.W,B=BLATT[art],[k,gs,ei]=B[v%B.length],G=W.G[k],y=W.hoehe(x,z),m=this._m??=new T.Matrix4,q=this._q??=new T.Quaternion,p=this._p??=new V,sk=this._s??=new V;const wu=.16+.84*ss(w,0,.80),sc=s*gs*G.s*wu;q.setFromAxisAngle(UP,yaw);p.set(x,y-.015,z);const L=this.M[k],M=L[Math.min(L.length-1,d<9?0:1)];
   let h=art==='korn'?(w<.72?1.98-w*.55:.15+.9*ss(w,.72,1)):art==='kraut'?2.25:2.30-.45*(1-fe);if(U.uSchnee.value>.5)h=Math.min(h,2);if(M.count<M.iX.count){const i=M.count++;M.setMatrixAt(i,m.compose(p,q,sk.setScalar(sc)));M.iX.setXYZ(i,G.schicht,h,2+ph)}
-  const F=this.F[ei];if(d<42&&F.count<F.iX.count){const e=art==='beere'?sc:s*(art==='wurzel'?1:art==='korn'?1.08:1)*(.30+.70*ss(w,.15,.80)),i=F.count++;F.setMatrixAt(i,m.compose(p,q,sk.setScalar(e)));F.iX.setXYZ(i,w,art==='beere'?sc:e*.8,2+ph)}}
- zeichnen(){const c=this.ref,W=this.S.W;for(const k in this.M)for(const M of this.M[k])M.count=0;for(const k in this.F)this.F[k].count=0;const R=Math.min(62,Q.busch);this.nah=[];if(this.an)this.weit(c.x,c.z,R,(e,voll)=>{const d=Math.hypot(e.x-c.x,e.z-c.z);this.nah.push(e);if(e.art==='stein'||e.art==='harz'){if(!voll)return;const F=this.F[e.art];for(const[x,z,a,s,hy]of e.p){if(F.count>=F.iX.count)return;const i=F.count++,m=this._m??=new T.Matrix4,q=(this._q??=new T.Quaternion).setFromAxisAngle(UP,a),p=(this._p??=new V).set(x,W.hoehe(x,z),z);if(e.art==='harz')p.set(x+Math.sin(a)*(e.r-.04)*.74,p.y+hy,z+Math.cos(a)*(e.r-.04)*.74);F.setMatrixAt(i,m.compose(p,q,(this._s??=new V).setScalar(s*(e.art==='harz'?1.15:1.25))));F.iX.setXYZ(i,1,0,2)}return}if(!voll&&e.art==='wurzel')return;const w=voll?1:.5;e.p.forEach(([x,z,a,s],i)=>this.stell(e.art,(e.k+i)&1,x,z,a,s*(e.art==='beere'?1.45:1),w,.9,(a*.159)%1,d))});
-  this.beetZeichnen();for(const k in this.M)for(const M of this.M[k])M.instanceMatrix.needsUpdate=M.iX.needsUpdate=true;for(const k in this.F){const F=this.F[k];F.instanceMatrix.needsUpdate=F.iX.needsUpdate=true}}
+  const F=this.F[ei];if(d<42){const e=art==='beere'?sc:s*(art==='wurzel'?1:art==='korn'?1.08:1)*(.30+.70*ss(w,.15,.80));F.setz(m.compose(p,q,sk.setScalar(e)),p,e,w,art==='beere'?sc:e*.8,2+ph)}}
+ zeichnen(){const c=this.ref,W=this.S.W;for(const k in this.M)for(const M of this.M[k])M.count=0;this.leerF();const R=Math.min(62,Q.busch);this.nah=[];if(this.an)this.weit(c.x,c.z,R,(e,voll)=>{const d=Math.hypot(e.x-c.x,e.z-c.z);this.nah.push(e);if(e.art==='stein'||e.art==='harz'){if(!voll)return;const F=this.F[e.art];for(const[x,z,a,s,hy]of e.p){const g=s*(e.art==='harz'?1.15:1.25),m=this._m??=new T.Matrix4,q=(this._q??=new T.Quaternion).setFromAxisAngle(UP,a),p=(this._p??=new V).set(x,W.hoehe(x,z),z);if(e.art==='harz')p.set(x+Math.sin(a)*(e.r-.04)*.74,p.y+hy,z+Math.cos(a)*(e.r-.04)*.74);F.setz(m.compose(p,q,(this._s??=new V).setScalar(g)),p,g,1,0,2)}return}if(!voll&&e.art==='wurzel')return;const w=voll?1:.5;e.p.forEach(([x,z,a,s],i)=>this.stell(e.art,(e.k+i)&1,x,z,a,s*(e.art==='beere'?1.45:1),w,.9,(a*.159)%1,d))});
+  this.beetZeichnen();for(const k in this.M)for(const M of this.M[k])M.instanceMatrix.needsUpdate=M.iX.needsUpdate=true;this.fertigF()}
+ leerF(){for(const k in this.F)for(const s of this.F[k].alle)s.leer()}
+ fertigF(){for(const k in this.F)for(const s of this.F[k].alle)s.fertig()}
  beetZeichnen(){const[lx,lz]=this.S.W.lager,c=this.ref;BEETE.forEach(([x,z],i)=>{const b=this.beete[i];this.uF.value[i]=b.f;if(!b.art||!this.an)return;const A=ANBAU[b.art],d=Math.hypot(lx+x-c.x,lz+z-c.z);if(d>70)return;A.pl.forEach(([a,q],j)=>{const r=h3(i,j,40),r2=h3(i,j,41),r3=h3(i,j,42);this.stell(b.art,j&1,lx+x+a*BB[0]+(r-.5)*.09,lz+z+q*BB[1]+(r2-.5)*.09,r3*6.283,.88+.24*r,kl(b.w*(1.04-.10*r2),0,1),b.f,r3,d)})})}
  // ---------- Ablauf ----------
  // dh: vergangene Spielstunden

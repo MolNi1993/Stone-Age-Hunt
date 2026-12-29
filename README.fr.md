@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 10.0" src="https://img.shields.io/badge/Version-10.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la vidéo de la version 10 est jointe à la [dernière version](../../releases/latest).
+**Bande-annonce :** la vidéo de la version 10 se trouve sur la [page des versions](../../releases), jointe à la version 10.0.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
@@ -60,6 +60,8 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
   <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
   <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="Un ours des cavernes dressé sur ses pattes arrière à la lisière de la forêt au crépuscule">
   <img src="docs/screenshots/24-rank.jpg" width="49%" alt="Le clan annonce un nouveau rang le soir près du feu">
+  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="Le résultat du test graphique avec les images par seconde de quatre scènes et les réglages proposés">
+  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="Les réglages graphiques avec « Avancé » ouvert, de la résolution aux images par seconde">
 </p>
 
 Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Quatorze sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
@@ -101,6 +103,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Nage et plongée** dans le lac et les bassins profonds de la rivière, avec pêche à la lance et réserve d’air limitée
 - **Atelier :** échangez viande, peaux et os contre un meilleur équipement
 - **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées et animaux ayant chacun leur allure
+- **Des graphismes adaptés à votre ordinateur :** quatre niveaux, des réglages séparés pour la résolution, les ombres, l’herbe, la distance de vue et d’autres sous « Avancé », et un test graphique qui joue quatre scènes en une minute environ, puis propose des réglages pour une image fluide, équilibrée ou la plus belle possible
 - **Huit langues dans le jeu :** allemand, anglais, français, italien, suédois, chinois (simplifié), hindi et japonais
 
 ## Commandes
@@ -214,7 +217,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, choisissez un niveau graphique plus bas dans les réglages. Le premier démarrage charge environ 180 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 180 Mo.
 
 ## L’héberger soi-même
 
@@ -222,7 +225,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 9 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 10 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

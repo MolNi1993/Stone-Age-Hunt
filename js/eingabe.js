@@ -153,7 +153,7 @@ function tasteAn(e){
   else if(c==='Enter'&&jagd.fertig)G.ende(true);
   else if(!e.repeat)code(c,true)}
  else if(zustand==='pause'&&G.zurueck==='welt'&&!e.repeat&&(c==='KeyK'&&b==='faehig'||c==='Tab'&&b==='sippe'||c==='KeyB'&&b==='staemme')){e.preventDefault();TU.fortsetzen()}
- else if(c==='Escape'&&!e.repeat){if(zustand==='pause'&&b==='pause')TU.fortsetzen();else if(b&&!STEHT.includes(b))TU.schliesse()}
+ else if(c==='Escape'&&!e.repeat){if(zustand==='pause'&&b==='pause')TU.fortsetzen();else if(b&&!STEHT.includes(b))TU.schliesse();else if(zustand==='messung')TU.messab()}
  if((e.key?.toLowerCase()==='m'||c==='KeyM'&&!/^[a-z,;]$/i.test(e.key||''))&&!e.repeat)G.stumm()}
 function tasteAus(e){
  const c=e.code,J=G.J;if(!J)return;
@@ -316,7 +316,7 @@ const felderIn=b=>[...b.querySelectorAll('button:not([disabled]),select,textarea
 const rahmen=e=>(e.type==='radio'||e.type==='checkbox'?e.closest('label')||e:e).getBoundingClientRect();
 function fasse(e){e.focus({preventScroll:true});(e.type==='radio'?e.closest('label')||e:e).scrollIntoView({block:'nearest'})}
 function blattPad(neu,lx,ly,roll,echt){
- const b=offenesBlatt(),{TU}=G;if(!b||$('#schwarz').classList.contains('an'))return;
+ const b=offenesBlatt(),{TU}=G;if(!b&&G.zustand==='messung'&&neu.includes(1))TU.messab();if(!b||$('#schwarz').classList.contains('an'))return;
  if(roll)b.scrollTop+=roll*1100*echt;
  const L=felderIn(b);let e=document.activeElement;
  // nach dem Druecken baut sich manches Blatt neu auf: dort weiter, wo man war

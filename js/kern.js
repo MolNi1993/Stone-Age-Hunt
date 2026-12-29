@@ -3,12 +3,30 @@ import * as T from 'three';
 export {T};
 // Unsichtbare Hautnetze (andere Feinheitsstufen) brauchen keine Matrizen: bei hundert Leuten sind das ueber zweitausend Umkehrungen je Bild
 {const P=T.SkinnedMesh.prototype,alt=P.updateMatrixWorld;P.updateMatrixWorld=function(f){if(this.visible)alt.call(this,f)}}
+// Knochen zeichnen nichts. Unsichtbar geboren (tier.js), geht der Durchlauf des Szenenbaums nur in die hinein, an denen etwas haengt (ein Pfeil im Leib)
+for(const n of['add','attach']){const alt=T.Object3D.prototype[n];T.Bone.prototype[n]=function(...L){const r=alt.apply(this,L);for(const k of L)if(!k.isBone||k.visible)for(let b=this;b?.isBone;b=b.parent)b.visible=true;if(L.some(k=>!k.isBone))this.traegt=true;return r}}
+// Alle Knochen einer Figur in einem Zug, Eltern zuerst: dasselbe Ergebnis wie updateMatrixWorld, ohne den Weg durch den Baum
+export function knochen(L){for(let i=0,n=L.length;i<n;i++){const b=L[i],o=b.position,q=b.quaternion,s=b.scale,m=b.matrix.elements,w=b.matrixWorld.elements,P=b.parent.matrixWorld.elements;
+  const x=q._x,y=q._y,z=q._z,v=q._w,x2=x+x,y2=y+y,z2=z+z,xx=x*x2,xy=x*y2,xz=x*z2,yy=y*y2,yz=y*z2,zz=z*z2,wx=v*x2,wy=v*y2,wz=v*z2,sx=s.x,sy=s.y,sz=s.z;
+  const a0=m[0]=(1-(yy+zz))*sx,a1=m[1]=(xy+wz)*sx,a2=m[2]=(xz-wy)*sx,b0=m[4]=(xy-wz)*sy,b1=m[5]=(1-(xx+zz))*sy,b2=m[6]=(yz+wx)*sy,c0=m[8]=(xz+wy)*sz,c1=m[9]=(yz-wx)*sz,c2=m[10]=(1-(xx+yy))*sz,d0=m[12]=o.x,d1=m[13]=o.y,d2=m[14]=o.z;
+  const p0=P[0],p1=P[1],p2=P[2],p4=P[4],p5=P[5],p6=P[6],p8=P[8],p9=P[9],p10=P[10];
+  w[0]=p0*a0+p4*a1+p8*a2;w[1]=p1*a0+p5*a1+p9*a2;w[2]=p2*a0+p6*a1+p10*a2;w[4]=p0*b0+p4*b1+p8*b2;w[5]=p1*b0+p5*b1+p9*b2;w[6]=p2*b0+p6*b1+p10*b2;w[8]=p0*c0+p4*c1+p8*c2;w[9]=p1*c0+p5*c1+p9*c2;w[10]=p2*c0+p6*c1+p10*c2;w[12]=p0*d0+p4*d1+p8*d2+P[12];w[13]=p1*d0+p5*d1+p9*d2+P[13];w[14]=p2*d0+p6*d1+p10*d2+P[14];
+  b.matrixWorldNeedsUpdate=false;if(b.traegt)for(const k of b.children)if(!k.isBone)k.updateMatrixWorld(true)}}
+// Skeleton.update ebenso in einem Zug
+export function hautzug(sk){const B=sk.bones,I=sk.boneInverses,Z=sk.boneMatrices;for(let i=0,n=B.length,o=0;i<n;i++,o+=16){const P=B[i].matrixWorld.elements,m=I[i].elements,p0=P[0],p1=P[1],p2=P[2],p4=P[4],p5=P[5],p6=P[6],p8=P[8],p9=P[9],p10=P[10];
+  for(let k=0;k<16;k+=4){const a=m[k],b=m[k+1],c=m[k+2],d=k===12?1:0;Z[o+k]=p0*a+p4*b+p8*c+P[12]*d;Z[o+k+1]=p1*a+p5*b+p9*c+P[13]*d;Z[o+k+2]=p2*a+p6*b+p10*c+P[14]*d;Z[o+k+3]=d}}if(sk.boneTexture)sk.boneTexture.needsUpdate=true}
 export const STUFEN={
- niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9]},
- mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13]},
- hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:1,kon:1,gi:1,leute:[2.6,6,16]},
- ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:1,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:1,kon:1,gi:1,leute:[3.6,8.5,22]}};
+ niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9],leuteZahl:[0,2,4]},
+ mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13],leuteZahl:[1,2,5]},
+ hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:1,kon:1,gi:1,leute:[2.6,6,16],leuteZahl:[2,4,6]},
+ ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:1,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:1,kon:1,gi:1,leute:[3.6,8.5,22],leuteZahl:[3,6,9]}};
 export const Q={...STUFEN.hoch,name:'hoch'};
+// Einzelne Regler (Einstellungen, „Erweitert“): jeder nimmt fuer seinen Bereich die Werte einer der vier Stufen. SOFORT: wirkt ohne Neuladen
+export const REGLER={schatten:['sch','far','fs','weich'],gras:['gras'],weite:['baum0','baum1','busch','klein'],spiegel:['spiegel'],licht:['ao','gi','kon','strahl'],fell:['fell'],leute:['leute','leuteZahl']};
+export const SOFORT=new Set(['px','msaa','spiegel','licht','leute']);
+// Werte einer Stufe mit den eigenen Abweichungen {px:Zahl, msaa:Zahl, <regler>:Stufe}
+export function werteVon(stufe,eigen){const q={...STUFEN[stufe]||STUFEN.mittel,name:stufe};for(const k in REGLER){const s=STUFEN[eigen?.[k]];if(s)for(const x of REGLER[k])q[x]=s[x]}
+ if(eigen?.px>0)q.px=Math.min(2,Math.max(.4,eigen.px));if(eigen?.msaa>0)q.msaa=eigen.msaa;return q}
 // Matrizenfeld in einem Stueck: three packt es sonst fuer jeden Stoff in jedem Durchgang neu. M[i] schreibt in das Feld
 function matrizen(n){const F=new Float32Array(n*16),M=Array.from({length:n},(_,i)=>{const m=new T.Matrix4;F.set(m.elements,i*16);m.elements=F.subarray(i*16,i*16+16);return m});return{value:F,M}}
 export const U={ // gemeinsame Uniforms
@@ -19,6 +37,11 @@ export const U={ // gemeinsame Uniforms
  uPegel:{value:0},uTau:{value:0},uPfu:{value:0},uRegen:{value:0},tBR:{value:null},uBM:{value:new T.Vector2},
  uFeuer:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},uFeuerF:{value:new T.Color(1,.42,.12)},uTiefe:{value:0},
  uFS:matrizen(4),uFA:{value:new T.Vector2}};// Schatten vom Feuer (drei Seiten) und von der Fackel in der Hand, dazu ihre Staerke
+// Gemeinsame Werte aendern sich nur zwischen den Durchgaengen. Jedes Programm bekommt sie darum je Durchgang einmal, nicht bei jedem Netz neu:
+// der Renderer fragt vor jeder Uebergabe needsUpdate. Bilder bleiben aussen vor, ihre Plaetze vergibt er der Reihe nach
+const GL={durch:1,akt:null,zahl:0};
+export function gemeinsam(o){for(const k in o){const u=o[k];if(u.value===null||u.value.isTexture||'needsUpdate'in u)continue;const i=GL.zahl++;Object.defineProperty(u,'needsUpdate',{get(){const a=GL.akt;if(!a)return true;if(a[i]===GL.durch)return false;a[i]=GL.durch;return true}})}return o}
+gemeinsam(U);
 export const GEMEIN=/*glsl*/`
 precision highp float;precision highp int;
 uniform vec3 uSonne,uSonneF,uSH[9],uBoden,uKam,uNebelF;uniform float uDreh,uHell,uZeit,uPass,uSchnee,uNass,uWolken,uPegel,uTau,uPfu,uRegen;uniform vec4 uWind,uNebel,uTexel;uniform sampler2D tBR;uniform vec2 uBM;
@@ -126,6 +149,36 @@ export function tex2(img,{srgb=0,rep=1,aniso=8}={}){const t=new T.Texture(img);t
 export function reihe(K,imgs,srgb){const w=imgs[0].width,h=imgs[0].height;const t=new T.DataArrayTexture(null,w,h,imgs.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;
  const g=K.R.getContext();while(g.getError());K.R.initTexture(t);while(g.getError());K.R.state.activeTexture(g.TEXTURE0);const h_=K.R.properties.get(t).__webglTexture;g.bindTexture(g.TEXTURE_2D_ARRAY,h_);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);
  imgs.forEach((b,i)=>{g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,i,w,h,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()});g.generateMipmap(g.TEXTURE_2D_ARRAY);K.R.resetState();return t}
+// ---------- Auslese ----------
+// Viele gleiche Stuecke (Felsen, Buesche, Gelaendekacheln) in einem Netz. Die Liste entsteht neu, wenn das Auge ein Stueck gegangen ist (welt.js).
+// Fuers Bild kommt nur auf die Karte, was im Blick liegt, fuer die Sonne nur, was bis in die jeweilige Schattenstufe reicht.
+// felder: [[Attribut,Breite],...]; hin: weitere Felder je Stueck
+class Satz{
+ constructor(K,M,n,felder){this.M=M;this.max=n;this.n=0;this.F=felder.map(([a,b])=>({a,b,q:new Float32Array(n*b)}));this.O=new Float32Array(n*4);this.D=new Float32Array(n)}
+ leer(){this.n=0}
+ // Ort und Umkreis, Abstand vom Auge; liefert die Nummer oder -1, wenn das Netz voll ist
+ neu(x,y,z,r,d){if(this.n>=this.max)return-1;const i=this.n++,o=i*4;this.O[o]=x;this.O[o+1]=y;this.O[o+2]=z;this.O[o+3]=r;this.D[i]=d;return i}
+ stein(m,x,y,z,r,d,a,b,c){const i=this.neu(x,y,z,r,d);if(i<0)return;const[A,B]=this.F;A.q.set(m.elements,i*16);const q=B.q,o=i*3;q[o]=a;q[o+1]=b;q[o+2]=c}
+ zahl(n){const M=this.M;if(M.isInstancedMesh)M.count=n;else M.geometry.instanceCount=n;M.visible=n>0}
+ fort(n){for(const f of this.F){f.a.clearUpdateRanges();if(n){f.a.addUpdateRange(0,n*f.b);f.a.needsUpdate=true}}}
+ trag(i,n){for(const f of this.F){const b=f.b,q=f.q,a=f.a.array;for(let k=0,u=i*b,v=n*b;k<b;k++)a[v+k]=q[u+k]}}}
+export class Blick extends Satz{
+ constructor(K,...a){super(K,...a);K.blicke.push(this)}
+ fertig(){this.frisch=true}
+ // E: Ebenen des Blicks, f: Blickrichtung, s: Hoehe des Spiegelbilds (doppelt) oder null
+ waehle(E,c,f,s){this.frisch=false;const O=this.O;let n=0;const drin=(x,y,z,r)=>{if((x-c.x)*f.x+(y-c.y)*f.y+(z-c.z)*f.z<-r)return false;for(const e of E)if(e.normal.x*x+e.normal.y*y+e.normal.z*z+e.constant<-r)return false;return true};
+  for(let i=0,o=0;i<this.n;i++,o+=4){const x=O[o],y=O[o+1],z=O[o+2],r=O[o+3]+1.8+.13*Math.hypot(x-c.x,y-c.y,z-c.z);if(drin(x,y,z,r)||s!==null&&drin(x,s-y,z,r))this.trag(i,n++)}
+  this.fort(n);this.zahl(n)}}
+export class Sonne extends Satz{
+ // reicht: so weit wirft ein Stueck Schatten, als Vielfaches des Umkreises oder fest in Metern
+ constructor(K,M,n,felder,reicht){super(K,M,n,felder);this.reicht=reicht;this.bis=[0,0,0,0];this.K=K;K.sonnen.push(this)}
+ fertig(){const rad=this.K.kask||KASK,{n,D,O,bis}=this;let z=0;const wo=this.wo??=new Uint8Array(this.max);for(let i=0;i<n;i++){const d=D[i]-this.reicht(O[i*4+3])-2;let k=0;while(k<3&&d>rad[k]*2.2)k++;wo[i]=k}
+  for(let k=0;k<4;k++){for(let i=0;i<n;i++)if(wo[i]===k)this.trag(i,z++);bis[k]=z}this.fort(z);this.zahl(z)}
+ stufe(k){this.zahl(this.bis[k])}}
+const KASK=[8,30,115];
+// Fernbaeume (o.kasten in Weltkoordinaten): Kasten statt Kugel pruefen und Gruppen auslassen, die der Schattierer in diesem Durchgang ohnehin verwirft
+{const P=T.Frustum.prototype,alt=P.intersectsObject;P.intersectsObject=function(o){const b=o.kasten;if(!b)return alt.call(this,o);if(!this.intersectsBox(b))return false;const c=U.uKam.value,d=U.uPass.value;if(d>1.5)return true;
+  if(d>.5&&b.distanceToPoint(c)>260)return false;const x=Math.max(c.x-b.min.x,b.max.x-c.x),y=Math.max(c.y-b.min.y,b.max.y-c.y),z=Math.max(c.z-b.min.z,b.max.z-c.z);return Math.hypot(x,y,z)>o.kNah.value-8}}
 // ---------- Kern ----------
 // diese Stoffe werfen im Feuerschein keinen Schatten: zu viele, zu fein oder ohnehin nie in der Naehe
 const FEUER_OHNE=/^(gelaende|fernbaum|gras|klein|spur|baum|kraut|frucht|fels|wasser|himmel|regen|teilchen)/;
@@ -134,8 +187,9 @@ export class Kern{
  constructor(canvas){
   this.R=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});const R=this.R;R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
   // Netze ohne ein einziges Exemplar gar nicht erst einrichten (im Lager jeder dritte Aufruf). Beim ersten Mal doch, damit der Shader rechtzeitig fertig ist
-  {const r0=R.render;this.durch=0;R.render=(...a)=>{this.durch++;r0.apply(R,a)}}// Nummer des Durchgangs, fuer Sichtpruefungen (schar.js)
+  {const r0=R.render;this.durch=0;R.render=(...a)=>{this.durch++;GL.durch++;r0.apply(R,a)}}{const g=R.getContext(),alt=g.useProgram.bind(g);g.useProgram=p=>{alt(p);GL.akt=p?p.stand??=new Uint32Array(64):null}}// Nummer des Durchgangs, fuer Sichtpruefungen (schar.js)
   {const roh=R.renderBufferDirect;R.renderBufferDirect=(c,s,g,m,o,gr)=>{if((o.isInstancedMesh?o.count===0:g.isInstancedBufferGeometry&&g.instanceCount===0)&&R.properties.get(m).currentProgram)return;if(this.nurNah&&FEUER_OHNE.test(m.name))return;roh(c,s,g,m,o,gr)}}
+  this.blicke=[];this.sonnen=[];
   this.S=new T.Scene;this.S.matrixWorldAutoUpdate=false;/* einmal je Bild in bildRechnen */this.C=new T.PerspectiveCamera(70,16/9,.1,9500);
   // D: alles Draussen (Gelaende, Pflanzen, Himmel, Lager). In der Hoehle (innen) unsichtbar
   this.D=new T.Group;this.S.add(this.D);this.innen=false;
@@ -147,7 +201,13 @@ export class Kern{
    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n*f,v=y/n*f,i=u|0,j=v|0;let a_=u-i,b=v-j;a_=a_*a_*(3-2*a_);b=b*b*(3-2*b);const h=(p,q)=>g[(q%f)*f+p%f];a[y*n+x]+=amp*((h(i,j)*(1-a_)+h(i+1,j)*a_)*(1-b)+(h(i,j+1)*(1-a_)+h(i+1,j+1)*a_)*b)}tot+=amp;amp*=.55}return a.map(v=>v/tot)};
   [per(1,4),per(2,8),per(3,16),per(4,64)].forEach((c,k)=>{for(let i=0;i<n*n;i++)d[i*4+k]=Math.max(0,Math.min(255,(c[i]-.5)*1.5*255+127))});const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.uRausch.value=t}
  macheSchatten(){const mk=s=>{const r=new T.WebGLRenderTarget(s,s,{depthBuffer:true,format:T.RedFormat,type:T.UnsignedByteType,generateMipmaps:false});r.depthTexture=new T.DepthTexture(s,s,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;r.depthTexture.minFilter=r.depthTexture.magFilter=T.LinearFilter;return r};this.sA?.dispose();this.sF?.dispose();this.sA=mk(Q.sch*2);this.sF=mk(Q.far);U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture;U.uTexel.value.w=1/Q.far;this.leer??=(()=>{const r=new T.WebGLRenderTarget(1,1);r.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;this.R.setRenderTarget(r);this.R.clear();this.R.setRenderTarget(null);return r})();this.fernNeu=true}
- fsq(f,uniforms,o={}){return new T.ShaderMaterial({vertexShader:VOLL,fragmentShader:'precision highp float;varying vec2 u;\n'+f,uniforms,depthTest:false,depthWrite:false,...o})}
+ fsq(f,uniforms,o={}){const m=new T.ShaderMaterial({vertexShader:VOLL,fragmentShader:'precision highp float;varying vec2 u;\n'+f,uniforms,depthTest:false,depthWrite:false,...o});(this.vollbilder??=[]).push(m);return m}
+ // Grafikprogramme aller Stoffe in Auftrag geben, bevor etwas gezeichnet wird: der Browser uebersetzt sie dann nebeneinander. Wer sofort zeichnet,
+ // wartet auf eines nach dem anderen (51 Stueck, in frischem Browser ueber 20 s). melde(fertig 0..1)
+ async waerme(szenen=[],melde){const R=this.R,q=new T.Scene,alt=R.getRenderTarget();for(const m of this.vollbilder)q.add(new T.Mesh(this.quad.geometry,m));
+  R.setRenderTarget(this.rt);for(const s of[this.S,...szenen])R.compile(s,this.C);R.compile(q,this.qC);R.setRenderTarget(alt);
+  const alle=R.info.programs.filter(p=>!p.bereit);let n=0;const t0=performance.now();
+  for(;;){n=0;for(const p of alle)if(p.bereit||=p.isReady())n++;melde?.(alle.length?n/alle.length:1);if(n===alle.length||performance.now()-t0>60e3)break;await new Promise(r=>setTimeout(r,30))}}
  materialien(){const k={value:null},v=(x)=>({value:x});this.lum=[0,1].map(()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false}));
   this.mAO=this.fsq(GEMEIN+`uniform sampler2D tT;uniform mat4 iP,mP;uniform vec2 px;uniform float rad,kon;uniform vec3 sv;
 // Tiefe immer genau aus einem Bildpunkt und die Stelle aus dessen Mitte: dieser Durchgang ist halb so gross, seine Mitten liegen sonst auf der Grenze zweier Punkte.
@@ -199,14 +259,14 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
   this.rt2=new T.WebGLRenderTarget(W,H,o);this.rt3=new T.WebGLRenderTarget(W,H,o);const a=W>>1,b=H>>1;this.ao1=new T.WebGLRenderTarget(a,b,o);this.ao2=new T.WebGLRenderTarget(a,b,o);this.s1=new T.WebGLRenderTarget(a,b,o);this.s2=new T.WebGLRenderTarget(a,b,o);if(Q.gi){this.g1=new T.WebGLRenderTarget(a>>1,b>>1,o);this.g2=new T.WebGLRenderTarget(a>>1,b>>1,o)}
   this.sp=new T.WebGLRenderTarget(Math.max(2,W*Q.spiegel|0),Math.max(2,H*Q.spiegel|0),{...o,depthBuffer:true});this.bl=[];let x=W,y=H;for(let i=0;i<6;i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);this.bl.push(new T.WebGLRenderTarget(x,y,o))}}
  voll(m,z,cl){this.quad.material=m;this.R.setRenderTarget(z);if(cl)this.R.clear();this.R.render(this.qS,this.qC)}
- schatten(){const s=U.uSonne.value,R=this.R,c=this.C;const f=new T.Vector3;c.getWorldDirection(f);const rad=this.kask||[8,30,115];const up=Math.abs(s.y)>.95?new T.Vector3(1,0,0):new T.Vector3(0,1,0);const B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+ schatten(){const s=U.uSonne.value,R=this.R,c=this.C;const f=new T.Vector3;c.getWorldDirection(f);const rad=this.kask||KASK;const up=Math.abs(s.y)>.95?new T.Vector3(1,0,0):new T.Vector3(0,1,0);const B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   U.uPass.value=1;U.uSchatten.value=U.uFern.value=this.leer.depthTexture;const sz=Q.sch;R.setRenderTarget(this.sA);this.sA.scissorTest=true;
   // Die nahe Stufe jedes Bild, die mittlere jedes zweite, die weite jedes vierte. Dreht oder bewegt sich das Auge schnell, sofort
   const KM=this.kaskM??=[0,1,2].map(()=>({m:new T.Vector3,r:0})),alle=this.lumNeu||this.fernNeu||this.warInnen;this.warInnen=false;const zug=this.zug=((this.zug||0)+1)%4;
   for(let i=0;i<3;i++){const k=this.sonnenKam[i],r=rad[i];const m=f.clone().multiplyScalar(r*.78).add(c.position);if(i&&!alle&&KM[i].r===r&&(i===1?zug&1:zug!==1)&&KM[i].m.distanceTo(m)<r*.07)continue;KM[i].m.copy(m);KM[i].r=r;const tx=2*r/sz;U.uTexel.value.setComponent(i,tx);k.position.copy(s);k.up.copy(up);k.lookAt(0,0,0);k.updateMatrixWorld();const inv=k.matrixWorld.clone().invert();const l=m.applyMatrix4(inv);l.x=Math.round(l.x/tx)*tx;l.y=Math.round(l.y/tx)*tx;l.applyMatrix4(k.matrixWorld);k.position.copy(l).addScaledVector(s,140);k.left=-r;k.right=r;k.top=r;k.bottom=-r;k.near=1;k.far=300;k.updateProjectionMatrix();k.updateMatrixWorld();
-    U.uSM.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);const x=i===1?sz:0,y=i===2?sz:0;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();U.uTiefe.value=i;R.render(this.S,k);}
+    U.uSM.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);const x=i===1?sz:0,y=i===2?sz:0;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();U.uTiefe.value=i;for(const s of this.sonnen)s.stufe(i);this.vorStufe?.(i,k);R.render(this.S,k);}
   if(Q.fs)this.feuerSchatten(sz,alle);
-  if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000).add(this.fernMitte);k.up.copy(up);k.lookAt(this.fernMitte);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
+  if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000).add(this.fernMitte);k.up.copy(up);k.lookAt(this.fernMitte);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);for(const s of this.sonnen)s.stufe(3);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
  // Schatten vom naechsten Feuer (drei Seiten zu 120 Grad) und von der Fackel in der Hand (eine Seite, Blickrichtung). Je Bild nur Q.fs Seiten:
  // die Flamme flackert ohnehin, und ihr Ort (uFeuer) wandert von Bild zu Bild ein wenig, das bewegt die Schatten
  feuerSchatten(sz,alle){const F=U.uFeuer.value,c=this.C.position,R=this.R,A=U.uFA.value,k=this.feuerKam,B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),st=T.MathUtils.smoothstep;
@@ -218,6 +278,13 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
    k.position.set(f.x,f.y,f.z);if(i<3){k.position.x+=Math.sin(t*7.3)*.035;k.position.y+=.05+Math.sin(t*9.1+1)*.045;k.position.z+=Math.cos(t*6.1)*.035;const a=i*2.0943951;k.lookAt(k.position.x+Math.sin(a),k.position.y-.12,k.position.z+Math.cos(a))}else k.quaternion.copy(this.C.quaternion);
    k.updateMatrixWorld();U.uFS.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);this.sA.viewport.set(x,y,h,h);this.sA.scissor.set(x,y,h,h);R.setRenderTarget(this.sA);R.clear();R.render(this.S,k)}
   this.nurNah=false}
+ // Was im Blick liegt, neu auslesen: nach einer neuen Liste, einer Drehung um gut sechs Grad oder einem Schritt
+ lies(){const c=this.C,w=this.wahl??={q:new T.Quaternion,p:new T.Vector3(1e9,0,0),P:new T.Matrix4,F:new T.Frustum,m:new T.Matrix4,f:new T.Vector3,s:null},s=this.wasserAn?2*U.uPegel.value:null;c.updateMatrixWorld();
+  const neu=w.q.angleTo(c.quaternion)>.11||w.p.distanceToSquared(c.position)>.36||(s===null)!==(w.s===null)||!w.P.equals(c.projectionMatrix);if(neu){w.q.copy(c.quaternion);w.p.copy(c.position);w.P.copy(c.projectionMatrix);w.s=s;w.F.setFromProjectionMatrix(w.m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));c.getWorldDirection(w.f)}
+  const E=w.E??=w.F.planes.slice(0,4);for(const b of this.blicke)if(neu||b.frisch)b.waehle(E,w.p,w.f,w.s)}
+ // Im Spiegelbild reicht von nahen Leuten und Tieren eine groebere Form. Liefert das Zuruecktauschen
+ fuerSpiegel(L=this.figuren?.()||[]){for(const s of this.sonnen)s.stufe(3);const z=Q.name==='ultra'?1:2,W=[];for(const t of L){const l=t.l;if(!(l<z)||!t.g.visible||t.welpe||!t.lod[z])continue;const m=t.lod[l][0].matrixWorld;for(const M of t.lod[l])M.visible=false;for(const M of t.lod[z]){M.visible=true;M.matrixWorld.copy(m)}W.push(t)}
+  return()=>{for(const t of W){for(const M of t.lod[z])M.visible=false;for(const M of t.lod[t.l])M.visible=true}}}
  // Ist vom Wasser gerade nichts zu sehen (Baeume, Gelaende davor), braucht es kein Spiegelbild; sonst reicht jedes dritte Bild, solange das Auge ruhig ist
  frage(an){const g=this.R.getContext(),Z=this.fr??={q:[],an:0};if(an){if(Z.q.length<4){Z.an=g.createQuery();g.beginQuery(g.ANY_SAMPLES_PASSED,Z.an)}}else if(Z.an){g.endQuery(g.ANY_SAMPLES_PASSED);Z.q.push(Z.an);Z.an=0}}
  spiegelRuht(){const g=this.R.getContext(),Z=this.fr??={q:[],an:0},c=this.C;while(Z.q.length&&g.getQueryParameter(Z.q[0],g.QUERY_RESULT_AVAILABLE)){const q=Z.q.shift();Z.da=!!g.getQueryParameter(q,g.QUERY_RESULT);g.deleteQuery(q)}
@@ -226,7 +293,7 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
  // Beleuchtung einer waagrechten Flaeche durch den Himmel (gruen), aus den Kugelfunktionen
  himmelLicht(){const s=U.uSH.value;return Math.max(.01,(s[0].y*.282+s[1].y*.489+s[6].y*.631)*U.uHell.value)}
  bildRechnen(ziel=null){takt.n++;const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();
-  for(const f of this.vorBild)f();if(this.innen){U.uSchatten.value=U.uFern.value=this.leer.depthTexture;this.fernNeu=this.warInnen=true;U.uFA.value.set(0,0)}else this.schatten();this.spiegelBild?.();
+  for(const f of this.vorBild)f();if(!this.innen)this.lies();if(this.innen){U.uSchatten.value=U.uFern.value=this.leer.depthTexture;this.fernNeu=this.warInnen=true;U.uFA.value.set(0,0)}else this.schatten();this.spiegelBild?.();
   R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear();R.render(this.S,c);
   this.nachOpak?.(this.rt,this.rt3);let q=this.wasserAn?this.rt3:this.rt;const tT=this.rt.depthTexture;const px2=new T.Vector2(2/this.W,2/this.H);
   if(Q.ao){const m=this.mAO.uniforms;m.tT.value=tT;m.iP.value.copy(c.projectionMatrixInverse);m.mP.value.copy(c.projectionMatrix);m.px.value.set(1/this.W,1/this.H);m.sv.value.copy(U.uSonne.value).transformDirection(c.matrixWorldInverse);const sf=U.uSonneF.value,sy=T.MathUtils.smoothstep(U.uSonne.value.y,.02,.12);m.kon.value=Q.kon&&!this.innen&&!this.unter?.85*sy*sf.g/(sf.g+1.2*this.himmelLicht()):0;this.voll(this.mAO,this.ao1);const n=this.mUn.uniforms;n.ao.value=1;n.t.value=this.ao1.texture;n.d.value.set(px2.x,0);this.voll(this.mUn,this.ao2);n.t.value=this.ao2.texture;n.d.value.set(0,px2.y);this.voll(this.mUn,this.ao1);

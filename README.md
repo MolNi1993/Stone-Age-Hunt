@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 10.0" src="https://img.shields.io/badge/Version-10.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video for version 10 is attached to the [latest release](../../releases/latest).
+**Trailer:** the video for version 10 is on the [Releases page](../../releases), attached to version 10.0.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -60,6 +60,8 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
   <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
   <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="A cave bear rearing up on its hind legs at the edge of the forest at dusk">
   <img src="docs/screenshots/24-rank.jpg" width="49%" alt="The clan announces a new rank by the fire in the evening">
+  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="The result of the graphics test with frames per second for four scenes and suggested settings">
+  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="The graphics settings with “Advanced” opened, from resolution to frames per second">
 </p>
 
 The pictures show the game at its highest graphics level, some of them without the interface. Fourteen are scenes staged in the game for the trailers, including the ones with several players. Everything is rendered by the game engine.
@@ -101,6 +103,7 @@ The pictures show the game at its highest graphics level, some of them without t
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
 - **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, and animals with their own gaits
+- **Graphics that suit your computer:** four levels, single settings for resolution, shadows, grass, view distance and more under “Advanced”, and a graphics test that plays four scenes in about a minute and then suggests settings, for a smooth, a balanced or the most beautiful picture
 - **Eight languages in the game:** German, English, French, Italian, Swedish, Chinese (simplified), Hindi and Japanese
 
 ## Controls
@@ -214,7 +217,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, choose a lower graphics level in the settings. The first start loads about 180 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 180 MB.
 
 ## Host it yourself
 
@@ -222,7 +225,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 9 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 10 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

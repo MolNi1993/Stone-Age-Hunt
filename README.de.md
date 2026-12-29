@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 10.0" src="https://img.shields.io/badge/Version-10.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video zu Version 10 hängt am [neuesten Release](../../releases/latest).
+**Trailer:** Das Video zu Version 10 liegt auf der [Release-Seite](../../releases) bei Version 10.0.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
@@ -60,6 +60,8 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
   <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
   <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
   <img src="docs/screenshots/24-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
+  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="Das Ergebnis des Grafiktests mit den Bildern pro Sekunde für vier Szenen und vorgeschlagenen Einstellungen">
+  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="Die Grafikeinstellungen mit geöffnetem Bereich „Erweitert“, von der Auflösung bis zu den Bildern pro Sekunde">
 </p>
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Vierzehn sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
@@ -101,6 +103,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
 - **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände und Tiere mit eigenem Gang
+- **Grafik, die zu deinem Rechner passt:** vier Stufen, einzelne Regler für Auflösung, Schatten, Gras, Sichtweite und mehr unter „Erweitert“ und ein Grafiktest, der in etwa einer Minute vier Szenen abspielt und danach Einstellungen vorschlägt, für ein flüssiges, ein ausgewogenes oder das schönste Bild
 - **Acht Sprachen im Spiel:** Deutsch, Englisch, Französisch, Italienisch, Schwedisch, Chinesisch (vereinfacht), Hindi und Japanisch
 
 ## Steuerung
@@ -214,7 +217,7 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 - **Jedes System mit Python:** im Projektordner `python -m http.server 8000` ausführen und `http://localhost:8000` öffnen.
 - Die `index.html` direkt zu öffnen klappt nicht, weil Browser Module aus Dateien blockieren.
 
-Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, wähle in den Einstellungen eine niedrigere Grafikstufe. Beim ersten Start werden rund 180 MB geladen.
+Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, starte in den Einstellungen den Grafiktest oder wähle eine niedrigere Grafikstufe. Beim ersten Start werden rund 180 MB geladen.
 
 ## Selbst veröffentlichen
 
@@ -222,7 +225,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 9 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 10 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 

@@ -72,7 +72,7 @@ export function baueAusbau(S){const K=S.K,W=S.W,[lx,lz]=W.lager,g=ausbauForm(S,{
  A.setze=n=>{if(n===A.stufe)return;A.stufe=n;W.kahl('familie',n>1?[[lx+Z5[0],lz+Z5[1],Z5[2]]]:[]);A.G.forEach((L,i)=>L.forEach(m=>m.visible=i<=n));W.sperren=(W.sperren||[]).filter(q=>!q.aus);A.sp.forEach((L,i)=>{if(i<=n)for(const[x,z,r]of L){const q=[lx+x,lz+z,r];q.aus=1;W.sperren.push(q)}});K.fernNeu=true;A.neu?.()};
  A.sicht=an=>A.G.forEach((L,i)=>L.forEach(m=>m.visible=an&&i<=A.stufe));
  const O=S.Orte=new Orte(S);
- A.schritt=(dt,dunkel,C)=>{O.schritt(dt);if(S.Si?.an){let n=0;for(const P of S.Si.L)if(P.platz?.startsWith('boden'))n=Math.max(n,+P.platz.slice(5)+1);A.felle(n)}fackelLicht(S,A,dt,dunkel,C)};
+ A.schritt=(dt,dunkel,C)=>{O.schritt(dt);if(S.Si?.an){let n=0;for(const P of S.Si.L)if(P.platz?.startsWith('boden')){const k=+P.platz.slice(5);/* bodenV2_6 liegt in einem Viertel, nicht hier */if(k>=0)n=Math.max(n,k+1)}A.felle(n)}fackelLicht(S,A,dt,dunkel,C)};
  return A}
 // Fackeln am Tor, auch die im Lager eines anderen Spielers
 export function fackelLicht(S,A,dt,dunkel,C){const an=A.stufe>2&&dunkel>.25;A.glut.visible=an;if(!an)return;A.ft=(A.ft||0)+dt*34;while(A.ft>1){A.ft--;for(const[x,Y,z]of A.fackeln){if(Math.hypot(x-C.x,z-C.z)>45)continue;const s=.14+Math.random()*.14;S.P.neu({art:5,x:x+(Math.random()-.5)*.05,y:Y+s*.4,z:z+(Math.random()-.5)*.05,vy:.3,s0:s,s1:s*.5,l:.22+Math.random()*.18,a:.55,ein:.2});if(Math.random()<.04)S.P.neu({art:1,x,y:Y+.1,z,vx:(Math.random()-.5)*.4,vy:.9,vz:(Math.random()-.5)*.4,br:.6,w:.3,tr:.6,s0:.0035,s1:.001,l:1.2,c:[14,4.4,.8]})}}}

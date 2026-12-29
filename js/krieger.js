@@ -18,7 +18,7 @@ import {Kaempfer,istSpieler,parteiVon} from './kampf.js';
 import {Laeufer,Streiter,waffeFuer,weit} from './streiter.js';
 import {Gefecht} from './gefecht.js';
 import {Marsch,Schar,Abwehr} from './trupp.js';
-import {baueTruemmer} from './truemmer.js';
+import {baueTruemmer} from './lager.js';
 import {ordneStreiter,streiterListe} from './anzeige.js';
 
 const NAH={lager:190,feld:170},FERN=260,WARTEN=45,LEICHE=110,ABSTEHEN=90;// m bis zur Uebernahme und bis zur Rueckgabe; s bis ein Aufgebender von selbst geht, bis ein Gefallener fortgetragen ist; so weit weg steht ein fremder Zug beim Aufwachen mindestens

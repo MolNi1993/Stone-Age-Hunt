@@ -240,7 +240,7 @@ export class Figuren{
  verteile(){
   const L=this.S.leute.filter(t=>t.sicht&&!t.fern&&!t.weit&&t.g.visible);
   if(L.length<=10){for(const t of this.S.leute)t.lmin=0;return}
-  const Z=Q.leuteZahl||(Q.fell<=10?[0,2,4]:Q.fell<=16?[1,2,5]:Q.fell<=24?[2,4,6]:[3,6,9]);
+  const Z=Q.leuteZahl;
   L.sort((a,b)=>a.dk-b.dk);
   L.forEach((t,i)=>{t.lmin=i<Z[0]?0:i<Z[0]+Z[1]?1:i<Z[0]+Z[1]+Z[2]?2:3})}
 

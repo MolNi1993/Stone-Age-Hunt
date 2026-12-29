@@ -63,6 +63,11 @@ const F_=new T.Frustum,M_=new T.Matrix4,K_=new T.Sphere(new T.Vector3,1.5);
 export class Schar{
  constructor(S){this.S=S;this.an=true;this.G=new Map;this.wurf=new Map;this.zeilen=0;this.tex={value:null};this.nr=0;this.waechst(32);S.K.vorBild.push(()=>this.bild())}
  waechst(n){this.zeilen=n;this.D=new Float32Array(BREIT*n*4);this.tex.value?.dispose();const t=this.tex.value=new T.DataTexture(this.D,BREIT,n,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true}
+ // Von jedem Stoff der Schar ein Muster, das bleibt: sonst verschwinden die Grafikprogramme mit der letzten Gruppe (leer) und werden beim naechsten
+ // Szenenwechsel neu gebaut. Die Szene wird nie gezeichnet, nur beim Laden mit uebersetzt (Kern.waerme). Braucht eine Person als Vorlage
+ muster(){if(this.mu)return this.mu;for(const t of this.S.leute){if(!t.wert?.mensch)continue;const M=t.lod?.at(-1)||[],T4=TEILE.map(n=>M.find(m=>m.material.name===n)),T3=WURF.map(n=>M.find(m=>m.material.name===n));if(T4.some(m=>!m)||T3.some(m=>!m))continue;
+   const s=this.mu=new T.Scene,g=wurfGeo(T3.map(m=>m.geometry)),u=T3[0].material.uniforms;T4.forEach((q,i)=>s.add(new T.Mesh(vielfach(q.geometry),stoff(q.material,TEILE[i],this.tex))));s.add(new T.Mesh(vielfach(g),wurfStoff(u,this.tex)));
+   const w=new T.SkinnedMesh(g,wurfStoff(u,null));w.bind(t.sk,new T.Matrix4);s.add(w);return s}return new T.Scene}
  // Wer passt hinein: grobe Stufe, keine Wunde, kein Umbau an der Figur
  passt(t){if(!this.an||t.weit||!t.wert?.mensch||!t.g.visible||t.l<3||t.L.length!==KN||t.keineSchar)return false;const M=t.lod[t.l];if(M.length!==4)return false;for(const w of t.wu)if(w.w>0)return false;return true}
  // Teile der Person in der Reihenfolge TEILE und ihre Werte; alle paar Sekunden neu, denn Hautbilder kommen nach und Kinder wachsen

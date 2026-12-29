@@ -37,7 +37,7 @@ export const PORTAL={x:455,z:-15,rx:.924,rz:-.383};
 export const SIEDELN=[['seewiese',-258,162,1.2],['westhang',-538,-20,1.5],['suedau',-314,778,2.6],['ostwiese',568,386,-1.9],['nordgrund',456,-706,-.6]];
 export const SIEDELN_WEIT=[['sonnental',698,796,-2.4],['altwasser',-772,1454,2.7],['windhoehe',-1192,138,1.5],['birkengrund',-282,-926,.2],['adlerstein',1342,-212,-1.6],['lachswehr',1020,1244,-2.4],['graurand',-1528,-436,1.3],['mammutfeld',-156,-1612,0]];
 // zertretener Boden dort, 0 bis 1
-export const zertreten=(L,x,z)=>{for(const[,a,b,tor]of L){const u=x-a,v=z-b;if(u>40||u<-40||v>40||v<-40)continue;const d=Math.hypot(u,v),w=welle(x,z)*1.8,l=u*Math.sin(tor)+v*Math.cos(tor),q=Math.abs(u*Math.cos(tor)-v*Math.sin(tor)+2.2*Math.sin(l*.13));return Math.max(1-sm(9.5,15.5,d+w),l>0?(1-sm(.9,2.8,q))*(1-sm(20,36,l))*.7:0)}return 0};
+export const zertreten=(L,x,z)=>{for(let i=0;i<L.length;i++){const p=L[i],u=x-p[1];if(u>40||u<-40)continue;const v=z-p[2];if(v>40||v<-40)continue;const tor=p[3],d=Math.hypot(u,v),w=welle(x,z)*1.8,l=u*Math.sin(tor)+v*Math.cos(tor),q=Math.abs(u*Math.cos(tor)-v*Math.sin(tor)+2.2*Math.sin(l*.13));return Math.max(1-sm(9.5,15.5,d+w),l>0?(1-sm(.9,2.8,q))*(1-sm(20,36,l))*.7:0)}return 0};
 // Inseln: id, x, z, Halbmesser, Hoehe, Wald 0..1, Fels 0..1. 'nest' liegt im Talsee, die anderen im grossen See des Weiten Landes (inseln.js)
 export const INSELN=[['nest',-262,446,13,2.3,.9,0],['kreis',-270,1400,34,5.5,.30,.2],['vogel',70,1400,20,7,0,1],['feuer',330,1440,26,3.8,.25,.9],['treib',4,1600,23,1.8,0,.1],['beeren',450,1300,31,4.6,.95,.2]];
 // Hoehe einer Insel an einem Ort: oben gewoelbt, flacher Strand, unter Wasser sanft hinab. In IT steht, wie weit aussen (0 Mitte, 1 Ufer)
