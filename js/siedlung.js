@@ -124,4 +124,4 @@ export const siedlung={name:'siedlung',suchRang:32,L:{},P:{},nah:null,takt:0,pla
  hoert:{
   aufstieg(n){if(n===GEB.rang)C.tipp('v7rang',tx('tippRang'))},
   siedlung(id){if(!C.jagd?.()?.d.frei)return;const p=Ge.ort(id);if(p&&siedlung.band)siedlung.stelle(p)},
-  siedlungAlarm(a){if(C.St.sprung)return;C.S.ton.spiel('horn',.8);C.karte(tx('karte.alarm',ort(a.id)),gross(tx('karte.alarmText',die(a.von),uhr(Ge.sturmRest(STUNDE)))),7500)}}};
+  siedlungAlarm(a){if(C.St.sprung)return;C.S.ton.spiel('horn_alarm',.8);C.karte(tx('karte.alarm',ort(a.id)),gross(tx('karte.alarmText',die(a.von),uhr(Ge.sturmRest(STUNDE)))),7500)}}};

@@ -1,9 +1,9 @@
 // Viele Leute in wenigen Auftraegen (V9): Wer in der groben Stufe steht, wird nicht mehr einzeln gezeichnet. Alle mit demselben Netz und
 // demselben Hautbild teilen sich einen Auftrag je Stoff. Knochen und Farben stehen in einer Datentextur, eine Zeile je Person.
 // Die Shader sind dieselben wie sonst (tier.js), nur kommen die persoenlichen Werte aus der Zeile statt aus uniforms: das Aussehen bleibt gleich.
-import {T,takt,klon} from './kern.js';import {lagen} from './welt.js';import {ROCK} from './tier.js';
+import {T,takt,klon} from './kern.js';import {lagen} from './welt.js';import {ROCK,NACKT} from './tier.js';
 const KN=25,SP=KN*4,TEILE=['haut','hart','haar','mensch'];
-const WERTE=[['uTonH','vec4'],['uTonL','vec3'],['uTonS','vec3'],['uTonP','vec3'],['uWest','vec4'],['uMus','float'],['uMusF','vec3'],['uMalK','vec3'],['uMalF','vec3']];
+const WERTE=[['uTonH','vec4'],['uTonL','vec3'],['uTonS','vec3'],['uTonP','vec3'],['uWest','vec4'],['uMus','float'],['uMusF','vec3'],['uMalK','vec3'],['uMalF','vec3'],['uTracht','float'],['uHose','vec3'],['uSchuh','vec3']];
 const NR=Object.fromEntries(WERTE.map(([n],i)=>[n,i])),BREIT=SP+TEILE.length*WERTE.length,XYZW={float:'x',vec3:'xyz',vec4:'xyzw'};
 const null4=()=>Array.from({length:4},()=>new T.Vector4(0,0,0,0));
 
@@ -46,19 +46,41 @@ const gibFrei=m=>{const G=m.geometry;for(const k in G.attributes)if(k!=='iZ')del
 const WURF=['haut','hart','mensch'],wG=new Map;
 function wurfGeo(G3){const k=G3.map(g=>g.uuid).join();let G=wG.get(k);if(G)return G;
  const NA=['position','normal','skinIndex','skinWeight'],z=G3.reduce((a,g)=>a+g.attributes.position.count,0);G=new T.BufferGeometry;
- for(const n of NA){const a0=G3[0].attributes[n],s=a0.itemSize,A=new a0.array.constructor(z*s);let o=0;for(const g of G3){const a=g.attributes[n];for(let i=0;i<a.count;i++)for(let q=0;q<s;q++)A[(o+i)*s+q]=a.array[i*a.itemSize+q];o+=a.count}G.setAttribute(n,new T.BufferAttribute(A,s,a0.normalized))}
- const N=new Float32Array(z),I=[];let o=0;G3.forEach((g,nr)=>{const n=g.attributes.position.count,J=g.index.array,f=g.attributes.farbe,wim=i=>nr===2&&f.getW(i)>.5;N.fill(nr,o,o+n);for(let i=0;i<J.length;i+=3)if(!wim(J[i])||!wim(J[i+1])||!wim(J[i+2]))I.push(J[i]+o,J[i+1]+o,J[i+2]+o);o+=n});
- G.setAttribute('teilNr',new T.BufferAttribute(N,1));G.setIndex(new T.BufferAttribute(z<65536?Uint16Array.from(I):Uint32Array.from(I),1));G.boundingSphere=G3[0].boundingSphere;G.name='wurf';wG.set(k,G);return G}
+ for(const n of NA){const a0=G3[0].attributes[n],s=a0.itemSize,A=new a0.array.constructor(z*s);let o=0;for(const g of G3){const a=g.attributes[n];if(a.itemSize===s)A.set(a.array.subarray(0,a.count*s),o*s);else for(let i=0;i<a.count;i++)for(let q=0;q<s;q++)A[(o+i)*s+q]=a.array[i*a.itemSize+q];o+=a.count}G.setAttribute(n,new T.BufferAttribute(A,s,a0.normalized))}
+ const N=new Float32Array(z),I=new(z<65536?Uint16Array:Uint32Array)(G3.reduce((a,g)=>a+g.index.count,0));let o=0,m=0;G3.forEach((g,nr)=>{const n=g.attributes.position.count,J=g.index.array,f=g.attributes.farbe,wim=i=>f.getW(i)>.5;N.fill(nr,o,o+n);for(let i=0;i<J.length;i+=3)if(nr!==2||!wim(J[i])||!wim(J[i+1])||!wim(J[i+2])){I[m++]=J[i]+o;I[m++]=J[i+1]+o;I[m++]=J[i+2]+o}o+=n});
+ G.setAttribute('teilNr',new T.BufferAttribute(N,1));G.setIndex(new T.BufferAttribute(I.slice(0,m),1));G.boundingSphere=G3[0].boundingSphere;G.name='wurf';wG.set(k,G);return G}
 // u: uniforms der Haut, von denen Groesse, Statur und Beine kommen; tex: Datentextur der Schar oder null fuer eine einzelne Person
-function wurfStoff(u,tex){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uGr:u.uGr,uBein:u.uBein,uSohle:u.uSohle,uDick:u.uDick,...tex?{tSchar:tex}:{}},
+function wurfStoff(u,tex){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uGr:u.uGr,uBein:u.uBein,uSohle:u.uSohle,uDick:u.uDick,uTracht:u.uTracht,...tex?{tSchar:tex}:{}},
   vertexShader:(tex?`uniform highp sampler2D tSchar;attribute vec4 skinIndex,skinWeight;attribute float iZ;
 mat4 getBoneMatrix(const in float i){int j=int(i)*4,z=int(iZ+.5);return mat4(texelFetch(tSchar,ivec2(j,z),0),texelFetch(tSchar,ivec2(j+1,z),0),texelFetch(tSchar,ivec2(j+2,z),0),texelFetch(tSchar,ivec2(j+3,z),0));}`:'#include <skinning_pars_vertex>')+`
 uniform float uGr;uniform vec2 uDick;attribute float teilNr;
-${ROCK}void main(){mat4 S=skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y)+skinWeight.z*getBoneMatrix(skinIndex.z)+skinWeight.w*getBoneMatrix(skinIndex.w);vec3 R=position.xyz*uGr,Ro=R;Ro.y-=uSohle.x*(1.-smoothstep(uSohle.x,uSohle.y,R.y));if(uBein.x>-.5)rock(skinIndex,skinWeight,Ro,S);vec3 q=(S*vec4(Ro,1.)).xyz;
+${ROCK}${NACKT}void main(){mat4 S=skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y)+skinWeight.z*getBoneMatrix(skinIndex.z)+skinWeight.w*getBoneMatrix(skinIndex.w);vec3 R=position.xyz*uGr,Ro=R,nT=normal.xyz;if(uTracht>1.5&&uTracht<2.5)nackt(armteil(skinIndex,skinWeight,uBein),0.,Ro,nT);Ro.y-=uSohle.x*(1.-smoothstep(uSohle.x,uSohle.y,R.y));if(uBein.x>-.5)rock(skinIndex,skinWeight,Ro,S);vec3 q=(S*vec4(Ro,1.)).xyz;
 if(teilNr<1.5&&(uDick.x!=0.||uDick.y!=0.))q+=normalize(mat3(S)*(teilNr<.5?normal.xyz:vec3(R.x,0.,R.z+.02))+1e-5)*smoothstep(.16,.58,R.y)*(uDick.x+uDick.y*smoothstep(.20,.06,abs(R.y-1.06))*smoothstep(.24,.17,abs(R.x)))*(1.-smoothstep(1.36,1.46,R.y));gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
   fragmentShader:'void main(){gl_FragColor=vec4(1.);}'});m.name='wurf';return m}
 
 // ---------- Die Schar ----------
+// ---------- Dinge in den Haenden ----------
+// Was die Leute in den Haenden halten (Bissen, Schaber, Stock), steht je Art in einem Auftrag statt in einem je Person: beim Essen sind das im grossen Lager 50.
+// griff(geo) liefert einen Platzhalter mit Ort, Drehung, Groesse und visible, weg() gibt ihn zurueck; vor jedem Bild kommen alle sichtbaren in ein Netz
+export class Griffe{
+ constructor(S){this.S=S;this.G=new Map;S.K.vorBild.push(()=>this.bild())}
+ // EINZELN: ohne die Farbstreuung nach dem Ort, sonst flackert ein Ding, das jemand herumtraegt
+ stoff(){const m=this.S.mat;if(this.von!==m){this.von=m;this.mat=klon(m);this.mat.defines={...m.defines,EINZELN:1}}return this.mat}
+ netz(geo,n){const m=lagen(new T.InstancedMesh(geo,this.stoff(),n),0,1,3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.matrixAutoUpdate=false;m.name='griff';m.count=0;return m}
+ griff(geo){let g=this.G.get(geo);if(!g)this.G.set(geo,g={L:new Set,m:null,max:0});const o=new T.Object3D;o.visible=false;o.weg=()=>{g.L.delete(o)};g.L.add(o);return o}
+ bild(){for(const[geo,g]of this.G){let n=0;for(const o of g.L)if(o.visible)n++;if(n>g.max){if(g.m){this.S.K.S.remove(g.m);g.m.dispose()}g.max=Math.max(16,n*2);g.m=this.netz(geo,g.max);this.S.K.S.add(g.m)}
+   if(!g.m)continue;const A=g.m.instanceMatrix.array;let i=0;if(n)for(const o of g.L)if(o.visible){o.updateMatrix();o.matrix.toArray(A,i++*16)}g.m.count=n;g.m.visible=n>0;if(n)g.m.instanceMatrix.needsUpdate=true}}
+}
+// ---------- Im Voraus laden ----------
+// Kommt man jemandem naeher, braucht es die naechste Feinheitsstufe: Haut, Haar, Kleidung und das Schattennetz auf einmal, das gab einen Ruckler von 16 ms.
+// Deshalb wandert sie schon vorher zur Grafikkarte, ein Netz je Bild. Der Traeger hat einen unsichtbaren Stoff: hochgeladen wird, gezeichnet nicht
+export class Vorlader{
+ constructor(S){this.L=[];this.da=new WeakSet;this.m=lagen(new T.Mesh(new T.BufferGeometry,new T.MeshBasicMaterial({visible:false})),0);this.m.frustumCulled=false;this.m.visible=false;this.m.name='vorlader';this.leer=this.m.geometry;S.K.S.add(this.m);S.K.vorBild.push(()=>this.bild())}
+ // Stufe l von t wird bald gebraucht
+ merke(t,l){if(t.vorL===l)return;t.vorL=l;const M=t.lod?.[l];if(!M)return;for(const m of M)this.dazu(m.geometry);if(t.wert?.mensch){const T3=WURF.map(n=>M.find(m=>m.material.name===n));if(T3.every(Boolean))this.L.push(()=>wurfGeo(T3.map(m=>m.geometry)))}}
+ dazu(g){if(!g.attributes?.position||this.da.has(g))return;this.da.add(g);this.L.push(()=>g)}
+ bild(){const f=this.L.shift();if(f)this.m.geometry=f();else if(this.m.visible)this.m.geometry=this.leer;this.m.visible=!!f}
+}
 const F_=new T.Frustum,M_=new T.Matrix4,K_=new T.Sphere(new T.Vector3,1.5);
 export class Schar{
  constructor(S){this.S=S;this.an=true;this.G=new Map;this.wurf=new Map;this.zeilen=0;this.tex={value:null};this.nr=0;this.waechst(32);S.K.vorBild.push(()=>this.bild())}
@@ -67,7 +89,7 @@ export class Schar{
  // Szenenwechsel neu gebaut. Die Szene wird nie gezeichnet, nur beim Laden mit uebersetzt (Kern.waerme). Braucht eine Person als Vorlage
  muster(){if(this.mu)return this.mu;for(const t of this.S.leute){if(!t.wert?.mensch)continue;const M=t.lod?.at(-1)||[],T4=TEILE.map(n=>M.find(m=>m.material.name===n)),T3=WURF.map(n=>M.find(m=>m.material.name===n));if(T4.some(m=>!m)||T3.some(m=>!m))continue;
    const s=this.mu=new T.Scene,g=wurfGeo(T3.map(m=>m.geometry)),u=T3[0].material.uniforms;T4.forEach((q,i)=>s.add(new T.Mesh(vielfach(q.geometry),stoff(q.material,TEILE[i],this.tex))));s.add(new T.Mesh(vielfach(g),wurfStoff(u,this.tex)));
-   const w=new T.SkinnedMesh(g,wurfStoff(u,null));w.bind(t.sk,new T.Matrix4);s.add(w);return s}return new T.Scene}
+   const w=new T.SkinnedMesh(g,wurfStoff(u,null));w.bind(t.sk,new T.Matrix4);s.add(w);if(this.S.mat&&this.S.Ge)s.add(this.S.Gr.netz(this.S.Ge.pf,1));return s}return new T.Scene}
  // Wer passt hinein: grobe Stufe, keine Wunde, kein Umbau an der Figur
  passt(t){if(!this.an||t.weit||!t.wert?.mensch||!t.g.visible||t.l<3||t.L.length!==KN||t.keineSchar)return false;const M=t.lod[t.l];if(M.length!==4)return false;for(const w of t.wu)if(w.w>0)return false;return true}
  // Teile der Person in der Reihenfolge TEILE und ihre Werte; alle paar Sekunden neu, denn Hautbilder kommen nach und Kinder wachsen
@@ -100,7 +122,7 @@ export class Schar{
  // Schattennetze der Schar: alle mit derselben Gestalt in einem Auftrag, iZ sagt, welche Zeile zu wem gehoert
  schatten(L){
   for(const g of this.wurf.values())g.n=0;
-  for(const t of L){if(!(t.wirft??true))continue;const M=t.scharW.M,k=M[0].geometry.uuid+M[1].geometry.uuid+M[3].geometry.uuid;let g=this.wurf.get(k);
+  for(const t of L){if(!(t.wirft??true))continue;const M=t.scharW.M,k=M[0].geometry.uuid+M[1].geometry.uuid+M[3].geometry.uuid+(M[0].material.uniforms.uTracht?.value===2?'s':'');let g=this.wurf.get(k);
    if(!g){const geo=vielfach(wurfGeo([M[0].geometry,M[1].geometry,M[3].geometry])),m=lagen(new T.Mesh(geo,wurfStoff(M[0].material.uniforms,this.tex)),1);m.frustumCulled=false;m.name='scharwurf';m.matrixAutoUpdate=false;g={m,geo,n:0,max:0,L:[]};
     m.onBeforeRender=(R,Sz,C)=>{geo.instanceCount=this.trifft(g,C)?g.n:0};this.S.K.S.add(m);this.wurf.set(k,g)}
    if(g.n>=g.max){const alt=g.a?.array;g.max=Math.max(16,g.max*2);g.a=new T.InstancedBufferAttribute(new Float32Array(g.max),1);if(alt)g.a.array.set(alt);g.a.setUsage(T.DynamicDrawUsage);g.geo.dispose();g.geo.setAttribute('iZ',g.a)}

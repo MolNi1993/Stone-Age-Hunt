@@ -280,6 +280,8 @@ export class Streiter extends Laeufer{
   const{G,S}=this,J=S.J,p=this.p,ruft=G.ruftZu(this);let b=null,bs=1e9;
   // auf dem Wehrgang: den Schuss oder Stein erst zu Ende bringen
   if(this.zu==='lauert'&&/^(bogen|wurf|stemmen)$/.test(this.K.art)&&this.F&&!this.F.tot)return;
+  // Hinten am Rammbock des Spielers: loslassen nur, wenn einer auf unserer Seite der Wand herankommt
+  const br=this.last?.wer[0]?.ich&&S.W.sturm?.brief(this);if(br&&!G.L.some(o=>o.s!==this.s&&o.dabei&&weit(o.p,p)<3.2&&!S.W.wall.trennt(p,o.p))){this.lass();this.br=br;this.setzeKampf('bricht');return}
   const fern=this.t.wa==='bogen';
   for(const o of G.L){
    if(o.s===this.s||!o.dabei||o.t.weit)continue;

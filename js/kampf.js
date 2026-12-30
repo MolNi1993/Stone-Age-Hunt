@@ -19,6 +19,7 @@ const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=(a,b,t)=>a+(
 const STANDB={R:[-.26,.98,.10],L:[.24,.98,.34],w:[.30,.10,1],v:0,b:[.06,-.10,0],l:[.03,-.04,0],h:[0,-.10,0],k:[0,.16,0],s:.10,f:[.15,-.15],g:0};
 const STAND={R:[-.24,1.02,.24],L:[.16,1.12,.40],w:[.10,.30,1],v:0,b:[.10,-.12,0],l:[.04,-.05,0],h:[0,-.14,0],k:[0,.22,0],s:.16,f:[.17,-.17],g:0};
 const TRAGE={R:[-.31,.92,.22],L:[-.12,.98,.38],w:[0,.1,1],b:[.10,-.14,0],l:[.06,-.08,0],h:[0,-.06,0],k:[0,.18,0],s:.14,f:[.15,-.17]};
+const DACH={R:[-.34,1.84,.12],L:[.34,1.84,.12],w:[.1,1,.1],b:[-.02,0,0],l:[-.02,0,0],k:[-.04,0,0],s:.12,f:[.12,-.12]};
 const SCHULTER={R:[-.25,1.52,.30],L:[.24,1.02,.18],w:[0,.1,1],b:[.10,-.06,-.04],l:[.05,-.02,0],h:[0,-.03,0],k:[0,.08,.04],s:.08,f:[.12,-.12]};
 export const BEWEGUNG={
  // Speer mit beiden Haenden: zurueckziehen, aus der Huefte stossen, zurueck
@@ -119,6 +120,8 @@ export const BEWEGUNG={
   [1.12,{...TRAGE,R:[-.28,.92,.58],L:[-.08,.98,.74],b:[.28,.08,0],l:[.16,.04,0],s:.30,f:[.46,-.24],g:.22}],
   [1.36,{...TRAGE,R:[-.28,.92,.50],L:[-.08,.98,.66],b:[.24,.04,0],l:[.14,.02,0],s:.28,f:[.46,-.24],g:.18}],
   [2.1,TRAGE]]},
+ // ein Dach auf Beinen ueber sich halten
+ dach:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[[0,DACH],[9,DACH]]},
  // Flucht: vorgebeugt, Blick immer wieder ueber die Schulter. Die Beine macht der Gang (t.v)
  flucht:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:null},
  // hinknien, Waffe ablegen (bei wirkt), leere Haende zeigen

@@ -19,15 +19,15 @@ export function packe(d,o,j,jetzt,tot){
  d.setUint16(o+40,b);d.setUint8(o+42,Math.max(0,WAFFEN.indexOf(j.waffe)));
  const h=j.hieb,n=h?Math.max(0,HIEBE.findIndex(k=>k&&HIEB[k]===h.H)):0;d.setUint8(o+43,n);d.setUint8(o+44,h?kl(h.t,0,1)*255:0);
  d.setUint8(o+45,j.schw?((j.zugP||0)%1)*255:0);d.setFloat32(o+46,j.gang||0);d.setFloat32(o+50,j.reitet?.h?.yaw??j.yaw);
- // worauf er sitzt (mitritt.js): 1 Pferd, 2 Floss, 3 Einbaum
- const r=j.reitet,bt=r?.boot?r.b:null;d.setUint8(o+54,(!r?0:!bt?1:bt.art==='floss'?2:3)|(bt?.segel?16:0)|(j.rudert?32:0)|(r?.stake?64:0)|(r?.angel?128:0));d.setUint16(o+55,!r?0:bt?bt.d?.id||0:nrVon(r.h.pferd?.name));
+ // worauf er sitzt (mitritt.js): 1 Reittier (dazu 4 Rentier, 8 Mammut), 2 Floss, 3 Einbaum
+ const r=j.reitet,bt=r?.boot?r.b:null;d.setUint8(o+54,(!r?0:!bt?1|({rentier:4,mammut:8}[r.h.art]||0):bt.art==='floss'?2:3)|(bt?.segel?16:0)|(j.rudert?32:0)|(r?.stake?64:0)|(r?.angel?128:0));d.setUint16(o+55,!r?0:bt?bt.d?.id||0:nrVon(r.h.pferd?.name));
  d.setUint8(o+57,kl(r?.ph||0,0,1)*255);d.setUint8(o+58,((r?.s||1)>0?128:0)|kl(r?.rege||0,0,1)*127);d.setUint8(o+59,kl(bt?bt.auf:(r?.h.gr||0)/2,0,1)*255);
  return o+LANG}
 export function lies(d,o){
  const f=d.getUint16(o+40),z={ts:d.getUint32(o),x:d.getFloat32(o+4),y:d.getFloat32(o+8),z:d.getFloat32(o+12),vx:d.getInt16(o+16)/100,vy:d.getInt16(o+18)/100,vz:d.getInt16(o+20)/100,yaw:d.getUint16(o+22)/65535*2*PI,pit:d.getInt16(o+24)/20000};
  BYTE.forEach(([k,m],i)=>z[k]=d.getUint8(o+26+i)/255*m);JA.forEach((k,i)=>z[k]=!!(f>>i&1));z.schild=!!(f&2048);z.speer=!!(f&4096);z.bola=!!(f&8192);z.ausQ=f&16384?-1:1;
  z.waffe=WAFFEN[d.getUint8(o+42)]||'bogen';z.hart=HIEBE[d.getUint8(o+43)]||null;z.ht=d.getUint8(o+44)/255;z.zugP=d.getUint8(o+45)/255;z.gang=d.getFloat32(o+46);z.sy=d.getFloat32(o+50);
- const q=d.getUint8(o+54);z.sitz=q&15;z.segel=!!(q&16);z.rudert=q>>5&1;z.stake=!!(q&64);z.angel=!!(q&128);z.sitzNr=d.getUint16(o+55);z.ph=d.getUint8(o+57)/255;const g=d.getUint8(o+58);z.s=g&128?1:-1;z.rege=(g&127)/127;z.auf=d.getUint8(o+59)/255;
+ const q=d.getUint8(o+54);z.sitz=q&3;z.tier=q>>2&3;z.segel=!!(q&16);z.rudert=q>>5&1;z.stake=!!(q&64);z.angel=!!(q&128);z.sitzNr=d.getUint16(o+55);z.ph=d.getUint8(o+57)/255;const g=d.getUint8(o+58);z.s=g&128?1:-1;z.rege=(g&127)/127;z.auf=d.getUint8(o+59)/255;
  for(const k of['x','y','z','gang','sy'])if(!Number.isFinite(z[k]))return null;return z}
 
 export class Mitspieler{
@@ -51,7 +51,7 @@ export class Mitspieler{
   const vor=b===a||t>b.t?kl(t-b.t,0,.25):0;if(vor)Z.p.addScaledVector(Z.v,vor);if(this.still>.6)Z.v.multiplyScalar(Math.exp(-dt*6));
   Z.yaw=a.yaw+dw(a.yaw,b.yaw)*w;Z.pit=mi(a.pit,b.pit,w);for(const[k]of BYTE)Z[k]=b[k]<a[k]-.5&&/zug|wurf|holt/.test(k)?b[k]:mi(a[k],b[k],w);
   const n=w<.5?a:b;for(const k of JA)Z[k]=n[k];Z.waffe=n.waffe;Z.nah.schild=n.schild;Z.mun.speer=n.speer?1:0;Z.mun.bola=n.bola?1:0;Z.ausQ=n.ausQ;Z.zugP=n.zugP;Z.gang=mi(a.gang,b.gang,w);
-  Z.hieb=n.hart?{H:HIEB[n.hart],t:n===a&&b.hart===a.hart&&b.ht>a.ht?mi(a.ht,b.ht,w):n.ht}:null;Z.rudert=n.rudert;Z.reitet=n.sitz>0&&n.sitz<4?{art:n.sitz,nr:n.sitzNr,boot:n.sitz>1?1:0,sitzt:n.sitz===3,h:{yaw:a.sy+dw(a.sy,b.sy)*w},segel:n.segel,stake:n.stake,angel:n.angel,s:n.s,rege:mi(a.rege,b.rege,w),ph:b.ph>=a.ph?mi(a.ph,b.ph,w):n.ph,auf:mi(a.auf,b.auf,w),gr:n.auf*2}:null;
+  Z.hieb=n.hart?{H:HIEB[n.hart],t:n===a&&b.hart===a.hart&&b.ht>a.ht?mi(a.ht,b.ht,w):n.ht}:null;Z.rudert=n.rudert;Z.reitet=n.sitz>0&&n.sitz<4?{art:n.sitz,tier:n.tier,nr:n.sitzNr,boot:n.sitz>1?1:0,sitzt:n.sitz===3,h:{yaw:a.sy+dw(a.sy,b.sy)*w},segel:n.segel,stake:n.stake,angel:n.angel,s:n.s,rege:mi(a.rege,b.rege,w),ph:b.ph>=a.ph?mi(a.ph,b.ph,w):n.ph,auf:mi(a.auf,b.auf,w),gr:n.auf*2}:null;
   Z.tempo=Math.hypot(Z.v.x,Z.v.z);Z.t+=dt;if(!this.ich)return;
   const C=this.S.K.C.position,d=Math.hypot(C.x-Z.p.x,C.z-Z.p.z);fuehre(this,dt,d<=420);if(Z.reitet?.boot&&!Z.reitet.b)Z.reitet=null;// ohne Boot in Sicht keine Haltung dafuer
   if(d>420){this.F?.weg();this.F=null;this.leuchte(dt,d);return}

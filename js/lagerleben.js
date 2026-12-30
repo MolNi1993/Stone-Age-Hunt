@@ -97,7 +97,7 @@ export class Leben{
  ohne(h){const L=this.S.herden,i=L.indexOf(h);if(i>=0)L.splice(i,1)}
  neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();if(!this.S.mitglied)V5.alle('tag',n)}
  // ---------- Was [E] gerade tut ----------
- suche(){const J=this.S.J;if(J.geist)return J.geist.tun;if(J.reitet)return J.reitet.wild||J.ziel||J.reitet.h.v>2.5?null:J.reitet.tun;if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
+ suche(){const J=this.S.J;if(J.geist)return J.geist.tun;if(J.reitet)return J.reitet.wild||J.ziel?null:this.S.W.sturm?.imSattel()||(J.reitet.h.v>2.5?null:J.reitet.tun);if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
  lagerTun(){const{S,D}=this,J=S.J,p=J.p,Ga=S.Ga,[lx,lz]=S.W.lager,sx=-Math.sin(J.yaw),sz=-Math.cos(J.yaw),vor=(x,z)=>{const d=Math.hypot(x-p.x,z-p.z)||1;return((x-p.x)*sx+(z-p.z)*sz)/d};
   if(this.fd&&Math.hypot(this.fd.x-p.x,this.fd.z-p.z)<2.3)return{art:'mammut',text:t(D.aktiv('lumi')?.id==='lumi1'?'tun.mammut':'v5.personen.mammut'),tu:()=>this.hebAuf()};
   const P=S.Si.naechste(J);if(P)return{art:'reden',wer:P,wert:gemeint(J,P,2.5),text:t('tun.reden',nameVon(P.d)),tu:()=>this.sprich(P)};

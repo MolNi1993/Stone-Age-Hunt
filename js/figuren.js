@@ -242,7 +242,7 @@ export class Figuren{
   if(viele){
    _kugel.center.copy(t.g.position);_kugel.center.y+=.9;t.sicht=this.F.intersectsSphere(_kugel);
    n=Math.max(n,t.lmin||0)}
-  if(n!==l)t.setzeLod(n);
+  if(n!==l)t.setzeLod(n);if(n&&d<G[n-1]*1.35+2.5)this.S.Vl.merke(t,n-1);
   t.schatten(!viele||d<45)}
  // Mehr als zehn Leute im Bild: nur die naechsten behalten die feinen Stufen
  verteile(){

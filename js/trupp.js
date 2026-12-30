@@ -112,7 +112,9 @@ export class Schar{
   if(this.fort&&d<27&&!(S.gast?K_.imNetz().length:K_.G.some(g=>!g.aus)))K_.heimkehr();
   if(!z.gekaempft&&z.zu==='spieler'&&!S.Orte.innen&&!this.entdeckt){
    const e=Math.hypot(J.p.x-ORTE[z.ziel][0],J.p.z-ORTE[z.ziel][1]);
-   if(e<(S.nacht||J.hock>.5?20:28)){this.entdeckt=true;K_.ctx.meldung(K_.ctx.t('v5.krieger.zug.entdeckt'),'boese');K_.greifAn()}}}
+   // Bei Nacht sieht uns durch eine geschlossene Palisade niemand. Erst drinnen, und erst, wenn wir aufrecht gehen oder mitten unter ihnen stehen
+   const zu=S.nacht&&S.W.wall?.verschlossen(z.ziel,J.p);
+   if(e<(zu?zu.drin?J.hock>.5?10:15:0:S.nacht||J.hock>.5?20:28)){this.entdeckt=true;K_.ctx.meldung(K_.ctx.t('v5.krieger.zug.entdeckt'),'boese');K_.greifAn()}}}
  nah(){const z=this.z,J=this.S.J;return !z.gekaempft&&z.zu==='spieler'&&!this.S.Orte.innen&&Math.hypot(J.p.x-ORTE[z.ziel][0],J.p.z-ORTE[z.ziel][1])<95}
  // je Bild fuer jemanden im Zustand folgt
  fuehre(o,dt){
@@ -120,6 +122,7 @@ export class Schar{
   const x=J.p.x+(c*a+s*b)*eng,z=J.p.z+(-s*a+c*b)*eng,d=weit(o.p,J.p),e=Math.hypot(x-o.p.x,z-o.p.z);
   if(d>70||S.Orte.innen!==drinnen(o.p)){if(d>150||K_.unauffaellig(o.p,60)||S.Orte.innen!==drinnen(o.p))K_.nachziehen(o,i);return}
   const duck=J.hock>.5&&d<26;
+  if(o.last?.wer[0]?.ich){const b=S.W.sturm?.brief(o);if(b){o.t.hocke*=Math.exp(-dt*5);o.ramme(dt,b);return}}
   o.t.hocke+=((duck?.75:0)-o.t.hocke)*Math.min(1,dt*5);
   if(e>(o.laeuft?.8:1.9)){
    o.laeuft=true;o.locker();o.seh(null);

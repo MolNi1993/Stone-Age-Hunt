@@ -92,6 +92,8 @@ body[data-modus=touch] #waffen [data-nah].mit::after{right:.1em;bottom:.5em}
 .ic-z button[aria-pressed=true]{background:var(--ocker);border-color:var(--ocker);color:#1c120b;font-weight:700}
 .ic-z .ic-f{width:2.1em;height:2.1em;padding:0;background:var(--f);border-radius:50%}
 .ic-z .ic-f[aria-pressed=true]{background:var(--f);border-color:#17110d;box-shadow:0 0 0 2.5px var(--ocker)}
+.ic-z .ic-t{display:inline-flex;align-items:center;gap:.5em}.ic-t i{width:1em;height:1em;border-radius:50%;background:var(--f);box-shadow:0 0 0 1.5px #17110d}
+.ic-z .ic-tafel .ic-f{width:1.9em;height:1.9em}
 .ic-s{flex-wrap:nowrap!important;align-items:center;gap:.8em!important}.ic-s input{flex:1;min-width:0;max-width:15em;accent-color:var(--ocker)}.ic-s output{min-width:6.5em}
 .ic-fuss{display:flex;gap:8px}
 .ic-fuss button:nth-child(2){margin-right:auto}
@@ -103,6 +105,7 @@ body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
 
 /* Befestigungen */
 .wa-blatt>p{max-width:64ch;margin:.2em 0 1em}
+.st-blatt>p{max-width:64ch}.st-liste{list-style:none;margin:0;padding:0;display:grid;gap:.5em}.st-liste li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em 1.2em;padding:.6em .9em;border:1.5px solid #e9dcc033;border-radius:7px 10px 6px 11px/10px 6px 11px 7px;background:#0002}.st-liste li>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em .7em}.st-liste small{color:#cdbfa4}.st-blatt .knopf.frage{border-color:#ff9d7a;color:#ffc3ab}.st-blatt h3{margin:1.2em 0 .5em}.st-blatt .hinweis.boese{color:#ff9d7a}.st-blatt .hinweis.gut{color:#cfe3a0}.st-blatt textarea{width:100%;max-width:64ch;font:12px/1.4 monospace;color:#e9dcc0;background:#0004;border:1.5px solid #e9dcc033;border-radius:6px;padding:.6em;resize:vertical}.st-blatt label.knopf{display:inline-block;cursor:pointer;position:relative}.st-blatt label.knopf input{position:absolute;inset:0;opacity:0;cursor:pointer}.st-blatt label.knopf:focus-within{outline:2px solid var(--ocker);outline-offset:2px}
 .wa-blatt h3{margin:1.1em 0 .5em}
 .wa-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8em}
 .wa-teil{display:flex;flex-direction:column;align-items:flex-start;gap:.3em;text-align:left;padding:.8em .9em;border:1.5px solid #e9dcc033;border-radius:7px 10px 6px 11px/10px 6px 11px 7px;color:#ddd0b6;background:#0002}

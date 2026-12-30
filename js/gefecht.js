@@ -2,7 +2,7 @@
 // verteilt Angriffsmarken, prueft den Mut und das Ende und gibt das Ergebnis zurueck. Endet immer: spaetestens nach GRENZE Sekunden zieht der Angreifer ab.
 // Was zaehlt, steht zu jedem Zeitpunkt in den Datensaetzen: Leben, Gefallene und Geflohene. Bricht der Kampf ab (Schlaf, Tod, Hoehle, Ferne),
 // rechnet die Stammesrechnung von dort aus weiter.
-import {TAFEL} from './stammtafel.js';import {ruestung} from './ruestung.js';import {TAL} from './staemme.js';
+import {TAFEL} from './stammtafel.js';import {ruestung} from './ruestung.js';import {STAEMME,TAL} from './staemme.js';
 import {Q} from './kern.js';
 import {GRAD,weit} from './streiter.js';import {istSpieler,parteiVon} from './kampf.js';
 
@@ -36,7 +36,7 @@ export class Gefecht{
   this.zaeh=this.duell?1:Math.min(1,Math.max(.65,(this.am.a+1.5)/(this.am.b+1)));
   this.wut=this.heim?1+WUT[K_.grad()]*(1-this.zaeh):1;
   // Raben kommen nachts im Dunkeln heran und schiessen sofort, alle anderen stellen sich erst auf
-  this.still=TAFEL[k.a]?.nacht&&S.nacht;
+  this.still=TAFEL[k.a]?.nacht&&S.nacht||!!k.leise;
   if(this.heim&&!this.duell&&!this.still&&(k.b==='clan'?!K_.abwehrSpaet():K_.stellung(k.b)))this.sammeln=9;
   if(this.lager){const m=K_.lagerVon(k.b);this.ort.x=m.x;this.ort.z=m.z+(this.heim?8:0)}}
  // ---- Die Spieler, jeder fuer seinen Clan ----
@@ -83,11 +83,30 @@ export class Gefecht{
   if(o.t.weit){o.t.weit=false;o.t.g.visible=true}}
  zahlDa(s){return this.L.reduce((n,o)=>n+(o.s===s&&o.dabei?1:0),0)}
  nimm(o,s){
-  o.G=this;o.s=s;o.dabei=true;o.F=null;o.h.partei=this.k[s];o.h.schutz=this.fell(s)*(s!==undefined&&this.k[s]==='clan'&&o.P?.folge?1-.6*ruestung.trupp:1);o.h.schutzIch=this.fell(s,true);o.pause=Math.random()*1.6;
+  o.G=this;o.s=s;o.dabei=true;o.F=null;o.h.partei=this.k[s];o.h.schutz=this.fell(s)*(s!==undefined&&this.k[s]==='clan'&&o.P?.folge?1-.6*ruestung.trupp:1);o.h.schutzIch=this.fell(s,true);o.pause=Math.random()*1.6+(this.k.leise&&s==='b'?2+Math.random()*3.5:0);
   if(o.t.weit)o.heraus();
   if(!o.t.wa||!['speer','keule','axt','bogen'].includes(o.t.wa))o.ruest(this.K_.waffe(o.d));
   else if(o.t.wa==='bogen')o.bogner=true;
-  this.L.push(o);o.setze(this.sammeln>0&&s==='a'?'stellt':o.wacht?'turm':'nah')}
+  if(this.burg?.q===s)this.wache(o);
+  this.L.push(o);const br=o.last?.wer[0]?.ich&&this.S.W.sturm?.brief(o);if(br)o.br=br;o.setze(br?'bricht':this.sammeln>0&&s==='a'?'stellt':o.wacht?'turm':'nah')}
+ // Das befestigte Lager eines Stamms, um das es hier geht, und seine Seite q: im Lagerkampf b. Gehen die Bewohner auf den Spieler los, der vor
+ // ihrer Wand steht, sind sie die Angreifer, dann a
+ get burg(){
+  if(this.burg_!==undefined)return this.burg_;const q=this.lager?'b':'a',id=this.k[q];
+  if(this.heim&&this.lager||this.St.mensch(id)||!STAEMME.includes(id))return this.burg_=null;const m=this.K_.lagerVon(id);
+  return this.burg_=m&&weit(m,this.ort)<95?{q,ort:{x:m.x,z:m.z}}:null}
+ // Ein Stamm stellt in seinem befestigten Lager je einen auf Turm und Torhaus, auf den Turm mit dem Bogen
+ wache(o){
+  if(o.wacht||this.am[o.s]<4)return;this.posten??=[...this.S.W.wall?.posten(this.burg.ort)||[]];const q=this.posten[0];if(!q)return;
+  // Wer schon einen Bogen hat, geht zuerst. Ist keiner mehr uebrig, holt sich der Naechste einen
+  if(o.t.wa!=='bogen'&&this.rest.some(r=>r.s===o.s&&this.K_.waffe(this.St.v5.leute[r.id]||o.d)==='bogen'))return;
+  this.posten.shift();o.wacht=q;if(q.art==='turm'?o.t.wa!=='bogen':!/speer|bogen/.test(o.t.wa))o.ruest(q.art==='turm'?'bogen':'speer')}
+ // Die Verteidiger eines Stamms warten nicht ewig hinter der Wand: Sind sie deutlich mehr oder ist draussen nur noch der Spieler, kommen sie heraus
+ ausfall(){
+  const{q,ort}=this.burg,g=q==='a'?'b':'a',M=this.S.W.wall,s=M?.geschuetzt(ort);if(!s||s.offen||this.lager&&this.zeit<15)return;
+  const a=this.zahl(g),B=this.L.filter(o=>o.s===q&&o.dabei&&!o.wacht&&weit(o.p,s.p)<s.p.r),b=B.length;
+  if(this.L.some(o=>o.s===g&&o.dabei&&weit(o.p,s.p)<s.p.r-.5)||b<2)return;
+  this.rausT=Math.max(0,(this.rausT||0)+(b>=a*1.7+1?.25:-.25));if(this.rausT<(a?24:this.lager?8:4))return;this.rausT=0;M.ausfall(s,12);B.slice(0,2).forEach(o=>o.ruf(1))}
  // Anteil des Schadens, der bei Seite s ankommt
  fell(s,ich=false){
   const g=this.K_.grad();
@@ -176,7 +195,7 @@ export class Gefecht{
    w.da=nah(this.lager?45:60)}
   // hat der Spieler im Kampf etwas abbekommen? Wer unverletzt davonkommt, ohne zu treffen, hat keinen Kampf verloren (staemme.js folgen)
   for(const j of[J,...this.S.gaeste||[]])if(this.seiteVon(parteiVon(j))){if(j.leben<(this.vorher.get(j)??j.leben)-.5)this.k.traf=1;this.vorher.set(j,j.leben)}
-  if(this.heim&&this.sammeln<=0)this.rufeVor();
+  if(this.heim&&this.sammeln<=0)this.rufeVor();else if(this.burg)this.ausfall();
   // allein gelassene Angreifer im Lager nehmen sich, was sie wollen
   for(const[c,A]of mit){
    const s=this.seiteVon(c),w=this.wer[c];if(!w.da||this.zahl(s))continue;

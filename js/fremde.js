@@ -17,6 +17,7 @@ import {gemeint} from './sippe.js';
 import {gruss,wahl,tauschBlatt,tausche} from './fremdwort.js';
 import {Z} from './zeichen.js';
 import {bereiteVor} from './aussehen.js';
+import {TAFEL} from './stammtafel.js';
 const V=T.Vector3,weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // Meter: so weit reicht dieser Teil; Marken am Kompass; ab hier sieht niemand mehr, dass jemand auftaucht
 const VORAB=900,REICHT=260,MARKE=[26,240],UNGESEHEN=130;
@@ -57,6 +58,8 @@ export const fremde={
  auf(){
   const{S,St}=this.ctx;
   // Bilder und Koerper vorab laden: sofort fuer alle in der Naehe, fuer ferne Staemme erst unterwegs (selten)
+  // welche Tracht jemand traegt: 6 Haeuptling, 5 wer im Stamm heilt (nur eine Person), 0 die gewoehnliche
+  S.Ko.wuerde=d=>!STAEMME.includes(d.stamm)?0:St.anfuehrer(d.stamm)?.id===d.id?6:d.amt==='heilkunde'&&St.erwachsene(d.stamm).find(x=>x.amt==='heilkunde')?.id===d.id?5:0;
   this.bereit=new Set;this.ruesteVor(S.Orte.ort());
   for(const s of STAEMME){this.lager[s]=new Stammlager(S,S.Orte.lager[s]);this.begegnung[s]=new Begegnung(this,this.lager[s])}
   this.sofort=2;this.takt=this.planT=this.belegT=0;this.nah=null},
@@ -281,7 +284,7 @@ export const fremde={
  // Musik des Stamms, solange man bei ihm willkommen ist
  musik(){
   const B=this.nah&&this.begegnung[this.nah.id];
-  return B?.zu==='da'&&this.d<34?['musik_'+B.s]:[]},
+  return B?.zu==='da'&&this.d<34?['musik_'+(TAFEL[B.s]?.art||B.s)]:[]},/* die acht Staemme im Weiten Land spielen die Weise ihres Grundstamms */
  tippLager(){const k=this.ctx.J.waffe==='fackel'?'ruhig':'lager';this.ctx.tipp('fremd'+k,this.t('tipp.'+k),{gilt:()=>!!this.nah})},
  hoert:{
   tod(d){

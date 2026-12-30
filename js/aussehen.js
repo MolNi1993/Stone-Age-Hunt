@@ -2,7 +2,7 @@
 // Gebaut wird weiter mit S.mensch(...); kleide(t,bild,S) zieht die Figur danach an.
 import {mische} from './welpenform.js';import {T} from './kern.js';
 import {ARTEN,hautBild} from './tier.js';
-import {schmuecke} from './schmuck.js';
+import {schmuecke} from './schmuck.js';import {trachtTeile,GRUND} from './tracht.js';
 
 // Hauttoene (linear, Faktor auf die Hautkarte): hell, mittel, dunkel
 export const TOENE=[[1.10,1.07,1.05],[.84,.75,.67],[.58,.46,.38]];
@@ -90,6 +90,8 @@ export function bildVon(d,o={}){
   b.kraft=o.kampf?1:.82+.16*z(8);
   b.bart=!kind&&!(modell==='jaeger'&&z(9)<.25);
   if(d.stamm!=='clan'){b.kette=false;b.schmuck=[...SCHMUCK_STAMM[d.stamm][modell]];if(kind&&d.alter<4)b.schmuck=[]}}
+ // Wer fuehrt und wer heilt, traegt bei fremden Staemmen die passende Tracht in den Farben des Stammes (V13); nur Kopf und Brust
+ if(o.wuerde&&!kind&&b.weste){const f=(k,c)=>c.slice(0,3).map((x,i)=>x*GRUND[k][i]);b.tracht=o.wuerde;b.knapp=true;b.kette=false;b.schmuck=[];b.trachtTon={weste:f('weste',b.weste),leder:f('leder',b.leder),pelz:f('pelz',b.pelz),musterfarbe:b.musF}}
  if(d.tracht){const{ton,...t}=d.tracht;Object.assign(b,t);if(ton!=null)b.ton=TOENE[ton]}
  if(o.rang!=null){b.kette=false;b.schmuck=b.schmuck.filter(s=>!['krallen','muscheln','knochen'].includes([].concat(s)[0]));b.schmuck.push(['rang',{n:o.rang}]);if(o.rang>=6)b.mal=[3,2]}
  if(o.kette){b.kette=false;b.schmuck=b.schmuck.filter(s=>!['krallen','muscheln','knochen','rang'].includes([].concat(s)[0]));b.schmuck.push('knochen')}
@@ -114,19 +116,19 @@ function ohne(g,s,was){
  const h=new T.BufferGeometry;for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);
  h.setIndex(new T.BufferAttribute(n<65536?Uint16Array.from(neu):Uint32Array.from(neu),1));h.boundingSphere=g.boundingSphere;
  return q[was]=h}
-const setze=(u,k,w)=>{if(u[k])u[k]={value:w}};
+const setze=(u,k,w)=>{if(u[k])u[k]={value:w}},KEINE=[-1,-1,-1];
 export const mal=i=>hautBild(`mal${i}.webp`,1);
 // laedt vorab, was die genannten Bilder brauchen (sonst kommt die Haut einen Augenblick spaeter nach)
 export const ladeBilder=L=>Promise.all([...new Set(L.flatMap(b=>[b.haut&&`haut_${b.haut}.webp`,b.mal&&`mal${b.mal[0]}.webp`,b.narbe?.some(x=>x>0)&&'narben.webp']).filter(Boolean))].map(n=>hautBild(n,1)));
 // Rechnet und laedt alles vor, was die Figuren dieser Leute brauchen: Der erste Koerper je Modell kostet sonst rund eine Zehntelsekunde mitten im Spiel
 const bereit=new Set;
 export function bereiteVor(S,leute){
- const B=leute.map(d=>bildVon(d));
+ const o=d=>({wuerde:S.Ko?.wuerde?.(d)||0}),B=leute.map(d=>bildVon(d,o(d)));
  leute.forEach((d,i)=>{
-  const k=B[i].modell+!B[i].bart+!B[i].kette;
+  const k=B[i].modell+!B[i].bart+!B[i].kette+(B[i].tracht?d.stamm+B[i].tracht:'');
   if(bereit.has(k))return;
   bereit.add(k);
-  const t=figur(S,d,0,0);
+  const t=figur(S,d,0,0,0,null,o(d));
   S.leute.splice(S.leute.indexOf(t),1);t.weg()});
  return ladeBilder(B).then(L=>L.forEach(x=>S.K.R.initTexture(x)))}
 const FRAU=m=>m==='jaegerin'||m==='heldin';
@@ -143,6 +145,8 @@ export function kleide(t,b,S){
   setze(u,'uMus',b.mus);setze(u,'uMusF',new T.Color(...b.musF));
   setze(u,'uMalK',new T.Vector3(...[0,1,2].map(i=>b.mal&&b.mal[1]===i?b.kraft:0)));setze(u,'uMalF',new T.Color(...b.malF));
   const n=m.material.name;
+  // Trachten (V13): Fell, Stoff und Flecken im Shader; die Haut selbst bleibt, wie sie ist
+  if(n!=='mensch')setze(u,'uTracht',b.tracht||0);setze(u,'uHose',new T.Color(...b.hose||KEINE));setze(u,'uSchuh',new T.Color(...b.schuh||KEINE));
   if(b.pelz&&(n==='haar'||n==='schale'||n==='haut'))setze(u,'uTonP',new T.Color(...b.pelz));
   if(b.modell==='aelteste'&&b.pelz?.[0]>.9)setze(u,'uTonP',new T.Color(...RAHM));
   // nur die eigene Figur (gestalt.js): Statur, Augenfarbe, Haar- und Bartlaenge, Narben
@@ -157,10 +161,25 @@ export function kleide(t,b,S){
  if(b.narbe?.some(x=>x>0))hautBild('narben.webp',1).then(x=>jede((u,m)=>{if(m.material.name==='mensch')u.tNarb={value:x}}));
  schmuecke(t,b.modell,S.mat,b.schmuck);
  if(b.dick)for(const m of t.schmuck)if(m.parent===t.B.brust)m.position.z+=b.dick[0];
+ if(b.tracht||t.trachtT){trachtTeile(t,b,S.mat,b.knapp);if(b.dick)for(const m of t.trachtT){const k=/^[vh]B|^vA/.test(m.userData.ort)?.055:.14;m.scale.set(1+b.dick[0]/k,1,1+b.dick[0]/k)}}
  if(!t._setzeLod){t._setzeLod=t.setzeLod;t.setzeLod=l=>{t._setzeLod(l);for(const m of t.schmuck||[])m.visible=t.l<3}}
  return t}
 // Kurzweg: Figur einer Person bauen und anziehen
-export function figur(S,d,x,z,yaw=0,waffe=null,o={}){const b=bildVon(d,o),t=S.mensch(x,z,yaw,waffe,b.modell,{gr:b.gr});return kleide(t,b,S)}
+export function figur(S,d,x,z,yaw=0,waffe=null,o={}){const b=bildVon(d,o),t=S.mensch(x,z,yaw,waffe,b.modell,{gr:b.gr});kleide(t,b,S);return clanKleid(t,d)}
+// ---------- Clanfarben (V13) ----------
+// Auf Wunsch traegt der ganze Clan die Farben des Spielers. Umgefaerbt wird nur, die alten Werte liegen daneben und kommen beim Abschalten zurueck
+let farben=null;const KLEIDWERTE=['uTonL','uWest','uTonP','uHose','uSchuh','uMus','uMusF'];
+export function clanKleid(t,d){
+ if(d.stamm!=='clan'||d.id==='du')return t;t.clanD=d;if(!farben&&!t.umgefaerbt)return t;
+ // jeder ein wenig heller oder dunkler, sonst sieht es nach Uniform aus
+ const f=farben,z=n=>.86+.28*zahl(d.id,n),ton=(c,n)=>new T.Color(...c.map(x=>x*z(n)));
+ for(const m of t.lod.flat()){const u=m.material.uniforms,alt=m.userData.kleidAlt??=Object.fromEntries(KLEIDWERTE.filter(k=>u[k]).map(k=>[k,u[k]]));
+  for(const k in alt)u[k]=alt[k];if(!f||m.material.name==='mensch')continue;
+  if(alt.uTonL)u.uTonL={value:ton(f.leder,31)};if(alt.uWest&&alt.uWest.value.w>-.5)u.uWest={value:new T.Vector4(...f.weste.map(x=>x*z(32)),alt.uWest.value.w)};
+  if(alt.uTonP&&m.material.name!=='hart')u.uTonP={value:ton(f.pelz,33)};for(const[k,n]of[['uHose','hose'],['uSchuh','schuh']])if(alt[k])u[k]={value:f[n]?ton(f[n],34):new T.Color(-1,-1,-1)};
+  if(alt.uMus){u.uMus={value:f.mus};u.uMusF={value:new T.Color(...f.musF)}}}
+ t.umgefaerbt=!!f;t.scharW=null;return t}
+export function clanFarben(S,f){farben=f;for(const t of S.leute)if(t.clanD)clanKleid(t,t.clanD)}
 // Wachsen: neue Masse fuer den vorhandenen Koerper, liefert die Groesse. Aendert sich bildArt(d), braucht die Person einen neuen Koerper
 export function wachse(t,d){const{gr,kopf,bein,breit}=bildVon(d);Object.assign(t.bild,{gr,kopf,bein,breit});masse(t);return gr}
 export const bildArt=d=>(wuchs(d.alter,d.w)?.modell||d.modell)+(d.alter<18?'jung':d.alter<55?'':'alt')+d.stamm;

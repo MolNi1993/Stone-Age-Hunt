@@ -15,7 +15,8 @@ const obj=x=>x!==null&&typeof x==='object',kopie=x=>obj(x)?structuredClone(x):x,
 // Was hat sich von alt nach neu geaendert? plus: Zahlen als Unterschied
 export function unterschied(alt,neu,plus=false,ops=[],pfad=[],tief=''){
  if(getrennt&&Array.isArray(neu)&&Array.isArray(alt)&&(neu.length||alt.length)){const A=marken(alt),B=marken(neu);if(A&&B){nachMarke(alt,neu,A,B,plus,ops,pfad);return ops}}
- for(const k in neu){const w=tief?tief+'.'+k:k;if(pfad.length<3&&eigenes(w))continue;const a=alt[k],b=neu[k];if(a===b||b===undefined||typeof b==='function')continue;
+ for(const k in neu){const w=tief?tief+'.'+k:k;if(pfad.length<3&&eigenes(w))continue;const a=alt[k],b=neu[k];/* eine Stelle in einer Liste wurde leer: null steht dafuer, wall.js glatt() macht daraus wieder eine Luecke */if(b===undefined&&a!=null&&Array.isArray(neu)&&+k<alt.length){ops.push([[...pfad,k],null]);continue}
+  if(a===b||b===undefined||typeof b==='function')continue;
   if(obj(a)&&obj(b)&&Array.isArray(a)===Array.isArray(b)&&(!Array.isArray(neu)||marke(a)===marke(b)))unterschied(a,b,plus,ops,[...pfad,k],w);
   else if(plus&&typeof a==='number'&&typeof b==='number'&&Number.isFinite(b-a))ops.push([[...pfad,k],b-a,1]);
   else if(!(typeof b==='number'&&!Number.isFinite(b)))ops.push([[...pfad,k],kopie(b)])}

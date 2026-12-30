@@ -22,7 +22,7 @@ export class Koerper{
   if(da)return this.gib(da,wer);
   if(d.tot||this.bild===this.S.bild||!this.platz(o.kampf))return null;
   this.bild=this.S.bild;
-  const k={id:d.id,d,t:figur(this.S,d,x,z,yaw,null,o),wer};
+  const k={id:d.id,d,t:figur(this.S,d,x,z,yaw,null,d.stamm==='clan'?o:{...o,wuerde:this.wuerde?.(d)||0}),wer};
   // raeumt die Buehne den Koerper selbst weg (zu viele Liegende), weiss es auch die Liste
   k.t.beiWeg=()=>{if(this.M.get(k.id)===k)this.M.delete(k.id)};
   this.M.set(k.id,k);

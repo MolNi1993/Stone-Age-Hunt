@@ -20,8 +20,11 @@ export class Form{
  // Wicklung: Sehne spiralfoermig
  wickel(a,b,r,n,dick=.0011,c=C.sehne){const d=v3().subVectors(b,a),L=d.length();d.normalize();const u=Math.abs(d.y)<.9?v3(0,1,0).cross(d).normalize():v3(1,0,0).cross(d).normalize(),w=v3().crossVectors(d,u);const P=[];for(let i=0;i<=n*7;i++){const t=i/(n*7),g=i/7*Math.PI*2;const q=typeof r==='function'?r(t):r;P.push(v3().copy(a).addScaledVector(d,t*L).addScaledVector(u,Math.cos(g)*q).addScaledVector(w,Math.sin(g)*q))}return this.rohr(P,dick,c,4,{seg:4,sub:1,deckel:0})}
  feder(o,d,n,L,B,c=C.feder){const s=this.z,N=8,b=v3().crossVectors(d,n).normalize();for(let i=0;i<=N;i++){const t=i/N,w=B*Math.pow(Math.sin(Math.PI*Math.min(1,.10+t*.92)),.55)*(1-.35*t);for(const k of[0,1]){const q=v3().copy(o).addScaledVector(d,t*L+k*w*.55).addScaledVector(n,k*w);this.pt(q,b,k,t*L,c,5)}}for(let i=0;i<N;i++){const a=s+i*2;this.i.push(a,a+1,a+2,a+1,a+3,a+2)}return this}
- platte(f,nu,nv,c,m){const s=this.z,e=1e-3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=f(u,v),a=f(Math.min(1,u+e),v).sub(f(Math.max(0,u-e),v)),b=f(u,Math.min(1,v+e)).sub(f(u,Math.max(0,v-e)));const n=a.cross(b).normalize();this.pt(p,n,p.tu??u,p.tv??v,typeof c==='function'?c(u,v):c,m)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=s+j*(nu+1)+i,b=a+nu+1;this.i.push(a,a+1,b,a+1,b+1,b)}return this}
- geo(){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('farbe',new T.Float32BufferAttribute(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}}
+ // nach je so vielen Reihen eine Pause: fuer alles, was waehrend des Spiels gebaut wird
+ *platteNach(f,nu,nv,c,m,reihen=8){const s=this.z,e=1e-3;for(let j=0;j<=nv;j++){if(j&&j%reihen===0)yield;for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=f(u,v),a=f(Math.min(1,u+e),v).sub(f(Math.max(0,u-e),v)),b=f(u,Math.min(1,v+e)).sub(f(u,Math.max(0,v-e)));const n=a.cross(b).normalize();this.pt(p,n,p.tu??u,p.tv??v,typeof c==='function'?c(u,v):c,m)}}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=s+j*(nu+1)+i,b=a+nu+1;this.i.push(a,a+1,b,a+1,b+1,b)}return this}
+ platte(f,nu,nv,c,m){for(const _ of this.platteNach(f,nu,nv,c,m,1e9));return this}
+ *geoNach(){const g=new T.BufferGeometry;for(const[n,L,k]of[['position',this.p,3],['normal',this.n,3],['uv',this.u,2],['farbe',this.c,4]]){g.setAttribute(n,new T.Float32BufferAttribute(L,k));yield}g.setIndex(this.i);yield;g.computeBoundingSphere();return g}
+ geo(){const G=this.geoNach();let r;while(!(r=G.next()).done);return r.value}}
 export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bogen,side:T.DoubleSide,uniforms:{...W.d,uBieg:{value:.4},uBlut:{value:0}},defines:{BOGEN:bogen,FLATTER:wind},v:`attribute vec4 farbe;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;uniform float uBieg;
 #ifdef USE_INSTANCING
 #define MO (modelMatrix*instanceMatrix)
@@ -29,7 +32,7 @@ export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bo
 #define MO modelMatrix
 #endif
 void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
-#ifdef USE_INSTANCING
+#if defined(USE_INSTANCING)&&!defined(EINZELN)
  {float z=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);vU.y+=z*3.;vC.rgb*=.80+.40*fract(z*7.31);}
 #endif
 #ifdef USE_INSTANCING_COLOR

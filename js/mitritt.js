@@ -2,7 +2,7 @@
 //
 // Jeder rechnet nur, worauf er selbst sitzt. Das Paket nennt Art und Nummer; Ort und Blick folgen aus dem des Reiters. Kennt man das Tier nicht (ein Wildpferd beim
 // Zureiten, ein fremdes Boot), steht solange ein geliehenes da. Ungenutztes fuehrt der Gastgeber, Gaeste gleichen sich an (pferd.js, boot.js).
-import {T} from './kern.js';import {Zahm} from './ki.js';import {Boot,spur} from './bootfahrt.js';
+import {T} from './kern.js';import {Zahm} from './ki.js';import {sattel} from './pferd.js';import {Boot,spur} from './bootfahrt.js';
 const _a=new T.Vector3,kl=T.MathUtils.clamp,AUGE=1.66;
 export const nrVon=name=>{let n=7;for(const c of name||'')n=(n*31+c.codePointAt(0))%65521;return name?n||1:0};
 let S=null,teil=()=>null,fremd=()=>false;
@@ -20,14 +20,14 @@ export function loese(p){const q=p.sitz;p.sitz=null;if(!q||q.o.weg5)return;const
  if(q.leih){boot?o.weg():o.fort();return}
  if(boot){o.v.multiplyScalar(.4);return}
  o.geritten=0;o.tu=o.tu0;o.nah(null,0);o.zu5='da';o.anker=[o.p.x,o.p.z];o.t5=6}
-function leihpferd(Z,r){const h=new Zahm(S,'pferd',Z.p.x,Z.p.z,r.h.yaw,{gr:kl(r.gr||1,.6,1.4)});h.kind=1;h.wasser=1;return h}
+function leihpferd(Z,r){const h=new Zahm(S,['pferd','rentier','mammut'][r.tier]||'pferd',Z.p.x,Z.p.z,r.h.yaw,{gr:kl(r.gr||1,.6,1.4)});h.kind=1;h.wasser=1;return h}
 // ersetzt das Verhalten des Pferds, laeuft in Wesen.schritt: ein Schritt in Blickrichtung endet genau dort, wo es stehen soll
 function lenkt(dt){const f=this.fuehrung;if(!f)return;this.yaw=this.zy=f.yaw;this.v=this.vz=f.v;this.ziel=null;this.p.x=f.x-Math.sin(f.yaw)*f.v*dt;this.p.z=f.z-Math.cos(f.yaw)*f.v*dt}
 function reite(q,Z,r,dt,nah){
- const h=q.o,yaw=r.h.yaw,x=Z.p.x+Math.sin(yaw)*.24,z=Z.p.z+Math.cos(yaw)*.24;if(!nah){h.p.set(x,S.W.hoehe(x,z),z);h.yaw=h.zy=yaw;return}
+ const h=q.o,yaw=r.h.yaw,hint=q.hint??.24,x=Z.p.x+Math.sin(yaw)*hint,z=Z.p.z+Math.cos(yaw)*hint;if(!nah){h.p.set(x,S.W.hoehe(x,z),z);h.yaw=h.zy=yaw;return}
  h.fuehrung={yaw,v:Z.tempo,x,z};h.schritt(dt);h.p.x=x;h.p.z=z;teil('pferd')?.hufe5(h);
  // im Sattel sitzt er auf dem Ruecken, den man hier sieht
- h.T.g.updateMatrixWorld();h.T.punkt('lende',_a,.55);const y=_a.y-h.p.y;q.y=q.y===null?y:q.y+(y-q.y)*(1-Math.exp(-dt*11));Z.p.y=h.p.y+q.y+.23*h.gr+.80-AUGE}
+ const[y,hi]=sattel(h);q.hint=hi;q.y=q.y===null?y:q.y+(y-q.y)*(1-Math.exp(-dt*11));Z.p.y=h.p.y+q.y+.80-AUGE}
 function fahre(b,Z,r,dt,nah){
  const yaw=r.h.yaw,s=Math.sin(yaw),c=Math.cos(yaw),[a,l]=b.A.sitz[0];b.yaw=yaw;b.p.x=Z.p.x-a*c-l*s;b.p.z=Z.p.z+a*s-l*c;b.v.copy(Z.v);b.vl=Z.v.x*s+Z.v.z*c;b.fahrt=Math.abs(b.vl);b.w=0;b.um=b.kentert=0;b.t+=dt;b.auf=b.hiss=r.auf;b.bauch=.8*r.auf;b.flatter=0;
  b.lage(0,dt);b.zeige(nah);b.stelle();r.b=b;

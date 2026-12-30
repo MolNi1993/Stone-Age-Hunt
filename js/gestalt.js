@@ -4,9 +4,9 @@
 // jaeger.js ruft am Ende von kamera(): J.sicht3(dt), beim Schuss, Wurf und Stoss: J.zielr(auge,weite) (Richtung zum Punkt unter dem Fadenkreuz oder null)
 // spiel.js fragt im Hauptmenue gestalt.sicht() (Kamera vor der Figur, solange das Blatt offen ist) und in der Pause gestalt.pause(dt)
 // Die Figur steht nicht in S.leute: Sippe, Krieger und Tiere sollen sie nicht mitzaehlen.
-import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q,U} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
+import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q,U} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE,clanFarben} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
 import {BEWEGUNG,sehnenpunkt} from './kampf.js';import {teil,schildForm,bolaForm,fackelForm} from './form.js';import {HIEB} from './nahkampf.js';import {faerbe} from './tier.js';
-import {fallen} from './fallen.js';import {ichblatt} from './ichblatt.js';
+import {tafel,TRACHTEN,VORSCHLAG,EIGEN,GRUND,trachtUnter} from './tracht.js';import {fallen} from './fallen.js';import {ichblatt} from './ichblatt.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,ss=T.MathUtils.smoothstep,OBEN=new V(0,1,0);
 const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),weich=(dt,k)=>1-Math.exp(-dt*k);
 let C=null,J=null,S=null;
@@ -26,23 +26,34 @@ export const WAHL={
  narbe:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
  kopf:[0,1],
  schnitt:[0,1],
- weste:[[.30,.235,.19],[.46,.43,.40],[.42,.33,.22],[.36,.18,.115],[.11,.105,.12],[1.15,1.12,1.02]],
- leder:[[1,1,1],[.62,.60,.62],[1.12,.98,.78],[.86,.52,.39],[.25,.25,.29],[1.8,1.9,2.0]],
- pelz:[[1,1,1],[.46,.32,.22],[.27,.27,.31],[1.55,1.5,1.4]],
- muster:[0,1,2,3],
- musterfarbe:[[.016,.015,.018],[.200,.050,.021],[.62,.58,.50],[.36,.21,.04]],
+ // Farben: vorn die alten Naturtoene je Teil, dahinter fuer alle dieselbe Tafel (tracht.js). Neue nur hinten anhaengen, gespeichert ist die Nummer
+ tracht:TRACHTEN,
+ weste:[[.30,.235,.19],[.46,.43,.40],[.42,.33,.22],[.36,.18,.115],[.11,.105,.12],[1.15,1.12,1.02],...tafel('weste')],
+ leder:[[1,1,1],[.62,.60,.62],[1.12,.98,.78],[.86,.52,.39],[.25,.25,.29],[1.8,1.9,2.0],...tafel('leder')],
+ hose:[null,...tafel('hose')],schuh:[null,...tafel('schuh')],
+ pelz:[[1,1,1],[.46,.32,.22],[.27,.27,.31],[1.55,1.5,1.4],...tafel('pelz')],
+ muster:[0,1,2,3,4,5],
+ musterfarbe:[[.016,.015,.018],[.200,.050,.021],[.62,.58,.50],[.36,.21,.04],...tafel('musterfarbe')],
  kette:[null,'zaehne','krallen','muscheln','knochen'],
- schmuck:[null,'haengefeder','rabenfedern','krallenspange','muschelspange','kranz']};
+ schmuck:[null,'haengefeder','rabenfedern','krallenspange','muschelspange','kranz','strohhut']};
 // Grundfarbe der Haare je Koerper (gemessen, linear, nach entf in tier.js): durch sie wird die Zielfarbe geteilt
 const HAAR0={jaegerin:[.0424,.0230,.0144],heldin:[.0424,.0230,.0144],held:[.0299,.0161,.0103],jaeger:[.0356,.0202,.0134]};
-const VORGABE={gestalt:0,gross:2,statur:2,gesicht:0,haut:1,auge:0,haar:0,laenge:2,bart:3,mal:0,malfarbe:0,narbe:0,kopf:0,schnitt:1,weste:0,leder:0,pelz:0,muster:0,musterfarbe:1,kette:1,schmuck:0};
+const VORGABE={gestalt:0,gross:2,statur:2,gesicht:0,haut:1,auge:0,haar:0,laenge:2,bart:3,mal:0,malfarbe:0,narbe:0,kopf:0,schnitt:1,weste:0,leder:0,pelz:0,muster:0,musterfarbe:1,kette:1,schmuck:0,tracht:0,hose:0,schuh:0};
+// Vorschlag einer Tracht als Nummern der Wahl; ohne Eintrag gilt die Vorgabe
+const TAFEL_AB={weste:6,leder:6,hose:1,schuh:1,pelz:4,musterfarbe:4},KLEID=['schnitt','weste','leder','hose','schuh','pelz','muster','musterfarbe','kopf','schmuck'];
+const vorschlag=(i,k)=>{const x=VORSCHLAG[TRACHTEN[i]]?.[k];return x==null?VORGABE[k]:k in TAFEL_AB?x+TAFEL_AB[k]:k==='schmuck'?WAHL.schmuck.indexOf(x):x};
+// Tracht wechseln: was noch dem Vorschlag der alten entspricht, folgt der neuen; eigene Farben bleiben
+export function wechsle(a,i){for(const k of KLEID)if(a[k]===vorschlag(a.tracht,k))a[k]=vorschlag(i,k);a.tracht=i;return a}
+// Farben fuer den ganzen Clan: nur die Nummern, damit sie im gemeinsamen Stand Platz haben
+export const clanWahl=a=>({weste:a.weste,leder:a.leder,hose:a.hose,schuh:a.schuh,pelz:a.pelz,muster:a.muster,musterfarbe:a.musterfarbe});
+const clanBild=w=>{if(!w)return null;const f=(k,n)=>WAHL[k][w[k]>=0&&w[k]<WAHL[k].length?w[k]|0:VORGABE[k]];return{weste:f('weste'),leder:f('leder'),hose:f('hose'),schuh:f('schuh'),pelz:f('pelz'),mus:f('muster'),musF:f('musterfarbe')}};
 export const anzahl=k=>k==='gestalt'?2:k==='laenge'?3:WAHL[k].length;
 // Stand des Spielers, mit der Vorgabe gefuellt. Ohne eigene Wahl richtet sich die Gestalt nach der Person im Clan
 export function ich(){const v=C.v5(),e=v.ich||{},a={...VORGABE,gestalt:v.leute?.du?.w==='m'?1:0,...e};for(const k in a){const n=anzahl(k);if(!(a[k]>=0&&a[k]<n))a[k]=VORGABE[k]??0;a[k]|=0}return a}
 export function bildIch(a){
- const m=a.gestalt===1,[d,ta,br]=WAHL.statur[a.statur],g=m?'mann':'frau',K=WAHL.kette[a.kette],Z=WAHL.schmuck[a.schmuck],au=WAHL.auge[a.auge],ha=WAHL.haar[a.haar],mo=m?a.kopf?'jaeger':'held':a.kopf?'heldin':'jaegerin',ba=m?WAHL.bart[a.bart]:-9;
+ const m=a.gestalt===1,[d,ta,br]=WAHL.statur[a.statur],g=m?'mann':'frau',tr=TRACHTEN[a.tracht],eigen=EIGEN[tr]||[],K=eigen.includes('kette')?null:WAHL.kette[a.kette],Z=eigen.includes('schmuck')?null:WAHL.schmuck[a.schmuck],sicht=k=>WAHL[k][a[k]].map((x,i)=>Math.min(.75,x*GRUND[k][i])),au=WAHL.auge[a.auge],ha=WAHL.haar[a.haar],mo=m?a.kopf?'jaeger':'held':a.kopf?'heldin':'jaegerin',ba=m?WAHL.bart[a.bart]:-9;
  return{modell:mo,gr:WAHL.gross[a.gross],kopf:1,bein:1,breit:br,haut:g+WAHL.gesicht[a.gesicht],
-  ton:WAHL.haut[a.haut],haar:[...(ha?ha.map((x,i)=>x/HAAR0[mo][i]):[1,1,1]),-.3],leder:WAHL.leder[a.leder],weste:[...WAHL.weste[a.weste],a.schnitt],pelz:WAHL.pelz[a.pelz],mus:a.muster,musF:WAHL.musterfarbe[a.musterfarbe],
+  ton:WAHL.haut[a.haut],haar:[...(ha?ha.map((x,i)=>x/HAAR0[mo][i]):[1,1,1]),-.3],leder:WAHL.leder[a.leder],weste:[...WAHL.weste[a.weste],tr==='winter'?1:tr==='sommer'?0:a.schnitt],hose:WAHL.hose[a.hose],schuh:WAHL.schuh[a.schuh],tracht:a.tracht,trachtTon:{weste:sicht('weste'),leder:sicht('leder'),pelz:sicht('pelz'),musterfarbe:sicht('musterfarbe')},pelz:WAHL.pelz[a.pelz],mus:a.muster,musF:WAHL.musterfarbe[a.musterfarbe],
   mal:WAHL.mal[a.mal],malF:WAHL.malfarbe[a.malfarbe],kraft:1,bart:ba!==null,kette:K==='zaehne',schmuck:[K&&K!=='zaehne'?K:null,Z].filter(Boolean),
   dick:[d,ta],auge:au&&[...au,1],schnitt:[WAHL.laenge[m?'m':'f'][a.laenge],ba??-9],narbe:WAHL.narbe[a.narbe]}}
 
@@ -89,7 +100,7 @@ export const gestalt={name:'gestalt',
  // ---------- Figur ----------
  fort(){const t=this.t;if(!t)return;this.t=null;t.weg();this.ohneDing()},
  ohneDing(){for(const m of[this.sch,this.fak,...this.bola])m.visible=false},
- auf(){this.haende()},
+ auf(){this.haende();this.clan()},
  leere(){this.fort()},
  ab(){this.fort()},
  neu(a=ich()){
@@ -97,11 +108,14 @@ export const gestalt={name:'gestalt',
   kleide(t,b,S);t.hand={L:null,R:null};t.posenTempo=16;t.handT=14;t.v=0;t.hocke=0;this.ruest(t);return t},
  baue(){this.fort();const t=this.t=this.neu();this.wurf_=0;t.lagen=null;this.lage=-1;return t},
  // was die Ruestung hergibt: Brustplatte und Kappe
- ruest(t,r=C.v5().ruest?.an||{}){const f=s=>s==='fell'?'leder':s||null;ruestSchmuck(t,{brust:f(r.rumpf),kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:f(r.kopf)},S.mat);t.ruestT=(r.rumpf||'')+(r.kopf||'')},
+ ruest(t,r=C.v5().ruest?.an||{}){const f=s=>s==='fell'?'leder':s||null;ruestSchmuck(t,{brust:f(r.rumpf),kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:f(r.kopf)},S.mat);trachtUnter(t,{brust:r.rumpf,kopf:t.bild.modell==='jaeger'||t.bild.modell==='heldin'?null:r.kopf});t.ruestT=(r.rumpf||'')+(r.kopf||'')},
  // nach einer neuen Wahl im Blatt
  frisch(){this.haende();this.fort();/* die Figur in der Welt entsteht beim naechsten Bild neu */if(this.vorschau){const y=this.vorschau.dreh;this.vorschau.t.weg();this.vorschau.t=this.neu();this.vorschau.dreh=y}},
+ // Clanfarben (V13): stehen im gemeinsamen Stand, also traegt sie der Clan auch bei den Mitspielern
+ clan(){const w=C.v5().clanfarbe||null,s=JSON.stringify(w);if(this.clanS===s)return;this.clanS=s;clanFarben(S,clanBild(w))},
+ selten(){this.clan()},
  // Haut, Leder und Pelz der Haende in der Ich-Ansicht
- haende(){const a=ich();faerbe({ton:WAHL.haut[a.haut],leder:WAHL.leder[a.leder],pelz:WAHL.pelz[a.pelz]})},
+ haende(){const a=ich();faerbe({ton:WAHL.haut[a.haut],leder:TRACHTEN[a.tracht]==='winter'?WAHL.weste[a.weste].map((x,i)=>x*.62/GRUND.leder[i]):WAHL.leder[a.leder],pelz:WAHL.pelz[a.pelz]})},
 
  // ---------- Kamera ----------
  // darf jetzt ueber die Schulter geschaut werden? Im Wasser, im Gespraech und bei Handarbeit nicht
@@ -110,9 +124,9 @@ export const gestalt={name:'gestalt',
   if(J.geist){this.w=0;J.wurzel.visible=false;return}
   const will=this.schulter&&this.darf()?1:0;this.w=kl(this.w+(will?dt:-dt)/.30,0,1);
   const w=ss(this.w,0,1),K=C.K.C;if(w<=0){J.wurzel.visible=true;this.f=.3;return}
-  const reit=!!J.reitet,zi=this.zi+=((J.ziel||J.zoom?1:0)-this.zi)*weich(dt,8),d=_d.set(0,0,-1).applyQuaternion(K.quaternion),r=_b.set(Math.cos(J.yaw),0,-Math.sin(J.yaw));
+  const reit=!!J.reitet,gross=reit&&J.reitet.h?.art==='mammut'?1:0,zi=this.zi+=((J.ziel||J.zoom?1:0)-this.zi)*weich(dt,8),d=_d.set(0,0,-1).applyQuaternion(K.quaternion),r=_b.set(Math.cos(J.yaw),0,-Math.sin(J.yaw));
   const o=J.auge(_a);o.y+=.06-J.hub*.7;
-  const ziel=_c.copy(o).addScaledVector(r,reit?mi(.30,.50,zi):mi(.52,.46+.22*kl(J.pit,0,.8),zi)).addScaledVector(d,-(reit?mi(4.3,2.3,zi):mi(2.45,1.45+.35*kl(J.pit,0,.8),zi)));ziel.y+=reit?mi(.55,.25,zi):mi(.16,.10,zi);
+  const ziel=_c.copy(o).addScaledVector(r,reit?mi(.30,.50,zi)+gross*.35:mi(.52,.46+.22*kl(J.pit,0,.8),zi)).addScaledVector(d,-(reit?mi(4.3,2.3,zi)+gross*mi(2.9,1.6,zi):mi(2.45,1.45+.35*kl(J.pit,0,.8),zi)));ziel.y+=reit?mi(.55,.25,zi)+gross*.35:mi(.16,.10,zi);
   const f=this.freiBis(o,ziel);this.f=f<this.f?Math.max(f,this.f-dt*14):this.f+(f-this.f)*weich(dt,4);if(this.f>f+.12)this.f=f+.12;
   _e.copy(o).lerp(ziel,this.f);_e.y=Math.max(_e.y,C.W.hoehe(_e.x,_e.z)+.26);
   K.position.lerp(_e,w);K.rotation.z*=1-w;K.updateMatrixWorld();
@@ -207,6 +221,8 @@ export const gestalt={name:'gestalt',
    const q=J.stoss>0?Math.sin((1-J.stoss)*PI):0;R=[mi(-.31,-.14,q),mi(1.20,1.24,q)+.02*sw,mi(.34,.66,q)];wr=[mi(-.06,.02,q),1,mi(.10,1.3,q)];if(q>0)rasch=26;
    if(J.dk>0){R=[mi(R[0],-.16,J.dk),mi(R[1],1.34,J.dk),mi(R[2],.44,J.dk)];wr=[mi(wr[0],.8,J.dk),mi(wr[1],.8,J.dk),mi(wr[2],.2,J.dk)]}}
   else if(w==='bola'){const a=ss(J.wurf,0,.35),q=J.nach;R=[mi(-.31,-.26,a),mi(.95,1.86,a)-q*.5,mi(.12,.06,a)+q*.55];if(q>0)rasch=26}
+  // Leiter, Rammbock oder Schutzdach in den Haenden, oder auf der Sturmleiter
+  const tr=J.steigt&&!J.turm?{h:'klettern',z:(J.t*1.0)%.84}:J.traegt;if(tr){P=an(BEWEGUNG[tr.h].folge,tr.z||0,WACH);rasch=tr.h==='ramme'?30:18}
   // Waffenwechsel: Griff an die Huefte
   if(J.wechsel>.05&&!P&&R){const q=J.wechsel;R=[mi(R[0],-.30,q),mi(R[1],.98,q),mi(R[2],-.12,q)]}
   // ---- anwenden ----

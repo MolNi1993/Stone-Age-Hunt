@@ -3,7 +3,7 @@
 // Pfaehle, Querhoelzer und Hecke sind Instanzen: Schaden aendert nur ihre Lage. Der Graben ist eine eigene Wanne aus Erde;
 // das Gelaende spart ihren Streifen aus (welt.js uRing), deshalb stehen Beine und Schatten von selbst richtig darin.
 import {T} from './kern.js';import {lagen} from './welt.js';import {Form,C,v3,zufall,teil} from './form.js';import {RI,RI2,LE} from './lager.js';import {stoff,Bau} from './fallenform.js';
-import {TOR,HECKE,GRABEN,SPIESS,ERDWALL,GANG,gang,winkel,punkt,grabenBogen,grabenTief,erdHoehe,anteil} from './wall.js';
+import {eimerOrte,TOR,PFORTE,pf,HECKE,GRABEN,SPIESS,ERDWALL,GANG,gang,winkel,punkt,grabenBogen,grabenTief,erdHoehe,anteil} from './wall.js';
 const kl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,PI=Math.PI,RINDE=[.86,.80,.70],OCKER=[.42,.10,.035];
 // immer gleicher Zufall 0..1 je Stueck
 const wurf=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
@@ -73,7 +73,9 @@ const _m=new T.Matrix4,_q=new T.Quaternion,_q2=new T.Quaternion,_e=new T.Euler,_
 export const LEITER={lang:3.25,fuss:1.18,kopf:.10,hoch:2.62};
 export function geraet(S,art){
  const f=new Form,R=zufall(art==='ramme'?211:223);
- if(art==='leiter'){for(const x of[-.24,.24])f.rohr([v3(x*1.08,0,0),v3(x+.012,LEITER.lang*.5,.01),v3(x*.94,LEITER.lang,0)],[.040,.037,.031],[1.0,.78,.60],x<0?RI:RI2,{seg:7,sub:3,uv:.35,rau:.05});
+ if(art==='dach')dach(f,R);else if(art==='topf')topf(f);
+ else if(art==='seil')f.rohr([v3(0,0,0),v3(0,0,.5),v3(0,0,1)],.017,C.sehne,0,{seg:6,sub:2,deckel:0});
+ else if(art==='leiter'){for(const x of[-.24,.24])f.rohr([v3(x*1.08,0,0),v3(x+.012,LEITER.lang*.5,.01),v3(x*.94,LEITER.lang,0)],[.040,.037,.031],[1.0,.78,.60],x<0?RI:RI2,{seg:7,sub:3,uv:.35,rau:.05});
   for(let i=0;i<9;i++){const y=.28+i*.335;f.rohr([v3(-.33,y+(R()-.5)*.03,.035),v3(.33,y+(R()-.5)*.03,.035)],[.022,.020],[.95,.75,.60],RI,{seg:6,sub:2,uv:.2});for(const x of[-.24,.24])f.wickel(v3(x-.035,y-.03,.02),v3(x+.035,y+.03,.02),.047,2,.007,C.sehne)}}
  else{f.rohr([v3(0,0,-1.72),v3(.02,.015,-.6),v3(-.01,-.01,.6),v3(0,0,1.42)],[.128,.142,.150,.155],RINDE,RI2,{seg:12,sub:4,uv:.4,rau:.05});
   // vorn im Feuer gehaertet und stumpf zugespitzt
@@ -81,6 +83,20 @@ export function geraet(S,art){
   for(const z of[-1.05,-.78,.80,1.08])f.wickel(v3(0,0,z-.05),v3(0,0,z+.05),.158,5,.011,C.sehne);
   for(const z of[-.92,.94]){f.rohr([v3(-.10,.13,z-.16),v3(-.02,.25,z),v3(-.10,.13,z+.16)],[.014,.014,.014],C.sehne,0,{seg:6,sub:4})}}
  const m=teil(f,S.mat,0,1,3);S.K.S.add(m);return m}
+// Schutzdach: vier Beine, ein Rahmen und drei Lagen Haeute. Ursprung am Boden in der Mitte, vorn ist +z
+export const DACH={hoch:2.08,r:1.5};
+function dach(f,R){
+ const st=(a,b,r)=>f.rohr([a,a.clone().lerp(b,.5).add(v3((R()-.5)*.03,0,(R()-.5)*.03)),b],[r*1.05,r,r*.94],[1.0,.77,.60],R()<.5?RI:RI2,{seg:7,sub:3,uv:.3,rau:.04}),X=.86,Z_=1.12,y=(x,z)=>2.02+.16*(1-Math.abs(x)/X)-.03*z;
+ for(const x of[-X,X])for(const z of[-Z_,Z_]){st(v3(x*1.02,0,z),v3(x,2.0,z),.036);f.wickel(v3(x,1.90,z),v3(x,2.02,z),.043,4,.008,C.sehne)}
+ for(const x of[-X,0,X])st(v3(x,y(x,-1.4)-.03,-1.42),v3(x,y(x,1.4)-.03,1.42),.032);
+ for(const z of[-Z_,0,Z_])for(const e of[-1,1])st(v3(0,y(0,z)-.05,z),v3(e*X*1.14,y(X,z)-.07,z),.026);
+ // die Haeute liegen uebereinander wie Schindeln und haengen vorn und an den Seiten ueber
+ for(let i=0;i<3;i++)f.platte((u,t)=>{const x=(u-.5)*2.18,z=-1.52+i*.92+t*1.20,q=v3(x,y(Math.min(X,Math.abs(x)),z)+.035+.018*i-.10*Math.max(0,Math.abs(x)-X)/.23-.02*Math.sin(u*PI*3+i)-.045*Math.sin(t*PI)*Math.abs(Math.sin(u*PI*2)),z+.05*Math.sin(u*9+i*2));q.tu=u*2;q.tv=t*1.2;return q},16,8,(u,t)=>[.58,.41,.28].map(c=>c*(.86+.10*i+.16*Math.sin(u*6+t*4+i*2))),LE);
+ f.platte((u,t)=>{const x=(u-.5)*2.05,q=v3(x,y(Math.min(X,Math.abs(x)),1.5)+.02-t*(.42+.10*Math.sin(u*PI*5)),1.46+.03*Math.sin(u*8)*t);q.tu=u*2;q.tv=t*.4;return q},16,4,(u,t)=>[.50,.35,.24].map(c=>c*(1-.2*t+.12*Math.sin(u*9))),LE)}
+// Pechtopf: Birkenrinde, bis zum Rand voll, oben glimmt es
+function topf(f){
+ f.rohr([v3(0,-.10,0),v3(0,-.02,0),v3(0,.09,0)],[.066,.092,.082],[.50,.39,.27],RI2,{seg:11,sub:3,uv:.3,rau:.03});f.rohr([v3(0,.082,0),v3(0,.094,0)],[.074,.060],[.05,.035,.025],0,{seg:11,sub:1});
+ for(const y of[-.07,.06])f.wickel(v3(0,y,0),v3(0,y+.016,0),.093,2,.006,C.sehne);f.rohr([v3(-.08,.07,0),v3(-.05,.20,0),v3(.05,.20,0),v3(.08,.07,0)],.007,C.sehne,0,{seg:5,sub:3})}
 export function wurfstein(S,k){const f=new Bau;brocken(f,v3(0,0,0),.13,.095,.115,k,k%40+900);const G=f.geo();G.computeVertexNormals();G.computeBoundingSphere();const M=lagen(new T.Mesh(G,stoff(S.W)),0,1,3);M.renderOrder=6;S.K.S.add(M);return M}
 
 export class Wallform{
@@ -93,11 +109,12 @@ export class Wallform{
  neuBild(){const{K,W}=this.S;K.fernNeu=true;W.neu=true}
  // alles aus dem Stand w neu setzen; billig, wenn sich nichts geaendert hat
  zeige(w){
-  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g,w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w,p.n)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join(),Array.from(w.s||[],x=>Math.round((x??-1)*12)).join(),Array.from(w.e||[],(x,i)=>x&&w.z[i]>0?gang(w,i)?2:1:0).join(''),Array.from(w.m||[],x=>x?1:0).join(''),w.hat.torhaus||0,w.hat.ausguck||0];
+  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g,w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w,p.n)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join(),Array.from(w.s||[],x=>Math.round((x??-1)*12)).join(),Array.from(w.e||[],(x,i)=>x&&w.z[i]>0?gang(w,i)?2:1:0).join(''),Array.from(w.m||[],x=>x?1:0).join(''),w.hat.torhaus||0,w.hat.ausguck||0,(w.hat.pforte||0)+'|'+(w.hat.pforte&&w.z[pf(p)]>0?1:0),(w.hat.riegel||0)+'|'+(w.t>0?1:0),w.hat.eimer||0];
   if(this.stand&&k.every((x,i)=>x===this.stand[i]))return false;
   const alt=this.stand||[];this.stand=k;
-  if(k[0]!==alt[0]||k[6]!==alt[6]||k[9]!==alt[9])this.palisade(w);
-  if(k[0]!==alt[0]||k[9]!==alt[9])this.mauer(w);
+  if(k[0]!==alt[0]||k[6]!==alt[6]||k[9]!==alt[9]||k[12]!==alt[12])this.palisade(w);
+  if(k[0]!==alt[0]||k[9]!==alt[9]||k[12]!==alt[12])this.mauer(w);
+  if(k[12]!==alt[12])this.pforte(w);
   if(k[7]!==alt[7])this.spiesse(w);
   if(k[8]!==alt[8]){this.erdwall(w);this.wehrgang(w)}
   if(k[1]!==alt[1])this.hecke(w);
@@ -106,6 +123,7 @@ export class Wallform{
   if(k[4]!==alt[4]||k[5]!==alt[5])this.turm(w);
   if(k[4]!==alt[4]||k[5]!==alt[5]||k[11]!==alt[11])this.ausguck(w);
   if(k[5]!==alt[5])this.bauholz(w);
+  if(k[13]!==alt[13])this.riegel(w);if(k[14]!==alt[14])this.eimer(w);
   this.neuBild();return true}
 
  // ---- Palisade ----
@@ -120,9 +138,10 @@ export class Wallform{
    const H=[],l0=bogen*p.r;for(let i=0;i<p.n;i++)for(const y of[.78,1.72])if(i)H.push([i,0,l0+.22,y]);else for(const s of[-1,1])H.push([0,s*(TOR+.2+l0/2)/2,l0/2-TOR-.05,y]);
    this.hl=H;this.teile.holm=[inst(G.holm,this.mat,H.length)];
    for(const M of[...this.teile.pfahl,...this.teile.holm]){M.boundingSphere=this.kugel;this.g.add(M)}}
+  const mp=w.hat.pforte&&w.z[pf(p)]>0?pf(p):-1;
   this.pl.forEach((l,k)=>{const M=this.teile.pfahl[k];
    l.forEach(([i,j,a],n)=>{const z=w.z[i];
-    if(z===undefined||w.m?.[i]){M.setMatrixAt(n,NULL);M.setColorAt(n,_c.setScalar(1));return}
+    if(z===undefined||w.m?.[i]||i===mp&&Math.abs(a-winkel(p,i))*p.r<PFORTE+.10){M.setMatrixAt(n,NULL);M.setColorAt(n,_c.setScalar(1));return}
     const r1=wurf(i,j,1),r2=wurf(i,j,2),r3=wurf(i,j,3),r4=wurf(i,j,4),liegt=z<=.02+.72*r1*r1,[x,zz]=punkt(p,a,p.r+(r2-.5)*.07),y=this.h(x,zz);
     // Achsen: x laengs der Wand, z nach aussen
     let kipp=.035+(r3-.5)*.06+(1-z)*(r4-.5)*.34,roll=(r2-.5)*.05+(1-z)*(r3-.5)*.30,hoch=.94+.13*r4,ho=y;
@@ -133,7 +152,7 @@ export class Wallform{
    M.instanceMatrix.needsUpdate=true;if(M.instanceColor)M.instanceColor.needsUpdate=true});
   const M=this.teile.holm[0];
   this.hl.forEach(([i,q,l,y],n)=>{const z=w.z[i];
-   if(z===undefined||w.m?.[i]||z<(y>1?.42:.24)){M.setMatrixAt(n,NULL);return}
+   if(z===undefined||w.m?.[i]||i===mp||z<(y>1?.42:.24)){M.setMatrixAt(n,NULL);return}
    const a=winkel(p,i)+q/p.r,r=p.r*Math.cos(l/2/p.r)*.5+p.r*.5-.165,[x,zz]=punkt(p,a,r);_e.set(0,a,(wurf(i,n)-.5)*.03+(1-z)*(wurf(n,i)-.5)*.12,'YXZ');
    M.setMatrixAt(n,_m.compose(_v.set(x,this.h(x,zz)+y,zz),_q.setFromEuler(_e),_s.set(l,1,1)))});
   M.instanceMatrix.needsUpdate=true}
@@ -199,10 +218,10 @@ export class Wallform{
  // Zwei Schauseiten aus Bruchstein, dazwischen Fuellung, obenauf Decksteine. Beschaedigt fehlen die oberen Lagen und liegen davor
  mauer(w){
   const p=this.p,alt=this.ms||={},l0=2*PI/p.n*p.r;this.teile.stein??=[];
-  for(let i=0;i<p.n;i++){const st=j=>{const q=(j+p.n)%p.n;return w.m?.[q]?Math.max(0,Math.ceil(w.z[q]*8)/8):-1},frei=j=>st(j)<st(i)-.13,k=[frei(i-1),st(i),frei(i+1)].join();
+  for(let i=0;i<p.n;i++){const st=j=>{const q=(j+p.n)%p.n;return w.m?.[q]?Math.max(0,Math.ceil(w.z[q]*8)/8):-1},frei=j=>st(j)<st(i)-.13,tuer=w.hat.pforte&&i===pf(p)&&w.z[i]>0,k=[frei(i-1),st(i),frei(i+1),tuer?1:0].join();
    if(alt[i]?.k===k)continue;for(const M of alt[i]?.M||[]){M.removeFromParent();M.geometry.dispose();this.teile.stein=this.teile.stein.filter(x=>x!==M)}
-   alt[i]={k,M:[]};if(st(i)<0)continue;const T_=TOR+.36;
-   for(const[a,b,ka,kb]of i?[[-l0/2,l0/2,frei(i-1),frei(i+1)]]:[[-l0/2,-T_,frei(-1),1],[T_,l0/2,1,frei(1)]])alt[i].M.push(this.netz('stein',this.mauerstueck(i,a,b,ka,kb,st(i))))}
+   alt[i]={k,M:[]};if(st(i)<0)continue;const T_=tuer?PFORTE+.16:TOR+.36;
+   for(const[a,b,ka,kb]of i&&!tuer?[[-l0/2,l0/2,frei(i-1),frei(i+1)]]:tuer?[[-l0/2,-T_,frei(i-1),1],[T_,l0/2,1,frei(i+1)]]:[[-l0/2,-T_,frei(-1),1],[T_,l0/2,1,frei(1)]])alt[i].M.push(this.netz('stein',this.mauerstueck(i,a,b,ka,kb,st(i))))}
   if(!this.teile.stein.length)delete this.teile.stein}
  // a..b in m entlang der Wand um die Mitte von Abschnitt i; ka, kb: hier endet die Mauer
  mauerstueck(i,a,b,ka,kb,z){
@@ -278,7 +297,41 @@ export class Wallform{
    if(this.bruch){// einer liegt flach, der andere haengt schief
     if(e<0)m.rotation.set(-1.50,y0,0);else m.rotation.set(-.16,y0+1.25,.05)}
    else{const a=this.auf*1.72;m.rotation.set(-.05*this.schaden-.035*stoss,y0+e*a,e*.05*this.schaden)}
-   m.position.y=this.h(m.position.x,m.position.z)+(this.bruch&&e<0?.14:0);m.updateMatrix()}}
+   m.position.y=this.h(m.position.x,m.position.z)+(this.bruch&&e<0?.14:0);m.updateMatrix()}
+  this.riegelt()}
+
+ // ---- Seitentor: schmale Tuer aus Pfaehlen auf der Rueckseite, aussen kaum zu sehen ----
+ pforte(w){
+  this.fort('pforte');this.fort('tuer');const p=this.p,i=pf(p);if(!w.hat.pforte||!(w.z[i]>0))return;
+  const a0=winkel(p,i),v=v3(Math.sin(a0),0,Math.cos(a0)),s=v3(v.z,0,-v.x),[X,Z]=punkt(p,a0,p.r),um=(a,b,c)=>{const x=X+v.x*c+s.x*a,z=Z+v.z*c+s.z*a;return v3(x,this.h(x,z)+b,z)},f=new Form,B=PFORTE,l0=2*PI/p.n*p.r;
+  for(const e of[-1,1]){f.rohr([um(e*(B+.10),-.4,0),um(e*(B+.11),1.3,.01),um(e*(B+.10),2.46,0)],[.128,.120,.108],[1.05,.78,.60],RI,{seg:10,sub:3,uv:.4,rau:.05});
+   for(let k=0;k<2;k++)f.wickel(um(e*(B+.10),2.12+k*.13,0),um(e*(B+.10),2.20+k*.13,0),.116,4,.009,C.sehne);
+   // die Querhoelzer der Wand enden hier am Pfosten
+   if(!w.m?.[i])for(const y of[.78,1.72])f.rohr([um(e*(l0/2+.08),y,-.17),um(e*(B+.02),y+.01,-.17)],[.048,.044],[.95,.75,.60],RI,{seg:7,sub:2,uv:.2})}
+  f.rohr([um(-B-.30,2.24,-.03),um(0,2.27,-.02),um(B+.30,2.23,-.03)],[.080,.086,.078],[1.02,.76,.58],RI2,{seg:9,sub:3,uv:.35,rau:.05});
+  this.teile.pforte=[this.eigen(teil(f,this.mat,0,1,3))];this.g.add(this.teile.pforte[0]);
+  const t=new Form,R=zufall(83),n=5,b=2*B-.06;
+  for(let k=0;k<n;k++){const x=.03+b*(k+.5)/n,o=2.02+.08*R();t.rohr([v3(x,.09,0),v3(x+.01,1.1,.01),v3(x,o-.2,0)],[.116,.111,.104],RINDE,k%2?RI:RI2,{seg:9,sub:2,uv:.4,rau:.05});t.rohr([v3(x,o-.21,0),v3(x,o,0)],[.102,.012],[.50,.36,.21],0,{seg:7,deckel:0})}
+  for(const y of[.45,1.55]){t.rohr([v3(.02,y,-.14),v3(b,y+.02,-.14)],[.046,.042],[.95,.75,.60],RI,{seg:7,sub:2,uv:.2});for(let k=0;k<n;k++){const x=.03+b*(k+.5)/n;t.wickel(v3(x-.03,y-.04,-.03),v3(x+.03,y+.04,-.03),.136,2,.008,C.sehne)}}
+  t.rohr([v3(.10,.50,-.20),v3(b-.08,1.50,-.20)],[.036,.033],[.95,.75,.60],RI2,{seg:7,uv:.2});
+  const m=this.eigen(teil(t,this.mat,0,1,3));m.position.set(X-s.x*(B-.02),0,Z-s.z*(B-.02));m.position.y=this.h(m.position.x,m.position.z);m.rotation.order='YXZ';this.S.K.S.add(m);this.teile.tuer=[m];this.stellePforte()}
+ // offen schlaegt sie nach innen
+ stellePforte(auf=this.pfAuf||0){this.pfAuf=auf;const m=this.teile.tuer?.[0];if(!m)return;m.rotation.set(0,winkel(this.p,pf(this.p))+auf*1.75,0);m.updateMatrix()}
+ // ---- Balken quer hinter dem Tor, in Astgabeln an den Pfosten. Er liegt nur, solange es zu ist ----
+ riegel(w){
+  this.fort('riegel');if(!w.hat.riegel||!w.hat.tor||!(w.t>0))return;const p=this.p,f=new Form,g=new Form,a0=p.tor,v=v3(Math.sin(a0),0,Math.cos(a0)),s=v3(v.z,0,-v.x),[X,Z]=punkt(p,a0,p.r),um=(a,b,c)=>{const x=X+v.x*c+s.x*a,z=Z+v.z*c+s.z*a;return v3(x,this.h(x,z)+b,z)};
+  for(const e of[-1,1]){const x=e*(TOR+.17);g.rohr([um(x,1.02,-.12),um(x,1.08,-.36),um(x,1.32,-.44)],[.050,.046,.030],[1,.76,.58],RI,{seg:7,sub:3,uv:.2});g.wickel(um(x,1.00,0),um(x,1.16,0),.168,4,.010,C.sehne)}
+  f.rohr([um(-TOR-.55,1.20,-.31),um(0,1.23,-.31),um(TOR+.55,1.20,-.31)],[.082,.092,.086],[1.05,.80,.60],RI2,{seg:10,sub:4,uv:.4,rau:.05});
+  this.teile.riegel=[teil(f,this.mat,0,1,3),teil(g,this.mat,0,1,3)].map(m=>this.eigen(m));this.S.K.S.add(this.teile.riegel[0]);this.g.add(this.teile.riegel[1]);this.riegelt()}
+ riegelt(){const m=this.teile.riegel?.[0];if(m)m.visible=this.auf<.02&&!this.bruch}
+ // ---- Eimer aus Birkenrinde voll Wasser, an drei Stellen hinter der Wand ----
+ eimer(w){
+  this.fort('eimer');if(!w.hat.eimer)return;const p=this.p,f=new Form,R=zufall(149);
+  for(const[k,a0]of eimerOrte(p).entries())for(let n=k?3:4,i=0;i<n;i++){const[x,z]=punkt(p,a0+(i-(n-1)/2)*.42/p.r,p.r-(w.e?.length?3.5:1.1)-.12*(i%2)),y=this.h(x,z),r=.145+.02*R(),h=.30+.04*R(),b=[.62,.50,.36],o=(q,t)=>v3(x,y+t,z);
+   f.rohr([o(0,.01),o(0,h*.5),o(0,h)],[r*.86,r*.96,r],b,RI2,{seg:12,sub:2,uv:.3,rau:.02,deckel:1});f.rohr([o(0,h-.045),o(0,h-.035)],r*.93,[.035,.055,.065],0,{seg:12,sub:1});
+   for(const t of[.05,h-.03])f.wickel(o(0,t),o(0,t+.02),r*1.02,2,.007,C.sehne);
+   const w0=R()*3,c=(q,e)=>v3(x+Math.cos(w0)*q,y+e,z+Math.sin(w0)*q);f.rohr([c(-r,h-.02),c(-r*.6,h+.15),c(0,h+.20),c(r*.6,h+.15),c(r,h-.02)],.009,C.sehne,0,{seg:5,sub:3})}
+  this.teile.eimer=[this.eigen(teil(f,this.mat,0,1,3))];this.g.add(this.teile.eimer[0])}
 
  // ---- Wachturm ----
  turm(w){

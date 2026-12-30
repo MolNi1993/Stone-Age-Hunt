@@ -1154,7 +1154,7 @@ export class Staemme{
   if(this.welt)for(const k of this.v5.kaempfe.filter(k=>k.art==='lager'&&k.b===z.ziel))this.fertig(k.id,this.rechne(k));
   if(this.bez('clan',z.ziel)>=TAL.krieg)this.aendere('clan',z.ziel,TAL.angriff);
   z.zu='kampf';z.s=z.strecke;
-  return this.beginne({art:'lager',a:'clan',b:z.ziel,A:[...z.leute],B:this.kaempfer(z.ziel).map(d=>d.id),zug:z.id,zug2:null,ort:[...ORTE[z.ziel]],...z.erster&&this.mensch(z.ziel)?{erster:1}:{}})}
+  return this.beginne({art:'lager',a:'clan',b:z.ziel,A:[...z.leute],B:this.kaempfer(z.ziel).map(d=>d.id),zug:z.id,zug2:null,ort:[...ORTE[z.ziel]],...z.erster&&this.mensch(z.ziel)?{erster:1}:{},...z.leise?{leise:1}:{}})}
  heimkehr(zid){
   const z=this.v5.zuege.find(z=>z.id===zid&&z.spieler);
   if(!z)return;

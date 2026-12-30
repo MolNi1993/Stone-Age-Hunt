@@ -111,6 +111,12 @@ const KOPF={
   for(let i=0;i<B;i++){const a=(i+.25*R())/B*2*PI,n=v3(Math.sin(a),.30+.25*R(),Math.cos(a)).normalize(),o=ring(a).addScaledVector(n,.005);o.y+=(R()-.5)*.008;const t=v3(Math.cos(a),0,-Math.sin(a));
    for(const g of[-1,1])blatt(o.clone().addScaledVector(n,-.004),t.clone().multiplyScalar(g).add(v3(0,(R()-.4)*1.1,0)).addScaledVector(n,.35).normalize(),n,.019+.007*R());
    bluete(o,n,.0120+.0040*R(),FA[i%FA.length],i%3===1?6:5)}},
+ strohhut(f,M){const h1=Math.min(1.745,M.oben-.012),h0=Math.min(1.692,h1-.044),ST=[.42,.31,.145],c=(u,v,n)=>{const g=.70+.30*Math.abs(Math.sin(v*n))+.16*Math.sin(u*2*PI*46+Math.floor(v*n/PI)*1.7);return ST.map((q,i)=>q*g*(1-.08*i*Math.sin(u*31)))};
+  f.platte((u,v)=>kuppe(M,u*2*PI,v,h0,h1,.014),48,18,(u,v)=>c(u,v,40),1);
+  // Krempe: vom Kopfrand nach aussen, vorn und hinten etwas tiefer, leicht gewellt
+  const K=(u,v)=>{const a=u*2*PI,p=amKopf(M,a,h0+.004,.013),r=v*.118*(1+.05*Math.cos(a*2));return v3(p.x+Math.sin(a)*r,p.y-.030*v*v-.010*v*Math.cos(a*2)+.004*Math.sin(a*5+1)*v,p.z+Math.cos(a)*r)};
+  f.platte(K,72,12,(u,v)=>c(u,v,30),1);const R=[];for(let i=0;i<=72;i++)R.push(K(i/72,1));f.rohr(R,.0034,ST.map(q=>q*.8),1,{seg:6,sub:1,deckel:0});
+  const B=[];for(let i=0;i<=40;i++)B.push(amKopf(M,i/40*2*PI,h0+.012,.017));f.rohr(B,.0060,F.ocker,2,{seg:6,sub:1,deckel:0,flach:.6})},
  krallenspange(f,M){const a0=1.75,o=amKopf(M,a0,1.655,.001),aus=v3(Math.sin(a0),0,Math.cos(a0));perle(f,o.clone().add(v3(0,.006,0)),v3(0,1,0),.005,F.ocker);kralle(f,o,v3(0,-1,0),aus,.040,.0115)},
  muschelspange(f,M){const a0=1.70,R=zufall(3);for(let i=0;i<3;i++){const o=amKopf(M,a0,1.668-i*.021,.003),aus=v3(Math.sin(a0),0,Math.cos(a0));muschel(f,o,v3(0,-1,0),aus,.0125-.001*i,F.muschel.map(c=>c*(.9+.15*R())))}}};
 export const SCHMUCK={...Object.fromEntries(Object.keys(KETTEN).map(k=>[k,'brust'])),...Object.fromEntries(Object.keys(KOPF).map(k=>[k,'kopf']))};
@@ -165,6 +171,8 @@ const KAPPE={
   for(const[v0,v1,n,r]of[[.02,.44,24,.0098],[.47,.93,16,.0100]])for(let i=0;i<n;i++){const a=(i+.5*(v0>.4))/n*2*PI,s=(v0>.4?-1:1)*.10,P=[0,.33,.67,1].map(t=>K(a+s*Math.sin(t*PI)*.6,v0+(v1-v0)*t,.0165)),h=.88+R()*.2;f.rohr(P,[r*.55,r,r*.88,r*.34],(i%4?KN:KN2).map(c=>c*h),1,{seg:8,sub:3,flach:.62})}
   const N=36;for(const[v,ab]of[[.0,.017],[.455,.019]]){const P=[];for(let i=0;i<=N;i++)P.push(K(i/N*2*PI,v,ab));f.rohr(P,.0044,LE2,2,{seg:6,sub:1,deckel:0})}
   const o=K(0,1,.012);kralle(f,o.clone().add(v3(0,.006,0)),v3(0,1,0),v3(0,0,1),.05,.016)}};
+// fuer die Trachten (tracht.js)
+export{F as SCHMUCKFARBE,perle,zahn,kralle,muschel,federForm,amKopf,kuppe,kappenmass,KAPPE};
 const ruest=new Map;
 // stoff: 'leder' | 'knochen' | null oder je Ort {brust,kopf}; ersetzt die bisherige Ruestung der Figur. Der uebrige Schmuck bleibt
 export function ruestSchmuck(t,stoff,mat){

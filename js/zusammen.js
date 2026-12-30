@@ -6,7 +6,7 @@
 import {T} from './kern.js';import {MODUS,WEIT,SITZ} from './modus.js';import {gegen} from './gegen.js';import {echt} from './sprache.js';import {ich} from './gestalt.js';import {Mitspieler,packe,lies,LANG} from './mitspieler.js';
 import {gehetzt,packeTiere,huelle,getrieben,treibAus,getroffen,gefesselt,genommen,gegeben,zerlegt,gastAn,gastAus,nimmTiere,abbild,vergiss,uhr as tierUhr} from './mittiere.js';import {WERTE} from './arten.js';
 import {packeKampf,nimmKampf,kampfAn,kampfAus,dann,getroffen as streiterGetroffen,gestossen,taumelt} from './mitkampf.js';
-import {unterschied,wende,kopie} from './mitstand.js';import {rittAn,nrVon} from './mitritt.js';import {geherAn,packeGeher,nimmGeher,geherWeg,geherVon} from './mitgeher.js';import {V5} from './anschluss.js';import {STAEMME,TAL,imSatz} from './staemme.js';import {sitzlager} from './mitlager.js';
+import {unterschied,wende,kopie} from './mitstand.js';import {rittAn,nrVon} from './mitritt.js';import {geherAn,packeGeher,nimmGeher,geherWeg,geherVon} from './mitgeher.js';import {rein} from './speicher.js';import {V5} from './anschluss.js';import {STAEMME,TAL,imSatz} from './staemme.js';import {sitzlager} from './mitlager.js';
 const $=s=>document.querySelector(s),V=T.Vector3,TAKT=1/15,SITZUNG='steinzeitjagd_gast',WER='steinzeitjagd_name',ART='steinzeitjagd_runde';
 export const GAST=new URLSearchParams(location.search).has('gast');
 const VERSION=document.querySelector('meta[name=version]')?.content||'?';
@@ -25,7 +25,7 @@ function verbinde(adr,wort,name,host,wieder){
  w.binaryType='arraybuffer';const uhr=setTimeout(()=>{if(stand==='sucht'&&ws===w){grund='netz';w.close()}},9000);
  w.onopen=()=>w.send(JSON.stringify({room:wort,name,version:VERSION,host:host?1:0}));
  if(wirt&&host==='clans')gegen.oeffne();
- w.onmessage=m=>{if(ws!==w)return;try{typeof m.data==='string'?raum(JSON.parse(m.data)):paket(new Uint8Array(m.data))}catch(x){console.error('Netz',x)}};
+ w.onmessage=m=>{if(ws!==w)return;try{typeof m.data==='string'?raum(JSON.parse(m.data,rein)):paket(new Uint8Array(m.data))}catch(x){console.error('Netz',x)}};
  w.onclose=z=>{clearTimeout(uhr);if(ws!==w)return;const lief=stand==='da';ws=null;grund=z.code===4006?'version':z.reason||grund||(lief?'gone':'netz');
   // Ein Gast in der Welt versucht es eine Weile weiter; so lange steht dort alles still
   if(!wirt&&spielt()&&C.S.gast&&(lief||suche)&&!vorbei&&!/^(word|wait|full|version)$/.test(grund)){if(!suche){suche={bis:jetzt()+SUCHE};C.meldung(tx('wieder'),'boese',9000)}if(jetzt()<suche.bis){schluss(true);stand='sucht';suche.z=setTimeout(()=>{if(suche)verbinde(woher.adr,woher.wort,woher.name,0,true)},1500);neu();return}}
@@ -58,7 +58,7 @@ function paket(b){
   if(wirt&&L.size>1)for(const x of L.keys())if(x!==von)sende(x,1,1,b.subarray(3));return}
  if(art===3){if(!wirt)nimmTiere(b.subarray(3),C.Lb,jetzt());return}
  if(art===4){if(!wirt&&spielt())nimmKampf(b.subarray(3));return}
- if(art!==2)return;const o=JSON.parse(dec.decode(b.subarray(3)));
+ if(art!==2)return;const o=JSON.parse(dec.decode(b.subarray(3)),rein);
  // Was Gaeste melden, prueft der Gastgeber und reicht es weiter. o.id ist dann der wahre Absender
  if(wirt){o.id=von;if(o.k==='hallo'){L.get(von)?.bild(o.ich,o.ruest||{});gegen.an?gegen.hallo(L.get(von),o):welt(von)}else if(gegen.an&&gegen.post(o,L.get(von)))return;else if(o.k==='rudel')return gehetzt(C.S,o,L.get(von)?.H);else if(o.k==='treffer')return getroffen(C.S,o,L.get(von)?.H);else if(o.k==='zerlegt')return zerlegt(C.S,C.Lb,o.nr);else if(o.k==='fest')return gefesselt(C.S,o);else if(o.k==='treib')return getrieben(C.S,o,L.get(von)?.H);else if(o.k==='nimm')return genommen(C.S,C.Lb,o.nr);else if(o.k==='gib')return gegeben(C.S,o);else if(o.k==='stand'){nachziehen(wende(C.st,o.o,true));return}else if(o.k==='beet')return beet(o);else if(KAMPF[o.k])return void(spielt()&&KAMPF[o.k](o,L.get(von)?.H));else if(o.k==='bett')return bett(von,o);else if(o.k==='phieb')return void(o.an===id?phieb(o):L.has(o.an)&&sag(o,o.an));else if(o.k==='hoch'&&o.an!==id)return void(L.has(o.an)&&sag({k:'hoch',id:von},o.an));else if(!/^(bild|schuss|hoch|sagt|ruf|geher)$/.test(o.k))return;
   if(L.size>1)for(const x of L.keys())if(x!==von)sag(o.k==='hallo'?{...o,k:'bild'}:o,x)}
@@ -72,6 +72,7 @@ function paket(b){
  else if(o.k==='hoch')hoch(o.id);
  else if(o.k==='sagt')sagt(o);
  else if(o.k==='uhr'&&!wirt)stelle(o);
+ else if(o.k==='leiterweg'&&!wirt)C.S.W.sturm?.leiterWeg();
  else if(o.k==='ende'&&!wirt)vorbei=true;
  else if(o.k==='stand'&&!wirt)empfange(o.o);
  else if(o.k==='beete'&&!wirt){const w=C.S.Ga.wasser;C.st.v4.garten=o.g;if(spielt()){C.S.Ga.laden(o.g);C.S.Ga.wasser=w}}
@@ -95,7 +96,7 @@ function empfange(O){gleiche();if(ab_)wende(ab_,O);nachziehen(wende(C.st,O))}
 // Was am Stand haengt und sich nicht von selbst nachstellt. Teile werden neu aufgestellt, wenn sich ihre Liste geaendert hat
 const neuAuf=n=>{const x=teil(n);if(!x)return;x.leere?.();x.auf?.()},FOLGT=[
  [/^v4\.stufe$/,()=>C.S.A.setze(C.D.v.stufe)],[/^v4\.koennen|^v4\.rang|^v5\.legenden\.tot/,()=>globalThis.test.ausruesten()],
- [/^v5\.fallen(\.-?\d+(\.zu)?)?$/,()=>neuAuf('fallen')],[/^v5\.weit\.pferde(\.-?\d+)?$/,()=>teil('pferd')?.gleich()],
+ [/^v5\.fallen(\.-?\d+(\.zu)?)?$/,()=>neuAuf('fallen')],[/^v5\.weit\.pferde(\.-?\d+(\.(waise|gr|kalb(\.w)?))?)?$/,()=>teil('pferd')?.gleich()],
  [/^v5\.boot\.(L(\.-?\d+)?(\.segel)?|bau(\.\w+)?(\.h)?)$/,()=>teil('boot')?.gleich()],[/^v5\.gross(\.\w+)?(\.(L|zelte|felder|stufe)(\.-?\d+)?)?$/,()=>teil('grosslager')?.auf()],
  [/^v5\.gross\.[\w+]+\.(s|bau)(\.\w+)?$/,()=>teil('grosslager')?.gleich()],[/^v5\.(wall|gross\.[\w+]+(\.s)?$)/,()=>teil('befestigung')?.nach()],
  [/^v5\.siedlung/,()=>{const s=teil('siedlung');s?.auf()}],[/^v5\.staemme\.\w+\.(tot|zerfallen|ziel)|^v5\.krieger\.lager/,()=>{const r=teil('regeln');if(r)r.umbau=true}],
@@ -126,7 +127,7 @@ function liege(j){if(C.zustand()!=='tot'){fuss=null;C.S.wartet=0;return}if(j<fus
 function hoch(wer){if(!fuss)return;if(C.S.ichAuf(C.J.maxLeben*.35)){fuss=null;C.S.wartet=0;C.meldung(tx('hoch',e(name(wer))),'gut')}}
 
 // ---------- Kampf (mitkampf.js) ----------
-const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),kleiter:(o,H)=>C.S.W.wall?.kippeVon(o.n,H),
+const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),kleiter:(o,H)=>C.S.W.wall?.kippeVon(o.n,H),klehne:(o,H)=>C.S.W.sturm?.lehneVon(o,H),klege:(o,H)=>C.S.W.sturm?.legeVon(o,H),
  greift:(o,H)=>{if(!H||!(STAEMME.includes(o.s)||o.s==='clan'&&gegen.an))return;const P=H.partei,St=C.St;if(o.traf&&P!=='clan'&&o.s!==P&&!St.feind(P,o.s))St.aendere(P,o.s,TAL.angriff);C.Kr.greift(o.s,!!o.traf,H)},
  verschone:(o,H)=>{const w=C.Kr.L.get(o.kid);if(!w)return;if(!gegen.an)C.Kr.verschone(w);else if(H&&w.zu==='ergibt'){C.St.aendere(H.partei,w.d.stamm,TAL.verschont);C.Kr.geheHeim(w)}},
  befehl:(o,H)=>{const c=H?.partei,g=c&&c!=='clan'&&C.Kr.G.find(g=>!g.aus&&g.seiteVon(c));if(!g)return;g.bei(c).nah=!!o.nah;for(const x of g.L)if(x.d.stamm===c){x.F=null;x.denkT=0}}};
@@ -196,7 +197,7 @@ export const netz={name:'netz',
  bild(dt){
   if(!ws||stand!=='da'||!C)return;const j=jetzt(),J=C.J,spielt=!!C.jagd()?.d.frei;
   for(const p of L.values())spielt?p.schritt(dt,j):p.F&&p.weg();
-  if(wirt){const G=[...L.values()].filter(p=>p.da&&p.still<3);C.S.gaeste=spielt&&G.length?G.map(p=>p.H??=Object.assign(huelle(p.Z,o=>sag(o,p.id)),{begleiter:()=>geherVon(p)})):null;if(spielt&&j-tierT>=.1){tierT=j;const h=teil('wolf')?.koerper(),wolf=h&&!gegen.an&&!h.tot&&h.T.g.visible&&C.S.gefolge.includes(h)?h:null;C.S.mitAlle=G.length&&!gegen.an?o=>{gleiche();sag(o)}:null;for(const p of G){sende(p.id,1,3,packeTiere(C.S,p.Z.p,wolf));if(C.Kr.L.size||C.Kr.leichen.length||p.kampf){p.kampf=C.Kr.L.size;sende(p.id,1,4,packeKampf(C.Kr,p.Z.p,F=>F===C.J?id:L.get(G.find(q=>q.H===F)?.id)?.id||0,p.clan||'clan'))}}}}else tierUhr(j);
+  if(wirt){const G=[...L.values()].filter(p=>p.da&&p.still<3);C.S.gaeste=spielt&&G.length?G.map(p=>p.H??=Object.assign(huelle(p.Z,o=>sag(o,p.id)),{begleiter:()=>geherVon(p)})):null;if(spielt&&j-tierT>=.1){tierT=j;const h=teil('wolf')?.koerper(),wolf=h&&!gegen.an&&!h.tot&&h.T.g.visible&&C.S.gefolge.includes(h)?h:null;C.S.mitAlle=G.length&&!gegen.an?o=>{gleiche();sag(o)}:null;for(const p of G){sende(p.id,1,3,packeTiere(C.S,p.Z.p,wolf));/* auch ohne Kampf: angelehnte Leitern und abgelegtes Geraet */const zg=C.S.W.wall?.geraete?.(p.Z.p,230).length||0;if(C.Kr.L.size||C.Kr.leichen.length||zg||p.kampf){p.kampf=C.Kr.L.size+zg;sende(p.id,1,4,packeKampf(C.Kr,p.Z.p,F=>F===C.J?id:L.get(G.find(q=>q.H===F)?.id)?.id||0,p.clan||'clan'))}}}}else tierUhr(j);
   if(spielt&&j-seit>=TAKT){seit=j;const b=new Uint8Array(1+LANG);b[0]=id;packe(new DataView(b.buffer),1,J,performance.now(),C.zustand()==='tot');sende(0,1,1,b)}
   if(spielt&&L.size&&j-geherT>=.125){geherT=j;const G=packeGeher();if(G)sag({k:'geher',id,t:Math.round(performance.now()),L:G})}
   if(spielt&&fuss)liege(j);

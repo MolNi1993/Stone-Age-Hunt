@@ -1,5 +1,5 @@
 // Die Sippe: Leute mit Tageslauf nach Amt und Alter, Wegen, Taetigkeiten; wer mitkommt, ist Jagdgefaehrte
-import {T,U} from './kern.js';import {figur,wachse,bildArt} from './aussehen.js';import {Form,C,v3,teil,pfeilForm} from './form.js';import {SITZE,BEETE,ORTE5,FELLE} from './ausbau.js';import {LagerWege} from './wege.js';import {orteVon,platzPlan,viertelTag,ersatz} from './viertel.js';import {Q} from './kern.js';import {bein,beine,knie,ARBEIT,WERKZEUG,lege,legeVorn} from './arbeit.js';import * as Gf from './gefaehrte.js';import {leute,rolle,stufe,istErwachsen,dienste,begleiter,SECHS,NEU5} from './personen.js';
+import {T,U} from './kern.js';import {figur,wachse,bildArt,clanKleid} from './aussehen.js';import {Form,C,v3,teil,pfeilForm} from './form.js';import {SITZE,BEETE,ORTE5,FELLE} from './ausbau.js';import {LagerWege} from './wege.js';import {orteVon,platzPlan,viertelTag,ersatz} from './viertel.js';import {Q} from './kern.js';import {bein,beine,knie,ARBEIT,WERKZEUG,lege,legeVorn} from './arbeit.js';import * as Gf from './gefaehrte.js';import {leute,rolle,stufe,istErwachsen,dienste,begleiter,SECHS,NEU5} from './personen.js';
 // Weg der Huefte beim Hinsetzen und Aufstehen, im Takt der Knie (sitzW in tier.js): sonst steht man erst im Stamm und gleitet dann heraus
 export const huefte=k=>(1-Math.exp(-3.6*k))/.9727;
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a),S_=Math.sin,PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
@@ -92,9 +92,9 @@ export class Sippe{
  // wer mitgeht oder als Naechster mitginge
  gefaehrte(){const F=this.L.filter(P=>P.folge);return F.find(P=>P.fo.zu!=='heim')||F[0]||this.von(begleiter(this.stand())[0]?.id)||null}
  // Die sechs haben ihr festes Aussehen; nur Lumi waechst zwischen Kind und Frau ueber figur() mit den Koerpermassen ihres Alters
- bau(d){const S=this.S,W=S.W,[lx,lz]=W.lager,i=Object.keys(SECHS).indexOf(d.id),art=i>=0?i:6+(parseInt(d.id.replace(/\D/g,''))||0)%97,t=i>=0&&(d.modell==='kind'||istErwachsen(d))?S.mensch(lx,lz,0,null,d.modell,{haut:S.haeute?.[d.haut]||(d.haut==='haut_neva'?S.hautNeva:null),haar:d.haar,leder:d.leder,gr:d.gr}):figur(S,d,lx,lz);t.lodA=1;t.hand={L:null,R:null};t.posenTempo=11;
+ bau(d){const S=this.S,W=S.W,[lx,lz]=W.lager,i=Object.keys(SECHS).indexOf(d.id),art=i>=0?i:6+(parseInt(d.id.replace(/\D/g,''))||0)%97,t=i>=0&&(d.modell==='kind'||istErwachsen(d))?S.mensch(lx,lz,0,null,d.modell,{haut:S.haeute?.[d.haut]||(d.haut==='haut_neva'?S.hautNeva:null),haar:d.haar,leder:d.leder,gr:d.gr}):figur(S,d,lx,lz);clanKleid(t,d);t.lodA=1;t.hand={L:null,R:null};t.posenTempo=11;
   const P={name:d.id,d,t,art,links:art%9===4,s:art*1.7,S:this,o:{gr:t.bild?.gr??d.gr,v:tempo(d)},dgr:d.gr,bild:t.bild?bildArt(d):d.modell+d.haut,yaw:0,t0:Math.random()*20,zu:'tat',tat:'steh',ort:null,nutz:{},H:{L:new V,R:new V},hand:{L:new V,R:new V},halt:halte,dg:{},nah:99,v:0,warm:1,sp:[0,-9999,.36]};
-  P.sp.pers=1;W.sperren.push(P.sp);t.tu=(dt)=>this.person(P,dt);t.nach=()=>this.dinge(P);t.P=P;const w0=t.weg;t.weg=()=>{for(const k in P.dg)S.K.S.remove(P.dg[k]);w0()};this.beiBau?.(P);return P}
+  P.sp.pers=1;W.sperren.push(P.sp);t.tu=(dt)=>this.person(P,dt);t.nach=()=>this.dinge(P);t.P=P;const w0=t.weg;t.weg=()=>{for(const k in P.dg)P.dg[k].weg();P.dg={};w0()};this.beiBau?.(P);return P}
  // Sitz am Feuer und Zelt vergeben: angestammte zuerst, dann freie, dann der Boden; Familien teilen ein Zelt
  plaetze(){for(const V of this.V||[]){const L=this.L.filter(P=>P.d.vt===V.nr+1),M=platzPlan(L.map(P=>P.d),V,Object.fromEntries(L.map(P=>[P.name,{platz:P.platz,zelt:P.zelt}])));for(const P of L)Object.assign(P,M[P.name])}
   const L=this.L.filter(P=>!this.wohnt(P)),sz=new Set(L.map(P=>P.platz)),frei=(n,k)=>reihe(n,k).find(x=>!sz.has(x)),gib=(P,x)=>{P.platz=x;sz.add(x)};
@@ -176,9 +176,11 @@ export class Sippe{
  los(P){const z=this.gibts(P,P.neu||P.ziel),o=ORT[z.ort],[lx,lz]=this.S.W.lager,p=P.t.g.position;P.ziel=z;P.neu=P.flug=null;P.ort=o;P.weg=this.bahn(p.x,p.z,lx+(o.ax??o.x),lz+(o.az??o.z));P.zu='geh';P.t.sitzH=null;P.zT=0}
  // Hand haelt ein Ding; d: Richtung im Raum der Figur
  dinge(P){const t=P.t;for(const s of'LR')t.punkt('vC'+s,P.hand[s],.85);for(const k in P.dg)P.dg[k].visible=false;if(t.weit)return;
-  if(P.nah<40){const hole=n=>P.dg[n]??=this.ding(n);for(const s of'LR'){const e=P.greif?.[s];if(e&&(t.hw?.[s]??0)>=.5)lege(P,t,s,e,hole,P.o.gr,P.yaw)}legeVorn(P,t,hole,P.o.gr,this.S.W)}
+  if(P.nah<40){const hole=n=>P.dg[n]??=this.S.Gr.griff(this.dingGeo(n));for(const s of'LR'){const e=P.greif?.[s];if(e&&(t.hw?.[s]??0)>=.5)lege(P,t,s,e,hole,P.o.gr,P.yaw)}legeVorn(P,t,hole,P.o.gr,this.S.W)}
   if(t.wa&&t.w){t.w.visible=!t.weit&&P.nah<170&&!P.boot5;if(!P.boot5)Gf.lage(P)}}
- ding(n){const S=this.S;let g=this.dm[n];if(!g){if(n==='speer')g=S.Ge.sp;else if(n==='pfeil')g=S.Ge.pf;else{const f=new Form;DING[n](f);g=f.geo()}this.dm[n]=g}const m=teil(g,S.mat,0,1,3);m.frustumCulled=true;S.K.S.add(m);return m}
+ dingGeo(n){const S=this.S;let g=this.dm[n];if(!g){if(n==='speer')g=S.Ge.sp;else if(n==='pfeil')g=S.Ge.pf;else{const f=new Form;DING[n](f);g=f.geo()}this.dm[n]=g}return g}
+ // ein eigenes Netz fuer Dinge, die irgendwo stehen; was jemand in der Hand hat, sammelt schar.js (Griffe)
+ ding(n){const S=this.S,m=teil(this.dingGeo(n),S.mat,0,1,3);m.frustumCulled=true;S.K.S.add(m);return m}
  // ---- je Person und Bild ----
  person(P,dt){const S=this.S,t=P.t,[lx,lz]=S.W.lager,p=t.g.position,J=S.J,C=S.K.C.position;P.t0+=dt;P.nah=Math.hypot(p.x-C.x,p.z-C.z);P.vorn=null;if((P.dienst||P.folge)&&P.fest_){P.fest_=0;t.fuss=t.ver=null;t.posenTempo=11}if(P.dienst){P.dienst(P,dt);P.sp[0]=p.x;P.sp[1]=p.z;return}if(P.folge){this.folge(P,dt);P.sp[0]=0;P.sp[1]=-9999;return}
   // Aufgabe nach der Uhr

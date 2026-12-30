@@ -38,7 +38,9 @@ export class Begegnung{
  // Nacht, Regen und Ducken verbergen ihn, eine Fackel verraet ihn
  sicht(){
   const{J,S}=this.F.ctx,h=S.Uhr.stunde,nacht=h<5.5||h>20.8;
-  return(nacht?(this.bewaffnet?.62:1.15):1)*(S.Uhr.w[1]>.45||S.Uhr.w[3]>.6?.8:1)*(J.hock>.5?.62:1)}
+  // Durch eine geschlossene Palisade faellt nachts nur auf, wer dicht davor laermt
+  const zu=S.W.wall?.verschlossen(this.s,J.p);
+  return(zu&&!zu.drin?nacht?.45:.8:1)*(nacht?(this.bewaffnet?.62:1.15):1)*(S.Uhr.w[1]>.45||S.Uhr.w[3]>.6?.8:1)*(J.hock>.5?.62:1)}
  bemerkt(){
   const J=this.F.ctx.J,r=RING[this.lage]*this.sicht(),allein=!this.H.leute?.some(istErwachsen);
   return this.d<r&&this.wach().some(P=>(allein||istErwachsen(P.d))&&weit(P.p,J.p)<r*.9)}

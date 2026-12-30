@@ -26,7 +26,7 @@ export function packeKampf(Kr,p,nr,partei='clan'){
   d.setUint8(q+17,F?N.has(F)?N.get(F)+1:nr(F)?ICH+nr(F):0:0);d.setUint8(q+18,kl((h?.leben??100)/200,0,1)*255);d.setUint8(q+19,kl((t.hoch||0)/8,0,1)*255);d.setUint8(q+20,kl(t.hocke||0,0,1)*255);
   d.setUint8(q+21,Math.max(0,ZONEN.indexOf(h?.zone)));d.setUint8(q+22,((von?.p?Math.atan2(o.p.x-von.p.x,o.p.z-von.p.z):o.yaw+PI)/(2*PI)%1+1)%1*255);d.setUint8(q+23,kl((K?.hoch||1.15)/3,0,1)*255);d.setUint16(q+24,0);q+=KLANG});
  // Leitern und Rammbock: Nummer, Art und Zustand, Ort, Drehung, Aufrichten, wie weit jemand hinauf ist
- if(Z.length){d.setUint8(q++,Z.length);for(const l of Z){const m=l.m;d.setUint8(q,l.nr);d.setUint8(q+1,(l.art==='ramme'?8:0)|Math.max(0,ZU.indexOf(l.zu)));['x','y','z'].forEach((k,i)=>d.setFloat32(q+2+i*4,m.position[k]));['x','y','z','w'].forEach((k,i)=>d.setInt16(q+14+i*2,m.quaternion[k]*32000));d.setUint8(q+22,kl(l.q,0,1)*255);d.setUint8(q+23,l.auf?1+kl(l.auf.qk||0,0,1)*254:0);q+=ZEUG}}
+ if(Z.length){d.setUint8(q++,Z.length);for(const l of Z){const m=l.m;d.setUint8(q,l.nr);d.setUint8(q+1,(l.art==='ramme'?8:l.art==='dach'?4:0)|Math.max(0,ZU.indexOf(l.zu)));['x','y','z'].forEach((k,i)=>d.setFloat32(q+2+i*4,m.position[k]));['x','y','z','w'].forEach((k,i)=>d.setInt16(q+14+i*2,m.quaternion[k]*32000));d.setUint8(q+22,kl(l.q,0,1)*255);d.setUint8(q+23,l.auf?1+kl(l.auf.qk||0,0,1)*254:0);q+=ZEUG}}
  return b}
 const streiter=(Kr,id,H)=>{const o=typeof id==='string'?Kr.L.get(id):null;return o?.h&&!o.h.tot&&o.h.partei!==(H?.partei||'clan')?o:null};
 // H: Huelle des Gasts, der getroffen hat
@@ -48,7 +48,9 @@ export function kampfAn(S_,Kr_,m,nr,wer){S=S_;Kr=Kr_;melde=m;ichNr=nr;spieler=we
   // Taste R: 1 zu mir, 0 Angriff. Nur mit eigenem Clan
   befehl(nah){melde({k:'befehl',nah:nah?1:0})},
   // eine Sturmleiter umstossen
-  leiter(n){melde({k:'kleiter',n})},schritt}}
+  leiter(n){melde({k:'kleiter',n})},
+  // Geraet des Gasts ablegen oder eine Leiter anlehnen (sturm.js)
+  sturm(o){melde(o)},schritt}}
 export function kampfAus(){if(S)S.mitKampf=null;Q=[]}
 // f laeuft, sobald das Bild so weit ist wie t (ms der Uhr des Gastgebers)
 export const dann=(t,f)=>{Q.push([t/1000,f]);if(Q.length>200)Q.shift()};
@@ -102,7 +104,7 @@ export function nimmKampf(b){
   E.push({id,t,x:d.getFloat32(q),z:d.getFloat32(q+4),yaw:d.getUint16(q+8)/65535*2*PI,v:d.getInt8(q+10)/10,streitet:!!(f&1),weit:!!(f&2),liegt:!!(f&4),tot:!!(f&8),dabei:!!(f&16),ergibt:!!(f&32),clan:!!(f&64),nieder:!!(f&128),
    waffe:wa===255?null:WAFFE[wa]??null,art:ART[d.getUint8(q+13)]||'',zeit:d.getUint16(q+14)/1000,tempo:Math.max(.1,d.getUint8(q+16)/255*4),ziel:d.getUint8(q+17),leben:d.getUint8(q+18)/255*200,hoch:d.getUint8(q+19)/255*8,hocke:d.getUint8(q+20)/255,
    zone:ZONEN[d.getUint8(q+21)]||'Brust',td:d.getUint8(q+22)/255*2*PI,hoehe:d.getUint8(q+23)/255*3});q+=KLANG}
- if(q<b.length){const G=[];for(let i=d.getUint8(q++);i>0&&q+ZEUG<=b.length;i--,q+=ZEUG){const a=d.getUint8(q+1),e={nr:d.getUint8(q),art:a&8?'ramme':'leiter',zu:ZU[a&3],p:[0,1,2].map(i=>d.getFloat32(q+2+i*4)),w:[0,1,2,3].map(i=>d.getInt16(q+14+i*2)/32000),q:d.getUint8(q+22)/255,auf:d.getUint8(q+23)?{qk:(d.getUint8(q+23)-1)/254}:null};if(e.p.every(Number.isFinite))G.push(e)}S.W.wall?.zeigGeraete(G)}
+ if(q<b.length){const G=[];for(let i=d.getUint8(q++);i>0&&q+ZEUG<=b.length;i--,q+=ZEUG){const a=d.getUint8(q+1),e={nr:d.getUint8(q),art:a&8?'ramme':a&4?'dach':'leiter',zu:ZU[a&3],p:[0,1,2].map(i=>d.getFloat32(q+2+i*4)),w:[0,1,2,3].map(i=>d.getInt16(q+14+i*2)/32000),q:d.getUint8(q+22)/255,auf:d.getUint8(q+23)?{qk:(d.getUint8(q+23)-1)/254}:null};if(e.p.every(Number.isFinite))G.push(e)}S.W.wall?.zeigGeraete(G)}
  const hier=new Set;
  for(const e of E){
   if(e.ziel&&e.ziel<=ICH)e.wen=E[e.ziel-1]?.id;hier.add(e.id);

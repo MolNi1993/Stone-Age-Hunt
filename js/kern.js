@@ -23,6 +23,8 @@ export const STUFEN={
 export const Q={...STUFEN.hoch,name:'hoch'};
 // Einzelne Regler (Einstellungen, „Erweitert“): jeder nimmt fuer seinen Bereich die Werte einer der vier Stufen. SOFORT: wirkt ohne Neuladen
 export const REGLER={schatten:['sch','far','fs','weich'],gras:['gras'],weite:['baum0','baum1','busch','klein'],spiegel:['spiegel'],licht:['ao','gi','kon','strahl'],fell:['fell'],leute:['leute','leuteZahl']};
+// das Spiegelbild im Wasser reicht um diesen Faktor ueber den Blick hinaus (wasser.js)
+export const RAND=1.15;
 export const SOFORT=new Set(['px','msaa','spiegel','licht','leute']);
 // Werte einer Stufe mit den eigenen Abweichungen {px:Zahl, msaa:Zahl, <regler>:Stufe}
 export function werteVon(stufe,eigen){const q={...STUFEN[stufe]||STUFEN.mittel,name:stufe};for(const k in REGLER){const s=STUFEN[eigen?.[k]];if(s)for(const x of REGLER[k])q[x]=s[x]}
@@ -181,6 +183,8 @@ class Satz{
  zahl(n){const M=this.M;if(M.isInstancedMesh)M.count=n;else M.geometry.instanceCount=n;M.visible=n>0}
  fort(n){for(const f of this.F){f.a.clearUpdateRanges();if(n){f.a.addUpdateRange(0,n*f.b);f.a.needsUpdate=true}}}
  trag(i,n){for(const f of this.F){const b=f.b,q=f.q,a=f.a.array;for(let k=0,u=i*b,v=n*b;k<b;k++)a[v+k]=q[u+k]}}}
+// So weit (Bogenmass) darf sich der Blick drehen, bis er ueber den Rand des Spiegelbilds hinausreicht: im Zoom weniger
+const rand=m=>.8*Math.min(...[m[0],m[5]].map(e=>Math.atan(RAND/e)-Math.atan(1/e)));
 export class Blick extends Satz{
  constructor(K,...a){super(K,...a);K.blicke.push(this)}
  fertig(){this.frisch=true}
@@ -272,11 +276,11 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
  float k=hash1(gl_FragCoord.xy+fract(saat*.917)*911.)+hash1(gl_FragCoord.yx+fract(saat*.533)*577.)-1.;c+=k*korn*(1.-.6*g);c=mix(c,vec3(.30,.015,.01)*(1.2-g*.6),rand*smoothstep(.10,.42,r2+puls*.03));c*=1.-schwarz;
  gl_FragColor=vec4(c,1.);}`,{t:v(null),tB:v(null),tL:v(null),px:v(new T.Vector2),...Object.fromEntries(Object.keys(L).filter(k=>typeof L[k]==='number').map(k=>[k,v(L[k])])),mn:v(.1),mx:v(3),warm:v(new T.Vector3(1,1,1)),farbt:v(new T.Vector3(1,1,1)),saat:v(0),uZeit:U.uZeit});
   this.mKopie=this.fsq(`uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,k);}`,{t:v(null),k:v(1)},{transparent:true})}
- groesse(w,h){this.w=w;this.h=h;const d=Q.px*(this.dpr||Math.min(window.devicePixelRatio||1,1.5));const W=Math.max(2,Math.round(w*d)),H=Math.max(2,Math.round(h*d));this.W=W;this.H=H;this.R.setPixelRatio(1);this.R.setSize(W,H,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();
+ groesse(w,h){this.w=w;this.h=h;if(this.fr)this.fr.p=null;/* das Spiegelbild ist gleich weg: sofort ein neues */const d=Q.px*(this.dpr||Math.min(window.devicePixelRatio||1,1.5));const W=Math.max(2,Math.round(w*d)),H=Math.max(2,Math.round(h*d));this.W=W;this.H=H;this.R.setPixelRatio(1);this.R.setSize(W,H,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();
   for(const k of['rt','rt2','rt3','ao1','ao2','s1','s2','sp','g1','g2'])this[k]?.dispose();for(const b of this.bl||[])b.dispose();
   const o={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false};this.rt=new T.WebGLRenderTarget(W,H,{...o,depthBuffer:true,samples:Q.msaa});this.rt.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType);this.rt.depthTexture.minFilter=this.rt.depthTexture.magFilter=T.NearestFilter;
   this.rt2=new T.WebGLRenderTarget(W,H,o);this.rt3=new T.WebGLRenderTarget(W,H,o);const a=W>>1,b=H>>1;this.ao1=new T.WebGLRenderTarget(a,b,o);this.ao2=new T.WebGLRenderTarget(a,b,o);this.s1=new T.WebGLRenderTarget(a,b,o);this.s2=new T.WebGLRenderTarget(a,b,o);if(Q.gi){this.g1=new T.WebGLRenderTarget(a>>1,b>>1,o);this.g2=new T.WebGLRenderTarget(a>>1,b>>1,o)}
-  this.sp=new T.WebGLRenderTarget(Math.max(2,W*Q.spiegel|0),Math.max(2,H*Q.spiegel|0),{...o,depthBuffer:true});this.bl=[];let x=W,y=H;for(let i=0;i<6;i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);this.bl.push(new T.WebGLRenderTarget(x,y,o))}}
+  this.sp=new T.WebGLRenderTarget(Math.max(2,W*Q.spiegel*RAND|0),Math.max(2,H*Q.spiegel*RAND|0),{...o,depthBuffer:true});this.bl=[];let x=W,y=H;for(let i=0;i<6;i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);this.bl.push(new T.WebGLRenderTarget(x,y,o))}}
  voll(m,z,cl){this.quad.material=m;this.R.setRenderTarget(z);if(cl)this.R.clear();this.R.render(this.qS,this.qC)}
  schatten(){const s=U.uSonne.value,R=this.R,c=this.C;const f=new T.Vector3;c.getWorldDirection(f);const rad=this.kask||KASK;const up=Math.abs(s.y)>.95?new T.Vector3(1,0,0):new T.Vector3(0,1,0);const B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   U.uPass.value=1;U.uSchatten.value=U.uFern.value=this.leer.depthTexture;const sz=Q.sch;R.setRenderTarget(this.sA);this.sA.scissorTest=true;
@@ -304,11 +308,11 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
  // Im Spiegelbild reicht von nahen Leuten und Tieren eine groebere Form. Liefert das Zuruecktauschen
  fuerSpiegel(L=this.figuren?.()||[]){for(const s of this.sonnen)s.stufe(3);const z=Q.name==='ultra'?1:2,W=[];for(const t of L){const l=t.l;if(!(l<z)||!t.g.visible||t.welpe||!t.lod[z])continue;const m=t.lod[l][0].matrixWorld;for(const M of t.lod[l])M.visible=false;for(const M of t.lod[z]){M.visible=true;M.matrixWorld.copy(m)}W.push(t)}
   return()=>{for(const t of W){for(const M of t.lod[z])M.visible=false;for(const M of t.lod[t.l])M.visible=true}}}
- // Ist vom Wasser gerade nichts zu sehen (Baeume, Gelaende davor), braucht es kein Spiegelbild; sonst reicht jedes dritte Bild, solange das Auge ruhig ist
+ // Ist vom Wasser gerade nichts zu sehen (Baeume, Gelaende davor), braucht es kein Spiegelbild; sonst reicht jedes vierte Bild, solange das Auge am Ort bleibt und sich nicht ueber den Rand hinaus dreht
  frage(an){const g=this.R.getContext(),Z=this.fr??={q:[],an:0};if(an){if(Z.q.length<4){Z.an=g.createQuery();g.beginQuery(g.ANY_SAMPLES_PASSED,Z.an)}}else if(Z.an){g.endQuery(g.ANY_SAMPLES_PASSED);Z.q.push(Z.an);Z.an=0}}
  spiegelRuht(){const g=this.R.getContext(),Z=this.fr??={q:[],an:0},c=this.C;while(Z.q.length&&g.getQueryParameter(Z.q[0],g.QUERY_RESULT_AVAILABLE)){const q=Z.q.shift();Z.da=!!g.getQueryParameter(q,g.QUERY_RESULT);g.deleteQuery(q)}
-  const war=Z.wasser===takt.n-1;Z.wasser=takt.n;if(!war)Z.da=true;const ruhig=Z.p&&Z.p.distanceTo(c.position)<.35&&Z.r.angleTo(c.quaternion)<.02;
-  if(!this.lumNeu&&war&&(!Z.da||ruhig&&takt.n-Z.n<3))return true;Z.n=takt.n;(Z.p??=new T.Vector3).copy(c.position);(Z.r??=new T.Quaternion).copy(c.quaternion);return false}
+  const war=Z.wasser===takt.n-1;Z.wasser=takt.n;if(!war)Z.da=true;const ruhig=Z.p&&Z.p.distanceTo(c.position)<.35&&Z.r.angleTo(c.quaternion)<rand(c.projectionMatrix.elements);
+  /* sonst jedes vierte Bild, und zwar das, in dem nur die nahe Schattenstufe dran ist (zug 3 in schatten): so bleiben die Bilder gleich schwer */const alt=takt.n-Z.n;if(!this.lumNeu&&war&&(!Z.da||ruhig&&(alt<2||alt<5&&this.zug!==3)))return true;Z.n=takt.n;(Z.p??=new T.Vector3).copy(c.position);(Z.r??=new T.Quaternion).copy(c.quaternion);return false}
  // Beleuchtung einer waagrechten Flaeche durch den Himmel (gruen), aus den Kugelfunktionen
  himmelLicht(){const s=U.uSH.value;return Math.max(.01,(s[0].y*.282+s[1].y*.489+s[6].y*.631)*U.uHell.value)}
  bildRechnen(ziel=null){takt.n++;const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();

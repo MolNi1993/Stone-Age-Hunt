@@ -6,7 +6,7 @@
 // e[i] 1: Erdwall dahinter, l[i] 1: Wehrgang auf dem Erdwall, m[i] 1: hier steht eine Trockenmauer statt der Pfaehle, s[i] Zustand der Spiesse
 // Ebenen: Boden, Wehrgang, Torhaus und Turm, Turmspitze
 // Ringe: 'clan' ist der Hauptring, 'clan+1' der Vorwall darum. Jeder hat seinen eigenen Platz und Stand
-export const TEILE=['hecke','palisade','tor','graben','turm','spiesse','erdwall','wehrgang','mauer','torhaus','ausguck'];
+export const TEILE=['hecke','palisade','tor','graben','turm','spiesse','erdwall','wehrgang','mauer','torhaus','ausguck','riegel','eimer','pforte'];
 export const VOR={ab:9,stufe:2,teile:['palisade','tor','hecke','erdwall','mauer']};
 export const grundId=id=>String(id).split('+')[0],lage=id=>+(String(id).split('+')[1]||0),teileVon=id=>lage(id)?VOR.teile:TEILE;
 // h: Arbeitsstunden fuer sechs Leute, k: Preis fuer das grosse Lager; eine Siedlung ist kleiner
@@ -22,10 +22,17 @@ export const BAU={
  mauer:{h:26,k:{knochen:10,fleisch:18,fell:4},braucht:'palisade',s:2},
  wehrgang:{h:16,k:{knochen:5,fleisch:10,fell:3},braucht:'erdwall',s:2},
  torhaus:{h:12,k:{knochen:5,fleisch:8,fell:5},braucht:['tor','wehrgang'],s:3},
- ausguck:{h:9,k:{knochen:3,fleisch:5,fell:3},braucht:'turm',s:3}};
+ ausguck:{h:9,k:{knochen:3,fleisch:5,fell:3},braucht:'turm',s:3},
+ // Balken vor dem Tor, Wassereimer an der Wand, Seitentor auf der Rueckseite fuer Ausfaelle
+ riegel:{h:3,k:{knochen:2,fleisch:2},braucht:'tor'},
+ eimer:{h:3,k:{fell:3},braucht:'palisade'},
+ pforte:{h:6,k:{fell:3,knochen:4},braucht:'palisade',s:1}};
+// So viel eines Stosses kommt am Tor mit Balken an; so breit ist das halbe Seitentor; Abschnitt, in dem es sitzt
+export const RIEGEL=.6,PFORTE=.62,pf=p=>Math.round(p.n/2);
 // das erste Teil, das vorher stehen muss und noch fehlt
 export const fehlt=(w,t)=>[].concat(BAU[t].braucht||[]).find(x=>!w.hat[x])||null;
-export const RING={clan:{r:22.5,n:24},sonst:{r:16.5,n:18}};
+// ki: Lager eines Stamms, den niemand am Bildschirm fuehrt
+export const RING={clan:{r:22.5,n:24},sonst:{r:16.5,n:18},ki:{r:18,n:20}};
 // halbe Breite der Oeffnung; Hecke und Graben: Abstand der Mitte vom Ring und halbe Breite
 export const TOR=1.55,HECKE={ab:1.75,b:.5},GRABEN={ab:3.75,b:.9,tief:.95},SPIESS={ab:5.35,b:.45};
 // Was Holz aushaelt, in Schadenspunkten
@@ -38,12 +45,12 @@ import {ring} from './gross.js';
 const PI2=Math.PI*2,kl=(x,a,b)=>Math.max(a,Math.min(b,x)),dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),hyp=Math.hypot;
 
 // v5: der Ring waechst mit dem Lager (gross.js)
-export const platz=(id,x,z,tor,v5=null)=>{const g=grundId(id),l=lage(id),m=v5?ring(v5,g):RING[g]||RING.sonst,r=m.r+l*VOR.ab;return{id,x,z,tor,r,n:l?Math.round(m.n*r/m.r):m.n}};
+export const platz=(id,x,z,tor,v5=null,ki=false)=>{const g=grundId(id),l=lage(id),m=ki?RING.ki:v5?ring(v5,g):RING[g]||RING.sonst,r=m.r+l*VOR.ab;return{id,x,z,tor,r,n:l?Math.round(m.n*r/m.r):m.n}};
 // aus dem Speicher: Luecken in Listen sind dort null, alten Staenden fehlen die neuen Listen
 export const LISTEN=['z','d','e','m','s','l'];
-export function glatt(w){for(const k of LISTEN)w[k]=Array.from(w[k]||[],x=>x??undefined);w.br??={};return w}
+export function glatt(w){for(const k of LISTEN)w[k]=Array.from(w[k]||[],x=>x??undefined);w.br??={};if(w.u&&!Object.keys(w.u).length)delete w.u;return w}
 // Das Lager ist gewachsen: dieselbe Wand steht weiter aussen, jeder neue Abschnitt uebernimmt den Zustand an seiner Richtung
-export function versetze(w,n0,n1){for(const k of LISTEN){const A=w[k]||[];w[k]=A.length?Array.from({length:n1},(_,i)=>A[Math.round(i*n0/n1)%n0]):[]}w.g=w.g?Math.min(n1-1,Math.round(w.g*(n1-1)/(n0-1))):0;w.br={};if(w.alt)delete w.alt}
+export function versetze(w,n0,n1){for(const k of LISTEN){const A=w[k]||[];w[k]=A.length?Array.from({length:n1},(_,i)=>A[Math.round(i*n0/n1)%n0]):[]}w.g=w.g?Math.min(n1-1,Math.round(w.g*(n1-1)/(n0-1))):0;w.br={};delete w.alt;delete w.u}
 export const winkel=(p,i)=>p.tor+i*PI2/p.n;
 export const punkt=(p,w,r)=>[p.x+Math.sin(w)*r,p.z+Math.cos(w)*r];
 export const richtung=(p,x,z)=>Math.atan2(x-p.x,z-p.z);
@@ -54,7 +61,7 @@ export const folge=n=>Array.from({length:n},(_,k)=>k?(k%2?(k+1)/2:n-k/2):0);
 
 export const neu=()=>({hat:{},bau:null,z:[],t:1,d:[],g:0,br:{},e:[],m:[],s:[],l:[]});
 // mal: Laenge des Rings gegen den kleinsten; Tor und Turm kosten immer gleich viel
-const laenge=(id,t,n)=>/tor|turm|ausguck/.test(t)||!n?1:n/(RING[grundId(id)]||RING.sonst).n;
+const laenge=(id,t,n)=>/tor|turm|ausguck|riegel|eimer|pforte/.test(t)||!n?1:n/(RING[grundId(id)]||RING.sonst).n;
 export const preis=(id,t,n=0)=>Object.fromEntries(Object.entries(BAU[t].k).map(([a,k])=>[a,Math.max(1,Math.round(k*(grundId(id)==='clan'?1:.65)*laenge(id,t,n)))]));
 export const stunden=(id,t,n=0)=>BAU[t].h*(grundId(id)==='clan'?1:.7)*laenge(id,t,n);
 // null: geht, sonst der Grund
@@ -73,8 +80,11 @@ export function baue(p,w,h){
  if(b.t==='wehrgang')for(let i=0;i<k;i++)w.l[F[i]]=1;
  // Stein um Stein: Jeder Abschnitt wird fuer sich ersetzt, der Rest bleibt solange aus Holz
  if(b.t==='mauer')for(let i=0;i<k;i++){const j=F[i];if(w.m[j])continue;w.m[j]=1;w.z[j]=1;delete w.br[j];if(w.ru)delete w.ru[j]}
+ if(w.hat.pforte||b.t==='pforte'&&q>=1)tuerfrei(p,w);
  if(q<1)return null;
  w.hat[b.t]=1;if(b.t==='tor')w.t=1;w.bau=null;return b.t}
+// Vor und hinter dem Seitentor bleibt der Weg frei: dort weder Hecke noch Spiesse noch Erdwall
+export function tuerfrei(p,w){const i=pf(p);for(const k of['d','s','e','l'])if(w[k]?.length>i)w[k][i]=undefined}
 // Ausbessern: h Stunden mal Leute, zuerst das Tor, dann das Schlechteste. menge: gleich so viel Zustand (der Spieler). Liefert, was sich geaendert hat
 export function bessere(w,h,leute,menge=h*leute*FLICK){
  // [Liste, Stelle, Rang, Aufwand]; Stein zu setzen dauert doppelt so lange
@@ -91,21 +101,27 @@ export const luecke=(w,i,auf)=>i===0?!torZu(w,auf):!steht(w,i);
 export const umzaeunt=(p,w)=>w.z.length>0&&w.z.filter(x=>x!==undefined).length>=p.n;
 // ein Hieb auf Abschnitt i (0: das Tor) mit der Waffe wa. Liefert true, wenn das Holz oder der Stein gerade nachgibt
 export function hieb(w,i,n,wa){
- if(i===0){if(!(w.t>0))return false;w.t=Math.max(0,w.t-n/FEST.tor);return w.t===0}
+ if(i===0){if(!(w.t>0))return false;w.t=Math.max(0,w.t-n*(w.hat.riegel?RIEGEL:1)/FEST.tor);if(w.t===0)delete w.br[0];return w.t===0}
  if(!(w.z[i]>0))return false;w.z[i]=Math.max(0,w.z[i]-n*wucht(w,i,wa)/FEST.palisade);if(w.z[i]===0)delete w.br[i];return w.z[i]===0}
 
 // ---------- Feuer ----------
-export const zuende=(w,i)=>{if(!steht(w,i)||w.br[i]||i===0||w.m?.[i])return false;w.br[i]=.12;return true};
+// pech: haftet und brennt gleich hell, auch am Tor. Stein brennt nie
+export const zuende=(w,i,pech=false)=>{if(!steht(w,i)||w.br[i]>=(pech?.5:0)||(i===0?!pech||!w.hat.tor||!(w.t>0):w.m?.[i]))return false;w.br[i]=pech?.5:.12;return true};
 // dt Sekunden; regen 0..1. Liefert die Abschnitte, die eben zusammengebrochen sind
 export function brenne(p,w,dt,regen=0,los=Math.random){
  const aus=[];
  for(const k in w.br){const i=+k;let g=w.br[i];w.alt??={};const a=w.alt[i]=(w.alt[i]||0)+dt;
   g+=(a<16?GLUT.an:-GLUT.weg)*dt-regen*GLUT.regen*dt;
   if(g<=0){delete w.br[i];delete w.alt[i];continue}
-  w.br[i]=Math.min(1,g);w.z[i]=Math.max(0,w.z[i]-GLUT.brand*(w.e?.[i]?.6:1)*w.br[i]*dt);(w.ru??={})[i]=Math.min(1,(w.ru[i]||0)+w.br[i]*dt*.05);
+  w.br[i]=Math.min(1,g);
+  if(!i){w.t=Math.max(0,w.t-GLUT.brand*w.br[0]*dt);if(w.t===0){aus.push(0);delete w.br[0];delete w.alt[0]}continue}
+  w.z[i]=Math.max(0,w.z[i]-GLUT.brand*(w.e?.[i]?.6:1)*w.br[i]*dt);(w.ru??={})[i]=Math.min(1,(w.ru[i]||0)+w.br[i]*dt*.05);
   if(w.z[i]===0){aus.push(i);delete w.br[i];delete w.alt[i];continue}
-  if(g>.7&&regen<.2&&los()<GLUT.weiter*dt)zuende(w,(i+(los()<.5?1:p.n-1))%p.n)}
+  if(g>.7&&regen<.2&&los()<GLUT.weiter*(w.hat.eimer?.3:1)*dt)zuende(w,(i+(los()<.5?1:p.n-1))%p.n)}
  return aus}
+// Untergraben: n Handgriffe Erde an Abschnitt i. Unter Stein liegt mehr, ein Erdwall rutscht nach. true: Er sackt weg
+export const GRABE={holz:1/12,erde:1/16,stein:1/22};
+export function untergrabe(w,i,n=1){if(i===0||!steht(w,i))return false;w.u??={};w.u[i]=Math.min(1,(w.u[i]||0)+n*GRABE[w.m?.[i]?'stein':w.e?.[i]?'erde':'holz']);if(w.u[i]<.999)return false;delete w.u[i];delete w.br[i];w.z[i]=0;return true}
 export function loesche(w,i,n=.5){if(!w.br[i])return false;w.br[i]-=n;if(w.br[i]<=0){delete w.br[i];if(w.alt)delete w.alt[i]}return true}
 
 // ---------- Gerechnete Kaempfe ----------
@@ -113,7 +129,7 @@ export function loesche(w,i,n=.5){if(!w.br[i])return false;w.br[i]-=n;if(w.br[i]
 export function wert(p,w){
  if(!w)return 0;const s=w.z.reduce((a,b)=>a+(b>0?b:0),0)/p.n,q=s*(w.hat.tor?.45+.55*w.t:.45),d=w.d.reduce((a,b)=>a+(b||0),0)/p.n;
  const mit=A=>(A||[]).reduce((a,x,i)=>a+(x&&w.z[i]>0?w.z[i]:0),0)/p.n,sp=(w.s||[]).reduce((a,b)=>a+(b||0),0)/p.n;
- return .17*q+.04*d+.05*(w.hat.graben?1:0)+.05*(w.hat.turm?1:0)+.025*mit(w.e)+.035*mit(w.m)+.015*sp+.035*mit(w.l)+.02*(w.hat.torhaus&&w.t>0?1:0)}
+ return .17*q+.04*d+.05*(w.hat.graben?1:0)+.05*(w.hat.turm?1:0)+.025*mit(w.e)+.035*mit(w.m)+.015*sp+.035*mit(w.l)+.02*(w.hat.torhaus&&w.t>0?1:0)+.01*(w.hat.riegel&&w.t>0?1:0)+.01*(w.hat.eimer?1:0)+.01*(w.hat.pforte?1:0)}
 // Spuren eines Kampfs, den niemand gesehen hat. los: Zufall 0..1
 export function spuren(p,w,verloren,los){
  if(!w)return;if(w.hat.tor)w.t=verloren?0:Math.max(.1,w.t-.2-.5*los());
@@ -150,7 +166,11 @@ export const relief=(p,w,x,z)=>grabenTief(p,w,x,z)-erdHoehe(p,w,x,z);
 export function kahl(p,w){
  const L=[];for(let i=0;i<p.n;i++){const h=w.d[i]!==undefined,g=w.g&&(i===0?w.g>=p.n-1:i<=w.g),z=w.z[i]!==undefined,sp=w.s?.[i]!==undefined;if(!h&&!g&&!z&&!sp)continue;
   for(const q of[-.33,0,.33]){const a=winkel(p,i)+q*PI2/p.n;if(g)L.push([...punkt(p,a,p.r+GRABEN.ab-.3),1.1]);if(h)L.push([...punkt(p,a,p.r+HECKE.ab-.2),.5]);if(z)L.push([...punkt(p,a,p.r),-.4]);if(sp)L.push([...punkt(p,a,p.r+SPIESS.ab),.4])}}
+ // Eimer und Seitentor sollen nicht im hohen Gras verschwinden
+ if(w.hat.eimer)for(const a of eimerOrte(p))L.push([...punkt(p,a,p.r-(w.e?.length?3.5:1.1)),.95]);
+ if(w.hat.pforte)for(const e of[-2.3,-1.1,1.1,2.3])L.push([...punkt(p,winkel(p,pf(p)),p.r+e),.75]);
  return L}
+export const eimerOrte=p=>[p.tor-3.1/p.r,p.tor+2.15,p.tor-2.15];
 // Kreuzt die Strecke a-b stehendes Holz? Fuer Schusslinien
 export function quer(p,w,ax,az,bx,bz,auf){
  const dx=bx-ax,dz=bz-az,ex=ax-p.x,ez=az-p.z,A=dx*dx+dz*dz;if(A<1e-9)return null;
@@ -160,19 +180,20 @@ export function quer(p,w,ax,az,bx,bz,auf){
  return null}
 // Naechster Wegpunkt [x,z] von a nach b um den Ring herum oder durch Tor und Luecken; null: geradeaus ist es frei (oder es gibt keinen Weg hinein)
 // freund: fuer ihn geht das Tor auf
-export function umweg(p,w,ax,az,bx,bz,freund,auf){
+// torzu: gerade macht auch Freunden niemand das Haupttor auf
+export function umweg(p,w,ax,az,bx,bz,freund,auf,torzu=false){
  if(!w||!w.z.some(x=>x>0))return null;
  const da=abstand(p,ax,az),db=abstand(p,bx,bz),R=p.r,ai=da<R,bi=db<R,breit=w.s?.some(x=>x>0)?6:w.g?5.2:w.d.some(x=>x>0)?2.9:1.7;
- const offen=freund&&w.hat.tor?true:auf;
+ const offen=freund&&w.hat.tor&&!torzu?true:auf,frei=i=>i===0?luecke(w,0,offen):!steht(w,i)||freund&&w.hat.pforte&&i===pf(p);
  if(ai&&bi)return null;
  if(ai===bi){// beide draussen: am Ring vorbei. Wer noch im Durchgang steht, geht erst ganz hinaus
-  if(da<R+breit-.2)for(let i=0;i<p.n;i++)if(i===0?luecke(w,0,offen):!steht(w,i)){const v=winkel(p,i);if(Math.abs(dw(v,richtung(p,ax,az)))*da<1.35)return punkt(p,v,R+breit+.3)}
+  if(da<R+breit-.2)for(let i=0;i<p.n;i++)if(frei(i)){const v=winkel(p,i);if(Math.abs(dw(v,richtung(p,ax,az)))*da<1.35)return punkt(p,v,R+breit+.3)}
   const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=kl(-((ax-p.x)*dx+(az-p.z)*dz)/l,0,1),nah=hyp(ax+dx*t-p.x,az+dz*t-p.z);
   if(nah>R+breit-.4||nah>=Math.min(da,db)-.01&&!quer(p,w,ax,az,bx,bz,offen))return null;
   return bogen(p,ax,az,bx,bz,R+breit+.8)}
  // nur die Luecken zaehlen, durch die man wirklich kommt
  let b=null,bd=1e9;
- for(let i=0;i<p.n;i++){if(!(i===0?luecke(w,0,offen):!steht(w,i)))continue;const[x,z]=punkt(p,winkel(p,i),R),d=hyp(x-ax,z-az)+hyp(x-bx,z-bz);if(d<bd){bd=d;b=i}}
+ for(let i=0;i<p.n;i++){if(!frei(i))continue;const[x,z]=punkt(p,winkel(p,i),R),d=hyp(x-ax,z-az)+hyp(x-bx,z-bz);if(d<bd){bd=d;b=i}}
  if(b===null)return null;
  const v=winkel(p,b),innen=punkt(p,v,R-1.5),aussen=punkt(p,v,R+breit),seit=Math.abs(dw(v,richtung(p,ax,az)))*da,gang=seit<1.15&&da>R-1.9&&da<R+breit+.6;
  if(ai)return gang?aussen:innen;

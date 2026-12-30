@@ -268,7 +268,7 @@ function handBild(dt){
 // leere Haende: bis er zielt, die Waffe wechselt oder den Ort verlaesst
 const leereHand=()=>{leer_={w:C.J.waffe}};
 function waffenWeg(){const J=C.J;if(leer_&&(J.ziel>0||J.zug>0||J.wurf>0||J.waffe!==leer_.w||J.wneu||J.stoss>0||J.hieb||J.ausholen||J.deckt||!an)){leer_=null;J.zeig()}
- J.leer=leer_||Hd?.an||J.rudert?1:0;if(!J.leer&&J.leerAlt)J.zeig();J.leerAlt=J.leer;J.handAn=!!Hd?.an;if(J.leer){for(const k of['gB','gS','gF'])J[k].visible=false;J.nah?.verberge()}}
+ J.leer=leer_||Hd?.an||J.rudert||J.traegt||J.steigt?1:0;if(!J.leer&&J.leerAlt)J.zeig();J.leerAlt=J.leer;J.handAn=!!Hd?.an;if(J.leer){for(const k of['gB','gS','gF'])J[k].visible=false;J.nah?.verberge()}}
 const bewaffnet=()=>!leer_&&!Hd?.an&&!C.J.schw;
 
 // Wer still steht und den Kleinen am Bau ansieht, sieht genauer hin: das Bild rueckt sanft naeher

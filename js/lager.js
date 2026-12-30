@@ -18,16 +18,20 @@ export function schneide(f,i0,z0,nu,g){
 export function bausatz(W,{lx,lz,R,f,h,stein,kreis}){const y=(x,z)=>W.hoehe(lx+x,lz+z);
  const stange=(a,b,r,m=RI,c=[1.1,1,.9])=>f.rohr([a,a.clone().lerp(b,.5).add(v3((R()-.5)*.05,(R()-.5)*.04,(R()-.5)*.05)),b],[r*1.1,r,r*.8],c,m,{seg:8,sub:4,rau:.05,uv:.18});
  // stangen(i): [Laenge, Farbe] oder null (fehlt); loch(u,v): ueber 0 fehlt hier Haut; form(p,u,v): verschiebt die Haut
- const zelt=(cx,cz,r,ho,tuer,ton,{farbe=eins,muster=null,nu=120,nv=26,stangen=null,loch=null,form=null,nackt=false}={})=>{const y0=y(cx,cz),n=11,ob=.30;const sp=v3(cx,y0+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29;const u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const st=stangen?.(i);if(stangen&&!st)continue;const d=sp.clone().sub(u).multiplyScalar(st?.[0]??1);stange(u.clone().addScaledVector(v3(Math.cos(a),0,Math.sin(a)),-.05),u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.032,...(st?.[1]?[RI,st[1]]:[]))}
+ const zeltNach=function*(cx,cz,r,ho,tuer,ton,{farbe=eins,muster=null,nu=120,nv=26,stangen=null,loch=null,form=null,nackt=false}={}){const y0=y(cx,cz),n=11,ob=.30;const sp=v3(cx,y0+ho,cz);for(let i=0;i<n;i++){const a=i/n*6.283+tuer+.29;const u=v3(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);u.y=y(u.x,u.z)-.1;const st=stangen?.(i);if(stangen&&!st)continue;const d=sp.clone().sub(u).multiplyScalar(st?.[0]??1);stange(u.clone().addScaledVector(v3(Math.cos(a),0,Math.sin(a)),-.05),u.clone().addScaledVector(d,1.13+R()*.14).add(v3((R()-.5)*.12,0,(R()-.5)*.12)),.032,...(st?.[1]?[RI,st[1]]:[]))}
   if(nackt){kreis(cx,cz,r+.25);return}// nur das Geruest
-  const farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map((q,k)=>q*ton*farbe[k]));const mittel=[0,1,2].map(k=>farb.reduce((a,q)=>a+q[k],0)/8/[1.3,1.15,1][k]*1.36);const o=.17,sw=(u)=>u*(6.283-o*2)+o+tuer;const fn=(u,v)=>{const a=sw(u);const k=1-v*.90;const falt=1.015-.06*Math.abs(Math.sin((a-tuer-.29)*n/2))*k*(1.2-v)+.012*Math.sin(a*23+v*9);const rr=r*k*falt+.03;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const yb=y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)-.04;const p=v3(x,yb+(y0+ho*.93-yb)*v+.03*Math.sin(a*7)*(1-v),z);p.tu=art+.0005+u*.999;p.tv=v;form?.(p,u,v);return p},art=zeltArt(cx,cz);const i0=h.i.length,z0=h.z;
-  h.platte(fn,nu,nv,(u,v)=>{const c=mittel.slice();return muster?muster(u,v,c):c},ZH);
+  yield;
+  const farb=Array.from({length:8},()=>[.95+R()*.7,.85+R()*.6,.75+R()*.5].map((q,k)=>q*ton*farbe[k]));const mittel=[0,1,2].map(k=>farb.reduce((a,q)=>a+q[k],0)/8/[1.3,1.15,1][k]*1.36);const o=.17,sw=(u)=>u*(6.283-o*2)+o+tuer;/* alles, was nur von der Stelle rundum abhaengt, einmal: sonst fuenfmal je Punkt */const rund=new Map,an=u=>{let q=rund.get(u);if(!q){const a=sw(u),c=Math.cos(a),s=Math.sin(a);rund.set(u,q={a,c,s,f:Math.abs(Math.sin((a-tuer-.29)*n/2)),y:y(cx+c*r,cz+s*r)-.04,w:Math.sin(a*7)})}return q};
+  const fn=(u,v)=>{const q=an(u),k=1-v*.90,falt=1.015-.06*q.f*k*(1.2-v)+.012*Math.sin(q.a*23+v*9),rr=r*k*falt+.03,p=v3(cx+q.c*rr,q.y+(y0+ho*.93-q.y)*v+.03*q.w*(1-v),cz+q.s*rr);p.tu=art+.0005+u*.999;p.tv=v;form?.(p,u,v);return p},art=zeltArt(cx,cz);const i0=h.i.length,z0=h.z;
+  yield*h.platteNach(fn,nu,nv,(u,v)=>{const c=mittel.slice();return muster?muster(u,v,c):c},ZH);yield;
   if(loch)schneide(h,i0,z0,nu,loch);else{
   // Klappe
   const ta=v=>sw(v);h.platte((u,v)=>{const a=tuer-.05-u*.42;const k=1-v*.75;const rr=r*k+.05+u*.28;const p=v3(cx+Math.cos(a)*rr,y(cx+Math.cos(a)*r,cz+Math.sin(a)*r)+v*ho*.62,cz+Math.sin(a)*rr);p.tu=art+30.1+u*.075;p.tv=.02+v*.55;return p},16,18,()=>mittel,ZH);
   f.rohr(Array.from({length:14},(_,i)=>{const a=i/13*6.283;return v3(cx+Math.cos(a)*r*.135,y0+ho*.905,cz+Math.sin(a)*r*.135)}),.011,C.sehne,4,{seg:5,sub:2})}
   for(let i=0;i<15;i++){const a=tuer+.35+i/15*5.6;stein('fels'+(i%2),lx+cx+Math.cos(a)*(r+.12),lz+cz+Math.sin(a)*(r+.12),.13+R()*.06,R()*6,.05,.9)}kreis(cx,cz,r+.25)};
- return{y,stange,zelt}}
+ // zeltNach baut in Haeppchen, zelt in einem Zug
+ const zelt=(...a)=>{for(const _ of zeltNach(...a));};
+ return{y,stange,zelt,zeltNach}}
 export const FEUERFARBE=[9,3.6,1.0];
 // Matten, Sitzkloetze, Koerbe. Die Reihenfolge der Zufallszahlen gehoert dem Aufrufer
 export function kleinkram({R,y}){

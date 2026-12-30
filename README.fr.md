@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Un jeu réaliste de survie et de chasse à l’âge de glace, directement dans le navigateur</b><br>
-  Une histoire en huit chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs et tours · Croyances et bénédictions · Hivers rudes · Animaux légendaires · Famille · Chevaux et loup · Dix langues
+  Une histoire en huit chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs, tours et sièges · Croyances et bénédictions · Hivers rudes · Animaux légendaires · Famille · Chevaux, rennes, mammouth et loup · Dix langues
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 12.0" src="https://img.shields.io/badge/Version-12.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 13.0" src="https://img.shields.io/badge/Version-13.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -38,37 +38,43 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
   <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="La page Chapitres avec les huit chapitres de l’histoire">
-  <img src="docs/screenshots/03-walls.jpg" width="49%" alt="Un grand camp derrière un mur de pierre, avec fossé, porte fortifiée et haute tour de guet">
-  <img src="docs/screenshots/04-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
-  <img src="docs/screenshots/05-raven-flight.jpg" width="49%" alt="Le vol du corbeau : l’oiseau plane au-dessus du camp et un animal vivant luit sous son regard">
-  <img src="docs/screenshots/06-northern-lights.jpg" width="49%" alt="Une aurore boréale au-dessus des tentes, la nuit">
-  <img src="docs/screenshots/07-winter-camp.jpg" width="49%" alt="Le camp sous la neige, avec une forêt givrée et des montagnes blanches derrière les tentes">
-  <img src="docs/screenshots/08-snow-mammoth.jpg" width="49%" alt="Un enfant joue à côté d’un petit mammouth de neige">
-  <img src="docs/screenshots/09-legendary.jpg" width="49%" alt="Le Mammouth blanc dans une prairie enneigée">
-  <img src="docs/screenshots/10-rainbow.jpg" width="49%" alt="Un arc-en-ciel au-dessus de la vallée après la pluie">
-  <img src="docs/screenshots/11-autumn-rut.jpg" width="49%" alt="Deux mégacéros s’affrontent bois contre bois dans l’herbe dorée de l’automne">
-  <img src="docs/screenshots/12-spring-calves.jpg" width="49%" alt="Une jument sauvage et son poulain dans une prairie fleurie au printemps">
-  <img src="docs/screenshots/13-contest.jpg" width="49%" alt="Un adversaire bande son arc pendant une épreuve, des cibles se dressent dans les hautes herbes">
-  <img src="docs/screenshots/14-chronicle.jpg" width="49%" alt="La page Chronique avec les événements du clan jour après jour">
-  <img src="docs/screenshots/15-twelve-clans.jpg" width="49%" alt="Douze personnes de douze clans forment un cercle autour d’un feu, haut au-dessus du pays">
-  <img src="docs/screenshots/16-clan-sheet.jpg" width="49%" alt="La page Tribus des Grandes Terres avec les douze clans et leurs alliances">
-  <img src="docs/screenshots/17-alliance.jpg" width="49%" alt="Deux chefs de clan se serrent l’avant-bras près d’un feu devant le camp des Castors">
-  <img src="docs/screenshots/18-together.jpg" width="49%" alt="Quatre joueurs, leur nom au-dessus de la tête, marchent côte à côte dans les hautes herbes">
-  <img src="docs/screenshots/19-rhino-together.jpg" width="49%" alt="Quatre joueurs armés de lances et d’un arc affrontent un rhinocéros laineux qui charge">
-  <img src="docs/screenshots/20-rivals.jpg" width="49%" alt="Deux joueurs de clans rivaux s’affrontent avec hache, massue et bouclier">
-  <img src="docs/screenshots/21-great-camp.jpg" width="49%" alt="Une femme contemple le grand camp le matin, la fumée monte de huit feux">
-  <img src="docs/screenshots/22-fields.jpg" width="49%" alt="Des gens au travail dans un champ de céréales mûres devant le grand camp">
-  <img src="docs/screenshots/23-trader.jpg" width="49%" alt="Une marchande marche à côté de son cheval et de sa charrette dans la brume du matin">
-  <img src="docs/screenshots/24-raft-crew.jpg" width="49%" alt="Quatre joueurs font avancer à la pagaie un radeau à voile de peau sur le lac">
-  <img src="docs/screenshots/25-wide-land.jpg" width="49%" alt="À cheval derrière un troupeau de chevaux sauvages dans les Grandes Terres">
-  <img src="docs/screenshots/26-wildfire.jpg" width="49%" alt="Des rennes fuient un feu dans la prairie">
-  <img src="docs/screenshots/27-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
-  <img src="docs/screenshots/28-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
-  <img src="docs/screenshots/29-appearance.jpg" width="49%" alt="La page « Apparence » avec visage, cheveux et peinture de visage">
-  <img src="docs/screenshots/30-graphics-settings.jpg" width="49%" alt="Les réglages graphiques avec « Avancé » ouvert, de la résolution aux images par seconde">
+  <img src="docs/screenshots/03-mammoth-calf.jpg" width="49%" alt="Une chasseuse agenouillée dans l’herbe nourrit de sa main un petit mammouth orphelin">
+  <img src="docs/screenshots/04-mammoth-ride.jpg" width="49%" alt="Elle traverse la steppe sur le dos du mammouth adulte">
+  <img src="docs/screenshots/05-reindeer-ride.jpg" width="49%" alt="Au galop dans la neige à dos de renne, en manteau d’hiver">
+  <img src="docs/screenshots/06-siege-breach.jpg" width="49%" alt="Un mammouth et sa cavalière enfoncent une palissade">
+  <img src="docs/screenshots/07-siege-ladder.jpg" width="49%" alt="Un guerrier grimpe à une échelle contre un mur de pieux">
+  <img src="docs/screenshots/08-siege-ram.jpg" width="49%" alt="À deux, sous un abri de peaux, ils frappent la porte avec le bélier">
+  <img src="docs/screenshots/09-walls.jpg" width="49%" alt="Un grand camp derrière un mur de pierre, avec fossé, porte fortifiée et haute tour de guet">
+  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
+  <img src="docs/screenshots/11-camouflage.jpg" width="49%" alt="Une chasseuse en camouflage de fourrure et d’herbe tend son arc">
+  <img src="docs/screenshots/12-bone-armour.jpg" width="49%" alt="Un guerrier en armure d’os avec une hache de pierre">
+  <img src="docs/screenshots/13-shaman.jpg" width="49%" alt="Un chamane coiffé de bois de cerf près du feu, la nuit">
+  <img src="docs/screenshots/14-clan-colours.jpg" width="49%" alt="Un clan à ses propres couleurs, rouge sombre, crème et vert">
+  <img src="docs/screenshots/15-raven-flight.jpg" width="49%" alt="Le vol du corbeau : l’oiseau plane au-dessus du camp et un animal vivant luit sous son regard">
+  <img src="docs/screenshots/16-northern-lights.jpg" width="49%" alt="Une aurore boréale au-dessus des tentes, la nuit">
+  <img src="docs/screenshots/17-winter-camp.jpg" width="49%" alt="Le camp sous la neige, avec une forêt givrée et des montagnes blanches derrière les tentes">
+  <img src="docs/screenshots/18-snow-mammoth.jpg" width="49%" alt="Un enfant joue à côté d’un petit mammouth de neige">
+  <img src="docs/screenshots/19-legendary.jpg" width="49%" alt="Le Mammouth blanc dans une prairie enneigée">
+  <img src="docs/screenshots/20-autumn-rut.jpg" width="49%" alt="Deux mégacéros s’affrontent bois contre bois dans l’herbe dorée de l’automne">
+  <img src="docs/screenshots/21-chronicle.jpg" width="49%" alt="La page Chronique avec les événements du clan jour après jour">
+  <img src="docs/screenshots/22-twelve-clans.jpg" width="49%" alt="Douze personnes de douze clans forment un cercle autour d’un feu, haut au-dessus du pays">
+  <img src="docs/screenshots/23-clan-sheet.jpg" width="49%" alt="La page Tribus des Grandes Terres avec les douze clans et leurs alliances">
+  <img src="docs/screenshots/24-alliance.jpg" width="49%" alt="Deux chefs de clan se serrent l’avant-bras près d’un feu devant le camp des Castors">
+  <img src="docs/screenshots/25-together.jpg" width="49%" alt="Quatre joueurs, leur nom au-dessus de la tête, marchent côte à côte dans les hautes herbes">
+  <img src="docs/screenshots/26-rhino-together.jpg" width="49%" alt="Quatre joueurs armés de lances et d’un arc affrontent un rhinocéros laineux qui charge">
+  <img src="docs/screenshots/27-rivals.jpg" width="49%" alt="Deux joueurs de clans rivaux s’affrontent avec hache, massue et bouclier">
+  <img src="docs/screenshots/28-great-camp.jpg" width="49%" alt="Une femme contemple le grand camp le matin, la fumée monte de huit feux">
+  <img src="docs/screenshots/29-trader.jpg" width="49%" alt="Une marchande marche à côté de son cheval et de sa charrette dans la brume du matin">
+  <img src="docs/screenshots/30-raft-crew.jpg" width="49%" alt="Quatre joueurs font avancer à la pagaie un radeau à voile de peau sur le lac">
+  <img src="docs/screenshots/31-wide-land.jpg" width="49%" alt="À cheval derrière un troupeau de chevaux sauvages dans les Grandes Terres">
+  <img src="docs/screenshots/32-wildfire.jpg" width="49%" alt="Des rennes fuient un feu dans la prairie">
+  <img src="docs/screenshots/33-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
+  <img src="docs/screenshots/34-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
+  <img src="docs/screenshots/35-appearance.jpg" width="49%" alt="La page « Apparence » avec visage, cheveux et peinture de visage">
+  <img src="docs/screenshots/36-graphics-settings.jpg" width="49%" alt="Les réglages graphiques avec « Avancé » ouvert, de la résolution aux images par seconde">
 </p>
 
-Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Quatorze sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
+Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Beaucoup sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
 
 ## Contenu du jeu
 
@@ -84,7 +90,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **De sans-nom à chef de clan :** sept rangs. La chasse, la nourriture pour les réserves, les tâches et les vies sauvées vous valent du renom, chaque montée en rang a sa propre épreuve, et le clan annonce votre nouveau rang le soir près du feu. Chaque rang vous donne de nouveaux droits : pièges et troc, expéditions guerrières, répartition des tâches, paix, alliances
 - **Un camp pour cent personnes :** votre camp principal grandit en cinq étapes, de 16 à 100 personnes, une colonie en quatre étapes, de 6 à 50. À chaque étape s’ajoutent de nouveaux groupes de tentes avec leur propre feu, d’autres champs et une palissade plus longue, et vous voyez les vôtres les construire. Dans un grand camp, vous décidez combien de personnes chassent, cueillent, construisent et montent la garde
 - **Marchands itinérants :** Mirka et ses chiens de bât, Torvin et son cheval de bât, Salja et sa charrette, Ostro et sa pirogue n’appartiennent à aucune tribu et sont toujours en route. Vous les croisez en chemin, ils passent la nuit dans votre camp, font du troc, apportent des nouvelles des tribus, et chacun transporte un objet rare. Si vous en attaquez un, cela se sait vite
-- **Votre propre apparence :** silhouette, carrure, taille, peau, cheveux, barbe, yeux, peinture de visage, cicatrices et vêtements, gratuitement et aussi souvent que vous voulez. Vous vous voyez dans la vue par-dessus l’épaule
+- **Votre propre apparence :** silhouette, carrure, taille, peau, cheveux, barbe, yeux, peinture de visage, cicatrices et sept tenues, du manteau d’hiver et du camouflage de chasse à l’armure d’os, au chamane et au chef. Chaque pièce existe en 24 couleurs naturelles, gratuitement et aussi souvent que vous voulez, et tout le clan peut porter vos couleurs. Vous vous voyez dans la vue par-dessus l’épaule
 - **Deux modes, chacun avec ses propres sauvegardes :** « La vallée » est la carte d’origine, avec l’histoire. « Les Grandes Terres » sont quatre fois plus vastes, avec forêt ancienne, tourbière, lacs, steppe, gorges et haute montagne, et au-delà le pays continue sans fin
 - **Une famille sur plusieurs générations :** rapprochez-vous d’une autre personne adulte, célébrez votre union près du feu, ayez des enfants ou adoptez des orphelins, même d’autres tribus. Les couples de même sexe adoptent aussi. Les enfants grandissent, se chargent de tâches et fondent leur propre famille. Un arbre généalogique montre les liens de parenté
 - **La mort est définitive :** combats, prédateurs, faim, maladie et vieillesse peuvent emporter des proches pour toujours. Une personne à terre peut encore être sauvée pendant un court moment, avec un baume ou de l’achillée. Les morts reposent sous des pierres au bord du camp, et d’autres reprennent leurs tâches. Les enfants ne sont jamais attaqués, et vous-même perdez seulement connaissance : on vous ramène au camp
@@ -92,9 +98,10 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Vos propres colonies :** dressez votre signe sur un ancien campement et tenez le lieu pendant 15 minutes contre quatre vagues d’attaquants. Les vôtres s’y installent ensuite et amassent des réserves pour vous. Les autres tribus fondent elles aussi des colonies et attaquent les vôtres
 - **Bateaux et navigation :** construisez un radeau, équipez-le d’une voile ou taillez une pirogue dans un tronc. Le radeau porte trois compagnons et le loup et ne chavire jamais. La pirogue est rapide, mais de hautes vagues venues de côté peuvent la renverser. Vous pêchez à la ligne à main, découvrez des îles (une dans la vallée, six dans les Grandes Terres), troquez avec les Loutres qui viennent en bateau et affrontez des attaques venues par l’eau
 - **Corps à corps :** protégez-vous, parez juste avant le coup pour faire chanceler l’adversaire, esquivez sur le côté ou en arrière et brisez une garde d’un coup lourd. L’atelier fabrique la massue, la hache de pierre, le bouclier d’osier et la bola, qui entrave les jambes de tout ce qui court
-- **Fortifications en anneaux et en étages :** pieux pointus, haie d’épines, talus de terre, palissade et mur de pierres sèches, chacun avec son point faible, ainsi que porte, fossé et tour de guet. Quand le camp grandit, vous ajoutez un second anneau et bâtissez en hauteur : chemin de ronde, porte fortifiée et poste de guet tout en haut. Les assaillants apportent des échelles et un bélier. Vous renversez les échelles et faites tomber des pierres sur eux
+- **Fortifications en anneaux et en étages :** pieux pointus, haie d’épines, talus de terre, palissade et mur de pierres sèches, chacun avec son point faible, ainsi que porte, fossé et tour de guet. Quand le camp grandit, vous ajoutez un second anneau et bâtissez en hauteur : chemin de ronde, porte fortifiée et poste de guet tout en haut. Les assaillants apportent des échelles et un bélier. Vous renversez les échelles et faites tomber des pierres sur eux. Une barre de porte, des seaux d’eau et une poterne vous aident à tenir bon
+- **Sièges :** les clans rivaux fortifient eux aussi leurs camps. Fabriquez des échelles et escaladez vous-même le mur, portez un bélier à deux sous un abri de peaux, lancez des pots de poix, creusez sous le mur ou glissez-vous à l’intérieur la nuit pour ouvrir la porte. Dans les Grandes Terres, un cheval ou un mammouth arrache les pieux avec une corde
 - **Un groupe de chasse de huit personnes au maximum :** rassemblez les vôtres et donnez-leur des ordres : encercler un troupeau, le rabattre vers vous, attendre, attaquer ou revenir près de vous
-- **Des chevaux sauvages dans les Grandes Terres :** nourrissez un cheval jusqu’à ce qu’il vous fasse confiance, sautez sur son dos et tenez bon. Vous pouvez ensuite le monter et l’appeler. Vous pouvez en garder jusqu’à trois
+- **Chevaux, rennes et un mammouth dans les Grandes Terres :** nourrissez un cheval sauvage ou un renne jusqu’à ce qu’il vous fasse confiance, sautez sur son dos et tenez bon. Dans la neige profonde, un renne est plus rapide que n’importe quel cheval. Si vous trouvez un petit mammouth orphelin, gagnez sa confiance, ramenez-le au camp et nourrissez-le chaque jour. Il grandit, vous porte avec votre gibier et enfonce les palissades. Vous pouvez garder jusqu’à trois chevaux, trois rennes et un mammouth
 - **Tempêtes, crues et feux de forêt :** orages, ouragans, tempêtes de neige et crues s’annoncent à temps. La foudre et les flèches enflammées mettent le feu à l’herbe sèche, le vent pousse les flammes et la pluie les éteint
 - **Blessures et armure :** les grands animaux résistent bien plus que les petits. Les saignements et les blessures aux bras et aux jambes vous gênent tant qu’ils ne sont pas soignés ou guéris. Une armure de fourrure, de cuir ou d’os protège la tête, le torse et le dos, les bras et les jambes
 - **Un loup qui grandit avec vous :** trouvez un louveteau qui gémit, gagnez sa confiance en trois jours avec de la viande et donnez-lui un nom. Plus tard, il flaire le gibier, vous avertit du danger, rapporte de petites proies et se bat à vos côtés
@@ -114,6 +121,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées et animaux ayant chacun leur allure
 - **Un début en douceur :** un court prologue vous apprend à marcher, à chasser et à dépecer. Vous pouvez le passer ou le rejouer. Les Grandes Terres proposent de premiers objectifs
 - **Mode photo et confort :** mettez en pause, déplacez librement la caméra, choisissez la netteté et les couleurs, puis enregistrez l’image. Vous pouvez aussi courir sans maintenir la touche, désactiver le balancement de la caméra et choisir parmi trois tailles de texte
+- **Des sauvegardes à conserver :** quatre emplacements par mode, et chaque partie peut être enregistrée sous forme de fichier ou de texte, puis rechargée sur un autre ordinateur
 - **Des graphismes adaptés à votre ordinateur :** quatre niveaux, des réglages séparés pour la résolution, les ombres, l’herbe, la distance de vue et d’autres sous « Avancé », et un test graphique qui joue quatre scènes en une minute environ, puis propose des réglages pour une image fluide, équilibrée ou la plus belle possible
 - **Textures 4K (facultatives) :** un téléchargement à part pour les cartes graphiques dotées de beaucoup de mémoire. Décompressez-le dans le dossier du jeu et activez-le sous « Avancé ». Il demande environ 3 Go de mémoire vidéo de plus et se remarque surtout sur les écrans au-delà du Full HD
 - **Dix langues dans le jeu :** allemand, anglais, français, italien, suédois, portugais (Brésil), russe, chinois (simplifié), hindi et japonais
@@ -240,7 +248,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 11 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 12 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

@@ -61,7 +61,7 @@ export class Dorf{
  // was der Spieler selbst bringt oder kocht
  bringe(m){if(m>0)this.ruf('satt',m);return this.lege(m)}
  lege(m){const v=this.v;v.vorrat=Math.min(vorratMax(this.v5),v.vorrat+m);v.wachs+=m/10;this.stufe();return m}
- vergeht(h){if(!(h>0))return;const v=this.v,q=this.jeTag/24*h;if(v.vorrat>=q){v.vorrat-=q;v.hunger=Math.max(0,v.hunger-h*2);v.wachs+=h/24*.6}else{v.hunger+=h*(1-v.vorrat/q);v.vorrat=0;if(v.hunger>=20){v.hunger=0;v.wachs=Math.max(-1,Math.min(v.wachs,10)-3);this.ruf('hunger')}}this.stufe()}
+ vergeht(h){if(!(h>0))return;h=this.vH=(this.vH||0)+h;if(h<.01)return;this.vH=0;/* in kleinen Happen, nicht in jedem Bild */const v=this.v,q=this.jeTag/24*h;if(v.vorrat>=q){v.vorrat-=q;v.hunger=Math.max(0,v.hunger-h*2);v.wachs+=h/24*.6}else{v.hunger+=h*(1-v.vorrat/q);v.vorrat=0;if(v.hunger>=20){v.hunger=0;v.wachs=Math.max(-1,Math.min(v.wachs,10)-3);this.ruf('hunger')}}this.stufe()}
  // Lagerstufe aus dem Wachstum: 0 karg, 1 Lager, 2 mit Zaun, 3 mit viertem Zelt
  stufe(){const v=this.v,w=v.wachs,s=w<-.5?0:w<4?1:w<10?2:3;if(s!==v.stufe){const auf=s>v.stufe;v.stufe=s;this.ruf(auf?'waechst':'karg',s)}}
  // Anteil bis zur naechsten Stufe

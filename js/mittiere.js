@@ -45,7 +45,7 @@ export function getrieben(S,o,H){
 export function treibAus(S){for(const h of S.herden)if(h.gastT){h.von=null;h.gastT=0}}
 // Ein Gast hat ein Wildpferd bestiegen oder ist abgeworfen worden
 export function genommen(S,Lb,n){const w=S.tiere.find(x=>x.mitNr===n);if(!w||w.tot)return;const L=w.herde.L,i=L.indexOf(w);Lb.raus(w);if(i>=0)L.splice(i,1)}
-export function gegeben(S,o){if(o.art!=='pferd'||!Number.isFinite(o.x)||!Number.isFinite(o.z)||!(o.gr>.6&&o.gr<1.6))return;const w=S.herde('pferd',1,o.x,o.z).L[0];if(!w)return;w.gr=o.gr;w.T.g.scale.setScalar(o.gr);w.alarm=1.6;w.setz('flucht')}
+export function gegeben(S,o){if(!/^(pferd|rentier)$/.test(o.art)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||!(o.gr>.6&&o.gr<1.6))return;const w=S.herde(o.art,1,o.x,o.z).L[0];if(!w)return;w.gr=o.gr;w.T.g.scale.setScalar(o.gr);w.alarm=1.6;w.setz('flucht')}
 // Raubtiere, die das Feuer einer Gruendung anlockt (siedlung.js)
 export function gehetzt(S,o,H){if(!/^(wolf|loewe)$/.test(o.art)||!(o.n>0&&o.n<5)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||!H||Math.hypot(H.p.x-o.x,H.p.z-o.z)>200||S.tiere.length>160||S.J.t-(H.hetzT??-99)<15)return;H.hetzT=S.J.t;const h=S.herde(o.art,Math.round(o.n),o.x,o.z,{weit:1});h.jagd=1;for(const w of h.L){w.alarm=1.2;w.sinnT=0}}
 export function zerlegt(S,Lb,n){const w=S.tiere.find(x=>x.mitNr===n);if(!w?.tot||w.zerlegt)return;w.zerlegt=1;if(S.gerippe?.(w))S.knochen.push(w.p.clone());Lb.raus(w)}

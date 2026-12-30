@@ -56,7 +56,7 @@ export class Mensch{
   this.raeume()}
  raeume(){
   const S=this.F.S;
-  for(const k in this.dg)S.K.S.remove(this.dg[k]);
+  for(const k in this.dg)this.dg[k].weg();
   const i=S.W.sperren.indexOf(this.sp);if(i>=0)S.W.sperren.splice(i,1);
   const j=S.kaempfer.indexOf(this.huelle);if(j>=0)S.kaempfer.splice(j,1);
   this.dg={}}
@@ -289,7 +289,7 @@ export class Mensch{
   for(const k in this.dg)this.dg[k].visible=false;
   if(t.weit)return;
   if(this.nah<45){
-   const hole=n=>this.dg[n]??=F.ding(n);
+   const hole=n=>this.dg[n]??=F.S.Gr.griff(F.dingGeo(n));
    for(const s of['L','R']){const e=this.greif[s];if(e&&(t.hw?.[s]??0)>=.5)lege(this,t,s,e,hole,this.o.gr,this.yaw)}
    legeVorn(this,t,hole,this.o.gr,F.S.W)}
   if(t.w)t.w.visible=!t.weit&&this.nah<170}
@@ -374,12 +374,12 @@ export class Fremdleute{
  leer(){
   for(const P of this.M.values()){P.raeume();P.heim.menschen.clear()}
   this.M.clear()}
+ dingGeo(n){
+  if(!DINGE[n])return this.S.Si.dingGeo(n);
+  if(!this.dm[n]){const f=new Form;DINGE[n](f);this.dm[n]=f.geo()}
+  return this.dm[n]}
  ding(n){
-  const S=this.S;let g=this.dm[n];
-  if(!g){
-   if(!DINGE[n])return S.Si.ding(n);
-   const f=new Form;DINGE[n](f);g=this.dm[n]=f.geo()}
-  const m=teil(g,S.mat,0,1,3);m.frustumCulled=true;S.K.S.add(m);return m}
+  const S=this.S,m=teil(this.dingGeo(n),S.mat,0,1,3);m.frustumCulled=true;S.K.S.add(m);return m}
  // Geraeusche der Arbeit: wie bei der eigenen Sippe
  beiSchlag(P){this.S.Si.beiSchlag(P)}
  beiSchab(P,v,r){this.S.Si.beiSchab(P,v,r)}
