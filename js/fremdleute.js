@@ -337,7 +337,7 @@ export class Stammlager extends Heim{
   if(this.stand!==L.gebaut||!this.wege){
    this.stand=L.gebaut;
    const mehr=sp=>{for(const s of L.sitze)if(s.boden||L.spieler)sp(this.x+s.x,this.z+s.z,.30);if(this.g)this.S.W.gross?.meide(this.id,sp)};
-   if(this.wege)this.wege.baue();else this.wege=new LagerWege(this.S.W,{x:L.x,z:L.z,seite:Math.max(60,2*((this.g?.ring||0)+6),2*Math.ceil((this.g?.weite||0)+2)),mehr})}
+   if(this.wege)this.wege.baue();else this.wege=new LagerWege(this.S.W,{x:L.x,z:L.z,seite:Math.max(60,2*(Math.max(this.g?.ring||0,this.S.W.plaetze.find(p=>p.id===L.id)?.aussen||0)+6),2*Math.ceil((this.g?.weite||0)+2)),mehr})}
   return true}
  // wer beim Ausweichen an ein Zelt gedraengt wird, rutscht daran entlang
  // aus dem Kreis eines Hindernisses schieben und an seinem Rand entlang, zu der Seite, auf der das Ziel liegt

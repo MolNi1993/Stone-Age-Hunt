@@ -1,17 +1,37 @@
 // Unwetter: Vorwarnung, Blitz und Donner, Orkan, der schiebt und Baeume umwirft, Schneesturm mit Kaelte, Flut mit Treibholz.
 // Wann was kommt, steht in unwetterplan.js, Himmel und Regen macht tag.js
-import {ruestung} from './ruestung.js';import {T,U,material} from './kern.js';import {lagen,fluss,kk} from './welt.js';import {Form,v3} from './form.js';import {RI2} from './lager.js';import {drinnen} from './modus.js';import {naechstes} from './unwetterplan.js';import {V5} from './anschluss.js';
+import {ruestung} from './ruestung.js';import {T,U,material} from './kern.js';import {lagen,fluss,kk} from './welt.js';import {Form,v3} from './form.js';import {RI2} from './lager.js';import {drinnen} from './modus.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {naechstes,jahreswinter,jahreszeit,jahrAn} from './unwetterplan.js';import {V5} from './anschluss.js';import {ansehen} from './rang.js';import {anlass} from './segen.js';import {ORT} from './sippe.js';import {stufe} from './personen.js';import {teil} from './form.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a),STEHT=10*24;
 let C=null,an=false,bl=0,blS=0,blT=9,bM=null,bA=0,baumT=12,laubT=0,kalt=100,kT=0,holz=null,hL=[],hT=0;
+const tw=(k,...a)=>C.t('v12.winter.'+k,...a),WHUNGER=1.35,WVOR=4,nacht=h=>h>20||h<5;// Winter im Endlosspiel: so viel mehr isst der Clan, so viele Tage Vorrat sollte er haben
 const tx=(k,...a)=>C.t('v7.wetter.'+k,...a),faelle=[],w5=()=>C.v5().wetter??={};
+// Fruehling: in den Herden stehen Jungtiere. Sie kommen dazu, waehrend niemand hinsieht, wachsen bis in den Sommer und gehen dann in der Herde auf
+const JUNG={rentier:2,hirsch:1,wisent:2,mammut:1,pferd:2};
+export function jungtier(w,q,mutter=null){const f=.5+.3*kl(1+q,0,1),a=WERTE[w.art];w.jung=1;w.mutter=mutter;w.w={...w.w,verhalten:'beute',flucht:a.flucht||WERTE.rentier.flucht,v:[a.v[0],a.v[1],a.v[2]*.96],wut:0};w.max*=.35;w.leben=w.max;w.gr=f;w.T.kalb(f);return w}
+function jungtiere(q){
+ if(C.S.gast)return;// ihre Tiere kommen vom Gastgeber
+ const{S,J}=C,wer=[J,...S.gaeste||[]];
+ for(const h of S.herden){const n=JUNG[h.art];if(!n)continue;const L=h.L.filter(w=>!w.tot&&!w.weg),k=L.filter(w=>w.jung),A=L.filter(w=>!w.jung),weit=Math.min(...wer.map(x=>Math.hypot(x.p.x-h.mitte.x,x.p.z-h.mitte.z)));
+  if(q<-.3){if(!h.jung&&A.length>2&&weit>120&&!h.zug&&!h.falle&&!A.some(w=>w.legende||w.verhalten||w.alarm>.3)){h.jung=1;for(const M of A.slice(-n)){const a=Math.random()*6.283,r=1.6+M.T.A.gr,x=M.p.x+Math.sin(a)*r,z=M.p.z+Math.cos(a)*r;if(C.W.hw(x,z)>.2)S.tiere.push(jungtier(new Wesen(S,h.art,x,z,M.yaw,h),q,M))}continue}}
+  else if(q>=0)h.jung=0;
+  if(!k.length)continue;if(q>=0&&weit>190){for(const w of k){C.Lb.raus(w);h.L.splice(h.L.indexOf(w),1)}continue}
+  const f=.5+.3*kl(1+q,0,1);for(const w of k)if(f>w.gr+.02){w.gr=f;w.T.kalb(f)}}}
+// Herbst: in Hirschherden ringen ab und zu zwei Riesenhirsche (ki.js ringe). Nur wenn jemand in der Naehe ist und der Platz frei
+function brunft(q,g){
+ if(q<.45)return;const{S,J,W}=C;
+ for(const h of S.herden){if(h.art!=='hirsch'||h.zug||h.br||h.falle)continue;const A=h.L.filter(w=>!w.tot&&!w.weg&&!w.jung&&!w.wund);if(A.length<2||A.some(w=>w.legende||w.verhalten||w.alarm>.2||!/grasen|wandern|schauen/.test(w.zu)))continue;
+  const d=Math.hypot(J.p.x-h.mitte.x,J.p.z-h.mitte.z);if(d>170||d<30)continue;h.brT??=J.t+zf(3,20);if(J.t<h.brT)continue;h.brT=J.t+zf(70,160);
+  A.sort((a,b)=>b.gr-a.gr);const[a,b]=A,x0=(a.p.x+b.p.x)/2,z0=(a.p.z+b.p.z)/2;
+  for(let i=0;i<14;i++){const x=x0+zf(-12,12),z=z0+zf(-12,12);let frei=W.hw(x,z)>.5&&W.normale(x,z).y>.955;if(frei)W.stamm(x,z,9,()=>{frei=false});if(frei)W.felsNah(x,z,9,r=>{if(r.r>.6)frei=false});if(!frei)continue;
+   h.br={a,b,x,z,w:Math.atan2(a.p.x-b.p.x,a.p.z-b.p.z),f:0,t:0,n:0,k:0};a.brunft=b.brunft=1;a.br1=b.br1=0;if(!g.br&&d<140){g.br=1;C.meldung(tw('brunft'),'',9000)}break}}}
 export const unwetter={name:'unwetter',
  bereit(ctx){C=ctx;C.W.kippt=new Map;
   const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(400*4*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('q',new T.BufferAttribute(new Float32Array(400*4*2),2).setUsage(T.DynamicDrawUsage));const ix=[];for(let i=0;i<400;i++)ix.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);g.setIndex(ix);
   const m=material({name:'blitz',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{uK:{value:0}},v:`attribute vec2 q;varying vec2 vq;void main(){vq=q;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:`varying vec2 vq;uniform float uK;void main(){if(uPass>.5)discard;float a=1.-abs(vq.x);a=pow(a,2.)*.35+smoothstep(.55,.9,a);gl_FragColor=vec4(vec3(17.,20.,30.)*a*vq.y*uK,1.);}`});
   bM=lagen(new T.Mesh(g,m),0);bM.frustumCulled=false;bM.renderOrder=940;bM.visible=false;C.K.S.add(bM)},
  auf(){an=true;kalt=100;bl=0;blT=9;const W=C.W;W.kippt.clear();const L=C.v5().baum||[],z=C.S.Uhr.zeit;C.v5().baum=L.filter(b=>z-b[3]<STEHT);if(!C.v5().baum.length)delete C.v5().baum;for(const b of C.v5().baum||[])lege(b[0],b[1],b[2]);W.neu=true},
- ab(){an=false;C.S.Uhr.blitz=0;bM.visible=false;for(const k of[...C.W.kippt.keys()])zeigFern(k,0);C.W.kippt.clear();C.W.sperren=(C.W.sperren||[]).filter(q=>!q.sturm);faelle.length=0;C.W.neu=true;holzWeg()},
- leere(){faelle.length=0;holzWeg()},
+ ab(){an=false;C.S.Uhr.blitz=0;bM.visible=false;for(const k of[...C.W.kippt.keys()])zeigFern(k,0);C.W.kippt.clear();C.W.sperren=(C.W.sperren||[]).filter(q=>!q.sturm);faelle.length=0;C.W.neu=true;holzWeg();tierWeg()},
+ leere(){faelle.length=0;holzWeg();tierWeg()},
  schritt(dt){const{S,J,W}=C,u=S.Uhr,un=u.un,innen=drinnen(J.p);if(!an)return;
   // Blitz: heller Schlag, kurzes Nachflackern
   if(bl>0){blS+=dt;const f=blS<.05?1:blS<.10?.25:blS<.17?.85:blS<.22?.3:.6*Math.exp(-(blS-.22)*9);u.blitz=bl*f;bM.material.uniforms.uK.value=f*bA;if(blS>.8){bl=0;u.blitz=0;bM.visible=false}}
@@ -61,17 +81,75 @@ export const unwetter={name:'unwetter',
    const y=(W.pegel||0)-.05+.05*Math.sin(S.zeit*1.4+l.ph);_e.set(.05*Math.sin(S.zeit+l.ph),l.r,.04);_m.compose(_v.set(l.x,W.hw(l.x,l.z)>-.25?-60:y,l.z),_q.setFromEuler(_e),_s.setScalar(l.s));holz.setMatrixAt(i,_m);
    const ex=J.p.x-l.x,ez=J.p.z-l.z,la=ex*Math.sin(l.r)+ez*Math.cos(l.r),q=Math.abs(ex*Math.cos(l.r)-ez*Math.sin(l.r));l.zu=(l.zu||0)-dt;if(J.schw&&!J.unter&&Math.abs(la)<2.4*l.s&&q<.65&&l.zu<0&&J.leben>0){l.zu=3;J.v.z+=v*1.6;J.schaden(13,'treibholz');S.ton.spiel('treffer_holz',.9,J.p,.7)}});holz.instanceMatrix.needsUpdate=true},
  // Ankuendigung, Beginn und Ende, je einmal
- selten(){const{S,J}=C,u=S.Uhr;if(!an||u.fest)return;const p=naechstes(u.zeit,u.zwang),g=w5();if(p){const t=u.zeit-p.ab;if(g.ab!==p.ab){if(t>-1.3){g.ab=p.ab;g.n=0}}
+ selten(){const{S,J}=C,u=S.Uhr;if(!an||u.fest&&!V5.teile.find(x=>x.name==='feste')?.trocken)return;this.winter(u);schneetier(u);if(u.fest)return;/* an einem Festabend haelt feste5.js nur den Himmel an, der Winter geht weiter */const p=naechstes(u.zeit,u.zwang),g=w5();if(p){const t=u.zeit-p.ab;if(g.ab!==p.ab){if(t>-1.3){g.ab=p.ab;g.n=0}}
    if(g.ab===p.ab){if(g.n===0&&t<0){g.n=1;C.meldung(tx('naht.'+p.art),'boese',7000)}else if(g.n<2&&t>(p.art==='flut'?2.7:.2)){g.n=2;g.art=p.art;if(!drinnen(J.p))C.karte(tx('titel.'+p.art),tx('text.'+p.art),8000)}}}
   if(g.n===2&&g.art&&u.zeit>=g.ab+({gewitter:3.6,sturm:6,orkan:4.6,schneesturm:6,flut:15}[g.art]||6)-.3){C.meldung(tx('vorbei.'+g.art),'gut');delete g.art;g.n=3}},
  zeit(h,sprung){if(sprung)kalt=100},
- ziele(){const L=[];if(kalt<92&&C.S.Uhr.dicht>.2)L.push({text:tx('waerme',Math.round(kalt)),art:kalt<45?'boese':undefined});return L},
+ // Der wiederkehrende Winter (unwetterplan.js jahreswinter). Stand v5.wetter.win={nr,s,vor,tot}: s 1 angekuendigt, 2 mittendrin. Im gemeinsamen Clan rechnet nur der Gastgeber
+ winter(u){
+  const v=C.v5();if(C.S.gast&&!v.runde){/* Stand kommt vom Gastgeber: hier nur, was davon zu sehen ist (Leute am Feuer, keine Kraniche) */const g=v.wetter?.win,s=g?.s||0;C.S.winter=s===2;C.S.saat=v.wetter?.saat||1;if(this.gs!==undefined&&s>this.gs)s===1?C.karte(tw('nahtTitel'),tw('naht',WVOR),9000):C.karte(tw('titel'),tw(g.vor?'textGut':'text'),9000);this.gs=s;return}/* Clan gegen Clan: jeder rechnet fuer seinen eigenen */const g=w5().win,jn=jahrAn();if(!jn){if(g){if(v.winterHunger===WHUNGER)delete v.winterHunger;delete v.wetter.win;delete v.wetter.saat}C.S.winter=0;C.S.saat=1;return}
+  const w=jahreswinter(u.zeit),drin=u.zeit>=w.ab;
+  if(g?.nr!==w.nr){if(g?.s===2){// ueberstanden
+    if(v.winterHunger===WHUNGER)delete v.winterHunger;const gut=!g.tot;if(gut){const n=ansehen(v,'winter',g.vor?1.5:1);if(n)V5.ruf('ansehen',n,'winter');anlass(v,'winter')}C.merke?.(gut?'winter':'winterTot');C.karte(tw('endeTitel'),tw(gut?'endeGut':'endeTot'),8000);C.sichern()}
+   v.wetter.win={nr:w.nr,s:0};C.S.winter=0;return}
+  C.S.winter=g.s===2;if(g.s===2){this.woelfe(u,w,g);this.langeNacht(u,w,g)}
+  // Herbst: Sammeln bringt mehr (garten.js). Fruehling: die Saat waechst schneller (garten.js, gross.js)
+  const q=drin?0:jahreszeit(u.zeit);C.S.saat=q<-.3?1.4:1;if(q<-.3)v.wetter.saat=1.4;else delete v.wetter.saat;
+  jungtiere(q);brunft(q,g);
+  if(q>.4&&!g.h&&!g.s){g.h=1;C.meldung(tw('herbst'),'gut',9000);C.sichern()}else if(q<-.3&&!g.f&&w.ab-u.zeit<283){g.f=1;C.meldung(tw('fruehling'),'gut',9000);C.sichern()}
+  /* ein Zug Kraniche ist nah (kleintiere.js): einmal im Jahr ein Wort dazu */if(C.S.Kl.zugDa){C.S.Kl.zugDa=0;if(q>.45&&!g.kz&&C.J.an){g.kz=1;C.meldung(tw('kraniche'),'',9000)}}
+  if(!g.s&&!drin&&w.ab-u.zeit<52){g.s=1;C.karte(tw('nahtTitel'),tw('naht',WVOR),9000);C.tipp?.('winter12',tw('tipp'));C.Lb.G?.ziel?.();C.sichern()}
+  else if(g.s<2&&drin){const vor=g.s===1;g.vor=vor&&C.D.tage>=WVOR?1:0;g.s=2;v.winterHunger=WHUNGER;C.karte(tw('titel'),tw(!vor?'text':g.vor?'textGut':'textKnapp'),9000);if(g.vor){const n=ansehen(v,'winter',.5);if(n)V5.ruf('ansehen',n,'winter')}C.Lb.G?.ziel?.();C.sichern()}},
+ // Fest der langen Nacht: am zweiten Winterabend (der Winter beginnt um 6 Uhr) kommen alle von selbst am Feuer zusammen (feste5.js), es kostet nichts
+ langeNacht(u,w,g){if(g.fest||u.zeit<w.ab+32||u.zeit>w.ab+40.5||C.S.Si.L.length<3)return;g.fest=1;V5.teile.find(x=>x.name==='feste')?.plane({art:'fest',n:'winter'});C.meldung(tw('festNaht'),'gut',9000);C.sichern()},
+ // Hungrige Woelfe: in beiden Winternaechten gegen drei Uhr. Zwei erlegte oder eine geschlossene Palisade halten sie ab, sonst fehlt ein Teil des Vorrats
+ woelfe(u,w,g){const n=g.wolf||0;if(n>1||u.zeit<w.ab+21+24*n)return;g.wolf=n+1;const tot=g.beute||0;g.beute=0;if(n&&u.zeit>w.ab+47)return;const[x,z]=C.S.W.lager,D=C.D,v=C.v5();
+  if(tot>=2){const a=ansehen(v,'winter',.25);C.meldung(tw('wolfWeg'),'gut');if(a)V5.ruf('ansehen',a,'winter')}
+  else if(C.S.W.wall?.geschuetzt?.({x,z}))C.meldung(tw('wolfZaun'),'gut');
+  else{const m=Math.min(D.v.vorrat*.3,D.jeTag*.8);if(m<D.jeTag*.1)return;D.v.vorrat-=m;C.meldung(tw('wolfRaub',C.zahl(m/D.jeTag,1)),'boese',11000);C.Lb.G?.ziel?.()}C.sichern()},
+ hoert:{erlegt(n){const g=C.v5().wetter?.win;if(n?.w?.jung&&n.meins&&g&&!g.jt){g.jt=1;C.meldung(tw('jungtier'),'',8000)}if(g?.s===2&&n?.art==='wolf'&&!n.klein&&nacht(C.S.Uhr.stunde))g.beute=(g.beute||0)+1},
+  gastErlegt(n){const g=C.v5().wetter?.win;if(g?.s===2&&n?.art==='wolf'&&nacht(C.S.Uhr.stunde))g.beute=(g.beute||0)+1},
+  szene(e){if(e.art==='fest'&&e.n==='winter')C.merke?.('langeNacht')},
+  tod(d){const g=C.v5().wetter?.win;if(g?.s===2&&d?.stamm==='clan')g.tot=1}},
+ gruss(P){const s=an&&!P.fremd&&P.d?.stamm==='clan'?C.v5().wetter?.win?.s:0;if(s===2&&C.S.schneetier&&stufe(P.d)==='kind'){const L=tw('grussTier');return[L[Math.random()*L.length|0]]}if(!s&&an&&!P.fremd&&P.d?.stamm==='clan'&&Math.abs(U.uJz.value)>.4&&Math.random()<.3){const L=tw(U.uJz.value>0?'grussHerbst':'grussFruehling');return[L[Math.random()*L.length|0]]}if(!s||Math.random()<.45)return;const L=tw(s===1?'grussVor':'grussMitte');return[L[Math.random()*L.length|0]]},
+ ziele(){const L=[];if(an&&C.v5().wetter?.win?.s===1){const T_=C.D.tage;L.push({text:tw('ziel',C.zahl(Math.min(T_,99),1),WVOR),art:T_>=WVOR?'gut':''})}if(kalt<92&&C.S.Uhr.dicht>.2)L.push({text:tx('waerme',Math.round(kalt)),art:kalt<45?'boese':undefined});return L},
  get kalt(){return kalt},set kalt(x){kalt=x},get faelle(){return faelle}};
 const LANG=15,_v=new V,_s=new V,_q=new T.Quaternion,_e=new T.Euler(0,0,0,'YXZ'),_m=new T.Matrix4;
 // gefallener Stamm: Bild, Kollision, Fernbild
 function lege(x,z,wert){const W=C.W;if(W.gerodet?.(x,z))return;W.kippt.set(kk(x,z),wert);zeigFern(kk(x,z),1);const a=Math.floor(wert)/64*6.2831853;let m=1;W.baumNah(x,z,1,k=>{if(kk(W.bI.x[k],W.bI.z[k])===kk(x,z))m=W.bI.m[k]});W.sperren??=[];for(let q=1;q<LANG*m*.62;q+=.55){const s=[x+Math.sin(a)*q,z+Math.cos(a)*q,.42];s.sturm=kk(x,z);W.sperren.push(s)}W.neu=true}
 function hebe(x,z){const W=C.W,k=kk(x,z);W.kippt.delete(k);zeigFern(k,0);W.sperren=W.sperren.filter(q=>q.sturm!==k)}
 function zeigFern(k,w){C.W.zeigFern(new Set([k]),w)}
+// ---------- Das Schneetier ----------
+// Am zweiten Wintertag haben die Kinder ein kleines Mammut aus Schnee gebaut und spielen darum herum. Stand v5.wetter.tier=[x,z,yaw] neben dem Lager; mit dem Schnee sackt es zusammen
+let tier=null;const PI2=Math.PI*2;
+function tierForm(){
+ const f=new Form,W=[.80,.84,.89],R=k=>1+.012*Math.sin(k*5.3)+.022*Math.sin(k*2.3+1.7);
+ const ball=(x,y,z,a,b,c,farbe=W,n=16,rau=1)=>f.platte((u,v)=>{const t=-u*PI2,p=.03+v*(Math.PI-.06),k=rau?1+(R(Math.sin(t)*3+p*4+x*9)-1)*rau+(R(Math.cos(t)*4-p*3+z*7)-1)*rau:1;return v3(x+Math.sin(p)*Math.sin(t)*a*k,y+Math.cos(p)*b*k,z+Math.sin(p)*Math.cos(t)*c*k)},n,Math.round(n*.7),farbe,0);
+ ball(0,-.02,.02,.52,.12,.70,W,20,.6);/* zusammengeschobener Schnee */ball(0,.58,-.06,.35,.33,.50,W,20);ball(0,.80,.12,.24,.22,.26);/* Buckel */ball(0,.84,.46,.225,.24,.215,W,18);ball(0,1.06,.44,.13,.10,.13);
+ for(const s of[-1,1]){for(const z of[-.32,.26])f.rohr([v3(s*.21,.02,z),v3(s*.20,.28,z),v3(s*.17,.55,z*.9)],t=>.135-.015*t,W,0,{seg:6,sub:10});ball(s*.225,.83,.36,.045,.13,.10);
+  f.rohr([v3(s*.10,.70,.60),v3(s*.19,.52,.76),v3(s*.20,.50,.93),v3(s*.11,.60,1.04)],t=>.019*(1-.6*t),[.19,.12,.07],0,{seg:12,sub:6});ball(s*.10,.90,.655,.024,.026,.020,[.03,.03,.035],8,0)}
+ f.rohr([v3(0,.80,.62),v3(0,.60,.76),v3(.01,.34,.78),v3(.03,.15,.84),v3(.05,.15,.96)],t=>.088-.040*t,W,0,{seg:14,sub:10});f.rohr([v3(0,.72,-.54),v3(.02,.52,-.62)],.022,W,0,{seg:3,sub:6});return f}
+// Schnee, von Hand geklopft: koernig und matt, im Schatten blaeulich; Hauer und Augen sind Holz und Stein
+let tierMat=null;const schneeStoff=()=>tierMat??=material({name:'schneetier',v:`attribute vec4 farbe;varying vec3 vP,vN,vL;varying vec4 vC;void main(){vL=position;vC=farbe;vP=(modelMatrix*vec4(position,1.)).xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+ f:`varying vec3 vP,vN,vL;varying vec4 vC;void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}float s=step(.5,vC.g);vec3 n=normalize(vN),V=normalize(cameraPosition-vP),w=abs(n);vec2 q=w.y>w.x&&w.y>w.z?vL.xz:w.x>w.z?vL.zy:vL.xy;vec4 a=texture(uRausch,q*.55),b=texture(uRausch,q*2.3+.3);
+  n=normalize(n+((vec3(a.r,a.g,a.b)-.5)*.10+(vec3(b.b,b.r,b.g)-.5)*.24)*s);float tief=smoothstep(.30,.62,a.g*.6+b.r*.4);vec3 c=mix(vC.rgb,mix(vec3(.70,.75,.83),vec3(.88,.90,.93),tief),s);
+  float sh=schatten(vP,normalize(vN))*smoothstep(-.02,.18,dot(normalize(vN),uSonne));c=beleuchte(c,mix(.7,.82,s),vec3(.02),n,V,vP,mix(1.,.78+.22*tief,s),sh);gl_FragColor=vec4(nebel(c,vP),1.);}`});
+function tierPlatz(){const W=C.W,[lx,lz]=W.lager,n=new V,O=Object.entries(ORT).filter(([k])=>!/^schnee/.test(k)).map(q=>q[1]);
+ for(let i=0;i<260;i++){const r=.75*Math.sqrt(i),a=i*2.4,x=8+Math.sin(a)*r,z=7.4+Math.cos(a)*r;if(Math.abs(x-1.5)<3.4&&z>5||Math.hypot(x,z)<5.5||Math.hypot(x,z)>24)continue;const gx=lx+x,gz=lz+z;if(W.hoehe(gx,gz)<.35||W.normale(gx,gz,n).y<.965)continue;
+  if((W.sperren||[]).some(q=>Math.hypot(q[0]-gx,q[1]-gz)<q[2]+1.5)||O.some(o=>Math.hypot(o.x-x,o.z-z)<1.25))continue;return[+x.toFixed(2),+z.toFixed(2),Math.atan2(-x,-z)+.9]}return null}
+function tierWeg(){if(!tier)return;C.S.K.S.remove(tier.m);tier.m.geometry.dispose();C.W.sperren=(C.W.sperren||[]).filter(q=>!q.schnee);for(let i=0;i<7;i++)delete ORT['schnee'+i];tier=null;C.S.schneetier=0;C.S.Si?.an&&C.S.Si.wege?.baue()}
+function schneetier(u){
+ const g=C.v5().wetter,win=g?.win,liegt=U.uSchnee.value;
+ if(!C.S.gast||C.v5().runde){// wer rechnet, siehe winter()
+  if(win?.s===2&&!g.tier&&win.tier!==win.nr&&u.zeit>jahreswinter(u.zeit).ab+27&&u.stunde>9&&u.stunde<17&&liegt>.5&&Object.values(C.v5().leute).filter(d=>d.stamm==='clan'&&!d.tot&&stufe(d)==='kind').length){win.tier=win.nr;const p=tierPlatz();if(p){g.tier=p;if(!drinnen(C.J.p)&&Math.hypot(C.J.p.x-C.W.lager[0],C.J.p.z-C.W.lager[1])<60)C.meldung(tw('tier'),'gut');C.sichern()}}
+  if(g?.tier&&win?.s!==2&&liegt<.16&&!drinnen(C.J.p)){delete g.tier;C.sichern()}}
+ const p=g?.tier;if(!Array.isArray(p)){tierWeg();return}
+ const[lx,lz]=C.W.lager;if(tier&&(tier.x!==p[0]||tier.z!==p[1]))tierWeg();
+ if(!tier){const m=teil(tierForm(),schneeStoff(),0,1,3);m.frustumCulled=true;m.matrixAutoUpdate=true;m.position.set(lx+p[0],C.W.hoehe(lx+p[0],lz+p[1]),lz+p[1]);m.rotation.y=p[2];C.S.K.S.add(m);tier={m,x:p[0],z:p[1]};
+  const q=[lx+p[0],lz+p[1],.82];q.schnee=1;(C.W.sperren??=[]).push(q);for(let i=0;i<4;i++){const a=p[2]+[.75,-.8,2.3,-2.4][i],x=p[0]+Math.sin(a)*1.45,z=p[1]+Math.cos(a)*1.45;ORT['schnee'+i]={x,z,yaw:a+Math.PI}}
+  // drei Plaetze zum Schneeballwerfen, vier Schritte weg auf freiem Schnee; fehlt auch nur einer, bleibt es beim Spielen
+  const F=[];for(let i=0;i<24&&F.length<3;i++){const a=p[2]+i*2.4,x=p[0]+Math.sin(a)*4.1,z=p[1]+Math.cos(a)*4.1,gx=lx+x,gz=lz+z;if(Math.hypot(x,z)<4.6||C.W.hoehe(gx,gz)<.35||C.W.sperren.some(s=>!s.schnee&&(Math.hypot(s[0]-gx,s[1]-gz)<s[2]+.8||Math.hypot(s[0]-(gx+q[0])/2,s[1]-(gz+q[1])/2)<s[2]+.35))||F.some(o=>Math.hypot(o.x-x,o.z-z)<2)||Object.values(ORT).some(o=>Math.hypot(o.x-x,o.z-z)<1.5))continue;F.push({x,z,yaw:a+Math.PI})}if(F.length===3)F.forEach((o,i)=>ORT['schnee'+(4+i)]=o);C.S.Si?.an&&C.S.Si.wege?.baue()}
+ C.S.schneetier=win?.s===2&&liegt>.4?1:0;const k=sm(liegt,.08,.62);tier.m.scale.set(.86+.14*k,Math.max(.12,k),.86+.14*k);tier.m.visible=Math.hypot(C.J.p.x-lx-p[0],C.J.p.z-lz-p[1])<160}
 function holzWeg(){if(holz){C.K.S.remove(holz);holz.dispose();holz=null}}
 let sG=null;function stammG(){if(sG)return sG;const f=new Form,P=[-2.3,-1.2,0,1.2,2.3].map(z=>v3(.07*Math.sin(z*1.3),.05*Math.cos(z*1.7),z));f.rohr(P,[.25,.23,.215,.19,.15],[.50,.52,.48],RI2,{seg:11,sub:3,uv:.6,rau:.07});
  for(const[z,x,y]of[[-1.1,.55,.25],[.3,-.42,.40],[1.3,.30,.42]])f.rohr([v3(0,0,z),v3(x*.6,y*.7,z+.12),v3(x,y,z+.34)],[.065,.045,.014],[.55,.44,.35],RI2,{seg:7,sub:2,uv:.2});return sG=f.geo()}

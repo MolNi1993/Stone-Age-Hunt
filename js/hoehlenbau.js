@@ -23,6 +23,13 @@ export const BILDER=[
  {m:'zeichen',von:[21.4,16.1],ri:[-.36,-.93],hoch:1.45,breite:.95,neigung:0},
  {m:'haende2',von:[27.6,8.6],ri:[-.55,-.83],hoch:1.55,breite:.85,neigung:-.06},
  {m:'haende3',von:[29.0,8.2],ri:[.25,-1],hoch:1.35,breite:.80,neigung:.07}];
+// Wand der Taten: die leere Ostwand der Halle, dem Eingang gegenueber. Jedes legendaere Tier (legenden.js) hat dort seinen Platz, bis dahin nur heller Grund
+export const TATEN=[
+ {k:'geweih',m:'hirsch',ton:'kohle',von:[11.4,1.3],ri:[1,0],hoch:1.80,breite:2.0,neigung:.05},
+ {k:'mond',m:'wolf',ton:'kalk',von:[11.4,3.1],ri:[1,0],hoch:1.35,breite:1.6,neigung:-.04},
+ {k:'weiss',m:'mammut',ton:'kalk',von:[11.4,5.3],ri:[1,0],hoch:2.15,breite:2.7,neigung:.02},
+ {k:'einauge',m:'loewe',von:[11.4,7.7],ri:[1,0],hoch:1.45,breite:2.0,neigung:.06},
+ {k:'alter',m:'baer',von:[11.4,9.5],ri:[1,0],hoch:2.05,breite:1.9,neigung:-.05}];
 // eine aeltere, verblasste Schicht darunter, ohne Geschichte: motiv, x, hoch, breite, neigung, spiegel, kraft (Nordwand der Halle)
 const ALT=[['pferd',-8.0,3.30,1.7,-.12,1,.34],['steinbock',-4.6,3.75,1.3,.10,0,.30],['pferd',-4.7,1.15,1.5,.04,1,.38],['hirsch',2.9,3.55,1.6,.12,1,.30],['wisent',6.0,1.25,1.6,.05,0,.32]];
 // Wand der eigenen Haende
@@ -109,7 +116,8 @@ export function*richteEin(H,R){
   if(!w)continue;
   const M=anWand(malerei(b.m,{breite:br,spiegel:b.spiegel,kraft:.94,satt:/^haende/.test(b.m)?1:/jaeger|jagd|tanz|zeichen/.test(b.m)?.75:.35,grund:/^haende/.test(b.m)?.2:.4}),w.p,w.n,{dreh:b.neigung||0,treffer:w.treffer});
   G.add(M);H.bilder.push({m:b.m,p:w.p.clone(),n:w.n.clone(),breite:br,netz:M,kalk:/^haende/.test(b.m)?.75:1});yield}
- yield*R.kalkgrund(H.bilder);
+ H.taten=[];for(const b of TATEN){const w=stelle(R,b.von,b.ri,b.hoch,b.breite*.8);yield;if(w)H.taten.push({...b,tat:1,p:w.p.clone(),n:w.n.clone(),treffer:w.treffer,netz:null,kalk:.8})}
+ yield*R.kalkgrund([...H.bilder,...H.taten]);
  for(const[m,x,hoch,br,neigung,spiegel,kraft]of ALT){
   const w=stelle(R,[x,-3.6],[0,-1],hoch,br*.75);yield;
   if(w)G.add(anWand(malerei(m,{breite:br,spiegel,kraft,netz:16}),w.p,w.n,{dreh:neigung,treffer:w.treffer}));yield}
@@ -145,4 +153,9 @@ export function platzFuer(H,belegt,{alter,nah}){
   if(belegt.has(q.i))continue;
   const k=Math.abs(q.u)*(nah?1:.55)+Math.abs(q.v-ziel)*(klein?1.6:.85);if(k<bk){bk=k;b=q}}
  return b?.i??-1}
+// Bild eines erlegten Tiers an seinen Platz, unten daran die Hand, die es gemalt hat. du: Person des Spielers
+export function legeTat(H,b,du){
+ const M=anWand(malerei(b.m,{breite:b.breite,kraft:.96,satt:b.ton==='kalk'?.3:.62,grund:b.ton==='kalk'?.06:.5,ton:b.ton}),b.p,b.n,{dreh:b.neigung,treffer:b.treffer}),x=v3(0,1,0).cross(b.n).normalize(),q=b.treffer(b.p.clone().addScaledVector(x,b.breite*.53).add(v3(0,-b.breite*.26,0)).addScaledVector(b.n,.7),b.n.clone().negate());
+ b.netz=M;b.D=[M];H.G.add(M);if(q){const h=anWand(handbild('du',{alter:du?.alter||25,w:du?.w||'m',farbe:'roetel'}),q,b.n,{dreh:-.15,treffer:b.treffer});h.renderOrder=655;b.D.push(h);H.G.add(h)}return M}
+export function nimmTat(H,b){for(const m of b.D||[]){H.G.remove(m);m.geometry.dispose()}b.D=b.netz=null}
 export {STAMM_PIGMENT};

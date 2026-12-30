@@ -9,7 +9,7 @@ export const ZUSATZ={raben:'r',luchse:'l',kraniche:'k',wisente:'w'};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 
 // ---------- Was allen gehoert ----------
-const GANZ=new Set(['leute','bez','muede','ruhe','wandel','zuege','kaempfe','buende','brand','wall']);
+const GANZ=new Set(['leute','bez','muede','ruhe','wandel','zuege','kaempfe','buende','brand','wall','runde']);
 // Je Stamm steht auch, wie er zu 'clan' steht: das hat jeder Spieler fuer sich
 const ZUMIR=new Set(['handel','angebot','bundTag','tief','friedenTag','zorn','gnade','durchsucht']);
 const TEILS={siedlung:k=>k==='orte'||k==='pause',gross:k=>k!=='rest',boot:k=>k==='L'||k==='bau'||k==='n',haendler:k=>k==='L'||k==='um',krieger:k=>k!=='schaden'};
@@ -37,7 +37,7 @@ export function drehung(S){
  if(!SITZE.includes(S))throw new Error('Sitz '+S);
  const DU=S+'~du',T=new Map([['clan',S],[S,'clan'],['du',DU],[DU,'du']]),tausch=k=>T.get(k)??k;
  // Eine Kennung, ein Paar 'a|b', eine Angabe aus der Kunde ('s:Stamm', 'p:Person,Person')
- const wort=s=>{const t=T.get(s);if(t!==undefined)return t;if(s.length>200)return s;const z=s.indexOf('|');
+ const wort=s=>{const t=T.get(s);if(t!==undefined)return t;if(s.length>200)return s;/* der Vorwall 'clan+1' gehoert zu 'clan' */if(s.endsWith('+1'))return tausch(s.slice(0,-2))+'+1';const z=s.indexOf('|');
   if(z>0){const a=s.slice(0,z),b=s.slice(z+1);if(!T.has(a)&&!T.has(b))return s;const x=tausch(a),y=tausch(b);return x<y?x+'|'+y:y+'|'+x}
   if(s[1]===':'&&(s[0]==='s'||s[0]==='p'))return s.slice(0,2)+s.slice(2).split(',').map(tausch).join(',');
   return s};

@@ -4,7 +4,7 @@
 // jaeger.js ruft am Ende von kamera(): J.sicht3(dt), beim Schuss, Wurf und Stoss: J.zielr(auge,weite) (Richtung zum Punkt unter dem Fadenkreuz oder null)
 // spiel.js fragt im Hauptmenue gestalt.sicht() (Kamera vor der Figur, solange das Blatt offen ist) und in der Pause gestalt.pause(dt)
 // Die Figur steht nicht in S.leute: Sippe, Krieger und Tiere sollen sie nicht mitzaehlen.
-import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
+import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q,U} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
 import {BEWEGUNG,sehnenpunkt} from './kampf.js';import {teil,schildForm,bolaForm,fackelForm} from './form.js';import {HIEB} from './nahkampf.js';import {faerbe} from './tier.js';
 import {fallen} from './fallen.js';import {ichblatt} from './ichblatt.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,ss=T.MathUtils.smoothstep,OBEN=new V(0,1,0);
@@ -61,6 +61,8 @@ function an(F,z,R){let i=0;while(i<F.length-2&&z>=F[i+1][0])i++;const[a,A]=F[i],
  for(const k of TEILE3){const p=A[k]??R[k],q=B[k]??R[k];o[k]=[mi(p[0],q[0],u),mi(p[1],q[1],u),mi(p[2],q[2],u)]}
  const f=A.f??R.f,h=B.f??R.f;o.f=[mi(f[0],h[0],u),mi(f[1],h[1],u)];for(const k of['v','s','g'])o[k]=mi(A[k]??R[k],B[k]??R[k],u);return o}
 function misch(A,B,u){if(u<=0)return A;if(u>=1)return B;const o={};for(const k of TEILE3)o[k]=A[k].map((x,i)=>mi(x,B[k][i],u));o.f=A.f.map((x,i)=>mi(x,B.f[i],u));for(const k of['v','s','g'])o[k]=mi(A[k],B[k],u);return o}
+// beide Knie am Boden, wie in kampf.js
+const KNIET={hAL:[-.12,0,0],hBL:[1.62,0,0],hCL:[.75,0,0],hAR:[-.12,0,0],hBR:[1.62,0,0],hCR:[.75,0,0]};
 const ELB=new V(-.75,.16,-.62),BOGEN=1.02;
 const _a=new V,_b=new V,_c=new V,_d=new V,_e=new V,_h=new V,_bt=new V,_m=new T.Matrix4,_q=new T.Quaternion,_p=new T.Quaternion;
 
@@ -68,7 +70,7 @@ export const gestalt={name:'gestalt',
  t:null,w:0,f:1,zi:0,vorschau:null,
  bereit(ctx){
   C=ctx;J=C.J;S=C.S;ichblatt.bereit(ctx,this);
-  J.sicht3=dt=>this.kamera(dt);J.zielr=(o,weit)=>this.zielr(o,weit);
+  J.foto=foto;J.sicht3=dt=>this.kamera(dt);J.zielr=(o,weit)=>this.zielr(o,weit);
   this.dinge();
   this.haende()},
  dinge(){
@@ -81,8 +83,8 @@ export const gestalt={name:'gestalt',
  get schulter(){return!!C.ein.schulter},
  schalte(an=!C.ein.schulter){C.ein.schulter=an;C.sichere?.()},
  tasten:{KeyO(an){if(an&&C.zustand()==='jagd'){gestalt.schalte();S.ton.spiel('klick',.4)}}},
- blatt:{aussehen(el){return ichblatt.zeichne(el)}},
- klick:b=>ichblatt.klick(b),
+ blatt:{aussehen(el){return ichblatt.zeichne(el)},foto(el){foto.blatt(el);return C.t('v12.foto.titel')}},
+ klick:b=>b.dataset.foto?foto.klick(b):ichblatt.klick(b),
 
  // ---------- Figur ----------
  fort(){const t=this.t;if(!t)return;this.t=null;t.weg();this.ohneDing()},
@@ -105,6 +107,7 @@ export const gestalt={name:'gestalt',
  // darf jetzt ueber die Schulter geschaut werden? Im Wasser, im Gespraech und bei Handarbeit nicht
  darf(){return!J.schw&&!C.Lb.rede&&!(J.schneid>0)&&!fallen.tun&&!J.handAn&&(C.jagd()?true:false)},
  kamera(dt){
+  if(J.geist){this.w=0;J.wurzel.visible=false;return}
   const will=this.schulter&&this.darf()?1:0;this.w=kl(this.w+(will?dt:-dt)/.30,0,1);
   const w=ss(this.w,0,1),K=C.K.C;if(w<=0){J.wurzel.visible=true;this.f=.3;return}
   const reit=!!J.reitet,zi=this.zi+=((J.ziel||J.zoom?1:0)-this.zi)*weich(dt,8),d=_d.set(0,0,-1).applyQuaternion(K.quaternion),r=_b.set(Math.cos(J.yaw),0,-Math.sin(J.yaw));
@@ -141,13 +144,13 @@ export const gestalt={name:'gestalt',
 
  // ---------- je Bild ----------
  bild(dt){
-  if(this.vorschau&&C.zustand()==='jagd')this.schlussVorschau();
+  if(foto.an&&C.zustand()!=='pause')foto.ende();if(this.vorschau&&C.zustand()==='jagd')this.schlussVorschau();
   const jagd=C.jagd(),an=!!jagd&&J.an&&!this.vorschau;
   if(!an){if(this.t&&!this.vorschau)this.fort();if(!jagd)J.wurzel.visible=true;return}
   const tot=C.zustand()==='tot';
   let t=this.t;if(!t||t.fall&&!tot)t=this.baue();
   if(J.schw){this.zeig(t,0);this.pos.copy(J.p);return}
-  const da=this.w>=.5&&!this.nah?1:this.w>=.5?0:2;
+  const da=J.geist?1:this.w>=.5&&!this.nah?1:this.w>=.5?0:2;
   if(tot&&this.w>=.5){if(!t.fall){S.Fi.falle(t,{v:Math.min(4,J.tempo)});this.ohneDing()}S.Fi.liege(dt,t);this.zeig(t,1);return}
   if(tot){this.zeig(t,0);return}
   const r=C.v5().ruest?.an||{};if((r.rumpf||'')+(r.kopf||'')!==t.ruestT){this.ruest(t);this.lage=-1}
@@ -161,11 +164,11 @@ export const gestalt={name:'gestalt',
   t.setzeLod(was===2?Math.min(2,t.lod.length-1):Q.leute?.[0]>2?0:1)},
  // die Waffe, die der Jaeger in der Hand hat
  nimm(t){
-  let w=J.leer?null:J.waffe;if(w==='bola'||w==='fackel')w=null;if(w==='speer'&&(!(J.mun.speer>0)||J.lade>.45&&!J.schw))w=null;
+  let w=J.leer||J.geist?null:J.waffe;if(w==='bola'||w==='fackel')w=null;if(w==='speer'&&(!(J.mun.speer>0)||J.lade>.45&&!J.schw))w=null;
   if((t.wa||null)!==w){S.Fi.bewaffne(t,w);t.wq=null;t.wq0=0;this.lage=-1}},
 
  halte(dt,t){
-  const W=C.W,w=J.leer?'leer':J.waffe,v=J.tempo,front=J.yaw+PI,n=J.pit,reit=J.reitet,H=this.hd,schild=C.S&&J.nah?.schild;
+  const W=C.W,w=J.leer||J.geist?'leer':J.waffe,v=J.tempo,front=J.yaw+PI,n=J.pit,reit=J.reitet,H=this.hd,schild=C.S&&J.nah?.schild;
   let P=null,L=null,R=null,wr=null,vers=0,spann=0,dreh=0,s0=0,pol=null,lz=0,rasch=14,st=null;
   const bog=w==='bogen'?Math.max(ss(J.zug,0,.22),(J.hebA||0)*ss(J.heb||0,0,.82)):0;
   const fest=J.ziel||J.deckt||J.dk>.05||J.hieb||J.ausholen||J.stoss>0||J.wurf>.05||J.nach>0&&w!=='bogen'||bog>.02||J.gefecht&&J.nahw&&v<4.2;
@@ -218,7 +221,9 @@ export const gestalt={name:'gestalt',
   else{t.fuss=null;t.vor=0;if(st)Object.assign(pose,st);else if(wach||reit){pose.brust=[.03-nn*.25,dl*.5,0];pose.lende=[.03,dl*.35,0]}else if(v<.3)pose.brust=[.03,.08*Math.sin(J.t*.35),0]}
   if(hoch){const u=kl(J.v.y/5,-1,1);pose.hAL=[-.75-.15*u,0,0];pose.hBL=[1.15,0,0];pose.hAR=[-.10,0,0];pose.hBR=[.70+.2*u,0,0]}
   if(J.aus>0)pose.becken=[.05,0,-J.ausQ*.22*Math.sin(PI*kl(1-J.aus/.34,0,1))];
-  const bt=reit?.boot?reit:null;if(bt){const st=bt.b.A.sitz[0][2],pd=!!J.rudert&&!bt.angel,z={},s=-bt.s;haltung(t,st,z,.30,pd?bt.ph:.98,s,pd&&bt.rege>.2);for(const k in z)if(/^h/.test(k)||pd&&!P)pose[k]=z[k];hk=0;bsz=st==='sitz'?-.62:0;if(pd&&!P){const[o,u]=griff(bt.stake?'stange':'paddel',bt.ph,s,bsz,_h,_bt);const l=obenL(bt.stake?'stange':'paddel',s);L=l?[o.x,o.y,o.z]:[u.x,u.y,u.z];R=l?[u.x,u.y,u.z]:[o.x,o.y,o.z];rasch=26}else{for(const q of[L,R])if(q&&!pd)q[1]+=bsz}}else t.sitzH=null;
+  // Der Geist fliegt als Rabe: Der Koerper kniet, die Haende auf den Schenkeln, der Kopf sinkt nach vorn
+  if(J.geist){const at=.012*Math.sin(J.t*1.7);L=[.15,.66+at,.36];R=[-.15,.66+at,.36];wr=null;Object.assign(pose,KNIET,{brust:[.16+at,0,0],lende:[.12,0,0],becken:[.10,0,0],kopf:[.42,0,0]});hk=0}
+  const bt=reit?.boot?reit:null;if(bt){const st=bt.b.A.sitz[0][2],pd=!!J.rudert&&!bt.angel,z={},s=-bt.s;haltung(t,st,z,.30,pd?bt.ph:.98,s,pd&&bt.rege>.2);for(const k in z)if(/^h/.test(k)||pd&&!P)pose[k]=z[k];hk=0;bsz=st==='sitz'?-.62:0;if(pd&&!P){const[o,u]=griff(bt.stake?'stange':'paddel',bt.ph,s,bsz,_h,_bt);const l=obenL(bt.stake?'stange':'paddel',s);L=l?[o.x,o.y,o.z]:[u.x,u.y,u.z];R=l?[u.x,u.y,u.z]:[o.x,o.y,o.z];rasch=26}else{for(const q of[L,R])if(q&&!pd)q[1]+=bsz}}else if(J.geist){t.sitzT=6;t.sitzH=.46}else t.sitzH=null;
   if(reit&&!bt){pose.hAL=[-1.12,0,.46];pose.hAR=[-1.12,0,-.46];pose.hBL=[1.16,0,-.10];pose.hBR=[1.16,0,.10];pose.hCL=[-.18,0,0];pose.hCR=[-.18,0,0];hk=0;if(!L&&w!=='bogen')L=[.07,.98,.36]}
   t.pose=pose;t.pol=pol;t.v+=(gang-t.v)*weich(dt,12);t.hocke+=(hk-t.hocke)*weich(dt,10);
   const sink=(t.hocke-(P?P.s:0))*.44,f=weich(dt,rasch),bogW=w==='bogen'&&bog>.001;
@@ -229,7 +234,7 @@ export const gestalt={name:'gestalt',
   t.vers=vers;t.spann=spann;
   t.o={blick:P?null:J.richtung(this._bl??=new V)};
   const p=t.g.position;if(bt){const[a,z]=bt.b.A.sitz[0];bt.b.ort(a,z,bt.b.A.deck,p)}else p.set(J.p.x,J.p.y+(reit?(1-t.g.scale.y)*.95-.02:0),J.p.z);
-  if(!reit&&this.w<.5){p.x+=Math.sin(J.yaw)*.24;p.z+=Math.cos(J.yaw)*.24}// der Schatten faellt nicht auf die eigenen Haende
+  if(!reit&&!J.geist&&this.w<.5){p.x+=Math.sin(J.yaw)*.24;p.z+=Math.cos(J.yaw)*.24}// der Schatten faellt nicht auf die eigenen Haende
   if(bt)t.g.rotation.set(-bt.b.nick,yaw,bt.b.roll,'YXZ');else t.g.rotation.set(0,yaw,0);
   t.animiere(dt,W,t.o);t.g.updateMatrixWorld(true);
   if(bt||this.ruder){const r=this.ruder??=new Ruder(S),z=bt&&J.rudert&&!bt.angel&&t.g.visible;r.zeige(z,bt?.stake?'stange':'paddel',bt?.sitzt?1:1.35);if(z){r.bild(t,-bt.s,yaw);const ich=(this.lage/10|0)%10===2;for(const m of[r.p,r.st]){const l=m.userData.ich??=m.layers.mask;m.layers.mask=ich?l&~1:l}}}
@@ -284,9 +289,75 @@ export const gestalt={name:'gestalt',
  sicht(){if(document.body.dataset.blatt==='aussehen'){this.zeigVorschau();return dt=>this.stelleVor(dt)}this.schlussVorschau();return null},
  // spiel.js: waehrend der Pause steht die Welt still, nur die Vorschau lebt
  pause(dt){
+  if(document.body.dataset.blatt==='foto'){if(S.mit>0){/* jemand ist beigetreten, die Welt laeuft weiter */foto.ende();C.zeige('pause')}else foto.schritt(dt);return}foto.ende();
   if(document.body.dataset.blatt==='aussehen'){if(!this.vorschau)this.zeigVorschau()}else if(this.vorschau){this.schlussVorschau();return}
   if(!this.vorschau)return;this.stelleVor(dt);const K=C.K;C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu=true;K.fernNeu=true}};
 const _eu=new T.Euler;
+
+// ---------- Fotomodus ----------
+// In der Pause steht die Welt still, die Kamera fliegt frei um den Jaeger, begrenzt auf REICH Meter. Bild ohne Anzeigen als PNG.
+// Steuerung hier und nicht in eingabe.js, weil sie nur gilt, solange das Blatt offen ist; das Gamepad ruft foto.pad()
+const REICH=[16,6],BLENDE=[0,.35,.85],FARBE=[1,1.28,.62,0],WEG={KeyW:'v',ArrowUp:'v',KeyS:'z',ArrowDown:'z',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'h',KeyC:'t',ShiftLeft:'s',ShiftRight:'s'};
+export const foto={an:false,k:{},st:[0,0,0],F:new Map,
+ darf(){return C.zustand()==='pause'&&!(S.mit>0)&&!!C.jagd()&&!J.geist},
+ start(){
+  if(!gestalt.t)gestalt.bild(.0001);// nach einem Wechsel des Aussehens in derselben Pause fehlt die Figur noch
+  const K=C.K,L=K.look,k=J.auge(new V),in_=drinnen(J.p);this.an=true;this.k={};this.F.clear();this.alt={saett:L.saett,blende:L.blende,fokus:L.fokus,rand:L.rand,vign:L.vign};this.b=0;this.f=0;this.ich=J.schw?0:1;this.fov=46;this.tief=!!K.unter;this.letzt=null;this.n=0;this.fo=S.fackel&&S._fV?S._fV.clone():null;L.rand=0;L.vign=.32;
+  // schoenster freier Platz schraeg vor der Figur
+  const g=(gestalt.yaw??J.yaw+PI);let b=null;for(const w of[.5,-.5,.9,-.9,0,1.5,-1.5,2.4,-2.4,PI]){const y=g+w,o=new V(k.x+Math.sin(y)*3.1,k.y-.12,k.z+Math.cos(y)*3.1),f=gestalt.freiBis(k,o);if(!b||f>b.f+.05)b={f,o};if(f>.97)break}
+  this.p=k.clone().lerp(b.o,Math.max(.35,b.f));if(in_&&!this.frei(this.p))this.p.copy(k);
+  const zx=k.x-this.p.x,zy=k.y-.38-this.p.y,zz=k.z-this.p.z;this.yaw=Math.atan2(-zx,-zz);this.pit=Math.atan2(zy,Math.hypot(zx,zz)||1);
+  this.figur();this.stelle(true)},
+ // eigene Figur zeigen oder nicht; die Haende der Ich-Ansicht nie. Die Flamme der Fackel wandert zur Figur oder erlischt mit ihr
+ figur(){
+  const g=gestalt,t=g.t;J.wurzel.visible=false;if(t){t.lid&&(t.lid.value=0);g.zeig(t,this.ich?1:0);if(this.ich){t.setzeLod(0);g.fak.visible=J.waffe==='fackel'&&!J.leer;g.sch.visible=!!J.nah?.schild}}
+  if(this.fo)this.flamme(_c.copy(g.fk).setY(g.fk.y-(this.ich?0:500)))},
+ // Flamme und Licht der eigenen Fackel dorthin ruecken (buehne.js haengt sie an die Hand der Ich-Ansicht)
+ flamme(z){const o=this.fo,x=z.x-o.x,y=z.y-o.y,w=z.z-o.z,F=U.uFeuer.value[1];for(const p of S.P.d)if(p.t>=0&&p.an&&p.an===S._fA){p.x+=x;p.y+=y;p.z+=w}F.x+=x;F.y+=y;F.z+=w;o.copy(z)},
+ frei(p){const R=C.W.raum;return!(drinnen(J.p)&&R)||R.fels(p.x-R.mx,p.y-R.my,p.z-R.mz)<=-.22},
+ // Grenzen: Umkreis, Boden, Wasserspiegel, nicht in Leute hinein
+ halt(p){
+  const W=C.W,in_=drinnen(J.p),k=J.p,r=REICH[in_?1:0],dx=p.x-k.x,dy=p.y-k.y-1.2,dz=p.z-k.z,d=Math.hypot(dx,dy,dz);if(d>r){const q=r/d;p.set(k.x+dx*q,k.y+1.2+dy*q,k.z+dz*q)}
+  if(in_)return;let tief=.26;for(const g of[this.ich?gestalt.t:null,...S.leute]){if(!g?.g.visible)continue;const o=g.g.position,x=p.x-o.x,z=p.z-o.z,e=Math.hypot(x,z);if(e<2.4&&Math.abs(p.y-o.y)<2.6){tief=.6;if(e<.75){const q=.75/(e||1);p.x=o.x+(e?x*q:.75);p.z=o.z+z*q}}}
+  const h=W.hoehe(p.x,p.z),w=h-W.hw(p.x,p.z);p.y=Math.max(p.y,h+tief);if(w>h){if(this.tief)p.y=Math.min(p.y,Math.max(h+.2,w-.25));else p.y=Math.max(p.y,w+.22)}},
+ // Schaerfe auf das, was in der Bildmitte steht: Leute, Tiere, sonst der Boden dahinter
+ weite(){
+  const p=this.p,d=_d.set(-Math.sin(this.yaw)*Math.cos(this.pit),Math.sin(this.pit),-Math.cos(this.yaw)*Math.cos(this.pit));let b=null;
+  const pruefe=(o,hoch,r)=>{const x=o.x-p.x,y=o.y+hoch-p.y,z=o.z-p.z,v=x*d.x+y*d.y+z*d.z;if(v<.4||v>60)return;const q=Math.sqrt(Math.max(0,x*x+y*y+z*z-v*v));if(q<r+v*.09&&(!b||v<b))b=v};
+  if(this.ich&&gestalt.t)pruefe(gestalt.t.g.position,1.25,.6);for(const t of S.leute)if(t.g.visible)pruefe(t.g.position,1.25,.5);for(const w of S.tiere)if(w.T?.g.visible)pruefe(w.p,(w.T.A?.gr||1)*.7,(w.T.A?.gr||1)*.7);
+  if(b)return b;for(let s=1;s<60;s*=1.12)if(p.y+d.y*s<C.W.hoehe(p.x+d.x*s,p.z+d.z*s))return s;return 60},
+ schritt(dt){
+  if(!this.an)this.start();const k=this.k,[sx,sz,sy]=this.st,vx=(k.r?1:0)-(k.l?1:0)+sx,vz=(k.z?1:0)-(k.v?1:0)+sz,vy=(k.h?1:0)-(k.t?1:0)+sy,T_=(k.s?7:2.6)*dt;
+  if(vx||vy||vz){const c=Math.cos(this.yaw),s=Math.sin(this.yaw),n=this.p.clone();n.x+=(vx*c+vz*s)*T_;n.z+=(vz*c-vx*s)*T_;n.y+=vy*T_*.7;if(this.frei(n))this.p.copy(n)}
+  this.stelle()},
+ dreh(dx,dy){const f=.0021*this.fov/60;this.yaw-=dx*f;this.pit=kl(this.pit-dy*f,-1.35,1.35)},
+ zoom(f){this.fov=kl(this.fov*f,12,88)},
+ pad(lx,ly,rx,ry,an,dt){this.st=[lx,ly,(an[7]?1:0)-(an[6]?1:0)];if(rx||ry)this.dreh(rx*1100*dt,ry*750*dt);if(an[4]||an[5])this.zoom(Math.exp((an[4]?1:-1)*dt*1.1))},
+ stelle(neu){
+  const K=C.K,c=K.C,L=K.look;this.halt(this.p);c.position.copy(this.p);c.rotation.set(this.pit,this.yaw,0,'YXZ');if(Math.abs(c.fov-this.fov)>.01){c.fov=this.fov;c.updateProjectionMatrix()}c.updateMatrixWorld();
+  if(neu||!this.letzt||this.letzt.distanceToSquared(this.p)>1){this.letzt=this.p.clone();if(neu)C.W.neu=true;K.fernNeu=true;for(const t of S.leute)if(t.g.visible&&t.g.position.distanceToSquared(this.p)<64)t.setzeLod(0)}
+  C.W.schritt(.0001,c);S.P.schritt(0,C.W);K.lumNeu=true;const fo=this.weite();L.fokus=neu||!this.b?fo:L.fokus+(fo-L.fokus)*.18;L.blende=BLENDE[this.b];L.saett=this.alt.saett*FARBE[this.f]},
+ ende(){if(!this.an)return;this.an=false;if(this.fo)this.flamme(S._fV);this.fo=null;this.k={};this.st=[0,0,0];Object.assign(C.K.look,this.alt);if(this.url)setTimeout(URL.revokeObjectURL,3e4,this.url);this.url=null;
+  J.wurzel.visible=true;gestalt.lage=-1;J.kamera(.0001,false);if(gestalt.t&&gestalt.w<.5)gestalt.zeig(gestalt.t,J.schw?0:2);C.W.neu=true;C.W.schritt(.0001,C.K.C);C.K.lumNeu=C.K.fernNeu=true},
+ // volle Aufloesung, auch wenn das Spiel gerade kleiner rechnet; das Bild muss im selben Zug aus der Leinwand, danach ist sie leer
+ knips(){
+  const K=C.K,D=K.dpr,c=document.querySelector('#c');K.dpr=Math.max(1,Math.min(devicePixelRatio||1,1.5));if(D!==K.dpr)K.groesse(innerWidth,innerHeight);this.stelle();C.K.look.fokus=this.weite();S.zeichne();S.ton.spiel('klick',.6);
+  const n=`hunt-of-the-clans-${C.v5().tag??C.Lb.v.tag}-${++this.n}.png`;
+  return new Promise(r=>c.toBlob(b=>{if(D!==K.dpr){K.dpr=D;K.groesse(innerWidth,innerHeight)}if(!b||!this.an){r(null);return}
+   if(this.url)setTimeout(URL.revokeObjectURL,3e4,this.url);const u=this.url=URL.createObjectURL(b);Object.assign(document.createElement('a'),{href:u,download:n}).click();
+   const e=document.querySelector('#foto .fo-da');if(e){e.hidden=false;e.innerHTML=`<img src="${u}" alt=""><span>${C.t('v12.foto.da')}</span>`}r(b)},'image/png'))},
+ leiste(){const x=k=>C.t('v12.foto.'+k),g=document.body.dataset.modus||'maus',kn=(k,a)=>`<button class="knopf" data-foto="${k}">${a}</button>`;
+  return`<div class="fo-da" hidden></div><p>${C.satz(x('hilfe.'+(g==='pad'||g==='touch'?g:'maus')))}</p><div class="fo-reihe">${kn('knips',x('knips'))}${kn('schaerfe',x('schaerfe')[this.b||0])}${kn('farbe',x('farbe')[this.f||0])}${J.schw?'':kn('figur',x('figur')[this.ich??1])}<button class="knopf" data-tu="menue">${C.t('zurueck')}</button></div>`},
+ blatt(el){
+  if(!this.an){this.b=this.f=0;this.ich=1}/* sonst nur ein anderes Eingabegeraet: Bild und Blick bleiben */el.innerHTML=this.leiste();const s=el.closest('section');requestAnimationFrame(()=>el.querySelector('button')?.focus({preventScroll:true}));if(s.dataset.foto)return;s.dataset.foto='1';const F=this.F;
+  s.addEventListener('pointerdown',e=>{if(e.target.closest('button,img'))return;F.set(e.pointerId,[e.clientX,e.clientY]);try{s.setPointerCapture(e.pointerId)}catch{}});
+  s.addEventListener('pointermove',e=>{const a=F.get(e.pointerId);if(!a||!this.an)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];if(F.size>1){const o=[...F].find(q=>q[0]!==e.pointerId)[1],v=Math.hypot(a[0]-o[0],a[1]-o[1]),n=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(v>20&&n>20)this.zoom(v/n)}else this.dreh(dx,dy);a[0]=e.clientX;a[1]=e.clientY});
+  for(const n of['pointerup','pointercancel'])s.addEventListener(n,e=>F.delete(e.pointerId));
+  s.addEventListener('wheel',e=>{if(this.an)this.zoom(Math.exp(kl(e.deltaY,-150,150)*.0011))},{passive:true});
+  addEventListener('keydown',e=>{const q=WEG[e.code];if(!this.an||!q||e.ctrlKey||e.metaKey||e.altKey)return;this.k[q]=1;e.preventDefault()},true);
+  addEventListener('keyup',e=>{const q=WEG[e.code];if(!q)return;if(this.an&&e.code==='Space')e.preventDefault();this.k[q]=0},true);addEventListener('blur',()=>{this.k={}})},
+ klick(b){const k=b.dataset.foto;if(!k||!this.an)return false;if(k==='knips'){this.knips();return true}
+  S.ton.spiel('klick',.4);const x=C.t('v12.foto.'+k);if(k==='schaerfe')b.textContent=x[this.b=(this.b+1)%BLENDE.length];if(k==='farbe')b.textContent=x[this.f=(this.f+1)%FARBE.length];if(k==='figur'){b.textContent=x[this.ich=1-this.ich];this.figur()}return true}};
 
 // ---------- Mitspieler ----------
 // Die Figur eines Mitspielers (mitspieler.js): dieselbe Haltung wie oben, aus dessen Abbild Z statt aus dem Jaeger. r: {rumpf,kopf}

@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Ein realistisches Überlebens- und Jagdspiel in der Eiszeit, direkt im Browser</b><br>
-  Eine Geschichte in acht Kapiteln · Zwölf Clans · Zusammen oder gegeneinander spielen · Ein Clan mit hundert Leuten · Boote · Nahkampf · Siedlungen und Palisaden · Familie · Pferde und Wolf · Acht Sprachen
+  Eine Geschichte in acht Kapiteln · Zwölf Clans · Zusammen oder gegeneinander spielen · Ein Clan mit hundert Leuten · Mauern und Türme · Glaube und Segen · Harte Winter · Legendäre Tiere · Familie · Pferde und Wolf · Zehn Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 12.0" src="https://img.shields.io/badge/Version-12.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,35 +33,39 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video zu Version 10 liegt auf der [Release-Seite](../../releases) bei Version 10.0.
+**Trailer:** Das Video liegt auf der [Release-Seite](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
   <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="Das Blatt „Kapitel“ mit den acht Kapiteln der Geschichte">
-  <img src="docs/screenshots/03-winter.jpg" width="49%" alt="Drei Leute kommen an einem verschneiten Abend mit einer Fackel durch das Stoßzahntor heim, der Clan jubelt">
-  <img src="docs/screenshots/04-pass.jpg" width="49%" alt="Vier Leute und ein Wolf blicken vom Pass über das Weite Land mit seinen Seen und Wäldern">
-  <img src="docs/screenshots/05-twelve-clans.jpg" width="49%" alt="Zwölf Leute aus zwölf Clans stehen hoch über dem Land im Kreis um ein Feuer">
-  <img src="docs/screenshots/06-clan-sheet.jpg" width="49%" alt="Das Blatt „Stämme“ des Weiten Landes mit den zwölf Clans und ihren Bündnissen">
-  <img src="docs/screenshots/07-alliance.jpg" width="49%" alt="Zwei Anführer reichen sich am Feuer vor dem Lager der Biber den Arm">
-  <img src="docs/screenshots/08-allies.jpg" width="49%" alt="Verbündete rennen nachts mit Fackeln durch den Fluss, um dem brennenden Lager zu helfen">
-  <img src="docs/screenshots/09-together.jpg" width="49%" alt="Vier Spieler mit ihren Namen über den Köpfen gehen nebeneinander durch hohes Gras">
-  <img src="docs/screenshots/10-rhino-together.jpg" width="49%" alt="Vier Spieler stellen sich mit Speeren und Bogen einem angreifenden Wollnashorn">
-  <img src="docs/screenshots/11-raft-crew.jpg" width="49%" alt="Vier Spieler paddeln ein Floß mit Fellsegel über den See">
-  <img src="docs/screenshots/12-rivals.jpg" width="49%" alt="Zwei Spieler aus rivalisierenden Clans kämpfen mit Axt, Keule und Schild gegeneinander">
-  <img src="docs/screenshots/13-great-camp.jpg" width="49%" alt="Eine Frau blickt morgens über das große Lager, aus acht Feuern steigt Rauch auf">
-  <img src="docs/screenshots/14-fields.jpg" width="49%" alt="Leute bei der Arbeit in einem reifen Kornfeld vor dem großen Lager">
-  <img src="docs/screenshots/15-trader.jpg" width="49%" alt="Eine Händlerin geht im Morgennebel neben ihrem Pferd mit Karren her">
-  <img src="docs/screenshots/16-market.jpg" width="49%" alt="Der Stand einer Händlerin im Lager mit Töpfen, Fellen und Schmuck auf einer Decke">
-  <img src="docs/screenshots/17-siege.jpg" width="49%" alt="Brandpfeile gehen nachts auf das Lager nieder, ein Krieger hebt den Flechtschild">
-  <img src="docs/screenshots/18-appearance.jpg" width="49%" alt="Das Blatt „Aussehen“ mit Gesicht, Haar und Bemalung">
-  <img src="docs/screenshots/19-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
-  <img src="docs/screenshots/20-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
-  <img src="docs/screenshots/21-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
-  <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
-  <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="Ein Höhlenbär richtet sich in der Dämmerung am Waldrand auf">
-  <img src="docs/screenshots/24-rank.jpg" width="49%" alt="Die Sippe verkündet abends am Feuer einen neuen Rang">
-  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="Das Ergebnis des Grafiktests mit den Bildern pro Sekunde für vier Szenen und vorgeschlagenen Einstellungen">
-  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="Die Grafikeinstellungen mit geöffnetem Bereich „Erweitert“, von der Auflösung bis zu den Bildern pro Sekunde">
+  <img src="docs/screenshots/03-walls.jpg" width="49%" alt="Ein großes Lager hinter einer Steinmauer mit Graben, Torhaus und hohem Ausguck">
+  <img src="docs/screenshots/04-siege.jpg" width="49%" alt="Brandpfeile gehen nachts auf das Lager nieder, ein Krieger hebt den Flechtschild">
+  <img src="docs/screenshots/05-raven-flight.jpg" width="49%" alt="Rabenflug: Der Rabe gleitet über das Lager, ein lebendes Tier leuchtet in seinem Blick">
+  <img src="docs/screenshots/06-northern-lights.jpg" width="49%" alt="Nordlicht über den nächtlichen Zelten">
+  <img src="docs/screenshots/07-winter-camp.jpg" width="49%" alt="Das Lager im Schnee, dahinter bereifter Wald und weiße Berge">
+  <img src="docs/screenshots/08-snow-mammoth.jpg" width="49%" alt="Ein Kind spielt neben einem kleinen Mammut aus Schnee">
+  <img src="docs/screenshots/09-legendary.jpg" width="49%" alt="Das Weiße Mammut auf einer verschneiten Wiese">
+  <img src="docs/screenshots/10-rainbow.jpg" width="49%" alt="Ein Regenbogen über dem Tal nach dem Regen">
+  <img src="docs/screenshots/11-autumn-rut.jpg" width="49%" alt="Zwei Riesenhirsche ringen Geweih an Geweih im goldenen Herbstgras">
+  <img src="docs/screenshots/12-spring-calves.jpg" width="49%" alt="Eine Wildstute mit ihrem Fohlen auf einer blühenden Frühlingswiese">
+  <img src="docs/screenshots/13-contest.jpg" width="49%" alt="Ein Gegner spannt beim Kräftemessen den Bogen, im hohen Gras stehen Zielscheiben">
+  <img src="docs/screenshots/14-chronicle.jpg" width="49%" alt="Das Blatt „Chronik“ mit den Ereignissen des Clans Tag für Tag">
+  <img src="docs/screenshots/15-twelve-clans.jpg" width="49%" alt="Zwölf Leute aus zwölf Clans stehen hoch über dem Land im Kreis um ein Feuer">
+  <img src="docs/screenshots/16-clan-sheet.jpg" width="49%" alt="Das Blatt „Stämme“ des Weiten Landes mit den zwölf Clans und ihren Bündnissen">
+  <img src="docs/screenshots/17-alliance.jpg" width="49%" alt="Zwei Anführer reichen sich am Feuer vor dem Lager der Biber den Arm">
+  <img src="docs/screenshots/18-together.jpg" width="49%" alt="Vier Spieler mit ihren Namen über den Köpfen gehen nebeneinander durch hohes Gras">
+  <img src="docs/screenshots/19-rhino-together.jpg" width="49%" alt="Vier Spieler stellen sich mit Speeren und Bogen einem angreifenden Wollnashorn">
+  <img src="docs/screenshots/20-rivals.jpg" width="49%" alt="Zwei Spieler aus rivalisierenden Clans kämpfen mit Axt, Keule und Schild gegeneinander">
+  <img src="docs/screenshots/21-great-camp.jpg" width="49%" alt="Eine Frau blickt morgens über das große Lager, aus acht Feuern steigt Rauch auf">
+  <img src="docs/screenshots/22-fields.jpg" width="49%" alt="Leute bei der Arbeit in einem reifen Kornfeld vor dem großen Lager">
+  <img src="docs/screenshots/23-trader.jpg" width="49%" alt="Eine Händlerin geht im Morgennebel neben ihrem Pferd mit Karren her">
+  <img src="docs/screenshots/24-raft-crew.jpg" width="49%" alt="Vier Spieler paddeln ein Floß mit Fellsegel über den See">
+  <img src="docs/screenshots/25-wide-land.jpg" width="49%" alt="Ritt hinter einer Herde Wildpferde im Weiten Land">
+  <img src="docs/screenshots/26-wildfire.jpg" width="49%" alt="Rentiere fliehen auf der Wiese vor einem Buschfeuer">
+  <img src="docs/screenshots/27-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
+  <img src="docs/screenshots/28-wolf-pup.jpg" width="49%" alt="Ein Wolfswelpe legt vor seinem Bau den Kopf schief und schaut hoch">
+  <img src="docs/screenshots/29-appearance.jpg" width="49%" alt="Das Blatt „Aussehen“ mit Gesicht, Haar und Bemalung">
+  <img src="docs/screenshots/30-graphics-settings.jpg" width="49%" alt="Die Grafikeinstellungen mit geöffnetem Bereich „Erweitert“, von der Auflösung bis zu den Bildern pro Sekunde">
 </p>
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Vierzehn sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
@@ -72,6 +76,11 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Zwölf Clans im Weiten Land:** Luchse, Füchse, Adler, Kraniche, Biber, Wisente, Wölfe und Steinböcke kommen zu Ottern, Raben, Bären und deinem eigenen Clan dazu. Bis zu vier schließen ein Bündnis, rufen einander zu Hilfe, ziehen gemeinsam los, zerstreiten sich und verraten einander, und bei allem kannst du mitmachen
 - **Zusammen spielen:** bis zu vier Spieler in einem Clan. Ihr jagt, baut, paddelt und verteidigt das Lager in derselben Welt. Dafür braucht es den Download, weil auf dem Rechner eines Spielers ein kleiner Server läuft
 - **Clan gegen Clan:** Im Weiten Land kann jeder Spieler einen eigenen Clan führen. Tauscht, verbündet euch oder zieht gegeneinander in den Krieg, die übrigen Clans spielt der Computer
+- **Glaube und Segen:** Opfer, Feste, würdige Gräber und große Jagden stimmen die Ahnen und die Geister der Tiere gnädig. Dafür gewähren sie einen Segen am Tag, sechs gibt es. Beim Rabenflug gleitest du 30 Sekunden lang über das Land und siehst Freund und Feind von oben, während dein Körper wehrlos am Boden kniet. Dieser Glaube ist für das Spiel erfunden
+- **Legendäre Tiere:** Jäger und Fremde erzählen von fünf Tieren, die es nur einmal gibt, darunter ein weißes Mammut und ein alter Löwe mit nur einem Auge. Frag nach ihnen, folge drei Spuren und stell dich dem Tier. Jedes bringt einen dauerhaften Vorteil, und du darfst es an die Wand der Höhle malen
+- **Jahreszeiten und Winter:** Ist die Geschichte vorbei oder abgeschaltet, färben sich die Lärchen im Herbst golden, alle 14 Spieltage kommen zwei Tage Schnee, und im Frühling ist das Land frisch grün und voller Blumen. Im Sommer tanzen Falter über die Wiesen, und nachts leuchten Glühwürmchen. Im Herbst ziehen Kraniche in langen Keilen nach Süden, Sammeln bringt mehr, und Riesenhirsche ringen Geweih an Geweih, im Frühling wächst die Saat schneller, und Kälber und Fohlen laufen neben ihren Müttern her. Im Winter ruhen die Felder, alle essen mehr, und nachts holen hungrige Wölfe den Vorrat. Stiefel hinterlassen Spuren, der Atem wird zu Nebel, und die Kinder bauen ein Mammut aus Schnee und werfen Schneebälle. Am zweiten Abend feiern alle am Feuer die längste Nacht
+- **Ein Land voller Begebenheiten:** Am Himmel zeigen sich Nordlicht, Sternschnuppen, eine Sonnenfinsternis und Regenbögen, eine große Rentierherde zieht durch, und unterwegs triffst du auf Verletzte, verlassene Lager und Mammutknochen, im Sommer auf Wildbienen, die nur mit der Fackel Honig hergeben, und im Herbst auf Pilze im Wald
+- **Kräftemessen, Geschichten und Chronik:** Miss dich mit Bogen, Speer oder im Wettlauf mit deinen Leuten und mit befreundeten Stämmen. Abends erzählt die älteste Person am Feuer alte Geschichten, und die Chronik hält Tag für Tag fest, was dein Clan erlebt, samt Jagdbuch mit jeder Tierart und deinem weitesten Schuss
 - **Vom Niemand zum Clanführer:** sieben Ränge. Jagd, Essen für den Vorrat, Aufträge und gerettete Leben bringen dir Ansehen, jeder Aufstieg hat eine eigene Probe, und die Sippe verkündet deinen neuen Rang abends am Feuer. Jeder Rang gibt dir neue Rechte: Fallen und Tausch, Kriegszüge, Aufgaben zuteilen, Frieden, Bündnisse
 - **Ein Lager für hundert:** Dein Hauptlager wächst in fünf Stufen von 16 auf 100 Leute, eine Siedlung in vier Stufen von 6 auf 50. Mit jeder Stufe kommen neue Zeltgruppen mit eigenem Feuer, weitere Felder und eine längere Palisade dazu, und du siehst deinen Leuten beim Bauen zu. In einem großen Lager legst du fest, wie viele jagen, sammeln, bauen und Wache halten
 - **Fahrende Händler:** Mirka mit ihren Packhunden, Torvin mit seinem Packpferd, Salja mit ihrem Karren und Ostro im Einbaum gehören zu keinem Stamm und sind immer unterwegs. Du triffst sie auf dem Weg, sie bleiben über Nacht in deinem Lager, tauschen, bringen Neuigkeiten von den Stämmen, und jeder hat ein seltenes Stück dabei. Greifst du einen von ihnen an, spricht sich das herum
@@ -83,7 +92,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Eigene Siedlungen:** Stell an einem alten Lagerplatz dein Zeichen auf und halte den Ort 15 Minuten lang gegen vier Angriffswellen. Danach ziehen deine Leute ein und sammeln Vorräte für dich. Auch die anderen Stämme gründen Siedlungen und greifen deine an
 - **Boote und Seefahrt:** Bau ein Floß, setz ein Segel darauf oder höhle einen Einbaum aus. Ein Floß trägt drei Begleiter und den Wolf und kippt nie. Ein Einbaum ist schnell, aber hohe Wellen von der Seite können ihn umwerfen. Du angelst mit der Handleine, entdeckst Inseln (eine im Tal, sechs im Weiten Land), tauschst mit Ottern, die im Boot kommen, und wehrst Überfälle übers Wasser ab
 - **Nahkampf:** Deck dich, pariere kurz vor dem Treffer, damit der Gegner taumelt, weich zur Seite oder nach hinten aus und brich eine Deckung mit einem schweren Hieb. Die Werkstatt baut Keule, Steinaxt, Flechtschild und die Bola, die allem, was läuft, die Beine fesselt
-- **Befestigung:** Dornenhecke, Palisade, Tor, Graben und Wachturm für dein Lager und deine Siedlungen. Deine Leute bauen bei Tageslicht, und du kannst mit anpacken. Angreifer schlagen die Pfähle ein oder legen Feuer
+- **Befestigung in Ringen und Ebenen:** Spieße, Dornenhecke, Erdwall, Palisade und Trockenmauer, jede mit einer eigenen Schwäche, dazu Tor, Graben und Wachturm. Wächst das Lager, ziehst du einen zweiten Ring und baust in die Höhe, mit Wehrgang, Torhaus und einem Ausguck hoch darüber. Angreifer bringen Leitern und einen Rammbock mit. Du stößt die Leitern um und wirfst von oben Steine
 - **Ein Jagdtrupp mit bis zu acht Leuten:** Ruf deine Leute zusammen und gib ihnen Befehle: eine Herde umzingeln, sie dir zutreiben, warten, angreifen oder zu dir kommen
 - **Wildpferde im Weiten Land:** Füttere ein Pferd, bis es dir vertraut, spring auf und halte dich oben. Danach kannst du es reiten und rufen. Bis zu drei Pferde kannst du halten
 - **Unwetter, Flut und Buschfeuer:** Gewitter, Orkan, Schneesturm und Flut kündigen sich rechtzeitig an. Blitze und Brandpfeile setzen trockenes Gras in Brand, der Wind treibt das Feuer weiter, und Regen löscht es
@@ -103,8 +112,11 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
 - **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände und Tiere mit eigenem Gang
+- **Ein sanfter Einstieg:** Ein kurzer Prolog zeigt dir Laufen, Jagen und Zerlegen. Du kannst ihn überspringen oder wiederholen. Im Weiten Land gibt es Vorschläge für erste Ziele
+- **Fotomodus und Bedienhilfen:** Halte das Spiel an, bewege die Kamera frei, wähle Schärfe und Farben und speichere das Bild. Außerdem kannst du Rennen umschalten statt halten, das Schwanken der Kamera abschalten und aus drei Schriftgrößen wählen
 - **Grafik, die zu deinem Rechner passt:** vier Stufen, einzelne Regler für Auflösung, Schatten, Gras, Sichtweite und mehr unter „Erweitert“ und ein Grafiktest, der in etwa einer Minute vier Szenen abspielt und danach Einstellungen vorschlägt, für ein flüssiges, ein ausgewogenes oder das schönste Bild
-- **Acht Sprachen im Spiel:** Deutsch, Englisch, Französisch, Italienisch, Schwedisch, Chinesisch (vereinfacht), Hindi und Japanisch
+- **4K-Texturen (freiwillig):** ein eigener Download für Grafikkarten mit viel Speicher. Entpacke ihn in den Spielordner und schalte ihn unter „Erweitert“ ein. Er braucht rund 3 GB mehr Grafikspeicher und fällt vor allem auf Bildschirmen über Full HD auf
+- **Zehn Sprachen im Spiel:** Deutsch, Englisch, Französisch, Italienisch, Schwedisch, Portugiesisch (Brasilien), Russisch, Chinesisch (vereinfacht), Hindi und Japanisch
 
 ## Steuerung
 
@@ -134,6 +146,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 | <kbd>R</kbd> | Mitkämpfern „Angriff!“ oder „Zu mir!“ zurufen |
 | <kbd>B</kbd> | Die Stämme im Tal |
 | <kbd>X</kbd> | Dein Pferd rufen (Weites Land) |
+| <kbd>N</kbd> | Als Rabe aufsteigen, wenn die Geister dir den Rabenflug geschenkt haben |
 | <kbd>L</kbd> | Landkarte (Weites Land) |
 | <kbd>O</kbd> | Blick über die Schulter oder aus den Augen |
 
@@ -170,6 +183,7 @@ Namen der Knöpfe wie auf einem Xbox-Gamepad. LS und RS sind die beiden Sticks, 
 | <kbd>Select</kbd> dann <kbd>Y</kbd> | Fähigkeiten |
 | <kbd>Select</kbd> dann <kbd>LB</kbd> | Die Stämme im Tal |
 | <kbd>RB</kbd> dann Steuerkreuz <kbd>←</kbd> | Dein Pferd rufen (Weites Land) |
+| <kbd>RB</kbd> dann Steuerkreuz <kbd>↑</kbd> | Als Rabe aufsteigen, wenn die Geister dir den Rabenflug geschenkt haben |
 | <kbd>Select</kbd> dann <kbd>RB</kbd> | Landkarte (Weites Land) |
 | <kbd>Start</kbd> | Pause |
 
@@ -205,6 +219,7 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 | Fähigkeiten | Fähigkeiten |
 | Stämme | Die Stämme im Tal |
 | Pferd rufen | Dein Pferd rufen (Weites Land) |
+| Rabenflug | Als Rabe aufsteigen, wenn die Geister dir den Rabenflug geschenkt haben |
 | Landkarte | Landkarte (Weites Land) |
 | Pause | Pause |
 
@@ -225,7 +240,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 10 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 11 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 

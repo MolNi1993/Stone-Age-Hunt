@@ -1,4 +1,4 @@
-// Rufnamen aus personen.js in den Schriften von Hindi, Japanisch und Chinesisch, nach dem Klang geschrieben.
+// Rufnamen aus personen.js in den Schriften von Hindi, Japanisch und Chinesisch, nach dem Klang geschrieben; russisch nach Regeln (kyr).
 // Gespeichert bleibt immer die lateinische Form; was der Spieler selbst eintippt, steht nicht in der Liste und bleibt, wie es ist
 import {sprache} from './sprache.js';
 
@@ -38,4 +38,8 @@ Lauro लाउरो ラウロ 劳罗|Nilo नीलो ニロ 尼洛|Joki य�
 Veli वेली ヴェリ 韦利|Aro आरो アロ 阿罗|Bilo बीलो ビロ 比洛|Delo देलो デロ 德洛|Elio एलियो エリオ 埃利奥|Filo फ़ीलो フィロ 菲洛|Ivo ईवो イヴォ 伊沃|Jaro जारो ヤーロ 亚罗|Luvo लूवो ルヴォ 卢沃
 Milo मीलो ミロ 米洛|Novi नोवी ノヴィ 诺维|Omeo ओमेओ オメオ 奥梅奥|Runo रूनो ルノ 鲁诺|Sulo सूलो スーロ 苏洛|Toivo तोइवो トイヴォ 托伊沃|Usko ऊस्को ウスコ 乌斯科|Vilo वीलो ヴィロ 维洛|Wilmo विल्मो ヴィルモ 维尔莫`;
 const N=new Map(LISTE.trim().split(/[|\n]/).map(z=>z.split(' ')).map(([name,...L])=>[name,L]));
-export const nameIn=name=>N.get(name)?.[SPALTE[sprache()]]??name;
+// Russisch: Laut fuer Laut. Was dabei ein anderes Wort ergaebe (Dela: «дела», Dolgo: «долго»), steht als Ausnahme hier
+const ANDERS={Wena:'Венна',Winu:'Винну',Lovi:'Ловви',Sena:'Сенна',Tesna:'Тэсна',Salja:'Салья',Cesa:'Чеса',Kalu:'Каллу',Kalo:'Калло',Dela:'Делла',Delo:'Делло',Vela:'Велла',Veli:'Велли',Sela:'Селла',Solu:'Соллу',Peli:'Пелли',Milo:'Милло',Bilo:'Билло',Dolgo:'Дольгор',Vorik:'Воррик',Zadro:'Задрон',Barka:'Баркан',Fena:'Фенна',Wila:'Вилла',Marka:'Маркка',Sura:'Сурра',Nyra:'Найра',Brannic:'Бранник',Tilde:'Тильда'};
+const LAUT={a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'й',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',y:'й',z:'з'};
+const kyr=n=>{if(ANDERS[n])return ANDERS[n];const s=n.toLowerCase().replace(/^e/,'э').replace(/([aou])e/g,'$1э').replace(/[jy]a/g,'я').replace(/[jy]u/g,'ю').replace(/[jy]e/g,'е').replace(/ia$/,'ия').replace(/ea$/,'ея').replace(/([aeou])i(?![aeou])/g,'$1й').replace(/l(?=[bcdfghkmnprstvwz])/g,'ль').replace(/[a-z]/g,c=>LAUT[c]);return s[0].toUpperCase()+s.slice(1)};
+export const nameIn=name=>{const L=N.get(name);return!L?name:sprache()==='ru'?kyr(name):L[SPALTE[sprache()]]??name};

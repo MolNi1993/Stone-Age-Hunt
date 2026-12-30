@@ -4,12 +4,13 @@ import {drinnen} from './modus.js';
 import {T} from './kern.js';
 import {istErwachsen,stufe} from './personen.js';
 import {ladeMalerei,saatVon,MOTIVE} from './malerei.js';
-import {richteEin,legeHand,platzFuer,FARBEN} from './hoehlenbau.js';
+import {richteEin,legeHand,legeTat,nimmTat,platzFuer,FARBEN} from './hoehlenbau.js';
+import {stand as legendenStand,IDS} from './legenden.js';import {anlass} from './segen.js';
 import {Hausbaer} from './hoehlenbaer.js';
 
 const V=T.Vector3,kl=(x,a,b)=>x<a?a:x>b?b:x,zf=(a,b)=>a+Math.random()*(b-a),dw=(a,b)=>{let d=(b-a)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;return d};
 const BRENNT=6,GLIMMT=2,HOLZ=3;                  // Spielstunden Feuer je Lage Holz, Nachgluehen, Lagen je Feuerstelle
-const EP_BILD=6,EP_ALLE=40;
+const EP_BILD=6,EP_ALLE=40,EP_TAT=25;
 const SCHLAF=.6;                                 // Erholung gegenueber dem Zelt
 // Nachhall je Raum
 const HALL={ende:.25,tor:.3,g1:.35,g2:.45,g3:.6,h1:.95,h2:1,n1:.85,k1:.5,k2:.6,s1:.25,s2:.25,v1:.5};
@@ -37,6 +38,7 @@ export const hoehle={name:'hoehle',suchRang:55,
   while(bild===null&&!this.S.Orte.eilig)yield'warte';
   if(bild){this.S.K.R.initTexture(bild);yield}
   for(const e of this.stand().haende){legeHand(this,e);yield}
+  this.taetig();yield;
   // Der Hall wird beim ersten Mal gerechnet, das soll nicht beim Eintreten geschehen
   if(this.S.ton.hallBau)yield*this.S.ton.hallBau();this.S.ton.hall(.001);this.S.ton.hall(0);yield;
   this.fertig=true},
@@ -47,6 +49,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  auf(){
   // anderer Spielstand, andere Haende
   if(this.wand){for(const{M}of this.wand.haende.values()){this.G.remove(M);M.geometry.dispose()}this.wand.haende.clear();for(const e of this.stand().haende)legeHand(this,e)}
+  if(this.taten)this.taetig();/* was beim Verlassen noch trocknete, ist jetzt fertig */for(const q of this.trocknet||[])if(q.b.D){q.b.D[0].material.uniforms.uKraft.value=.96;if(q.b.D[1])q.b.D[1].material.uniforms.uKraft.value=1}this.trocknet=null;
   this.schlaf=null;this.hell=[0,0,0]},
  ab(){this.schluss();this.elN.hidden=true},
  leere(){this.haus?.vergiss();this.faellt=[];this.schluss()},
@@ -64,7 +67,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  bild(dt){
   if(!this.innen){if(this.schau)this.schluss();return}
   this.haus.bild();this.kopf();this.feuer(dt);this.tropfen(dt);this.waende();this.spuren(dt);
-  if(this.schau)this.schaue(dt);
+  if(this.schau)this.schaue(dt);if(this.trocknet)this.trockne(dt);
   if((this.nT-=dt)<0){this.nT=.12;this.zeigeName()}
   if(this.schlaf&&this.ctx.zustand()==='jagd')this.wach()},
  selten(){
@@ -160,7 +163,7 @@ export const hoehle={name:'hoehle',suchRang:55,
   const mitte=(x,y,z)=>{const c=Math.cos(J.pit);_r.set(x-e.x,y-e.y,z-e.z).normalize();return _r.x*vx*c+_r.y*Math.sin(J.pit)+_r.z*vz*c};
   // Bild vor den Augen
   let b=null,bk=.80;
-  for(const q of this.bilder){
+  for(const q of[...this.bilder,...this.offeneTaten()]){
    const d=q.p.distanceTo(e);if(d>1.3+q.breite*1.25)continue;
    const k=vor(q.p.x,q.p.z)-.02*d;if(k>bk&&this.licht(q.p)){bk=k;b=q}}
   // Feuerstelle
@@ -178,19 +181,23 @@ export const hoehle={name:'hoehle',suchRang:55,
   if(W&&Math.hypot(W.p.x-e.x,W.p.z-e.z)<3.6&&vor(W.p.x,W.p.z)>.6&&(!b||vor(W.p.x,W.p.z)>bk)){
    const wer=this.naechsteHand();
    if(wer&&this.licht(W.p))return{art:'hand',text:wer==='du'?t('hand'):ctx.fuell(t('handP'),{name:ctx.name(wer)}),halten:.8,tu:()=>{if(this.setzeHand(wer,true))ctx.sichern()}}}
+  if(b?.tat&&!b.netz)return{art:'bild',text:ctx.t('v12.wand.tun',ctx.t('v12.legenden.name.'+b.k)),halten:1.8,tu:()=>this.male(b)};
   return b?{art:'bild',text:t('ansehen'),tu:()=>this.sieh(b)}:null},
  gefahr(){return this.S.tiere.some(w=>!w.tot&&drinnen(w.p)&&/angriff|schlag|drohen|aufrecht|weichen/.test(w.zu))?1:0},
 
  // ---- Ein Bild ansehen ----
  sieh(b){
+  if(b.tat){const{ctx,S}=this,L=this.tatStand();this.zeigText(b,ctx.t('v12.legenden.name.'+b.k),ctx.t('v12.wand.bild.'+b.k),ctx.t('v12.legenden.erlegt',L.tot[b.k])+' · '+ctx.t('v12.wand.gemalt',L.wand[b.k]));return}
   const{ctx,S}=this,s=this.stand(),neu=!s.bilder.includes(b.m);
   if(neu){s.bilder.push(b.m);ctx.D.ep(EP_BILD);ctx.St?.ansehen('malerei');S.ton.spiel('fund',.35)}
   const n=s.bilder.length,[titel,text]=ctx.t('v5.hoehle.bilder.'+b.m);
-  this.schau={b,t:0,s0:S.J.sicht,leben:S.J.leben};
-  this.el.innerHTML=`<h2>${titel}</h2><p>${text}</p><small>${ctx.fuell(ctx.t('v5.hoehle.zahl'),{n,von:MOTIVE.length})}</small>`;
-  this.el.hidden=false;this.el.classList.remove('an');void this.el.offsetWidth;this.el.classList.add('an');this.el.parentNode.classList.add('ho-ruhe');
+  this.zeigText(b,titel,text,ctx.fuell(ctx.t('v5.hoehle.zahl'),{n,von:MOTIVE.length}));
   if(neu&&n===MOTIVE.length){ctx.D.ep(EP_ALLE);this.danach=()=>ctx.karte(ctx.t('v5.hoehle.alle')[0],ctx.t('v5.hoehle.alle')[1])}
   if(neu)ctx.sichern()},
+ zeigText(b,titel,text,klein){
+  this.schau={b,t:0,s0:this.S.J.sicht,leben:this.S.J.leben};
+  this.el.innerHTML=`<h2>${titel}</h2><p>${text}</p><small>${klein}</small>`;
+  this.el.hidden=false;this.el.classList.remove('an');void this.el.offsetWidth;this.el.classList.add('an');this.el.parentNode.classList.add('ho-ruhe')},
  schaue(dt){
   const q=this.schau,J=this.S.J,e=J.auge(_p),{p,breite}=q.b,k=1-Math.exp(-dt*3.2),dx=p.x-e.x,dy=p.y-e.y,dz=p.z-e.z;q.t+=dt;
   if(J.taste.v||J.taste.z||J.taste.l||J.taste.r||J.leben<q.leben-.5||J.leben<=0||J.ziel||q.t>20||this.gefahr()||this.ctx.zustand()!=='jagd'){this.schluss();return}
@@ -218,6 +225,18 @@ export const hoehle={name:'hoehle',suchRang:55,
   s.haende.push(e);
   if(this.wand){const M=legeHand(this,e);if(jetzt&&M)this.spruehe(e)}
   return true},
+ // ---- Die Wand der Taten ----
+ // Stand in st.v5.legenden: tot[k] Tag der Jagd, wand[k] Tag des Bildes
+ tatStand(){const L=legendenStand(this.ctx.v5());if(!L.wand||typeof L.wand!=='object'||Array.isArray(L.wand))L.wand={};return L},
+ taetig(){const L=this.tatStand(),du=this.ctx.v5().leute.du;for(const b of this.taten){const da=!!(L.wand[b.k]&&L.tot[b.k]);if(da&&!b.netz)legeTat(this,b,du);else if(!da&&b.netz)nimmTat(this,b)}},
+ offeneTaten(){if(!this.taten)return[];const L=this.tatStand();return this.taten.filter(b=>b.netz||L.tot[b.k]&&!this.S.gast)},
+ male(b){
+  const{ctx,S}=this,L=this.tatStand();if(b.netz||!L.tot[b.k])return;
+  L.wand[b.k]=S.Uhr.tag;legeTat(this,b,ctx.v5().leute.du);(this.trocknet??=[]).push({b,t:0,alle:IDS.every(k=>L.wand[k])});for(const m of b.D)m.material.uniforms.uKraft.value=0;
+  for(let i=0;i<14;i++){const a=zf(-.5,.5)*b.breite,h=zf(-.3,.3)*b.breite;S.P.neu({art:0,x:b.p.x+b.n.x*.15-b.n.z*a,y:b.p.y+h,z:b.p.z+b.n.z*.15+b.n.x*a,vx:b.n.x*.12,vy:-.06,vz:b.n.z*.12,br:2,s0:.03,s1:.18,a:.2,l:zf(.8,1.8),c:[.30,.10,.05]})}
+  S.ton.spiel('blasen',.30,b.p,1.4);S.ton.spiel('fund',.5);ctx.D.ep(EP_TAT);ctx.St?.ansehen('malerei');const g=anlass(ctx.v5(),'wand');ctx.meldung(ctx.t('v12.wand.fertig',Math.round(g)),'gut');
+  ctx.sichern()},
+ trockne(dt){for(const q of this.trocknet){q.t+=dt/3.2;const k=Math.min(1,q.t);if(q.b.D){q.b.D[0].material.uniforms.uKraft.value=.96*k;if(q.b.D[1])q.b.D[1].material.uniforms.uKraft.value=kl(k*2-1,0,1)}if(k>=1&&q.alle)this.ctx.karte(...this.ctx.t('v12.wand.alle'))}this.trocknet=this.trocknet.filter(q=>q.t<1);if(!this.trocknet.length)this.trocknet=null},
  // Farbe durch ein Knochenrohr ueber die Hand geblasen
  spruehe(e){
   const{S}=this,W=this.wand,h=W.haende.get(e.id),c={ocker:[.62,.30,.09],roetel:[.42,.10,.05],kohle:[.07,.06,.055],kalk:[.80,.76,.68]}[e.farbe];

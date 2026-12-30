@@ -10,7 +10,7 @@ export const MASS={haende1:.44,haende2:.64,haende3:.62,zeichen:1.1,jaeger:1.4,ja
 export const PIGMENT={kohle:[.040,.032,.028],roetel:[.25,.026,.012],ocker:[.50,.15,.020],kalk:[2.6,2.5,2.3]};
 export const STAMM_PIGMENT={clan:'ocker',raben:'kohle',baeren:'roetel',otter:'kalk',luchse:'ocker',fuechse:'roetel',adler:'kalk',kraniche:'kalk',biber:'ocker',wisente:'roetel',woelfe:'kohle',steinboecke:'kalk'};
 const V=T.Vector3,Z=new V(0,0,1);
-const v=/*glsl*/`varying vec2 q;varying vec3 vP,vN;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const v=/*glsl*/`varying vec2 q;varying vec3 vP,vN;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vec4 e=viewMatrix*w;/* auf dem Sehstrahl 3 cm vor den Fels, denn die Hoehle des Weiten Landes liegt so weit draussen, dass die Rechengenauigkeit nicht reicht und der Fels Loecher ins Bild frisst */e.xyz*=1.-.03/max(length(e.xyz),.3);gl_Position=projectionMatrix*e;}`;
 // Dicke der Farbe: nur am Rand sichtbar, aus der Richtung des naechsten Feuers
 const kopf=/*glsl*/`varying vec2 q;varying vec3 vP,vN;uniform float uKraft;
 float relief(vec2 uv,vec2 dh){vec3 l=vec3(0.),n=normalize(vN);float g=0.;for(int i=0;i<2;i++){vec3 d=uFeuer[i].xyz-vP;float e=uFeuer[i].w/(1.+dot(d,d));l+=normalize(d+1e-4)*e;g+=e;}
@@ -20,10 +20,10 @@ void aus(vec3 f,float a,float r){if(a<.012)discard;gl_FragColor=vec4(mix(vec3(1.
 `;
 // uGrund: heller Kalkgrund um das Motiv, wie ihn die Maler vor dem ersten Strich blank geschabt haben. Er faengt das Licht der Fackel,
 // darum treten die Tiere schon von weitem aus dem Dunkel; von nahem geht er in den Fels ueber
-const fBild=kopf+/*glsl*/`uniform sampler2D tB;uniform vec4 uFeld;uniform float uSatt,uGrund;
+const fBild=kopf+/*glsl*/`uniform sampler2D tB;uniform vec4 uFeld;uniform float uSatt,uGrund;uniform vec4 uTon;
 void main(){if(uPass>.5)discard;vec2 u=uFeld.xy+uFeld.zw*q;vec4 c=texture2D(tB,u);float a=c.a;vec2 e=uFeld.zw*.004;
  vec2 dh=vec2(texture2D(tB,u+vec2(e.x,0.)).a-texture2D(tB,u-vec2(e.x,0.)).a,texture2D(tB,u+vec2(0.,e.y)).a-texture2D(tB,u-vec2(0.,e.y)).a);
- vec3 f=min(pow(c.rgb,vec3(2.2))/.40,vec3(1.2))*mix(1.,.42,uSatt);a=sat(a*(1.+korn(vP.xy+vP.zz)*.30)*(1.+.9*uSatt))*uKraft;float r=relief(q,dh*.55);if(uGrund<.01){aus(f,a,r);return;}
+ vec3 f=min(pow(c.rgb,vec3(2.2))/.40,vec3(1.2))*mix(1.,.42,uSatt);/* andere Farbe als im Atlas: Kohle oder Kreide, Umrisse bleiben dunkel */if(uTon.a>0.){if(uTon.r>1.){float i=smoothstep(.22,.62,textureLod(tB,u,4.).a),o=smoothstep(.75,.35,textureLod(tB,u,2.).a)*step(.25,a);f=mix(vec3(.10,.08,.07),uTon.rgb,i*(1.-o*.85));a=max(a,i*.94);}else f=uTon.rgb;}a=sat(a*(1.+korn(vP.xy+vP.zz)*.30)*(1.+.9*uSatt))*uKraft;float r=relief(q,dh*.55);if(uGrund<.01){aus(f,a,r);return;}
  vec4 n=texture(uRausch,(vP.xy+vP.zz)*.31),m=texture(uRausch,(vP.xy-vP.zz)*1.7);float fern=smoothstep(4.,13.,distance(vP,uKam)),rand=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
  float hof=textureLod(tB,u,5.).a*.45+textureLod(tB,u,6.).a*.55;hof=smoothstep(.04,.50,hof+(n.r-.5)*.34+(m.g-.5)*.16)*smoothstep(.0,.16,rand+(n.g-.5)*.10);
  float g=1.+uGrund*hof*mix(.55,1.55,fern)*(.80+.55*m.b);if(a<.012&&g<1.012)discard;
@@ -56,9 +56,9 @@ export const ladeMalerei=()=>laeuft??=bild('assets/malerei.webp').then(b=>{tB.va
 const teile=(M,U)=>{const m=klon(M);for(const k in U)m.uniforms[k]={value:U[k]};return m};
 const flaeche=(b,h,n,m)=>{const g=new T.PlaneGeometry(b,h,n,n);const M=lagen(new T.Mesh(g,m),0,3);M.renderOrder=650;g.attributes.uv.array.forEach((x,i,a)=>{if(i%2)a[i]=1-x});return M};
 // Motiv aus dem Atlas. breite in Metern, spiegel dreht die Laufrichtung um, kraft 0..1 (verblasst), satt 0..1 (dicker, dunkler aufgetragen)
-export function malerei(name,{breite=0,kraft=.92,spiegel=0,netz=0,satt=0,grund=0}={}){
- const i=typeof name==='number'?name:MOTIVE.indexOf(name),x=i%4/4,y=(i>>2)/4;breite||=MASS[MOTIVE[i]]||1.6;netz||=Math.min(44,Math.ceil(breite/.055));mBild??=stoff('malerei',fBild,{tB,uFeld:{value:new T.Vector4},uSatt:{value:0},uGrund:{value:0}});
- const M=flaeche(breite,breite,netz,teile(mBild,{uKraft:kraft,uSatt:satt,uGrund:grund,uFeld:new T.Vector4(x+(spiegel?.25:0),y,spiegel?-.25:.25,.25)}));M.name='malerei_'+MOTIVE[i];return M}
+export function malerei(name,{breite=0,kraft=.92,spiegel=0,netz=0,satt=0,grund=0,ton=null}={}){
+ const i=typeof name==='number'?name:MOTIVE.indexOf(name),x=i%4/4,y=(i>>2)/4;breite||=MASS[MOTIVE[i]]||1.6;netz||=Math.min(44,Math.ceil(breite/.055));mBild??=stoff('malerei',fBild,{tB,uFeld:{value:new T.Vector4},uSatt:{value:0},uGrund:{value:0},uTon:{value:new T.Vector4(0,0,0,0)}});
+ const M=flaeche(breite,breite,netz,teile(mBild,{uKraft:kraft,uSatt:satt,uGrund:grund,uTon:ton?new T.Vector4(...PIGMENT[ton],1):new T.Vector4(0,0,0,0),uFeld:new T.Vector4(x+(spiegel?.25:0),y,spiegel?-.25:.25,.25)}));M.name='malerei_'+MOTIVE[i];return M}
 const zufall=s=>{let a=Math.imul((s|0)^0x9e3779b9,0x85ebca6b)>>>0;return()=>{a=a+0x6d2b79f5>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}};
 export const saatVon=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const BREITE=[[0,.036],[1,.042],[3,.050],[6,.058],[9,.066],[12,.074],[15,.081],[18,.084]];

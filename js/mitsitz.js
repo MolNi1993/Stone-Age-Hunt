@@ -25,7 +25,7 @@ export function gibFrei(St,S){
  const v=St.v5,q=v.sitze?.[S];if(!q)return false;geht(St,S);const e=q.eigen?.v5?.erwartet;if(Array.isArray(e))v.erwartet.push(...e);delete v.sitze[S];
  const du=v.leute[S+'~du'];if(du){for(const d of Object.values(v.leute))if(d.partner===du.id)d.partner=null;delete v.leute[du.id]}
  for(const d of leute(v,S))if(d.nieder!=null){d.nieder=null;d.leben=35}
- if(v.gross)delete v.gross[S];if(v.wall)delete v.wall[S];nachfolge(v,S);if(Object.keys(v.sitze).length<2)delete v.sitze;return true}
+ if(v.gross)delete v.gross[S];if(v.wall){delete v.wall[S];delete v.wall[S+'+1']}nachfolge(v,S);if(Object.keys(v.sitze).length<2)delete v.sitze;return true}
 
 // ---------- Beim Gast: der erste Tag ----------
 // v5: schon gedreht und ergaenzt (personen.js). uhr {tag,stunde}; stand: Rang, mit dem es losgeht

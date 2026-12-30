@@ -13,17 +13,19 @@ let C=null,N=null,an=false,W=null,ruht=new Map,G=null,plaetze=null,wartet=null,a
 const LEUTE={name:'v5.staemme.name.',die:'v5.staemme.die.',bei:'v9.haendler.ort.bei.',nach:'v9.haendler.ort.nach.'};let benannt=false;
 const benenne=ja=>{if(!SITZ||ja===benannt)return;benannt=ja;[Z[SITZ],Z.clan]=[Z.clan,Z[SITZ]];const wer=()=>String(C.St?.v5.sitze?.[SITZ]?.name||N.L.get(1)?.name||'?').replace(/[<>&"{}]/g,'');for(const k in LEUTE)setzeName(LEUTE[k]+SITZ,ja?()=>N.tx('leute_.'+k,wer()):null)};
 const stamm=s=>echt('v5.staemme.name.'+s),wirt=()=>!!W,platzVon=p=>[...W||[]].find(([,q])=>q.p===p)?.[0]||null;
+const SEGEN='steinzeitjagd_segen',segenAn=()=>{try{return localStorage.getItem(SEGEN)!=='0'}catch{return true}};
 export const gegen={
+ merkeSegen(ja){try{localStorage.setItem(SEGEN,ja?'1':'0')}catch{/* gesperrt */}},
  get an(){return an},get wirt(){return wirt()},get G(){return G},get W(){return W},get plaetze(){return plaetze},stamm,
  leihe(c,n){C=c;N=n;if(SITZ){an=true;trenne(true)}},
  // ---------- Gastgeber ----------
- oeffne(){an=true;trenne(true);W=new Map;ruht=new Map;spaeter=new Map;altSitze=''},
+ oeffne(){an=true;C.S.clans=true;trenne(true);W=new Map;ruht=new Map;spaeter=new Map;altSitze=''},
  hallo(p,o){if(!p)return;if(SITZE.includes(o.sitz)&&this.besetze(p,o.sitz))return;N.sag({k:'sitze',...this.liste()},p.id)},
  liste(){const St=C.St,v=St.v5,zu=!N.hier();return{zu:zu?1:0,L:zu?[]:SITZE.map(s=>{const q=v.sitze?.[s],w=W.get(s),n=St.steht(s)?St.erwachsene(s).length:0;return{s,n:St.leute(s).length,frei:!w&&(q||n>1)?1:0,...q?{wer:q.name||'?'}:{},...w?{id:w.p.id}:{}}})}},
  besetze(p,S){
   if(!N.hier()||W.has(S)&&W.get(S).p!==p)return false;const v=C.St.v5,q=v.sitze?.[S],alt=platzVon(p);if(alt&&alt!==S)return false;
   if(q&&!q.fort)q.name=p.name;else if(!setzt(C.St,S,p.name))return false;
-  ruht.delete(S);p.clan=S;v.sitze.clan.name=N.name();v.leute.du.name=N.name();const E=new Wirtsende(C.st,S,C.St);W.set(S,{p,E});sitzlager.gleiche();
+  this.regel();ruht.delete(S);p.clan=S;v.sitze.clan.name=N.name();v.leute.du.name=N.name();const E=new Wirtsende(C.st,S,C.St);W.set(S,{p,E});sitzlager.gleiche();
   N.sag({k:'welt',modus:'weit',sitz:S,st:E.welt(),uhr:N.uhr(),stand:v.stand,stufe:C.D.v.stufe|0,wachs:C.D.v.wachs,bilder:N.bilder(p)},p.id);this.sage();return true},
  // ein Gast hat die Runde verlassen
  fort(p){const S=wirt()&&platzVon(p);if(S){W.delete(S);ruht.set(S,N.jetzt()+NACHFRIST);this.sage()}},
@@ -69,9 +71,11 @@ export const gegen={
  los(){C.St.U.nur=true},
  // ---------- Haken ----------
  auf(){// die Welt des Gastgebers geht auf: Wer noch da ist, fuehrt seinen Clan weiter
-  if(!wirt())return;const v=C.St.v5;for(const[S,q]of[...W]){W.delete(S);if(v.sitze?.[S]&&this.besetze(q.p,S))continue;q.p.clan=null}altSitze='';this.sage()},
+  if(!wirt())return;const v=C.St.v5;this.regel();for(const[S,q]of[...W]){W.delete(S);if(v.sitze?.[S]&&this.besetze(q.p,S))continue;q.p.clan=null}altSitze='';this.sage()},
  ab(){if(wirt()){N.sag({k:'halt'});altSitze=''}},
- schluss(){benenne(false);if(wirt()){const St=C.St;for(const S of[...W.keys(),...ruht.keys()])if(St?.v5.sitze?.[S])geht(St,S);W=null;ruht=new Map;an=false;trenne(false)}plaetze=null;wartet=null},
+ // Regeln der Runde stehen im Stand, der allen gehoert: segen 0 schaltet die Segen ab (glaube.js)
+ regel(){const v=C.St.v5,n=segenAn()?1:0;if(v.runde?.segen!==n)v.runde={segen:n,s:{}}},
+ schluss(){benenne(false);if(wirt()){const St=C.St;C.S.clans=false;if(St)delete St.v5.runde;for(const S of[...W.keys(),...ruht.keys()])if(St?.v5.sitze?.[S])geht(St,S);W=null;ruht=new Map;an=false;trenne(false)}plaetze=null;wartet=null},
  // ---------- Blatt ----------
  wahl(){// der Gast sucht sich einen Stamm aus
   const o=plaetze,tx=N.tx,e=N.e;if(!o||SITZ||wirt())return'';if(o.zu)return`<p>${tx('wartWelt')}</p>`;if(wartet)return`<p>${tx('warte')}</p>`;
@@ -79,6 +83,6 @@ export const gegen={
  // Clans, deren Spieler fort ist
  ruhende(){const v=C.St?.v5,tx=N.tx,e=N.e,L=wirt()&&N.hier()?Object.keys(v.sitze||{}).filter(s=>s!=='clan'&&!W.has(s)):[];
   return L.length?`<h3>${tx('ruhen')}</h3><ul class="nz-wer">${L.map(s=>`<li><b>${stamm(s)}</b> ${e(v.sitze[s].name||'')} <button data-netz="frei" data-s="${s}">${tx('frei')}</button></li>`).join('')}</ul>`:''},
- art(){const tx=N.tx,k=N.art();return WEIT?`<fieldset class="nz-art">${['koop','clans'].map(a=>`<label><input type="radio" name="art" value="${a}" ${a===k?'checked':''}><span><b>${tx('art.'+a)}</b><small>${tx('art.'+a+'T')}</small></span></label>`).join('')}</fieldset>`:''}};
+ art(){const tx=N.tx,k=N.art();return WEIT?`<fieldset class="nz-art">${['koop','clans'].map(a=>`<label><input type="radio" name="art" value="${a}" ${a===k?'checked':''}><span><b>${tx('art.'+a)}</b><small>${tx('art.'+a+'T')}</small></span></label>`).join('')}<label class="nz-segen"><input type="checkbox" name="segen" ${segenAn()?'checked':''}><span><b>${C.t('v12.glaube.runde')}</b><small>${C.t('v12.glaube.rundeT')}</small></span></label></fieldset>`:''}};
 // Lange Listen in Stuecken; erst das letzte zaehlt als angekommen
 function schicke({o,n}){let L=[],g=0;const hin=x=>{N.sag({k:'sicht',o:L,n:x});L=[];g=0};for(const q of o){const k=JSON.stringify(q).length;if(g+k>STUECK&&L.length)hin(n-1);L.push(q);g+=k}hin(n)}

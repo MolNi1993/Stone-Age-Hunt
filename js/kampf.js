@@ -18,6 +18,8 @@ const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=(a,b,t)=>a+(
 // Bogen in der gesenkten linken Hand, die rechte am Koecher
 const STANDB={R:[-.26,.98,.10],L:[.24,.98,.34],w:[.30,.10,1],v:0,b:[.06,-.10,0],l:[.03,-.04,0],h:[0,-.10,0],k:[0,.16,0],s:.10,f:[.15,-.15],g:0};
 const STAND={R:[-.24,1.02,.24],L:[.16,1.12,.40],w:[.10,.30,1],v:0,b:[.10,-.12,0],l:[.04,-.05,0],h:[0,-.14,0],k:[0,.22,0],s:.16,f:[.17,-.17],g:0};
+const TRAGE={R:[-.31,.92,.22],L:[-.12,.98,.38],w:[0,.1,1],b:[.10,-.14,0],l:[.06,-.08,0],h:[0,-.06,0],k:[0,.18,0],s:.14,f:[.15,-.17]};
+const SCHULTER={R:[-.25,1.52,.30],L:[.24,1.02,.18],w:[0,.1,1],b:[.10,-.06,-.04],l:[.05,-.02,0],h:[0,-.03,0],k:[0,.08,.04],s:.08,f:[.12,-.12]};
 export const BEWEGUNG={
  // Speer mit beiden Haenden: zurueckziehen, aus der Huefte stossen, zurueck
  stich:{dauer:.95,wirkt:.34,bis:.50,weite:2.6,waffe:'speer',folge:[
@@ -89,6 +91,34 @@ export const BEWEGUNG={
   [1.1,{R:[-.10,.60,.50],L:[.22,.80,.42],w:[-.5,-.2,1],b:[.50,.16,0],l:[.36,.04,0],h:[.12,0,0],k:[.10,.1,0],s:.58}],
   [1.8,{R:[-.18,.82,.40],L:[.16,.64,.50],w:[-.5,-.2,1],b:[.44,-.12,0],l:[.34,-.03,0],h:[.12,0,0],k:[.10,-.1,0],s:.50}],
   [2.4,{}]]},
+ // Stein mit beiden Haenden aufnehmen, ueber den Kopf heben und hinunterwerfen
+ steinwurf:{dauer:1.6,wirkt:.92,bis:.95,weite:0,folge:[
+  [0,{}],
+  [.34,{R:[-.17,.56,.42],L:[.17,.56,.42],w:[.9,0,.2],b:[.48,0,0],l:[.34,0,0],h:[.12,0,0],k:[-.10,0,0],s:.60}],
+  [.72,{R:[-.17,1.78,.16],L:[.17,1.78,.16],w:[.9,.3,0],b:[-.14,0,0],l:[-.10,0,0],k:[.05,0,0],s:.08,f:[.20,-.16],g:-.06}],
+  [.92,{R:[-.16,1.36,.66],L:[.16,1.36,.66],w:[.9,.2,.2],b:[.30,0,0],l:[.18,0,0],k:[.20,0,0],s:.16,f:[.30,-.20],g:.12}],
+  [1.6,{}]]},
+ // mit beiden Haenden etwas Schweres von sich wegdruecken
+ stemmen:{dauer:1.3,wirkt:.82,bis:.86,weite:0,folge:[
+  [0,{}],
+  [.34,{R:[-.22,1.20,.30],L:[.22,1.20,.30],w:[.1,1,.1],b:[.10,0,0],l:[.08,0,0],k:[-.10,0,0],s:.34,f:[.12,-.24],g:-.08}],
+  [.82,{R:[-.20,1.42,.66],L:[.20,1.42,.66],w:[.1,1,.2],b:[.32,0,0],l:[.22,0,0],h:[.08,0,0],k:[-.20,0,0],s:.20,f:[.40,-.30],g:.20}],
+  [1.3,{}]]},
+ // Leiter hinauf: Haende und Fuesse im Wechsel
+ klettern:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[
+  [0,{R:[-.17,1.80,.36],L:[.17,1.40,.38],w:[0,1,.1],b:[.10,.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.26,.02],g:.05}],
+  [.42,{R:[-.17,1.40,.38],L:[.17,1.80,.36],w:[0,1,.1],b:[.10,-.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.02,.26],g:.05}],
+  [.84,{R:[-.17,1.80,.36],L:[.17,1.40,.38],w:[0,1,.1],b:[.10,.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.26,.02],g:.05}]]},
+ // Leiter auf der rechten Schulter
+ schultern:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[[0,SCHULTER],[9,SCHULTER]]},
+ // Stamm an der rechten Seite tragen, und damit zustossen
+ tragen:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[[0,TRAGE],[9,TRAGE]]},
+ ramme:{dauer:2.1,wirkt:1.12,bis:1.2,weite:0,folge:[
+  [0,TRAGE],
+  [.62,{...TRAGE,R:[-.34,.94,-.16],L:[-.16,1.00,.04],b:[-.04,-.26,0],f:[.12,-.26],g:-.16}],
+  [1.12,{...TRAGE,R:[-.28,.92,.58],L:[-.08,.98,.74],b:[.28,.08,0],l:[.16,.04,0],s:.30,f:[.46,-.24],g:.22}],
+  [1.36,{...TRAGE,R:[-.28,.92,.50],L:[-.08,.98,.66],b:[.24,.04,0],l:[.14,.02,0],s:.28,f:[.46,-.24],g:.18}],
+  [2.1,TRAGE]]},
  // Flucht: vorgebeugt, Blick immer wieder ueber die Schulter. Die Beine macht der Gang (t.v)
  flucht:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:null},
  // hinknien, Waffe ablegen (bei wirkt), leere Haende zeigen
@@ -126,6 +156,8 @@ export class Kampfart{
   if(this.art==='bogen')this.bogen(z);
   else if(this.art==='flucht')this.fliehe();
   else if(this.art==='ergeben')this.knie();
+  else if(this.art==='klettern'){this.zeit%=.84;this.stelle(b.folge,null)}
+  else if(this.art==='schultern'||this.art==='tragen'){this.zeit%=8;this.stelle(b.folge,null)}
   else if(this.art==='bereit'){this.zeit%=8;this.stelle(b.folge,z,Math.sin(this.zeit*Math.PI*.75))}
   else this.stelle(b.folge,z);
   if(!this.gewirkt&&vor<b.wirkt&&this.zeit>=b.wirkt){this.gewirkt=1;return'wirkt'}
@@ -227,7 +259,7 @@ export class Kaempfer{
  winkel(von){if(!von?.p)return Math.PI;const w=Math.atan2(von.p.x-this.p.x,von.p.z-this.p.z)-this.yaw;return Math.atan2(Math.sin(w),Math.cos(w))}
  nimm(n,zone,d,von){
   const ich=istSpieler(this.S,von);if(this.nurVon&&von!==this.nurVon&&!(ich&&this.nurVon===this.S.J))return;
-  n*=ich?this.schutzIch??this.schutz:this.schutz;this.leben-=n;this.wund=1;this.von=von;
+  n*=ich?this.schutzIch??this.schutz:this.schutz;/* Segen des Wolfs auf einer der beiden Seiten */if(this.S.segen)n*=this.S.segen(this.partei,'rudelSchutz')*(von?.partei&&!ich?this.S.segen(von.partei,'rudelHieb'):1);this.leben-=n;this.wund=1;this.von=von;
   this.beiTreffer?.(this,n,zone,von);
   if(this.leben<=0){
    this.leben=0;this.tot=true;this.K?.ende();

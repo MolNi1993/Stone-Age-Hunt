@@ -394,6 +394,8 @@ const KOPF={
    f.rohr([um(-.06,2.74,e*.13),um(-.10,2.72,e*.25)],[.034,.010],H,0,{seg:7,flach:.6})}
   augen(f,um,.085,2.765,.100,.020);f.rohr([um(.295,2.525,0),um(.330,2.505,0)],[.048,.034],[.24,.18,.14],1,{seg:9});
   for(let i=0;i<7;i++)feder(h,um(.20-.012*i,2.52-.004*i,(i-3)*.014),v3(0,-1,0),um(0,0,1).sub(um(0,0,0)),.30,.022,i%2?[.24,.18,.12]:[.36,.27,.18])}};
+// fuer den Geisterpfahl (glaube.js)
+export const SCHNITZ={KOPF,schaedel,rabenpfahl,feder};
 // Pfahl unter dem Kopf: h Hoehe des Pfahls je Tier, Ringe in den Farben des Stamms
 const PFAHL={luchse:2.44,fuechse:2.48,adler:2.40,kraniche:2.24,biber:2.06,wisente:2.46,woelfe:2.44,steinboecke:2.40};
 const tierpfahl=s=>B=>{const{f,h,y,L,leer,A}=B,[x,z,q0]=L.bauten.totem,q=artVon(s)==='baeren'?q0+PI:q0,g=y(x,z),v=v3(Math.sin(q),0,Math.cos(q)),c=v3(v.z,0,-v.x),kipp=leer?.11:0,um=(a,b,e)=>v3(x,g,z).addScaledVector(v,a).addScaledVector(c,e+kipp*b).add(v3(0,b,0)),H=PFAHL[s];

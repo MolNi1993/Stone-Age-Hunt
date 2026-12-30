@@ -94,9 +94,10 @@ let gesendet=null;// nur fuer Pruefungen
 function empfange(O){gleiche();if(ab_)wende(ab_,O);nachziehen(wende(C.st,O))}
 // Was am Stand haengt und sich nicht von selbst nachstellt. Teile werden neu aufgestellt, wenn sich ihre Liste geaendert hat
 const neuAuf=n=>{const x=teil(n);if(!x)return;x.leere?.();x.auf?.()},FOLGT=[
- [/^v4\.stufe$/,()=>C.S.A.setze(C.D.v.stufe)],[/^v4\.koennen|^v4\.rang/,()=>globalThis.test.ausruesten()],
+ [/^v4\.stufe$/,()=>C.S.A.setze(C.D.v.stufe)],[/^v4\.koennen|^v4\.rang|^v5\.legenden\.tot/,()=>globalThis.test.ausruesten()],
  [/^v5\.fallen(\.-?\d+(\.zu)?)?$/,()=>neuAuf('fallen')],[/^v5\.weit\.pferde(\.-?\d+)?$/,()=>teil('pferd')?.gleich()],
  [/^v5\.boot\.(L(\.-?\d+)?(\.segel)?|bau(\.\w+)?(\.h)?)$/,()=>teil('boot')?.gleich()],[/^v5\.gross(\.\w+)?(\.(L|zelte|felder|stufe)(\.-?\d+)?)?$/,()=>teil('grosslager')?.auf()],
+ [/^v5\.gross\.[\w+]+\.(s|bau)(\.\w+)?$/,()=>teil('grosslager')?.gleich()],[/^v5\.(wall|gross\.[\w+]+(\.s)?$)/,()=>teil('befestigung')?.nach()],
  [/^v5\.siedlung/,()=>{const s=teil('siedlung');s?.auf()}],[/^v5\.staemme\.\w+\.(tot|zerfallen|ziel)|^v5\.krieger\.lager/,()=>{const r=teil('regeln');if(r)r.umbau=true}],
  [/^v5\.welpe(\.st)?$/,()=>C.S.gast&&neuAuf('wolf')],[/^v5\.hoehle\.haende/,()=>teil('hoehle')?.auf()]];
 function nachziehen(P){if(!P.length||!spielt())return;for(const[r,f]of FOLGT)if(P.some(p=>r.test(p)))try{f()}catch(x){console.error('V5 zusammen nachziehen '+r,x)}
@@ -125,7 +126,7 @@ function liege(j){if(C.zustand()!=='tot'){fuss=null;C.S.wartet=0;return}if(j<fus
 function hoch(wer){if(!fuss)return;if(C.S.ichAuf(C.J.maxLeben*.35)){fuss=null;C.S.wartet=0;C.meldung(tx('hoch',e(name(wer))),'gut')}}
 
 // ---------- Kampf (mitkampf.js) ----------
-const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),
+const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),kleiter:(o,H)=>C.S.W.wall?.kippeVon(o.n,H),
  greift:(o,H)=>{if(!H||!(STAEMME.includes(o.s)||o.s==='clan'&&gegen.an))return;const P=H.partei,St=C.St;if(o.traf&&P!=='clan'&&o.s!==P&&!St.feind(P,o.s))St.aendere(P,o.s,TAL.angriff);C.Kr.greift(o.s,!!o.traf,H)},
  verschone:(o,H)=>{const w=C.Kr.L.get(o.kid);if(!w)return;if(!gegen.an)C.Kr.verschone(w);else if(H&&w.zu==='ergibt'){C.St.aendere(H.partei,w.d.stamm,TAL.verschont);C.Kr.geheHeim(w)}},
  befehl:(o,H)=>{const c=H?.partei,g=c&&c!=='clan'&&C.Kr.G.find(g=>!g.aus&&g.seiteVon(c));if(!g)return;g.bei(c).nah=!!o.nah;for(const x of g.L)if(x.d.stamm===c){x.F=null;x.denkT=0}}};
@@ -224,7 +225,7 @@ export const netz={name:'netz',
   el.innerHTML=h;const F=el.querySelector('form');if(F)F.onsubmit=x=>{x.preventDefault();netz.klick(F.querySelector('[data-netz=bei]'))};return tx('titel')}},
  klick(b){
   const k=b?.dataset?.netz;if(!k)return false;const F=$('#netz form'),w=n=>F?.elements[n]?.value.trim()||'',name=w('name')||'?';C.S.ton.spiel('klick',.5);
-  if(k==='oeffne'){const a=F?.elements.art?.value==='clans'&&WEIT?'clans':'koop';try{localStorage.setItem(ART,a)}catch{/* gesperrt */}verbinde(location.host,haus.room,name,a==='clans'?a:1)}
+  if(k==='oeffne'){const a=F?.elements.art?.value==='clans'&&WEIT?'clans':'koop';try{localStorage.setItem(ART,a)}catch{/* gesperrt */}if(F?.elements.segen)gegen.merkeSegen(F.elements.segen.checked);verbinde(location.host,haus.room,name,a==='clans'?a:1)}
   else if(k==='setz')gegen.waehle(b.dataset.s);
   else if(k==='frei')gegen.frei(b.dataset.s);
   else if(k==='bei'){const a=w('adr').replace(/^\w+:\/\//,'').replace(/\/.*$/,'')||location.host;verbinde(/:\d+$/.test(a)?a:a+':8765',w('wort').toUpperCase(),name)}

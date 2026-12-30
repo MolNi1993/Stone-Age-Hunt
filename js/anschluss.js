@@ -38,6 +38,7 @@
 //  vorrat(m)       der Spieler hat m Mahlzeiten in den Vorrat gebracht
 //  jagd(id,haende) grosse Jagd geschafft
 //  gespraech(d)    ein Gespraech beginnt
+//  karte()         die Landkarte wurde aufgeschlagen
 //  geschenk(d,k)   der Spieler hat d etwas geschenkt (k aus GABEN); gezeigt(d,art): er hat einem Kind etwas gezeigt
 // Diese aus der Stammesrechnung (staemme.js), auch mitten in einem Zeitsprung (ctx.St.sprung):
 //  kunde(e)        Nachricht {n,tag,stunde,k,w,art}, Text mit kundeText(e,t,v5,ctx.name). Als Meldung zeigt sie regeln.js

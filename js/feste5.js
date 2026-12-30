@@ -67,11 +67,11 @@ export const feste={
   const v=this.v,tag=tagVon(v),h=this.ctx.S.Uhr.stunde;
   for(const e of[...v.feste]){
    const A=ARTEN[e.art],d=e.id&&v.leute[e.id];
-   if(!A||tag-e.tag>A.tage||e.id&&(!d||d.tot||d.stamm!=='clan')||e.art==='bund'&&v.partner!==e.id){this.streiche(e);continue}
+   if(!A||tag-e.tag>A.tage||e.id&&(!d||d.tot||d.stamm!=='clan')||e.art==='bund'&&v.partner!==e.id||e.n==='winter'&&v.wetter?.win?.s!==2){this.streiche(e);continue}
    if(e.art==='grab'&&!e.ids.length){this.streiche(e);continue}
    // noch unterwegs oder gerade erst eingezogen: warten, bis die Person da ist
    if(e.id&&!this.ctx.Si.von(e.id))continue;
-   if(h<A.von||h>A.bis||(this.warte||0)>this.ctx.St.jetzt)continue;
+   if(h<(e.n==='winter'?20.6:A.von)||h>A.bis||(this.warte||0)>this.ctx.St.jetzt)continue;
    return e}
   return null},
  schritt(dt,echt){
@@ -127,7 +127,7 @@ export const feste={
    p.x=R.x;p.z=R.z;P.yaw=g.rotation.y=R.yaw??Math.atan2(R.zu[0]-R.x,R.zu[1]-R.z);
    P.t.v=0;P.v=0;P.t.weit=false;g.visible=true;P.t.sitzW=R.tat==='steh'?0:1}
   // Am Festabend haelt der Himmel dicht: Regen und Schnee setzen aus, bis das Wetter ohnehin umschlaegt
-  if(!grab&&S.Uhr.w[1]+S.Uhr.w[3]>.1&&!S.Uhr.fest){S.Uhr.fest='wolkig';this.trocken=true;S.Uhr.wetterLage()}
+  if(!grab&&S.Uhr.w[1]+S.Uhr.w[3]>.1&&!S.Uhr.fest){S.Uhr.fest=e.n==='winter'?'klar':'wolkig';this.trocken=true;S.Uhr.wetterLage()}
   this['takte_'+e.art](F);
   const b=F.blick||F.L.find(R=>R.rolle==='du')||F.L.find(R=>R.rolle==='sprecher');
   F.blick=b||null;
@@ -208,11 +208,11 @@ export const feste={
    [9.8,()=>{this.sag(F,alt,X('gross.aufgabe'),w)}],
    [12.4,()=>{this.jubel(F,2.6);this.funken(40)}]]},
  takte_fest(F){
-  const alt=this.rolle(F,'sprecher');
+  const alt=this.rolle(F,'sprecher'),lang=F.e.n==='winter',Y=k=>lang?t('v12.winter.'+(k==='anfang'?'festAnfang':'festMitte')):X('fest.'+k);// die laengste Nacht (unwetter.js) hat eigene Worte
   F.takte=[
-   [1.2,()=>{F.blick=alt;this.sag(F,alt,X('fest.anfang'))}],
+   [1.2,()=>{F.blick=alt;this.sag(F,alt,Y('anfang'))}],
    [6,()=>{this.still(F);F.blick={x:this.ctx.W.lager[0],z:this.ctx.W.lager[1],h:.9};this.jubel(F,4);this.funken(90)}],
-   [11,()=>{F.singt=1;this.sag(F,null,X('fest.mitte'))}],
+   [11,()=>{F.singt=1;this.sag(F,null,Y('mitte'))}],
    [15,()=>{this.jubel(F,3);this.funken(60)}]]},
  takte_kapitel(F){
   const L=V5.teile.find(x=>x.name==='kapitel')?.drehbuch(F,F.e.n)||[];let s=1.2;F.takte=[];

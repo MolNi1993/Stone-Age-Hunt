@@ -1,5 +1,5 @@
 // Weites Land: die Landkarte auf Haut. Gezeichnet wird, was man gesehen hat (Felder von 160 m in st.v5.weit.karte)
-import {T} from './kern.js';import {GEGEND,rau,ZELLE} from './land.js';import {drinnen} from './modus.js';import {FARBE} from './talkarte5.js';import {leiste} from './blaetter5.js';import {linien} from './pfade.js';
+import {T} from './kern.js';import {GEGEND,rau,ZELLE} from './land.js';import {drinnen} from './modus.js';import {FARBE} from './talkarte5.js';import {leiste} from './blaetter5.js';import {linien} from './pfade.js';import {V5} from './anschluss.js';
 const FE=160,SICHT=430,B=720,WEITEN=[1300,3200,8000],kl=T.MathUtils.clamp,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mi=(a,b,t)=>a+(b-a)*t;
 let C=null,F=null,an=false,letzt=null,stufe=0,hier=-1,hT=0;
 const w5=()=>C.v5().weit??={},tx=(k,...a)=>C.t('v7.karte.'+k,...a),K=(i,j)=>(i+2048)*4096+j+2048;
@@ -55,7 +55,7 @@ export const landkarte={name:'landkarte',bekannt,male5:cv=>male(cv),setz5:n=>stu
  selten(){if(!an||drinnen(C.J.p))return;const p=C.J.p;if(C.J.an&&C.J.leben>0)w5().ort=[+p.x.toFixed(1),+p.z.toFixed(1),+C.J.yaw.toFixed(2)];if(!letzt||Math.hypot(p.x-letzt[0],p.z-letzt[1])>50){letzt=[p.x,p.z];decke(p.x,p.z)}
   // zum ersten Mal in einer neuen Gegend: ihr Name steht gross im Bild
   const g=C.W.gegend(p.x,p.z).g;if(g!==hier){if(hier<0){hier=g;hT=0;return}if((hT+=.5)<3)return;hier=g;hT=0;const w=w5().war??={};const n=GEGEND[g];if(!w[n]&&n!=='wiese'){w[n]=1;const[a,b]=C.t('v7.gegend.'+n);C.karte(a,b,5200);C.S.ton.spiel('fund',.4);C.D.ep(15)}}else hT=0},
- blatt:{landkarte(el){const p=C.S.Orte.ort(),[lx,lz]=C.W.lager,d=Math.hypot(lx-p.x,lz-p.z),n=felder().size*FE*FE/1e6,G=Object.keys(w5().war||{}),sp=C.jagd?.()?.d.frei;
+ blatt:{landkarte(el){V5.ruf('karte');const p=C.S.Orte.ort(),[lx,lz]=C.W.lager,d=Math.hypot(lx-p.x,lz-p.z),n=felder().size*FE*FE/1e6,G=Object.keys(w5().war||{}),sp=C.jagd?.()?.d.frei;
   el.innerHTML=`${leiste('landkarte')}<div class="lk"><canvas width="${B}" height="${B}" role="img" aria-label="${tx('titel')}"></canvas><div class="lk-seite"><div class="lk-zoom">${['nah','mittel','fern'].map((k,i)=>`<button class="knopf ${i===stufe?'an':''}" data-lk="${i}">${tx(k)}</button>`).join('')}</div><p>${tx('erkundet',C.zahl(n,1))}</p>${sp&&d>40?`<p>${tx('lager',C.zahl(d/1000,1),richtung(lx-p.x,lz-p.z))}</p>`:''}<ul>${['urwald','felsenmeer','hochland','moor','see','steppe','schlucht','gebirge'].filter(k=>G.includes(k)).map(k=>`<li><b>${C.t('v7.gegend.'+k)[0]}</b><small>${C.t('v7.gegend.'+k)[1]}</small></li>`).join('')}</ul>${G.length<8?`<p class="lk-offen">${tx('offen',8-G.length)}</p>`:''}</div></div>`;
   male(el.querySelector('canvas'));return tx('titel')}},
  klick(b){if(b.dataset.lk===undefined)return false;stufe=+b.dataset.lk;C.S.ton.spiel('klick',.4);C.zeige('landkarte');return true},

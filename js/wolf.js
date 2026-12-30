@@ -363,7 +363,7 @@ function lege(){
  if(C.W.hw(x,z)<.05){x=J.p.x;z=J.p.z}C.D.gib(a,-1);C.Lb.G?.ziel?.();w.fl=[+x.toFixed(2),+z.toFixed(2)];ton('treffer_boden',.3,C.J.p,1.3);C.sichern()}
 function kommMit(){
  const w=wd();w.st='mit';w.name=vorschlag();w.da=zeit();w.satt=heute();w.wo='mit';w.leben=1;w.fl=null;w.nieder=null;w.weg=0;wuchs(true);H.kind=1;
- A.T=null;A.pause=3;A.streich=null;N=null;ton('fund',.8);C.karte(tx('mit.titel'),tx('mit.text'));C.sichern();A.sagName=2.4}
+ A.T=null;A.pause=3;A.streich=null;N=null;ton('fund',.8);C.karte(tx('mit.titel'),tx('mit.text'));C.merke?.('wolf',w.name);C.sichern();A.sagName=2.4}
 // Aktionen am Bau
 function sucheBau(w,p){
  const J=C.J,[x,z]=ortB(0,.8),ex=x-J.p.x,ez=z-J.p.z,db=hyp(ex,ez);if(db>(w.fl?20:13)||!N||!H)return null;

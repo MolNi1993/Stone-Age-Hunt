@@ -132,3 +132,10 @@ body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
 .gr-gruppen button{min-height:2.2em;text-align:center;justify-content:center;padding:0;font-size:1.1em;border:1.5px solid #e9dcc044;border-radius:7px;color:#f4e6c8;background:#0003}.gr-gruppen button:not(:disabled):hover{border-color:var(--ocker)}.gr-gruppen button:disabled{opacity:.35}
 .gr-gruppen i{font-style:normal;letter-spacing:.12em;color:var(--ocker);text-align:center}.gr-gruppen small{color:#cdbfa4}
 @media(max-width:760px){.gr-ort{grid-template-columns:2em 1fr}.gr-bau{grid-column:1/-1}.gr-gruppen li{grid-template-columns:1fr 2em 2.6em 5.4em 2.6em}.gr-gruppen small{display:none}}
+/* Glaube (glaube.js) */
+.gl-gunst{display:flex;align-items:center;gap:.8em;max-width:34em;margin:.2em 0 .4em}.gl-gunst .strich{flex:1;height:9px;background:#e9dcc022;display:block}.gl-gunst .strich i{background:var(--ocker)}.gl-gunst strong,.gl-gunst b{color:#f4e6c8}.gl-gunst strong::first-letter{text-transform:uppercase}
+.gl-gaben{grid-template-columns:repeat(4,1fr);margin-bottom:.6em}.gl-gaben .wa-teil{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.2em .7em}.gl-gaben .wa-teil i .bild{width:1.6em;height:1.6em}.gl-gaben small{flex-basis:100%}.gl-blatt section>small{color:#cdbfa4}
+@media(max-width:760px){.gl-gaben{grid-template-columns:repeat(2,1fr)}}
+.nz-art .nz-segen{display:none}.nz-art:has([value=clans]:checked) .nz-segen{display:flex;grid-column:1/-1;align-items:center;gap:.7em;padding:.2em 0 .3em}.nz-art .nz-segen input{position:static;opacity:1;appearance:auto;width:1.25em;height:1.25em;margin:0;flex:none;accent-color:var(--ocker);pointer-events:auto}.nz-art .nz-segen span,.nz-art .nz-segen input:checked+span{background:none;border:0;padding:0;color:inherit;box-shadow:none}
+#hud.fliegt>:is(#waffen,#kreuz,#sinne,#angebot),#hud.fliegt #waffen{opacity:0!important}
+#hud.fliegt #tu{top:auto;bottom:max(28px,5vh)}

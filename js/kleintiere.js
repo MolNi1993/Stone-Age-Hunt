@@ -37,14 +37,20 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3
  #else
   vec3 br=mix(vec3(.045,.030,.017),vec3(.19,.135,.080),smoothstep(.35,.7,q+.35*fe-.1));c=mix(c,br,step(.0,o.y+9.)*(1.-smoothstep(.30,.42,c.r-c.b)));
  #endif
- }n=bump(n,fe*uGr*.006*nah);
+ }n=bump(n,fe*uGr*(ART==2?.0015:.006)*nah);
  #ifdef GLANZ
-  r=.42;f0=vec3(.05,.055,.075);
+  r=ART==2?.70:.42;f0=ART==2?vec3(.026,.029,.040):vec3(.05,.055,.075);
  #else
   r=.75;
  #endif
 #endif
- float sh=schatten(vP,n);if(vP.y<-.02)sh=mix(sh,1.,.72);/* unter Wasser streut das Licht */vec3 k=beleuchte(c,r,f0,n,V,vP,ao,sh);
+
+ #if ART==2
+ float sh=schatten(vP+uSonne*.16,n);/* duenne Fluegel wuerfen sonst im Raster der Schattenkarte Schatten auf sich selbst: Karomuster */
+ #else
+ float sh=schatten(vP,n);
+ #endif
+ if(vP.y<-.02)sh=mix(sh,1.,.72);/* unter Wasser streut das Licht */vec3 k=beleuchte(c,r,f0,n,V,vP,ao,sh);
 #if ART==2
  k+=c*uSonneF/PI*sh*sat(-dot(n,uSonne))*.30;
 #elif ART==3
@@ -84,11 +90,12 @@ export class Kleintiere{
   if(n('hecht')<1&&(p=this.wasserort(6,60,1.6)))this.gruppe('hecht',p,1,0);this.frisch=0}
  gruppe(art,p,n,r,o={}){const g={art,mitte:p.clone(),ziel:p.clone(),L:[],zu:'da',t:zf(2,9),...o},W=this.S.W;for(let i=0;i<Math.max(1,n);i++){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*r*Math.sqrt(n/4),x=p.x+Math.cos(a)*q,z=p.z+Math.sin(a)*q;const h=W.hoehe(x,z);g.L.push({p:new V(x,h,z),v:new V,yaw:Math.random()*6.283,o:new V(Math.cos(a)*q,0,Math.sin(a)*q),s:zf(.88,1.1),ph:Math.random()*6.28,t:zf(0,3),zu:'da',tu:0,A:0,ex:0,rol:0,pit:0,i,z:Math.random()})}
   if(FISCH[art])for(const b of g.L){const h=W.hoehe(b.p.x,b.p.z);b.p.y=Math.min(-.25,Math.max(h+.2,h*zf(.35,.75)));b.o.y=zf(-.35,.35)}if(art==='ente')for(const b of g.L){b.p.y=0;b.z=b.i%2?1:0}if(art==='rabe')for(const b of g.L){b.zu='flug';b.p.y+=zf(14,24);b.v.set(5,0,0)}if(art==='adler'){g.mitte.y=Math.max(p.y,0)+zf(48,80);g.R=zf(26,42)}this.G.push(g);return g}
- kraniche(){const R=this.ref,a=Math.random()*6.283,s=zf(-60,60),dx=Math.cos(a),dz=Math.sin(a),n=7+Math.random()*7|0;const g={art:'kranich',mitte:new V(R.x-dx*330-dz*s,Math.max(0,R.y)+zf(58,95),R.z-dz*330+dx*s),d:new V(dx,0,dz),L:[],t:0,rt:3};for(let i=0;i<n;i++){const k=Math.ceil(i/2),q=i%2?1:-1;g.L.push({k,q,ph:Math.random()*6.28,s:zf(.94,1.06),j:Math.random()*9})}this.G.push(g);return g}
+ // im Herbst grosse Zuege nach Sueden, im Fruehling zurueck nach Norden, sonst kleine Trupps irgendwohin
+ kraniche(){const R=this.ref,jz=this.S.Uhr?.an?U.uJz.value:0,zug=jz>.45?1:jz<-.35?-1:0,a=zug?zug*Math.PI/2+zf(-.3,.3):Math.random()*6.283,s=zug?zf(-35,35):zf(-60,60),dx=Math.cos(a),dz=Math.sin(a),n=zug?13+Math.random()*9|0:7+Math.random()*7|0;if(zug)this.krT=zf(48,95);const g={art:'kranich',zug,mitte:new V(R.x-dx*330-dz*s,Math.max(0,R.y)+zf(58,95),R.z-dz*330+dx*s),d:new V(dx,0,dz),L:[],t:0,rt:3};for(let i=0;i<n;i++){const k=Math.ceil(i/2),q=i%2?1:-1;g.L.push({k,q,ph:Math.random()*6.28,s:zf(.94,1.06),j:Math.random()*9})}this.G.push(g);return g}
  // ---------- Bewegung ----------
  schritt(dt){const S=this.S,W=S.W,C=S.K.C;if(!this.m.hase_l)return;const J=S.J;this.ref.copy(J.an?J.p:C.position);for(const n in this.m)for(const l of this.m[n].l)l.n=0;
   if((this.zt-=dt)<0||this.frisch){this.zt=.45;for(let i=this.G.length;i--;){const g=this.G[i],d=Math.hypot(g.mitte.x-this.ref.x,g.mitte.z-this.ref.z);if(!g.L.length||d>(MODWEIT[g.art]||150)&&!g.L.some(b=>b.zu==='tot'&&b.p.distanceTo(this.ref)<120))this.G.splice(i,1)}this.fuelle()}
-  if(!S.nacht&&!S.H.z?.schnee&&!(S.Uhr?.an&&S.Uhr.w[1]>.4)&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
+  if(!S.nacht&&!S.H.z?.schnee&&!S.winter&&!(S.Uhr?.an&&S.Uhr.w[1]>.4)&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
   for(const g of this.G){g.t-=dt;this[g.art==='kranich'||g.art==='adler'?g.art:FISCH[g.art]?'schwarm':g.art==='ente'?'enten':g.art==='hase'||g.art==='lemming'?'nager':'voegel'](g,dt);g.schreck=null}
   for(const f of this.mehr)f(dt);
   for(const n in this.m)for(const l of this.m[n].l){l.X.visible=l.n>0;l.g.instanceCount=l.n;if(l.n)for(const k of['iP','iQ','iA']){const a=l.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,l.n*4);a.needsUpdate=true}}}
@@ -158,7 +165,7 @@ export class Kleintiere{
    b.v.lerp(a1.multiplyScalar(vz),1-Math.exp(-dt*(b.fl>0?7:b.zu==='steig'?5:1.6)));const nx=p.x+b.v.x*dt,nz=p.z+b.v.z*dt,h=W.hoehe(nx,nz);if(h<-.35){p.x=nx;p.z=nz}else if(W.weit){b.v.x=(g.mitte.x-p.x)*.25;b.v.z=(g.mitte.z-p.z)*.25;b.fl=0;p.x+=b.v.x*dt;p.z+=b.v.z*dt}else{const c=fluss(p.z);b.v.x=(imSee(p.x,p.z)?SEE[0]-p.x:c-p.x)*.12;b.v.z=imSee(p.x,p.z)?(SEE[1]-p.z)*.12:b.v.z*.5;b.fl=0;p.x+=b.v.x*dt;p.z+=b.v.z*dt}p.y+=b.v.y*dt;const u=h+F.h,o=-F.h*.9;if(p.y<u)p.y+=(u-p.y)*(1-Math.exp(-dt*8));if(p.y>o&&b.zu!=='steig')p.y=o;if(p.y<h+.04)p.y=h+.04;
    const vh=Math.hypot(b.v.x,b.v.z),v=Math.hypot(vh,b.v.y);const y0=b.yaw;if(vh>.03)b.yaw+=kl(dw(Math.atan2(b.v.x,b.v.z)-b.yaw),-7*dt,7*dt);b.pit+=(kl(-Math.atan2(b.v.y,vh+.15),-1.3,1.3)*(b.zu==='steig'?1:.45)-b.pit)*(1-Math.exp(-dt*6));b.rol+=(kl((b.yaw-y0)/(dt+1e-4)*.06,-.4,.4)-b.rol)*(1-Math.exp(-dt*5));b.ph+=dt*(3.5+v*F.k);if(p.distanceTo(S.K.C.position)<70)this.zeig(g.art,p,b.s,b.yaw,b.pit,b.rol,b.ph,Math.min(.085,.022+v*.028*F.k/8))}}
  // ---- hoch am Himmel ----
- kranich(g,dt){const S=this.S;g.mitte.addScaledVector(g.d,dt*14.5);if((g.rt-=dt)<0){g.rt=zf(2.2,5);S.ton.spiel('kranich',.95,g.mitte,zf(.92,1.06))}const y=Math.atan2(g.d.x,g.d.z);for(const b of g.L){b.ph+=dt*2.5*6.283*(.95+.1*b.s-.05);const w=S.zeit*.5+b.j,k=b.k*2.15;a1.copy(g.mitte).addScaledVector(g.d,-k*.95+.5*Math.sin(w));a1.x+=g.d.z*b.q*k*.62+.3*Math.sin(w*1.3);a1.z-=g.d.x*b.q*k*.62;a1.y+=.6*Math.sin(w*.8)-b.k*.12;this.zeig('kranich_f',a1,b.s,y,0,.04*Math.sin(w),b.ph,Math.sin(w*.9)>.75?.08:.42,.05)}}
+ kranich(g,dt){const S=this.S;g.mitte.addScaledVector(g.d,dt*14.5);if(g.zug>0&&!g.nah&&Math.hypot(g.mitte.x-this.ref.x,g.mitte.z-this.ref.z)<150){g.nah=1;this.zugDa=1}if((g.rt-=dt)<0){g.rt=zf(2.2,5);S.ton.spiel('kranich',.95,g.mitte,zf(.92,1.06))}const y=Math.atan2(g.d.x,g.d.z);for(const b of g.L){b.ph+=dt*2.5*6.283*(.95+.1*b.s-.05);const w=S.zeit*.5+b.j,k=b.k*2.15;a1.copy(g.mitte).addScaledVector(g.d,-k*.95+.5*Math.sin(w));a1.x+=g.d.z*b.q*k*.62+.3*Math.sin(w*1.3);a1.z-=g.d.x*b.q*k*.62;a1.y+=.6*Math.sin(w*.8)-b.k*.12;this.zeig('kranich_f',a1,b.s,y,0,.04*Math.sin(w),b.ph,Math.sin(w*.9)>.75?.08:.42,.05)}}
  adler(g,dt){const S=this.S,b=g.L[0];g.w=(g.w??Math.random()*6)+dt*9.5/g.R;g.mitte.x+=dt*.9*Math.sin(S.zeit*.03);g.mitte.z+=dt*.9*Math.cos(S.zeit*.041);b.p.set(g.mitte.x+Math.cos(g.w)*g.R,g.mitte.y+3*Math.sin(S.zeit*.11),g.mitte.z+Math.sin(g.w)*g.R);const fl=Math.sin(S.zeit*.37+b.z*9)>.86;this.schlag(b,dt,2.1,.42,!fl);b.yaw=-g.w;if(g.t<0){g.t=zf(16,45);S.ton.spiel('adler',.9,b.p)}this.zeig('adler_f',b.p,b.s,b.yaw,0,.38,b.ph,b.A,.10)}
  // ---------- Jagd ----------
  // Strecke a->b gegen alle Kleintiere; gibt Gruppe und Tier zurueck

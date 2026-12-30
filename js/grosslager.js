@@ -29,7 +29,7 @@ function richte(id,sofort=false){
  for(const e of[...b.L])if(!L.includes(e.V)){raeume(e);b.L.splice(b.L.indexOf(e),1)}
  for(const V of L){let e=b.L.find(e=>e.V===V);if(!e){const y=W.hoehe(o.x+V.x,o.z+V.z);e={V,x:o.x+V.x,z:o.z+V.z,y,G:null,soll:-1,ist:-1,gen:null,f:null,licht:{x:o.x+V.x,y:y+.65,z:o.z+V.z,k:.85,an:false,viertel:1}};(W.feuer??=[]).push(e.licht);b.L.push(e)}
   const n=V.nr<steht?4:Math.min(3,zelte(V.nr));if(n!==e.soll){e.soll=n;e.gen=null}}
- const nF=GR.felderZahl(v,id);while(b.F.length>nF)b.F.pop().weg();while(b.F.length<nF)b.F.push(new Feld(S,feldPlan(grund(id),o.tor,b.F.length),o));
+ const nF=GR.felderZahl(v,id);if(b.fS!==s){b.fS=s;while(b.F.length)b.F.pop().weg()}while(b.F.length>nF)b.F.pop().weg();while(b.F.length<nF)b.F.push(new Feld(S,feldPlan(grund(id),o.tor,b.F.length,s),o));
  const kk=[s,nF,bau?q.s:0,L.map(V=>V.nr<steht?4:Math.min(3,zelte(V.nr)))].join('|');
  if(kk!==b.kk){b.kk=kk;
   const RR=bau&&q?(TAFEL[id]?GR.GROSS.clan:GR.GROSS.sonst).ring[q.s]:R,K=[];
@@ -81,7 +81,7 @@ function ziehtZu(){
 // ---------- Bauen ----------
 function fertig(id){
  const s=GR.stufeVon(v5(),id);C.W.wall?.wachse(id);richte(id);neu=true;ordne();
- C.S.ton.spiel('erfolg',.8);C.D.ep(80+60*s);C.karte(tx('stufe')[s],tx('karte',name(id),GR.platz(v5(),id)),7500);if(id==='clan'&&s===1)C.tipp('v9gruppen',tx('tippGruppen'),{});C.sichern()}
+ C.S.ton.spiel('erfolg',.8);C.D.ep(80+60*s);C.karte(tx('stufe')[s],tx('karte',name(id),GR.platz(v5(),id)),7500);if(id==='clan')C.merke?.('stufe',s);if(id==='clan'&&s===1)C.tipp('v9gruppen',tx('tippGruppen'),{});C.sichern()}
 // Eine Ernte: beim Clan in den Vorrat, sonst in den Sack der Siedlung, den der Spieler dort abholt
 function ernte(id,x){if(id==='clan'){C.D.lege(x.vorrat);if(x.kraut)C.D.gib('kraut',x.kraut)}else{const l=Ge()?.s.orte[id]?.lager;if(l)l.fleisch=(l.fleisch||0)+(x.i?4:2)}}
 function arbeite(id,h){if(GR.arbeite(v5(),id,h))fertig(id);else richte(id)}
@@ -103,14 +103,16 @@ const API={
   if(n===2){const a=V.aussen+PI,x=V.x+Math.sin(a)*2.6+Math.cos(a)*.8,k=V.z+Math.cos(a)*2.6-Math.sin(a)*.8;return{x:o.x+x,z:o.z+k,yaw:Math.atan2(V.x-x,V.z-k),k:`gr${V.nr}_${e.soll}_${nr}`,tat:'leg'}}
   const a=Math.atan2(V.x-z.mitte[0],V.z-z.mitte[1])+(n?1.25:-1.25),r=z.r+.62,x=z.mitte[0]+Math.sin(a)*r,k=z.mitte[1]+Math.cos(a)*r;
   return{x:o.x+x,z:o.z+k,yaw:a+PI,riegel:.80,k:`gr${V.nr}_${e.soll}_${nr}`,tat:n?'ramm':'binden'}},
- kraft:id=>GR.baukraft(v5(),id,helfer(id)),
+ kraft:id=>GR.baukraft(v5(),id,helfer(id))*(C.S.segen?.('clan','bau')??1),
  // was noch nicht im Blatt steht: fuer Pruefungen
  get B(){return B},ordne,ziehtZu,arbeite,fertig};
 
-const feldZeile=v=>{const L=GR.felder(v,'clan'),h=GR.feldWarten(v,'clan');return!L.length?'':`<p>${C.St.kalt?.()&&!GR.rar(v,'saat')?tx('felderKalt',L.length):L.some(f=>f.w>=1)?tx('felderReif',L.length):isFinite(h)?tx('felder',L.length,Math.max(1,Math.ceil(h))):tx('felder',L.length,'–')}</p>`};
+const feldZeile=v=>{const L=GR.felder(v,'clan'),h=GR.feldWarten(v,'clan',C.St.kalt?.());return!L.length?'':`<p>${C.St.kalt?.()&&!GR.rar(v,'saat')?tx('felderKalt',L.length):L.some(f=>f.w>=1)?tx('felderReif',L.length):isFinite(h)?tx('felder',L.length,Math.max(1,Math.ceil(h))):tx('felder',L.length,'–')}</p>`};
 export const grosslager={name:'grosslager',suchRang:61,
  bereit(ctx){C=ctx;C.W.gross=API},
  auf(){an=true;ertragT=0;satz=null;neu=true;for(const p of PLAETZE_)if(eigen(p.id)&&v5().gross?.[p.id])richte(p.id);for(const id in v5().gross||{})if(nachbar(id))richte(id);ordne()},
+ // der Stand kam vom Gastgeber: das Lager ist gewachsen oder ein Viertel weitergebaut
+ gleich(){if(!an)return;const s=B.clan?.fS;for(const id of['clan',...PLAETZE_.map(p=>p.id)])if(eigen(id)&&v5().gross?.[id])richte(id);for(const id in v5().gross||{})if(nachbar(id))richte(id);const n=GR.stufeVon(v5(),'clan');if(s!==undefined&&n>s){C.S.ton.spiel('erfolg',.8);C.karte(tx('stufe')[n],tx('karte',name('clan'),GR.platz(v5(),'clan')),7500)}},
  ab(){an=false;for(const id in B)if(id!=='clan')weg(B[id])},
  bild(){
   if(!C)return;const c=C.S.K.C.position,innen=drinnen(c);let zeit=2.5;const regen=C.S.Uhr.w[1]>.3;

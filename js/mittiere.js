@@ -18,8 +18,8 @@ export function packeTiere(S,p,zahm){
  const b=new Uint8Array(KOPF+L.length*TLANG),d=new DataView(b.buffer);d.setUint32(0,performance.now()>>>0);d.setUint16(4,L.length);let o=KOPF;
  for(const[w]of L){const s=w.o;w.mitNr??=nr=nr%65535+1;
   d.setUint16(o,w.mitNr);d.setUint8(o+2,TIERE.indexOf(w.art));d.setUint8(o+3,Math.max(0,ZU.indexOf(w.zu)));d.setFloat32(o+4,w.p.x);d.setFloat32(o+8,w.p.z);d.setUint16(o+12,((w.yaw/(2*PI)%1+1)%1)*65535);
-  byte(d,o+14,w.v,25);byte(d,o+15,w.gr-.7,.8);byte(d,o+16,w.leben/w.max,1);byte(d,o+17,w.alarm,1.6);byte(d,o+18,w.T.maul||0,1);byte(d,o+19,s.fressen||0,1.5);byte(d,o+20,w.T.auf||0,1);byte(d,o+21,w.T.ruhe||0,1);byte(d,o+22,s.ruessel||0,1);
-  d.setUint8(o+23,(w.tot&&!(w.tau>0)?1:0)|(w.brennt>0?2:0)|(s.droh?4:0)|(s.blick?8:0)|(w.tau>0?16:0)|(w.meineT||w.dakoT?32:0)|(w===zahm?64:0));if(w===zahm){byte(d,o+15,w.alt,1);byte(d,o+22,w.leib?.wedelZ||0,1.5)}
+  byte(d,o+14,w.v,25);w.jung?byte(d,o+15,w.gr-.3,.6):byte(d,o+15,w.gr-.7,.8);byte(d,o+16,w.leben/w.max,1);byte(d,o+17,w.alarm,1.6);byte(d,o+18,w.T.maul||0,1);byte(d,o+19,s.fressen||0,1.5);byte(d,o+20,w.T.auf||0,1);byte(d,o+21,w.T.ruhe||0,1);byte(d,o+22,s.ruessel||0,1);
+  d.setUint8(o+23,(w.tot&&!(w.tau>0)?1:0)|(w.brennt>0?2:0)|(s.droh?4:0)|(s.blick?8:0)|(w.tau>0?16:0)|(w.meineT||w.dakoT?32:0)|(w===zahm?64:0)|(w.jung?128:0));if(w===zahm){byte(d,o+15,w.alt,1);byte(d,o+22,w.leib?.wedelZ||0,1.5)}
   const k=s.blick;for(let i=0;i<3;i++)d.setInt8(o+24+i,k?kl([k.x,k.y,k.z][i],-1,1)*127:0);
   d.setUint8(o+27,Math.max(0,ZONEN.indexOf(w.zone)));d.setUint8(o+28,w.td?((Math.atan2(w.td.x,w.td.z)/(2*PI)+1)%1)*255:0);d.setUint8(o+29,w===zahm?(w.sitzt?1:0)|(w.liegt?2:0)|(w.liegtNieder?4:0):Math.max(0,(w.T.lahm||0)));d.setUint8(o+30,w.herde?w.herde.mitNr??=herdeNr=herdeNr%255+1:0);o+=TLANG}
  return b}
@@ -121,7 +121,7 @@ export function nimmTiere(b,Lb,jetzt){
   const f=d.getUint8(o+23),u=k=>d.getUint8(o+k)/255,e={t,x,z,yaw:d.getUint16(o+12)/65535*2*PI,zu:ZU[d.getUint8(o+3)]||'grasen',v:u(14)*25,leben:u(16),alarm:u(17)*1.6,maul:u(18),fressen:u(19)*1.5,auf:u(20),ruhe:u(21),ruessel:u(22),tot:!!(f&1),brennt:!!(f&2),droh:!!(f&4),blick:f&8?new V(d.getInt8(o+24)/127,d.getInt8(o+25)/127,d.getInt8(o+26)/127):null,taumel:!!(f&16),zone:ZONEN[d.getUint8(o+27)]||'Blut',td:u(28)*2*PI,lahm:d.getUint8(o+29)};
   if(f&64){zDa=true;zahmer(e,u(15),e.lahm);continue}
   let w=da.get(nr);if(w&&(w.art!==art||!S.tiere.includes(w))){da.delete(nr);if(S.tiere.includes(w))Lb.raus(w);w=null}
-  if(!w){w=new Abbild(nr,art,x,z,e.yaw,.7+u(15)*.8);da.set(nr,w);S.tiere.push(w)}
+  if(!w){w=new Abbild(nr,art,x,z,e.yaw,f&128?.3+u(15)*.6:.7+u(15)*.8);if(f&128){w.jung=1;w.T.kalb(w.gr)}da.set(nr,w);S.tiere.push(w)}
   const hn=d.getUint8(o+30);if(hn&&w.herde.gastNr!==hn)w.herde=bande(hn,art);
   w.L.push(e);if(w.L.length>12)w.L.shift();w.fehlt=0}
  if(zahm&&!zDa&&++zahm.fehlt>8)zahmFort();

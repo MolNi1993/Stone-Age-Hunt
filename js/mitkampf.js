@@ -7,7 +7,7 @@
 import {T} from './kern.js';import {BEWEGUNG} from './kampf.js';import {ZONE_MENSCH} from './arten.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),enc=new TextEncoder,dec=new TextDecoder;
 const WAFFE=['','speer','keule','axt','bogen'],ART=['',...Object.keys(BEWEGUNG)],ZONEN=[...new Set(['Brust',...Object.keys(ZONE_MENSCH),'Blut'])];
-const SICHT=230,MEIST=48,SPAET=.2,KOPF=5,KLANG=26,ICH=200;// KLANG: Bytes je Streiter nach dem Namen; ab ICH ist das Ziel ein Spieler
+const SICHT=230,MEIST=48,SPAET=.2,KOPF=5,KLANG=26,ICH=200,ZEUG=24,ZU=['liegt','getragen','steht','kippt'];// KLANG: Bytes je Streiter nach dem Namen; ab ICH ist das Ziel ein Spieler
 
 // ---------- Gastgeber ----------
 // p: Ort des Gasts, nr(ziel): Nummer eines Spielers oder 0, partei: sein Clan
@@ -16,7 +16,7 @@ export function packeKampf(Kr,p,nr,partei='clan'){
  for(const o of Kr.L.values()){const d=Math.hypot(o.p.x-p.x,o.p.z-p.z);if(d<SICHT||o.P&&o.t.weit)L.push([o,d])}
  for(const l of Kr.leichen)if(l.zeit<3&&Math.hypot(l.o.p.x-p.x,l.o.p.z-p.z)<SICHT)L.push([l.o,0]);
  L.sort((a,b)=>a[1]-b[1]);if(L.length>MEIST)L.length=MEIST;
- const N=new Map(L.map(([o],i)=>[o.h,i])),I=L.map(([o])=>enc.encode(o.id)),b=new Uint8Array(KOPF+I.reduce((n,i)=>n+1+i.length+KLANG,0)),d=new DataView(b.buffer);
+ const N=new Map(L.map(([o],i)=>[o.h,i])),Z=Kr.ctx.S.W.wall?.geraete?.(p,SICHT)||[],I=L.map(([o])=>enc.encode(o.id)),b=new Uint8Array(KOPF+I.reduce((n,i)=>n+1+i.length+KLANG,0)+(Z.length?1+Z.length*ZEUG:0)),d=new DataView(b.buffer);
  d.setUint32(0,performance.now()>>>0);d.setUint8(4,L.length);let q=KOPF;
  L.forEach(([o],i)=>{
   const t=o.t,h=o.h,K=o.K,F=o.F,von=h?.von;b[q]=I[i].length;b.set(I[i],q+1);q+=1+I[i].length;
@@ -25,6 +25,8 @@ export function packeKampf(Kr,p,nr,partei='clan'){
   d.setUint8(q+12,WAFFE.includes(t.wa||'')?WAFFE.indexOf(t.wa||''):255);d.setUint8(q+13,Math.max(0,ART.indexOf(K?.art||'')));d.setUint16(q+14,kl(K?.art?K.zeit:0,0,60)*1000);d.setUint8(q+16,kl((K?.tempo||1)/4,0,1)*255);
   d.setUint8(q+17,F?N.has(F)?N.get(F)+1:nr(F)?ICH+nr(F):0:0);d.setUint8(q+18,kl((h?.leben??100)/200,0,1)*255);d.setUint8(q+19,kl((t.hoch||0)/8,0,1)*255);d.setUint8(q+20,kl(t.hocke||0,0,1)*255);
   d.setUint8(q+21,Math.max(0,ZONEN.indexOf(h?.zone)));d.setUint8(q+22,((von?.p?Math.atan2(o.p.x-von.p.x,o.p.z-von.p.z):o.yaw+PI)/(2*PI)%1+1)%1*255);d.setUint8(q+23,kl((K?.hoch||1.15)/3,0,1)*255);d.setUint16(q+24,0);q+=KLANG});
+ // Leitern und Rammbock: Nummer, Art und Zustand, Ort, Drehung, Aufrichten, wie weit jemand hinauf ist
+ if(Z.length){d.setUint8(q++,Z.length);for(const l of Z){const m=l.m;d.setUint8(q,l.nr);d.setUint8(q+1,(l.art==='ramme'?8:0)|Math.max(0,ZU.indexOf(l.zu)));['x','y','z'].forEach((k,i)=>d.setFloat32(q+2+i*4,m.position[k]));['x','y','z','w'].forEach((k,i)=>d.setInt16(q+14+i*2,m.quaternion[k]*32000));d.setUint8(q+22,kl(l.q,0,1)*255);d.setUint8(q+23,l.auf?1+kl(l.auf.qk||0,0,1)*254:0);q+=ZEUG}}
  return b}
 const streiter=(Kr,id,H)=>{const o=typeof id==='string'?Kr.L.get(id):null;return o?.h&&!o.h.tot&&o.h.partei!==(H?.partei||'clan')?o:null};
 // H: Huelle des Gasts, der getroffen hat
@@ -44,7 +46,9 @@ export function kampfAn(S_,Kr_,m,nr,wer){S=S_;Kr=Kr_;melde=m;ichNr=nr;spieler=we
   greift(s,traf){if([...Kr.L.values()].some(o=>o.dabei&&o.d.stamm===s))return false;if(!(griff.get(s)>S.J.t)){griff.set(s,S.J.t+1.5);melde({k:'greift',s,traf:traf?1:0})}return true},
   verschone(id){melde({k:'verschone',kid:id})},
   // Taste R: 1 zu mir, 0 Angriff. Nur mit eigenem Clan
-  befehl(nah){melde({k:'befehl',nah:nah?1:0})},schritt}}
+  befehl(nah){melde({k:'befehl',nah:nah?1:0})},
+  // eine Sturmleiter umstossen
+  leiter(n){melde({k:'kleiter',n})},schritt}}
 export function kampfAus(){if(S)S.mitKampf=null;Q=[]}
 // f laeuft, sobald das Bild so weit ist wie t (ms der Uhr des Gastgebers)
 export const dann=(t,f)=>{Q.push([t/1000,f]);if(Q.length>200)Q.shift()};
@@ -85,7 +89,9 @@ function folge(o,dt){
   else if(art==='griff'){if(wa!==null)S.bewaffne(T_,wa||null)}
   else if(art==='wurf')S.bewaffne(T_,null);
   else if(art==='ergeben')T_.ding=S.waffeWeg(T_);
-  else if(art==='jubel')S.ton.spiel('jubel',.5,p)}
+  else if(art==='jubel')S.ton.spiel('jubel',.5,p);
+  else if(art==='steinwurf'){if(o.F?.p)S.W.wall?.wirf({x:p.x+Math.sin(o.yaw)*.6,y:p.y+1.5,z:p.z+Math.cos(o.yaw)*.6},o.F.p,null)}
+  else if(art==='ramme')S.W.wall?.stossBild(p)}
  if(!K.art)T_.hocke=e.hocke;
  // Waffe angleichen, wenn keine Bewegung es gerade tut
  if(e.waffe!==null&&(T_.wa||'')!==e.waffe&&!/griff|wurf|ergeben/.test(K.art||'')){if(e.waffe)o.ruest(e.waffe);else if(WAFFE.includes(T_.wa))S.bewaffne(T_,null)}}
@@ -96,6 +102,7 @@ export function nimmKampf(b){
   E.push({id,t,x:d.getFloat32(q),z:d.getFloat32(q+4),yaw:d.getUint16(q+8)/65535*2*PI,v:d.getInt8(q+10)/10,streitet:!!(f&1),weit:!!(f&2),liegt:!!(f&4),tot:!!(f&8),dabei:!!(f&16),ergibt:!!(f&32),clan:!!(f&64),nieder:!!(f&128),
    waffe:wa===255?null:WAFFE[wa]??null,art:ART[d.getUint8(q+13)]||'',zeit:d.getUint16(q+14)/1000,tempo:Math.max(.1,d.getUint8(q+16)/255*4),ziel:d.getUint8(q+17),leben:d.getUint8(q+18)/255*200,hoch:d.getUint8(q+19)/255*8,hocke:d.getUint8(q+20)/255,
    zone:ZONEN[d.getUint8(q+21)]||'Brust',td:d.getUint8(q+22)/255*2*PI,hoehe:d.getUint8(q+23)/255*3});q+=KLANG}
+ if(q<b.length){const G=[];for(let i=d.getUint8(q++);i>0&&q+ZEUG<=b.length;i--,q+=ZEUG){const a=d.getUint8(q+1),e={nr:d.getUint8(q),art:a&8?'ramme':'leiter',zu:ZU[a&3],p:[0,1,2].map(i=>d.getFloat32(q+2+i*4)),w:[0,1,2,3].map(i=>d.getInt16(q+14+i*2)/32000),q:d.getUint8(q+22)/255,auf:d.getUint8(q+23)?{qk:(d.getUint8(q+23)-1)/254}:null};if(e.p.every(Number.isFinite))G.push(e)}S.W.wall?.zeigGeraete(G)}
  const hier=new Set;
  for(const e of E){
   if(e.ziel&&e.ziel<=ICH)e.wen=E[e.ziel-1]?.id;hier.add(e.id);

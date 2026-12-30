@@ -62,10 +62,14 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}float m=vC.a;vec3 V=norma
  vec3 o=beleuchte(c,r,f0*.4,n,V,vP,ao,sh)+c/PI*uSonneF*.018*sat(uSonne.y)*(1.-ao);
 #else
  sh=schatten(vP,n);
- if(m<.5||m>4.5){vec4 a=texture(uRausch,vec2(vU.x*1.,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;if(m<.5){c=mix(c,c*vec3(1.7,1.75,1.7),smoothstep(.62,.70,b.r)*.45);c=mix(c,c*vec3(.45,.40,.34),smoothstep(.60,.8,a.r)*.7);}n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.40);r=.72;}
+ if(m>5.5){// Bruchstein: uv.x Kennzahl des Steins, uv.y Licht in der Fuge
+  float k=vU.x*17.3;vec3 q=vP+vec3(k*3.1,k*1.7,k*5.3);vec4 a=drei(q,n,3.,.55),b=drei(q.yzx,n.yzx,3.,1.9),r1=rauDrei(vP,n,.8),r2=rauDrei(q,n,5.1),r3=rauDrei(q,n,23.);float l=dot(a.rgb,vec3(.35,.5,.15)),f=dot(b.rgb,vec3(.35,.5,.15));
+  c=vC.rgb*(.30+3.0*l)*(.55+2.2*f)*(.80+.4*r2.g);c=mix(c,vec3(.30,.31,.25)*(.6+.8*r3.g),smoothstep(.60,.70,r2.r+.10*r1.g)*.45);c=mix(c,vec3(.060,.072,.026)*(.6+.9*r3.r),smoothstep(.50,.66,r1.r+.22*(r2.b-.5))*smoothstep(-.1,.8,n.y+.25)*.8);
+  n=normalize(n+(r2.rgb-.5)*.50+(r3.rgb-.5)*.55+(b.rgb-vec3(.24,.18,.14))*.6);r=.86;ao=vU.y*vU.y;c*=.35+.65*vU.y;}
+ else if(m<.5||m>4.5){vec4 a=texture(uRausch,vec2(vU.x*1.,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;if(m<.5){c=mix(c,c*vec3(1.7,1.75,1.7),smoothstep(.62,.70,b.r)*.45);c=mix(c,c*vec3(.45,.40,.34),smoothstep(.60,.8,a.r)*.7);}n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.40);r=.72;}
  else if(m<1.5){vec4 b=texture(uRausch,vL.xz*9.+vL.y*5.);c*=.70+.6*b.g;durch=c*vec3(1.5,1.35,.7)/PI*uSonneF*sat(-dot(n,uSonne)*.7+.3)*sh*.55;r=.66;}
- else if(m<3.5){vec2 u=vP.xz*.95;vec4 a=drei(vP,n,2.,.95),b=drei(vP,n,1.,1.8),r1=rauDrei(vP,n,1.7),r2=rauDrei(vP,n,6.3),r3=rauDrei(vP,n,19.);if(vU.x+(r2.r-.5)*.40+(r1.g-.5)*.20>.90)discard;float l=dot(a.rgb,vec3(.35,.5,.15));
-  c=vC.rgb*(.35+1.9*l)*(.70+.6*r1.g)*(.78+.44*r2.b)*(.70+.60*r3.g);c=mix(c,b.rgb*vec3(.55,.45,.38),.22*r1.r);n=normalize(n+(r2.rgb-.5)*.45+(r3.rgb-.5)*.85);r=.96;ao=mix(.55,1.,vU.y);}
+ else if(m<3.5){/* verzogen und in der Ferne ruhiger, sonst sieht man auf grossen Flaechen die Kacheln */vec4 r0=rauDrei(vP,n,.21);vec3 q=vP+(r0.rgb-.5)*.75;float L=length(cameraPosition-vP);vec4 a=drei(q,n,2.,.95),b=drei(q,n,1.,1.8),r1=rauDrei(q,n,1.7),r2=mix(vec4(.5),rauDrei(q,n,6.3),sat(1.25-L/22.)),r3=mix(vec4(.5),rauDrei(q,n,19.),sat(1.25-L/9.));if(vU.x+(r2.r-.5)*.40+(r1.g-.5)*.20>.90)discard;float l=dot(a.rgb,vec3(.35,.5,.15));
+  c=vC.rgb*(.35+1.9*l)*(.72+.56*r0.a)*(.70+.6*r1.g)*(.78+.44*r2.b)*(.70+.60*r3.g);c=mix(c,b.rgb*vec3(.55,.45,.38),.22*r1.r);n=normalize(n+(r2.rgb-.5)*.45+(r3.rgb-.5)*.85);r=.96;ao=mix(.55,1.,vU.y);}
  else{float w=.5+.5*sin(vU.y*900.+vU.x*6.283);c*=.55+.6*w;n=normalize(n+vec3(w-.5)*.2);r=.6;}
  // in der Grube liegt alles im Schatten der Wand
  float tief=uAchse.x>.5?max(0.,uMitte.y-vP.y):0.;if(tief>.02){ao*=mix(1.,.34,smoothstep(0.,1.2,tief));if(uSonne.y>.03){vec3 q=vP+uSonne*(tief/uSonne.y);vec2 e=q.xz-uMitte.xz;float cw=cos(uMitte.w),sw=sin(uMitte.w);e=vec2(e.x*cw-e.y*sw,e.x*sw+e.y*cw)/uAchse.xy;sh=smoothstep(1.05,.90,length(e));if(sh>0.)sh*=schatten(vec3(q.x,uMitte.y+.12,q.z),vec3(0.,1.,0.));}else sh=0.;durch*=0.;}
@@ -74,7 +78,7 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}float m=vC.a;vec3 V=norma
  gl_FragColor=vec4(nebel(o,vP),1.);}`});
  return abzug(m)}
 // Abzug eines Stoffs: alles Gemeinsame bleibt verbunden, nur die eigenen Uniforms sind je Falle getrennt
-const abzug=m=>{const n=m.clone();for(const u in n.uniforms)if(!EIGEN.has(u))n.uniforms[u]=m.uniforms[u];return n};
+const abzug=m=>{const u=m.uniforms;m.uniforms={};/* sonst warnt three: Bilder von Renderzielen lassen sich nicht kopieren */const n=m.clone();m.uniforms=u;n.uniforms={...u};for(const k of EIGEN)if(u[k])n.uniforms[k]={value:u[k].value?.clone?.()??u[k].value};return n};
 const EIGEN=new Set(['uMitte','uAchse','uWeit','uTief','uFall','uBau','uBieg']);
 let mMund=null;
 const mund=()=>mMund??=material({name:'mund',side:T.DoubleSide,uniforms:{uWeit:{value:1}},v:`uniform float uWeit;void main(){vec4 w=modelMatrix*vec4(position.x*uWeit,position.y*uWeit,position.z*uWeit,1.);float d=distance(w.xyz,cameraPosition);w.y+=.022+d*.0035;gl_Position=projectionMatrix*viewMatrix*w;}`,f:`void main(){gl_FragColor=vec4(0.);}`});

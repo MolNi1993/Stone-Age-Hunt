@@ -46,7 +46,7 @@ const spielt=()=>G.zustand==='jagd'&&!G.Lb.rede&&!haelt();
 // Handy hochkant: Das Spiel wartet, bis das Geraet quer liegt. Menues gehen trotzdem
 function haelt(){return modus==='touch'&&G.zustand==='jagd'&&innerHeight>innerWidth&&innerWidth<600}
 // so viele Millisekunden soll ein Bild mindestens dauern: Pause und Menue sollen das Handy nicht waermen
-function sparsam(){if(modus!=='touch')return 0;return G.zustand==='pause'||haelt()?200:G.zustand==='menue'?32:0}
+function sparsam(){if(modus!=='touch'||G.J?.foto?.an)return 0;return G.zustand==='pause'||haelt()?200:G.zustand==='menue'?32:0}
 function ruettle(stark,ms){if(!G.ein.vib)return;try{if(modus==='touch')navigator.vibrate?.(ms);else if(modus==='pad')gamepad?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:stark,weakMagnitude:Math.min(1,stark*1.3)})?.catch?.(()=>{})}catch{}}
 
 // ---------- Maus fangen ----------
@@ -96,11 +96,11 @@ const TAT={
  sippe(an){if(an)G.blatt('sippe')},
  faehig(an){if(an)G.blatt('faehig')},
  pause(an){if(an)G.pause()}};
-const tat=(n,an,w)=>n.startsWith('Key')?code(n,an):TAT[n]?.(an,w);
+const tat=(n,an,w)=>an&&G.J.geist&&!/^(tun|sprung|ducken|pause|sippe|faehig|KeyN)$/.test(n)?0:n.startsWith('Key')?code(n,an):TAT[n]?.(an,w);
 function blaettern(d){const J=G.J,L=nahkampf.liste,n=L.length;J.nimm(L[(L.indexOf(J.wneu||J.waffe)+(d>0?1:n-1)+n)%n])}
 // Tasten der anderen Teile (G, V, R, B …), auch wenn ein Finger oder Knopf sie drueckt
 const codes=new Set;
-function code(c,an){if(an?!G.jagd?.d.frei:!codes.has(c))return;an?codes.add(c):codes.delete(c);V5.taste(c,an)}
+function code(c,an){if(an?!G.jagd?.d.frei||G.J.geist&&c!=='KeyN':!codes.has(c))return;an?codes.add(c):codes.delete(c);V5.taste(c,an)}
 const kennt=c=>V5.teile.some(x=>typeof x.tasten?.[c]==='function');
 // alles loslassen: anderes Geraet, Fenster ohne Fokus, neuer Zustand
 function loslassen(){
@@ -115,7 +115,7 @@ function binde(g){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)G.pause()});
  addEventListener('keydown',tasteAn);addEventListener('keyup',tasteAus);addEventListener('blur',loslassen);
  addEventListener('mousemove',mausZieht);addEventListener('mousedown',mausDrueckt);addEventListener('mouseup',mausLaesst);
- addEventListener('contextmenu',e=>{if((G.zustand==='jagd'||G.zustand==='pause')&&!textfeld(e.target))e.preventDefault()});
+ addEventListener('contextmenu',e=>{if((G.zustand==='jagd'||G.zustand==='pause')&&!textfeld(e.target)&&!e.target.closest?.('.fo-da'))e.preventDefault()});
  addEventListener('wheel',e=>{if(G.zustand!=='jagd')return;if(G.Lb.rede)G.Lb.rad(e.deltaY);else if(jagdtrupp.offen)jagdtrupp.rad(e.deltaY);else blaettern(e.deltaY)},{passive:true});
  for(const[n,f]of[['pointerdown',fingerAuf],['pointermove',fingerZieht],['pointerup',e=>fingerAb(e,0)],['pointercancel',e=>fingerAb(e,1)],['click',schluck]])addEventListener(n,f,{capture:true,passive:n!=='click'});
  addEventListener('gamepaddisconnected',()=>{if(modus==='pad')G.pause()});
@@ -126,6 +126,7 @@ function binde(g){
 const LAUF={KeyW:'v',ArrowUp:'v',KeyS:'z',ArrowDown:'z',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'lauf',ShiftRight:'lauf',Space:'sprung'};
 // Blaetter, die Escape und B nicht schliessen
 const STEHT=['menue','ergebnis','pause','verloren','anderswo'];
+const IMFLUGZU=/^(Digit\d|KeyF|KeyT|KeyH|KeyQ)$/;
 let tabHalt=false;// Tab hat das Blatt geoeffnet und ist noch unten
 function tasteAn(e){
  const c=e.code,{J,Lb,jagd,zustand,TU}=G,b=document.body.dataset.blatt;
@@ -134,7 +135,8 @@ function tasteAn(e){
  if(c==='Tab'&&e.repeat&&tabHalt)e.preventDefault();
  if(zustand==='jagd'&&Lb.rede)Lb.taste(e);
  else if(zustand==='jagd'){
-  if(LAUF[c]){if(!(c==='Space'&&e.repeat))J.taste[LAUF[c]]=1;e.preventDefault()}
+  if(J.geist&&IMFLUGZU.test(c));// als Rabe hat man keine Haende
+  else if(LAUF[c]){if(LAUF[c]==='lauf'&&G.ein.umschalt&&!J.ziel){if(!e.repeat){rennUm=!rennUm;J.taste.lauf=rennUm?1:0}}else if(!(c==='Space'&&e.repeat))J.taste[LAUF[c]]=1;e.preventDefault()}
   else if(c==='KeyC'){J.taste.ab=1;if(!e.repeat&&!J.schw)J.taste.hock=J.taste.hock?0:1}
   else if(c==='KeyQ')J.instinkt=1;
   else if(c==='KeyE'){J.greif=1;if(!e.repeat&&jagd.d.frei)Lb.greife()}
@@ -155,9 +157,13 @@ function tasteAn(e){
  else if(zustand==='pause'&&G.zurueck==='welt'&&!e.repeat&&(c==='KeyK'&&b==='faehig'||c==='Tab'&&b==='sippe'||c==='KeyB'&&b==='staemme')){e.preventDefault();TU.fortsetzen()}
  else if(c==='Escape'&&!e.repeat){if(zustand==='pause'&&b==='pause')TU.fortsetzen();else if(b&&!STEHT.includes(b))TU.schliesse();else if(zustand==='messung')TU.messab()}
  if((e.key?.toLowerCase()==='m'||c==='KeyM'&&!/^[a-z,;]$/i.test(e.key||''))&&!e.repeat)G.stumm()}
+// Rennen umschalten statt halten (Einstellungen): endet beim Stehenbleiben und beim Zielen, dort haelt die Taste den Atem an
+let rennUm=false;
+function rennTakt(J,echt){if(!rennUm){stehT=0;return}const k=J.taste,geht=k.v||k.z||k.l||k.r;stehT=geht?0:stehT+echt;if(J.ziel||!G.ein.umschalt||stehT>.4){rennUm=false;k.lauf=0;stehT=0}else k.lauf=1}
+let stehT=0;
 function tasteAus(e){
  const c=e.code,J=G.J;if(!J)return;
- if(LAUF[c])J.taste[LAUF[c]]=0;
+ if(LAUF[c]&&!(LAUF[c]==='lauf'&&rennUm))J.taste[LAUF[c]]=0;
  if(c==='KeyC')J.taste.ab=0;if(c==='KeyQ')J.instinkt=0;if(c==='KeyE')J.greif=0;if(c==='Tab')tabHalt=false;
  code(c,false)}
 
@@ -293,9 +299,9 @@ function pad(echt){
  if(modus!=='pad'){if(!neu.length&&!a.slice(0,4).some(x=>Math.abs(x)>.5))return;setze('pad');padZeichen(p.id);
   if(p.mapping!=='standard'&&!fremd){fremd=true;G.melde(t('v5.eingabe.fremdesPad'))}}
  const[lx,ly,ll]=zone(a[0],a[1]),[rx,ry,rl]=zone(a[2]||0,a[3]||0);
- if(!spielt()){if(neu.length)tonAn();if(G.zustand==='jagd'&&G.Lb.rede)redePad(neu,lx,ly,echt);else if(document.body.dataset.blatt)blattPad(neu,lx,ly,ry,echt);return}
+ if(!spielt()){if(neu.length)tonAn();if(G.zustand==='jagd'&&G.Lb.rede)redePad(neu,lx,ly,echt);else if(G.J?.foto?.an){G.J.foto.pad(lx,ly,rx,ry,an,echt);blattPad(neu,0,0,0,echt)}else if(document.body.dataset.blatt)blattPad(neu,lx,ly,ry,echt);return}
  const J=G.J;
- for(let i=0;i<16;i++)if(an[i]!==!!alt[i]&&!stummP.has(i)){let n=SPIELKNOPF[i];if(i===15)n=an[i]&&angebot.some(q=>q.code==='KeyR')||codes.has('KeyR')?'KeyR':'treiben';if(i===14&&(an[5]&&an[i]&&kennt('KeyX')||codes.has('KeyX')))n='KeyX';if(jagdtrupp.offen&&an[i]){if(i===14||i===15){jagdtrupp.rad(i===15?1:-1);continue}if(i===0){jagdtrupp.taste();stummP.add(0);continue}if(i===1){jagdtrupp.zu();stummP.add(1);continue}}if(n&&spielt())tat(n,an[i])}
+ for(let i=0;i<16;i++)if(an[i]!==!!alt[i]&&!stummP.has(i)){let n=SPIELKNOPF[i];if(i===15)n=an[i]&&angebot.some(q=>q.code==='KeyR')||codes.has('KeyR')?'KeyR':'treiben';if(i===14&&(an[5]&&an[i]&&kennt('KeyX')||codes.has('KeyX')))n='KeyX';if(i===12&&(an[5]&&an[i]&&angebot.some(q=>q.code==='KeyN')||codes.has('KeyN')))n='KeyN';if(jagdtrupp.offen&&an[i]){if(i===14||i===15){jagdtrupp.rad(i===15?1:-1);continue}if(i===0){jagdtrupp.taste();stummP.add(0);continue}if(i===1){jagdtrupp.zu();stummP.add(1);continue}}if(n&&spielt())tat(n,an[i])}
  if(!spielt())return;
  if(neu.includes(10))padRennt=!padRennt;if(ll<.5||ly>-.2)padRennt=false;
  stock=ll?[lx,ly]:null;rennt=padRennt||!!an[5];atem=!!an[5];
@@ -361,7 +367,7 @@ function schritt(echt){
  pad(echt);
  const J=G.J,los=spielt();
  if((angT-=echt)<0&&los){angT=.2;anbieten()}
- if(modus==='maus'){if(freie&&los&&Math.abs(kante)>0)J.maus(kante*900*echt,0,G.ein.maus);return}
+ if(modus==='maus'){if(los)rennTakt(J,echt);if(freie&&los&&Math.abs(kante)>0)J.maus(kante*900*echt,0,G.ein.maus);return}
  if(!los){J.stick=null;return}
  if((reibT-=echt)<0){reibT=.08;reibe()}
  // je Bild neu, weil Blatt, Gespraech und Tod J.taste austauschen
@@ -370,7 +376,7 @@ function schritt(echt){
  if(modus==='touch')knoepfeZeigen()}
 // was die anderen Teile gerade anbieten: Knoepfe fuer Finger, kleine Hinweise fuer Tastatur und Gamepad
 function anbieten(){
- angebot=G.jagd?.d.frei?V5.sammle('knoepfe').filter(q=>q.code&&(modus!=='touch'||q.code!=='KeyB')):[];
+ angebot=G.jagd?.d.frei&&!G.J.geist?V5.sammle('knoepfe').filter(q=>q.code&&(modus!=='touch'||q.code!=='KeyB')):[];
  for(const q of angebot)knopfBild(q.code.slice(3),q.zeichen);
  const a=modus+angebot.map(q=>q.code+q.zeichen+q.text).join('|');if(a===listeA)return;listeA=a;
  $('#angebot').innerHTML=modus==='touch'?'':angebot.map(q=>`<div>${tastenBild(q.code.slice(3),'kbd')}<span>${q.text||''}</span></div>`).join('');
@@ -406,4 +412,4 @@ function felder(r,w,zu,zahl){
  const E=k=>t('v5.eingabe.'+k),vib=modus==='pad'||navigator.vibrate?w('vib',E('vib'),[...zu].reverse()):'';
  if(modus==='touch')return r('tipp',E('tipp'),.3,3,.05,zahl)+w('links',E('links'),zu)+vib;
  if(modus==='pad')return r('padm',E('padm'),.2,3,.05,zahl)+vib;
- return r('maus',t('maus'),.2,3,.05,zahl)}
+ return r('maus',t('maus'),.2,3,.05,zahl)+w('umschalt',t('v12.hilfen.rennen'),t('v12.hilfen.rennenWie').map((x,i)=>[!!i,x]))}

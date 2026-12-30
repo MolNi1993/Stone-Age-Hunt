@@ -110,7 +110,7 @@ export const nahkampf={name:'nahkampf',
    if(von.herde.mut!==undefined)von.herde.mut-=.12;S.ton.tier?.(von.art,von.art==='wolf'?'knurr':'droh',von.p)}},
  merk(art,von){J.abw={art,von,t:J.t}},
  zeitlupe(k,s){const S=C.S;if(S.zeitlupe>s)return;S.tempoZiel=k;S.zeitlupe=s},
- sag(k,art=''){wort.textContent=tx(k);wort.className=art;void wort.offsetWidth;wort.classList.add('an')},
+ sag(k,art=''){document.querySelector('#zone')?.classList.remove('an');/* beide stehen am selben Platz: das Neuere gilt */wort.textContent=tx(k);wort.className=art;void wort.offsetWidth;wort.classList.add('an')},
  // ein Pfeil bleibt im Schild stecken, hoechstens vier
  steckt(){
   const m=teil(J.Ge.pf,J.mat,0);m.scale.setScalar(.8);m.position.set(zf(-.16,.16),zf(-.16,.16),-.52);m.rotation.set(zf(-.2,.2),Math.PI+zf(-.2,.2),0);this.gL.add(m);
@@ -221,5 +221,5 @@ export const nahkampf={name:'nahkampf',
    if(/angriff|sprung|schlag/.test(w.zu)){const in_=w.zu==='schlag'?Math.max(0,.34-w.zt):Math.max(0,(d-r)/Math.max(3,w.v));if(in_<1.4)this.wild.push({o:w,ab:J.t,bis:J.t+in_,gross:w.w.verhalten==='wehrhaft'})}}
   J.gefecht=nah&&!J.schw&&!J.reitet;
   if(J.gefecht&&C.jagd()?.d.frei){C.tipp('v8aus',tx('tippAus'),{gilt:()=>J.gefecht,eilt:true});if(J.nahw)C.tipp('v8wehr',tx('tippWehr'),{gilt:()=>J.gefecht,eilt:true})}},
- hoert:{verletzt(){if(J)J.holt=0}},
+ hoert:{verletzt(){if(J)J.holt=0},treffer(e){if(e.ich)wort?.classList.remove('an')}},
  get fliegende(){return bolas}};

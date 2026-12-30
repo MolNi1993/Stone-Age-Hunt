@@ -140,17 +140,18 @@ export class Abwehr{
    const wa=K_.waffe(d);(d.amt==='kampf'||d.amt==='jagd'?wa==='bogen'?hinten:vorn:schutz).push([d,wa])}
   // vorn stehen hoechstens vier, alle weiteren bleiben bei den Zelten
   while(vorn.length+hinten.length>4)schutz.push((hinten.length>2?hinten:vorn).pop());
-  // eine Wache auf den Turm, am liebsten mit dem Bogen
-  const M=S.W.wall,tu=M?.turm({x:lx,z:lz}),fest=M?.geschuetzt({x:lx,z:lz}),oben=tu&&!S.gast&&vorn.length+hinten.length>1?hinten.length?hinten.pop():vorn.pop():null;
+  // je eine Wache auf Turm und Torhaus: auf den Turm am liebsten mit dem Bogen, ins Torhaus jemand von den Zelten
+  const M=S.W.wall,Po=S.gast?[]:M?.posten({x:lx,z:lz})||[],fest=M?.geschuetzt({x:lx,z:lz}),wer=art=>{if(art==='torhaus'){const i=schutz.findIndex(q=>q[1]==='speer'||q[1]==='bogen');if(schutz.length>2&&i>=0)return schutz.splice(i,1)[0]}return vorn.length+hinten.length>(art==='turm'?1:2)?hinten.length?hinten.pop():vorn.pop():null},
+   oben=Po.map(q=>[q,wer(q.art)]).filter(q=>q[1]);
   // ist niemand fuer die vordere Reihe da, stellen sich die anderen hinein
   if(!vorn.length)vorn.push(...schutz.splice(0,Math.ceil(schutz.length/2)));
-  const reihe=(R,r,b,huete)=>R.forEach(([d,waffe],i)=>{
+  const reihe=(R,r,b,huete,gang)=>R.forEach(([d,waffe],i)=>{
    const q=(i-(R.length-1)/2)*b,x=lx+Math.sin(a)*r+Math.cos(a)*q,z=lz+Math.cos(a)*r-Math.sin(a)*q,A=Si.wege,[u,v]=A.frei(...A.z(x,z)),P=Si.von(d.id),zelt=ORT[P.zelt]||ORT.zelt1;
    const o=K_.streiter(d);if(!o)return;
-   o.post={x:A.x0+(u+.5)*A.h,z:A.z0+(v+.5)*A.h,yaw:a,hole:[lx+zelt.x,lz+zelt.z],waffe};o.huete=huete;o.abw=this;this.L.push(o);
+   o.post={x:A.x0+(u+.5)*A.h,z:A.z0+(v+.5)*A.h,yaw:a,hole:[lx+zelt.x,lz+zelt.z],waffe};o.huete=huete;const g=gang&&M?.gangBei({x:lx,z:lz},a,i);if(g){o.post.x=g.x;o.post.z=g.z;o.post.yaw=g.yaw}o.abw=this;this.L.push(o);
    if(sofort){o.p.x=o.post.x;o.p.z=o.post.z;o.yaw=a;o.ruest(waffe);o.setze('wache')}else o.setze('holt')});
-  reihe(vorn,fest?17.2:11.2,2.3,false);reihe(hinten,fest?13.6:7.4,3.4,false);reihe(schutz,5.4,3.6,true);
-  if(oben){reihe([oben],fest?15:9,1,false);const o=K_.L.get(oben[0].id);if(o){o.wacht=tu;if(sofort){o.p.x=tu.x;o.p.z=tu.z;o.yaw=tu.yaw;o.oben=tu.hoch;o.auT=9;o.setze('turm')}}}
+  reihe(vorn,fest?17.2:11.2,2.3,false);reihe(hinten,fest?13.6:7.4,3.4,false,!!fest);reihe(schutz,5.4,3.6,true);
+  for(const[tu,q]of oben){reihe([q],fest?15:9,1,false);const o=K_.L.get(q[0].id);if(o){o.wacht=tu;if(sofort){o.yaw=tu.yaw;o.aufLeiter(tu,1);o.auT=9;o.setze('turm')}}}
   // Kinder, Alte, Kranke: hinein
   for(const P of[...Si.L])if(!K_.L.has(P.d.id)&&P.d.nieder==null){
    const drin=P.zu==='fort'||sofort,o=K_.laeufer(P);

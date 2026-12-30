@@ -158,7 +158,7 @@ export class Gefecht{
    this.sammeln-=dt;
    if(A.length&&A.every(o=>o.zu!=='stellt'||o.steht_)||A.some(o=>o.h.wund)||this.sammeln<=0){
     this.sammeln=0;A.forEach((o,i)=>{if(o.zu==='stellt')o.setze('nah');if(i<3)o.ruf(1)})}}
-  this.hole();
+  this.hole();this.S.W.wall?.belagerung(this,dt);
   if((this.pT-=dt)>0)return;
   this.pT=.25;this.k.zeit=this.bisher+this.zeit;
   const J=this.S.J,alle=this.K_.spieler();

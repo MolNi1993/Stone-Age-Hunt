@@ -120,8 +120,8 @@ export function weitkarte(o){
  const ring={};
  for(const b of o.buende)for(const m of b.mit){ring[m]=b.f;if(m!==b.kopf)s+=verbindung({a:b.kopf,b:m,lage:'bund'},WO,R+6)}
  s+=o.linien.map(l=>verbindung(l,WO,R+6)).join('');
- for(const l of o.lager){const[x,z]=WO[l.id],f=l.zerfallen?'#7b6347':FARBE[l.id],an=o.wahl===l.id;
-  s+=`<g class="bl-ort" ${l.id==='clan'?'':`data-bl-stamm="${l.id}"`} opacity="${l.kennt?1:.55}"><circle cx="${n1(x)}" cy="${n1(z)}" r="${R}" fill="${an?WEISS:HAUT}" stroke="${ring[l.id]||f}" stroke-width="${ring[l.id]?7:2.5}" ${l.kennt?'':'stroke-dasharray="7 8"'}/>${zeichen(l.id,x,z,48,f,an?WEISS:HAUT)}${schrift(x,z+62,l.name,f)}</g>`}
+ for(const l of o.lager){const[x,z]=WO[l.id],f=l.zerfallen?'#7b6347':FARBE[l.id],an=o.wahl===l.id,halb=[...l.name].reduce((s,c)=>s+(c>'\u2e80'?16:9.5),0);/* lange Namen am Rand ruecken nach innen */
+  s+=`<g class="bl-ort" ${l.id==='clan'?'':`data-bl-stamm="${l.id}"`} opacity="${l.kennt?1:.55}"><circle cx="${n1(x)}" cy="${n1(z)}" r="${R}" fill="${an?WEISS:HAUT}" stroke="${ring[l.id]||f}" stroke-width="${ring[l.id]?7:2.5}" ${l.kennt?'':'stroke-dasharray="7 8"'}/>${zeichen(l.id,x,z,48,f,an?WEISS:HAUT)}${schrift(Math.max(X0+45+halb,Math.min(X1-45-halb,x)),z+62,l.name,f)}</g>`}
  for(const q of o.zuege){const x=WX(q.x),z=WZ(q.z),zx=WX(q.zx),zz=WZ(q.zz),w=Math.atan2(zz-z,zx-x),c=Math.cos(w),n=Math.sin(w),f=FARBE[q.von],l=Math.hypot(zx-x,zz-z);
   s+=`<g class="bl-zug" stroke="${f}" stroke-linecap="round" fill="none">${l>60?`<path d="M${n1(x)} ${n1(z)}L${n1(zx-c*44)} ${n1(zz-n*44)}" stroke-width="4" stroke-dasharray="2 13"/>`:''}<g class="bl-puls"><circle cx="${n1(x)}" cy="${n1(z)}" r="19" fill="${HAUT}" stroke-width="4.500"/>${[-6,0,6].map(d=>`<path stroke-width="3.500" d="M${n1(x-c*9-n*d)} ${n1(z-n*9+c*d)}L${n1(x+c*(10-Math.abs(d)*.5)-n*d)} ${n1(z+n*(10-Math.abs(d)*.5)+c*d)}"/>`).join('')}</g></g>`}
  if(o.ich){const{x,z,yaw}=o.ich,nah=Object.entries(ORTE).find(([,[a,b]])=>Math.hypot(a-x,b-z)<90),X=nah?WO[nah[0]][0]-52:kl(WX(x),X0+50,X1-50),Y=nah?WO[nah[0]][1]-6:kl(WZ(z),Z0+50,Z1-50);

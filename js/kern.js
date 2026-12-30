@@ -32,7 +32,7 @@ function matrizen(n){const F=new Float32Array(n*16),M=Array.from({length:n},(_,i
 export const U={ // gemeinsame Uniforms
  uSonne:{value:new T.Vector3(.5,.6,.4)},uSonneF:{value:new T.Color(5,4.6,4)},uSH:{value:Array.from({length:9},()=>new T.Vector3)},uBoden:{value:new T.Color(.2,.18,.12)},
  uHimmelT:{value:null},uDreh:{value:0},uHell:{value:1},uZeit:{value:0},uWind:{value:new T.Vector4(.8,.6,.5,0)},uKam:{value:new T.Vector3},uNebel:{value:new T.Vector4(.0006,.012,0,.5)},uNebelF:{value:new T.Color(1,1,1)},
- uSchatten:{value:null},uFern:{value:null},uSM:matrizen(3),uFM:{value:new T.Matrix4},uTexel:{value:new T.Vector4(.02,.05,.15,1)},uPass:{value:0},uRausch:{value:null},uSchnee:{value:0},uNass:{value:0},uWolken:{value:.35},
+ uSchatten:{value:null},uFern:{value:null},uSM:matrizen(3),uFM:{value:new T.Matrix4},uTexel:{value:new T.Vector4(.02,.05,.15,1)},uPass:{value:0},uRausch:{value:null},uSchnee:{value:0},/* Jahreszeit: 1 Herbst, 0 Sommer, -1 Fruehling (unwetterplan.js jahreszeit) */uJz:{value:0},uNass:{value:0},uWolken:{value:.35},
  // Pegel ueber dem gewoehnlichen Wasserspiegel, Tauwetter 0..1, Pfuetzen 0..1, Regen 0..1; Brandkarte (4 m je Feld, wiederholt sich nach 1024 m) und ihre Mitte
  uPegel:{value:0},uTau:{value:0},uPfu:{value:0},uRegen:{value:0},tBR:{value:null},uBM:{value:new T.Vector2},
  uFeuer:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},uFeuerF:{value:new T.Color(1,.42,.12)},uTiefe:{value:0},
@@ -44,7 +44,7 @@ export function gemeinsam(o){for(const k in o){const u=o[k];if(u.value===null||u
 gemeinsam(U);
 export const GEMEIN=/*glsl*/`
 precision highp float;precision highp int;
-uniform vec3 uSonne,uSonneF,uSH[9],uBoden,uKam,uNebelF;uniform float uDreh,uHell,uZeit,uPass,uSchnee,uNass,uWolken,uPegel,uTau,uPfu,uRegen;uniform vec4 uWind,uNebel,uTexel;uniform sampler2D tBR;uniform vec2 uBM;
+uniform vec3 uSonne,uSonneF,uSH[9],uBoden,uKam,uNebelF;uniform float uDreh,uHell,uZeit,uPass,uSchnee,uJz,uNass,uWolken,uPegel,uTau,uPfu,uRegen;uniform vec4 uWind,uNebel,uTexel;uniform sampler2D tBR;uniform vec2 uBM;
 #define PI 3.14159265
 #define sat(x) clamp(x,0.,1.)
 float hash1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -57,6 +57,7 @@ vec2 brandAn(vec2 p){vec2 d=abs(p-uBM);float w=1.-smoothstep(440.,490.,max(d.x,d
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
 // FEUER: Zahl der Feuerlichter (0 naechstes Feuer, 1 Fackel in der Hand, 2 und 3 weitere Feuer)
+export const JAHR=`vec3 jahrGras(vec3 c,float k){float l=dot(c,vec3(.3,.6,.1));return uJz>0.?mix(c,l*vec3(1.72,.88,.26),uJz*.62*k):mix(c,l*vec3(.86,1.16,.29),-uJz*.66*k);}`;
 export const LICHT=GEMEIN+/*glsl*/`
 #ifndef FEUER
 #define FEUER 2
@@ -112,6 +113,8 @@ vec3 nebel(vec3 c,vec3 p){vec3 d=p-cameraPosition;float L=length(d);d/=L;float h
 vec3 stoerNormal(vec3 n,vec3 p,vec2 uv,vec3 m){vec3 a=dFdx(p),b=dFdy(p);vec2 s=dFdx(uv),t=dFdy(uv);vec3 x=cross(b,n),y=cross(n,a);vec3 A=x*s.x+y*t.x,B=x*s.y+y*t.y;float d=max(dot(A,A),dot(B,B));float i=d==0.?0.:1./sqrt(d);return normalize(A*m.x*i+B*m.y*i+n*m.z);}
 vec3 nrm(vec2 t){vec2 q=t*2.-1.;return vec3(q,sqrt(max(.02,1.-dot(q,q))));}
 // Bei Tauwetter verschwindet er zuerst an Suedhaengen (+z) und auf allem, was frei steht, zuletzt in Mulden und an Nordhaengen
+// Halme und Kraut im Lauf des Jahres: im Herbst rostgolden, im Fruehling frisch gruen; bei 0 bleibt die Farbe, wie sie ist
+${JAHR}
 void schneeLage(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz,float k){if(uSchnee<.01||p.y<uPegel)return;schutz+=.6*smoothstep(.10,.0,p.y-uPegel);float us=uSchnee;if(uTau>.01){us=sat(us-uTau*(.05+.95*n.z));k+=uTau*(k-.4)*1.5;}float s=smoothstep(.35,.62,n.y*1.05-schutz+(k-.4)*.7+us*.55-.45)*mix(smoothstep(0.,.3,us),smoothstep(.02,.16,us+(k-.4)*.45),uTau);alb=mix(alb,vec3(.80,.84,.90),s);rau=mix(rau,.62,s);}
 void schneeDecke(inout vec3 alb,inout float rau,vec3 n,vec3 p,float schutz){if(uSchnee<.01||p.y<uPegel)return;schutz+=uTau*.25;schneeLage(alb,rau,n,p,schutz,texture(uRausch,p.xz*.21).r*.5+texture(uRausch,p.xz*.9).g*.3);}
 `;
@@ -146,9 +149,25 @@ export async function bild(u,gr){
 // das entpackte Bild wegwerfen, sobald es auf der Grafikkarte liegt; danach darf niemand mehr t.image lesen
 export const einmal=t=>{if(Q.name==='niedrig')t.onUpdate=()=>{t.onUpdate=null;t.image?.close?.()};return t};
 export function tex2(img,{srgb=0,rep=1,aniso=8}={}){const t=new T.Texture(img);t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return einmal(t)}
-export function reihe(K,imgs,srgb){const w=imgs[0].width,h=imgs[0].height;const t=new T.DataArrayTexture(null,w,h,imgs.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;
- const g=K.R.getContext();while(g.getError());K.R.initTexture(t);while(g.getError());K.R.state.activeTexture(g.TEXTURE0);const h_=K.R.properties.get(t).__webglTexture;g.bindTexture(g.TEXTURE_2D_ARRAY,h_);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);
- imgs.forEach((b,i)=>{g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,i,w,h,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()});g.generateMipmap(g.TEXTURE_2D_ARRAY);K.R.resetState();return t}
+// Bilderreihe: n gleich grosse Lagen, erst leer angelegt, dann Bild fuer Bild gefuellt
+function leereReihe(K,w,h,n,srgb){const t=new T.DataArrayTexture(null,w,h,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;
+ const g=K.R.getContext();while(g.getError());K.R.initTexture(t);t.eng=g.getError()===g.OUT_OF_MEMORY||g.isContextLost();while(!g.isContextLost()&&g.getError());return t}
+function anReihe(K,t,tu){const g=K.R.getContext();K.R.state.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D_ARRAY,K.R.properties.get(t).__webglTexture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);tu(g);K.R.resetState()}
+const lage=(g,i,b)=>{g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,i,b.width,b.height,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()};
+export function reihe(K,imgs,srgb){const t=leereReihe(K,imgs[0].width,imgs[0].height,imgs.length,srgb);anReihe(K,t,g=>{imgs.forEach((b,i)=>lage(g,i,b));g.generateMipmap(g.TEXTURE_2D_ARRAY)});return t}
+// ---------- 4K-Paket ----------
+// assets/4k ist ein eigener Download. paket.json nennt {v:1,mass:{boden:4096,…},da:[Bilder ohne Endung],mb:Bedarf auf der Grafikkarte}; ohne diese Datei gibt es keinen Schalter.
+// an: das Spiel laeuft gerade damit, aus: es wurde versucht und ging nicht
+export const VIERK={paket:null,an:false,aus:false};
+let sucht;export const paket4k=()=>sucht??=fetch('assets/4k/paket.json').then(r=>r.ok?r.json():null).catch(()=>null).then(p=>VIERK.paket=p?.v===1?p:null);
+// Farb- und Normalenreihe aus dem Paket. Hoechstens drei Bilder liegen zugleich entpackt im Speicher (je 64 MB). Was im Paket fehlt, kommt vergroessert aus assets/
+export async function reihe4(K,art,namen){const p=VIERK.paket,w=p.mass[art],t=[],zu=()=>{VIERK.aus=true;VIERK.an=false;for(const x of t)x.dispose()};
+ if(!w||!VIERK.an)throw Error('4K: '+art);for(const s of[true,false]){const x=leereReihe(K,w,w,namen.length,s);t.push(x);if(x.eng){zu();throw Error('4K: Grafikspeicher')}}
+ const L=namen.flatMap((n,i)=>[[0,n+'_f.webp',n,i],[1,n+'_n.jpg',n,i]]);lader.ges+=L.length;
+ const einer=async()=>{for(let q;VIERK.an&&(q=L.shift());){const[k,u,n,i]=q,r=await fetch((p.da.includes(n)?'assets/4k/':'assets/')+u);if(!r.ok)throw Error(u+' '+r.status);const d=await r.blob(),o={premultiplyAlpha:'none',colorSpaceConversion:'none'};let b=await createImageBitmap(d,o);if(b.width!==w||b.height!==w){b.close();b=await createImageBitmap(d,{...o,resizeWidth:w,resizeHeight:w,resizeQuality:'high'})}
+  if(VIERK.an)anReihe(K,t[k],g=>lage(g,i,b));lader.n++;lader.melde?.(lader.n/lader.ges)}};
+ try{await Promise.all([einer(),einer(),einer()]);if(!VIERK.an)throw Error('4K: aus');for(const x of t)anReihe(K,x,g=>g.generateMipmap(g.TEXTURE_2D_ARRAY));const g=K.R.getContext();if(g.isContextLost()||g.getError()===g.OUT_OF_MEMORY)throw Error('4K: Grafikspeicher')}catch(e){zu();throw e}
+ return t}
 // ---------- Auslese ----------
 // Viele gleiche Stuecke (Felsen, Buesche, Gelaendekacheln) in einem Netz. Die Liste entsteht neu, wenn das Auge ein Stueck gegangen ist (welt.js).
 // Fuers Bild kommt nur auf die Karte, was im Blick liegt, fuer die Sonne nur, was bis in die jeweilige Schattenstufe reicht.

@@ -28,7 +28,7 @@ const streu=(...a)=>{let h=2166136261;for(const c of a.join('|')){h^=c.charCodeA
 
 // ---------- Runde ----------
 const siedlungen=()=>C.St.gebiete?.L?.filter(p=>C.St.gebiete.herr(p.id))||[];
-const lagerort=id=>{const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'||p.spieler?p.ring||22.5:17,siedlung:!!g}};
+const lagerort=id=>{const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'||p.spieler?p.ring||22.5:17,aussen:g?0:p.aussen||0,siedlung:!!g}};
 export const stand=()=>{const v=v5(),h=v.haendler??={L:{},zorn:0,teuer:0,hab:{},kennt:{},um:C.St.jetzt};if(!h.kennt||!h.L){/* ein eben uebernommener Clan kennt noch niemanden */h.L??={};h.zorn??=0;h.teuer??=0;h.hab??={};h.kennt??={};h.um??=C.St.jetzt}let i=0;for(const id in WER){h.L[id]??={zu:'da',ort:WER[id].start,bis:C.St.jetzt+3+i*11,seit:i+(id==='ostro'?0:1),treu:0,n:0,z:i*7,rest:[]};i++}return h};
 const dauer=(id,a,b)=>{const A_=lagerort(a),B=lagerort(b);return!A_||!B?7:hyp(A_.x-B.x,A_.z-B.z)*1.32/(WER[id].mit==='boot'?R_.BOOT:R_.TEMPO)};
 // Abgereist wird am Vormittag, ueber Nacht bleibt jeder
@@ -55,7 +55,7 @@ const person=id=>{const e=stand().L[id],k=id+e.n;return daten[k]??={id:'h_'+k,st
 const name=id=>C.name(person(id));
 // Wo jemand jetzt ist: am Rastplatz oder auf dem Weg
 const wege=new Map;
-function pfad(id,e){const k=[id,e.von,e.nach,W().plaetze[0].ring].join('>');if(wege.has(k))return wege.get(k);const boot=WER[id].mit==='boot',a=lagerort(e.von),b=lagerort(e.nach);let w=null;
+function pfad(id,e){const k=[id,e.von,e.nach,W().plaetze[0].ring,W().plaetze[0].aussen].join('>');if(wege.has(k))return wege.get(k);const boot=WER[id].mit==='boot',a=lagerort(e.von),b=lagerort(e.nach);let w=null;
  if(a&&b){if(boot&&(e.von==='otter'||e.nach==='otter')){const g=W().seefahrer?.gastweg('otter');if(g)w=e.nach==='clan'?{laenge:g.laenge,ort:g.ort,g,dir:1}:{laenge:g.laenge,ort:s=>{const q=g.ort(g.laenge-s);return{...q,yaw:q.yaw+PI}},g,dir:-1}}
   if(!w){const vor=o=>o.siedlung?[o.x+Math.sin(o.tor)*(o.ring+6),o.z+Math.cos(o.tor)*(o.ring+6)]:o.id,r=W().wegTal(vor(a),vor(b));if(r)w={laenge:r.laenge,ort:s=>stelleAuf(r,kl(s,0,r.laenge))}}}
  if(wege.size>60)wege.clear();wege.set(k,w);return w}
@@ -69,13 +69,13 @@ function grob(e){const a=lagerort(e.von),b=lagerort(e.nach);return a&&b?{x:(a.x+
 const plaetze=new Map;
 // steht dort schon ein anderer oder hat sich den Platz gemerkt?
 const belegt=(id,ort,ring,x,z,R)=>{for(const i in A){if(i===id)continue;const e=stand().L[i],p=A[i].platz||(e.tot==null&&e.zu==='da'&&e.ort===ort?plaetze.get(i+ort+ring):null);if(p&&hyp(p.x-x,p.z-z)<R+4.4)return true}return false};
-function rast(id,ort){const o=lagerort(ort);if(!o)return null;const k=id+ort+o.ring,da=plaetze.get(k);if(da&&(A[id]?.platz===da||!belegt(id,ort,o.ring,da.x,da.z,2.35)))return da;plaetze.delete(k);const w=W(),L=w.sperren.filter(q=>!q.pers&&!q.torw&&q.haendler!==id&&hyp(q[0]-o.x,q[1]-o.z)<o.ring+24),clan=ort==='clan',fern=WER[id].mit;
+function rast(id,ort){const o=lagerort(ort);if(!o)return null;const weit=o.aussen||o.ring,k=id+ort+o.ring+'_'+o.aussen,da=plaetze.get(k);if(da&&(A[id]?.platz===da||!belegt(id,ort,o.ring,da.x,da.z,2.35)))return da;plaetze.delete(k);const w=W(),L=w.sperren.filter(q=>!q.pers&&!q.torw&&q.haendler!==id&&hyp(q[0]-o.x,q[1]-o.z)<weit+24),clan=ort==='clan',fern=WER[id].mit;
  const F=w.gross?.von(ort)?.F||[],sT=Math.sin(o.tor),cT=Math.cos(o.tor);
  const frei=(x,z,R)=>{if(w.hw(x,z)<.35||w.normale(x,z).y<.94||L.some(q=>hyp(q[0]-x,q[1]-z)<q[2]+R))return false;if(F.some(e=>hyp(e.x-x,e.z-z)<e.r+R*.6))return false;
   if(clan&&x-o.x>9.6-R&&x-o.x<18.4+R&&z-o.z>1.2-R&&z-o.z<12.4+R)return false;let ok=true;w.stamm(x,z,R+1,(X,Z,r)=>{if(hyp(X-x,Z-z)<r+R)ok=false});w.felsNah(x,z,R+3,q=>{if(q.r>.35&&hyp(q.x-x,q.z-z)<q.r*.8+R)ok=false});
   return ok&&!belegt(id,ort,o.ring,x,z,R)};
  let b=null,bs=1e9;
- for(const[lo,hi]of clan?[[11.5,o.ring-5],[o.ring+4.5,o.ring+15]]:[[o.ring+3.5,o.ring+15]]){
+ for(const[lo,hi]of clan?[[11.5,o.ring-5],[weit+4.5,weit+15]]:[[weit+3.5,weit+15]]){
   for(let r=lo;r<=hi;r+=1.25)for(let i=0;i<34;i++){const a=(i%2?1:-1)*(.12+(i>>1)*.095),x=o.x+Math.sin(o.tor+a)*r,z=o.z+Math.cos(o.tor+a)*r,quer=Math.abs((x-o.x)*cT-(z-o.z)*sT);if(quer<4.2)continue;const s=Math.abs(a)*3.2+(r-lo)*.10;if(s>=bs)continue;
    // vorn zum Torweg hin
    const yaw=Math.atan2(o.x+sT*r-x,o.z+cT*r-z);if(!frei(x+Math.sin(yaw)*.3,z+Math.cos(yaw)*.3,2.35))continue;
@@ -185,7 +185,7 @@ class Auftritt{
   if(e.zu==='weg'&&dj>0&&dj<1&&(P.redend||P.marschiert?.halt||this.bootHinterher())){e.ab+=dj;e.an+=dj}
   if(this.ph==='weg'){const m=P.marschiert;
    if(e.zu==='da'){this.ph='hin';P.ankommen(null);P.heim=this.heim(e.ort);this.platz=rast(this.id,e.ort);if(!this.platz){this.weg();return}P.befehl={ort:this.relativ(P,this.platz),tat:'sammel'};this.hT=0}
-   else if(m){const w=pfad(this.id,e);m.s=kl((St.jetzt-e.ab)/Math.max(.01,e.an-e.ab),0,1)*w.laenge;if(this.eilig)m.v=3.2}}
+   else if(m){const w=pfad(this.id,e);if(!w){this.weg();return}m.s=kl((St.jetzt-e.ab)/Math.max(.01,e.an-e.ab),0,1)*w.laenge;if(this.eilig)m.v=3.2}}
   else if(this.ph==='hin'){if(P.zu==='tut'&&P.ziel===P.befehl||(this.hT+=dt)>40){this.ph='da';P.befehl.tat='steh';P.tat='steh';this.bT=0;this.sT=99}}
   if(this.ph==='da'){
    // Dach und Decke erst, wenn die Tiere dahinter stehen, sonst liefen sie hindurch

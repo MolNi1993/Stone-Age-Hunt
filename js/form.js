@@ -86,7 +86,9 @@ void zelthaut(vec2 z,vec3 P,inout vec3 c,inout vec3 n,out float r,out float ao){
  float ru=smoothstep(.56,.92,y+(f2.r-.5)*.16+(f1.r-.5)*.22+(texture(uRausch,vec2(z.x*8.,y*.35)).g-.5)*.16);c=mix(c,vec3(.016,.0135,.012),ru*.90);
  float sm=smoothstep(.20,-.01,y+(f2.b-.5)*.12+(r2.r-.5)*.09);c=mix(c,vec3(.062,.046,.030)*(.7+.6*r2.b),sm*.78);
  c*=1.-.22*smoothstep(.55,.75,texture(uRausch,vec2(z.x*11.,y*.5+.4)).b)*smoothstep(.05,.3,y);
- r=mix(.74,.92,max(ru,sm));}
+ r=mix(.74,.92,max(ru,sm));
+ // Schnee: verweht an der Wetterseite und am Fuss, oben haelt ihn die Waerme des Feuers fern
+ if(uSchnee>.25&&(gl_FrontFacing?vN.y:-vN.y)>.05){/* aussen schaut die Haut nach oben, innen nach unten */float w=dot(n.xz,vec2(-.6,.8)),q=f1.r*.34+r1.g*.30+f2.g*.20+.24*w+.24*smoothstep(.30,.0,y)-.40*smoothstep(.35,.78,y)-falt*1.2,s=smoothstep(.25,.85,uSchnee-uTau*.9)*smoothstep(.43,.60,q);c=mix(c,vec3(.72,.77,.85),s*.92);r=mix(r,.66,s);}}
 // Umfang eines Rohrs in m, aus dem Verlauf von uv.x um das Rohr
 float umfang(vec3 P,vec3 n,float u){vec3 a=dFdx(P),b=dFdy(P),x=cross(b,n),y=cross(n,a);float d=dot(a,x);return clamp(abs(d)/max(length(x*dFdx(u)+y*dFdy(u)),1e-9),.002,.9);}
 // Kohlestuecke: x Abstand zum naechsten Riss, y Kennzahl des Stuecks, zw Richtung zu seiner Mitte

@@ -1,7 +1,7 @@
 // Lagergroesse: Stufen, Preise, Bauzeit, Arbeitsgruppen, Ertrag und Zuzug. Reine Rechnung ohne three.js, laeuft auch in node.
 // Stand: v5.gross={id:{s:Stufe,bau:{h}|null}}, id 'clan' oder ein Siedlungsplatz; v5.gruppen={jagd,sammeln,bau,wache} Anteile 0..5.
 // Wer in einer Gruppe arbeitet, traegt d.arbeit. Vor der ersten Erweiterung des Hauptlagers gibt es keine Gruppen, alles bleibt wie frueher.
-import {istErwachsen,stufe,wuerfel} from './personen.js';import {aufFeld} from './viertel.js';import {TAFEL} from './stammtafel.js';
+import {istErwachsen,stufe,wuerfel} from './personen.js';import {aufFeld} from './viertel.js';import {TAFEL} from './stammtafel.js';import {faktor} from './segen.js';
 // platz: so viele Bewohner; viertel: Feuerstellen mit je vier Zelten rund um den alten Kern; ring, n: Halbmesser und Abschnitte der Palisade
 export const GROSS={
  clan:{platz:[16,30,50,75,100],viertel:[0,1,3,5,7],ring:[22.5,27,31,36,41],n:[24,28,32,38,44],vorrat:[120,200,320,460,620],
@@ -104,11 +104,13 @@ export function pflege(v5,id){const P=feldPlaetze(v5,id).reduce((a,b)=>a+b,0);if
  const da=d=>d.nieder==null&&!d.krank&&!d.tot,n=id==='clan'?gruppe(v5,'sammeln').filter(d=>da(d)&&aufFeld(d)).length:Object.values(v5.leute).filter(d=>d.heim===id&&da(d)&&istErwachsen(d)).length*.2;return n?kl(n/(P/3),.35,1.25):0}
 const ernteVon=(i,a)=>({vorrat:feldArt(i).n*FELDWERT[a],kraut:a==='kraut'?i?4:2:0});
 // Pflanzen wachsen Tag und Nacht (h), geerntet wird im Hellen (hell). Liefert, was eingebracht wurde: [{i,a,vorrat,kraut}]
-export function bestelle(v5,id,h,hell,kalt){const L=felder(v5,id),z=[];if(!L.length||kalt&&!rar(v5,'saat'))return z;const p=pflege(v5,id)*(kalt?.5:1);
+// Tempo der Felder: Pflege, Kaelte, Fruehling und Segen. Die Vorschau im Lagerblatt rechnet mit demselben Wert
+const tempo=(v5,id,kalt)=>pflege(v5,id)*(kalt?.5:1)*(id==='clan'&&v5.wetter?.saat||1)*faktor(v5,'clan','feld');
+export function bestelle(v5,id,h,hell,kalt){const L=felder(v5,id),z=[];if(!L.length||kalt&&!rar(v5,'saat'))return z;const p=tempo(v5,id,kalt);
  L.forEach((f,i)=>{if(f.w<1){f.w=Math.min(1,f.w+h/FELD.reif*p);return}if(hell&&p){f.e+=hell/FELD.ernteH*p;const x=erntet(L,i);if(x)z.push(x)}});return z}
 function erntet(L,i){const f=L[i];if(f.e<1)return null;const x={i,a:f.a,...ernteVon(i,f.a)};f.a=FELD.folge[(FELD.folge.indexOf(f.a)+1)%3];f.w=.03;f.e=0;return x}
 // Der Spieler hilft: hacken und giessen, oder ernten, wenn es reif ist
 export function hilfFeld(v5,id,i){const L=felder(v5,id),f=L[i];if(!f)return null;const g=i?1:2;if(f.w<1){f.w=Math.min(1,f.w+.02*g);return null}f.e+=.05*g;return erntet(L,i)}
 // Mahlzeiten je Tag im Mittel und Stunden bis zur naechsten Ernte
-export function feldSatz(v5,id,kalt){const p=pflege(v5,id);return kalt&&!rar(v5,'saat')||!p?0:(kalt?.5:1)*felder(v5,id).reduce((a,_,i)=>a+feldArt(i).n*.9,0)/((FELD.reif+FELD.ernteH*2)/24/p)}
-export function feldWarten(v5,id){const p=pflege(v5,id);return p?Math.min(...felder(v5,id).map(f=>(1-f.w)*FELD.reif/p)):Infinity}
+export function feldSatz(v5,id,kalt){const p=tempo(v5,id,kalt);return kalt&&!rar(v5,'saat')||!p?0:felder(v5,id).reduce((a,_,i)=>a+feldArt(i).n*.9,0)/((FELD.reif+FELD.ernteH*2)/24/p)}
+export function feldWarten(v5,id,kalt){const p=tempo(v5,id,kalt);return p?Math.min(...felder(v5,id).map(f=>(1-f.w)*FELD.reif/p)):Infinity}

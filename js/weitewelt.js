@@ -35,7 +35,7 @@ export class WeiteWelt extends Welt{
   this.land.setzeKahl(name,weit);for(const q of[...alt,...weit])F.pfad(...q);this.hochNah()}
  // Wege: im Tal sucht das Raster, draussen gibt es Trampelpfade. Zu einem Lager mit Ring dort fuehren sie aussen herum bis ans Tor
  wegTal(a,b){if(!draussen(a,b))return super.wegTal(a,b);const w=weltweg(a,b,(u,v)=>super.wegTal(u,v)),E=q=>typeof q==='string'&&this.plaetze.find(p=>p.id===q&&p.fern&&(p.id==='clan'||p.spieler)),A=E(a),B=E(b);if(!w||!A&&!B)return w;
-  const nass=(x,z)=>this.hoehe(x,z)<-.4;let p=w.p,l=0;if(B)p=umRing(p,B,B.ring||22.5,nass);if(A)p=umRing([...p].reverse(),A,A.ring||22.5,nass).reverse();
+  const nass=(x,z)=>this.hoehe(x,z)<-.4;let p=w.p,l=0;if(B)p=umRing(p,B,B.aussen||B.ring||22.5,nass);if(A)p=umRing([...p].reverse(),A,A.aussen||A.ring||22.5,nass).reverse();
   for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return{p,laenge:l}}
  // Die Welt hat keinen Rand
  drin(x,z){return this.raum&&Math.abs(x-HX)<100&&Math.abs(z)<100?this.raum.wand(x,z)>.3:true}

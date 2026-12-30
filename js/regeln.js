@@ -103,7 +103,7 @@ const teil={
   if(h)return[{text:t('v5.staemme.alarm.hunger',this.ctx.name(h)),art:'boese'}];
   const H=this.ctx.v5().hilferuf;
   if(!a)return H?[{text:t('v5.staemme.bund.ziel',t('v5.staemme.name.'+H.von)),art:'boese'}]:[];
-  const n=Math.ceil(St.alarmRest()),L=[{text:imSatz(t,n<=0&&this.ctx.W.wall?.zu('clan')?'v8.wall.davor':n>0&&this.ctx.v5().zuege.some(z=>z.id===a.zug&&z.wasser)?'v8.see.alarm':'v5.staemme.alarm.'+(n>0?'text':'da'),a.von,n),art:'boese',frist:n>0}];
+  const n=Math.ceil(St.alarmRest()),L=[{text:imSatz(t,n<=0&&this.ctx.W.wall?.zu('clan')?this.ctx.v5().wall?.clan?.hat.mauer?'v8.wall.davorM':'v8.wall.davor':n>0&&this.ctx.v5().zuege.some(z=>z.id===a.zug&&z.wasser)?'v8.see.alarm':'v5.staemme.alarm.'+(n>0?'text':'da'),a.von,n),art:'boese',frist:n>0}];
   if(a.helfer.length)L.push({text:t('v5.staemme.alarm.hilfe'),art:'gut'});
   return L},
  // Mitten in der Rechnung erst am Ende des Zeitschritts, sonst sofort

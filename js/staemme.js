@@ -2,7 +2,7 @@
 // Ohne three.js und ohne DOM, laeuft in node. Alles, was zaehlt, steht in v5 und uebersteht JSON
 import {wuerfel,istErwachsen,nachfolge,neuePerson,dienste,istDu} from './personen.js';
 import * as F from './familie.js';
-import * as R from './rang.js';
+import * as R from './rang.js';import {faktor,verschiebe} from './segen.js';
 import {TAFEL,FREMDE,ORTE,TAUSCH,GRUENDER,BEZ_ANFANG,BEZ_RUHE,BEZ_NEU,artVon} from './stammtafel.js';import {WEIT} from './modus.js';import {pfadlaenge} from './pfade.js';import {Buende} from './buende.js';
 
 export const STAEMME=FREMDE,PARTEIEN=['clan',...STAEMME];
@@ -252,6 +252,7 @@ export class Staemme{
   if(this.welt){
    for(const z of v.zuege)for(const k of['ab','um','an'])if(z[k]!=null)z[k]+=h;
    for(const k of v.kaempfe){k.um+=h;k.bis+=h}}
+  verschiebe(v,h);
   if(v.alarm)v.alarm.um+=h;
   if(v.gast)v.gast.bis+=h;
   if(v.besuch)for(const k of['ab','an','bis'])v.besuch[k]+=h;
@@ -471,13 +472,15 @@ export class Staemme{
   for(const d of L){
    d.nieder-=TAKT*STUNDE;
    if(h&&d.nieder<TAL.hilfe&&this.U.hilft(d)&&this.rette(d.id,h.id)||d.nieder>0)continue;
+   // unter dem Segen der Ahnen stirbt niemand an seinen Wunden; ist er vorbei, bleibt noch Zeit zu helfen
+   if(faktor(v,d.stamm,'halt')>1){d.nieder=TAL.hilfe;continue}
    const[grund,von,erster]=d.niederVon||['kampf',null];
    if(erster){this.kommtDurch(d);continue}
    if(this.tod(d.id,grund,von)&&this.U.salbe()>0)this.ansehen('verloren')}}
  heilen(){
   for(const d of Object.values(this.v5.leute))if(!d.tot&&d.leben<d.max&&d.nieder==null&&!d.krank&&istErwachsen(d)&&d.id!=='du'&&this.mein(d.stamm)){
    if(d.wund&&d.wund<this.tag)d.wund=0;
-   d.leben=Math.min(d.wund?Math.max(d.leben,TAL.wundHoechst):d.max,d.leben+TAL.heilJeStunde*WESEN[d.stamm].heil)}}
+   d.leben=Math.min(d.wund?Math.max(d.leben,TAL.wundHoechst):d.max,d.leben+TAL.heilJeStunde*WESEN[d.stamm].heil*faktor(this.v5,d.stamm,'heil'))}}
  wechsle(d,stamm){
   const alt=d.stamm;
   this.vergiss(d.id);
@@ -922,7 +925,7 @@ export class Staemme{
  // Rechnet einen Kampf Runde fuer Runde mit einzelnen Kaempfern. Aendert nichts ausser dem Zufall.
  // o.spieler: 'a' oder 'b', wenn der Spieler mitkaempft (Modelle, Tests); o.gnade: er verschont Aufgebende
  rechne(k,o={}){
-  const v=this.v5,T=TAL,L=[],[s0,s1]=T.schaden,[k0,k1]=T.kraft;
+  const v=this.v5,T=TAL,L=[],gA={a:faktor(v,k.a,'rudelHieb')*faktor(v,k.b,'rudelSchutz'),b:faktor(v,k.b,'rudelHieb')*faktor(v,k.a,'rudelSchutz')},[s0,s1]=T.schaden,[k0,k1]=T.kraft;
   for(const s of['A','B'])for(const id of k[s]){
    const d=v.leute[id];
    if(d&&!d.tot&&istErwachsen(d)&&d.nieder==null)L.push({id,s:s.toLowerCase(),l:d.leben,lage:'steht',von:null,w:WESEN[d.stamm],kraft:d.kraft,mut:d.mut,clan:this.mensch(d.stamm)})}
@@ -942,7 +945,7 @@ export class Staemme{
     if(f.lage!=='steht'||r===0&&!f.w.fern)continue;
     const Z=steht(f.s==='a'?'b':'a');
     if(!Z.length)break;
-    const z=F.waehle(v,Z),trifft=wuerfel(v)<f.w.treff*(z.s==='b'&&k.art==='lager'?T.deckung:1)*(z.s==='b'?1-wand:1),n=(s0+(s1-s0)*wuerfel(v))*f.w.wucht*(k0+k1*f.kraft)*(f.s==='b'?zaeh:hieb);
+    const z=F.waehle(v,Z),trifft=wuerfel(v)<f.w.treff*(z.s==='b'&&k.art==='lager'?T.deckung:1)*(z.s==='b'?1-wand:1),n=(s0+(s1-s0)*wuerfel(v))*f.w.wucht*(k0+k1*f.kraft)*(f.s==='b'?zaeh:hieb)*gA[f.s];
     if(!trifft)continue;
     z.l-=n;z.von=f.id;
     if(z.l<=0){z.l=0;z.lage=z.id==='du'?'flieht':'nieder'}

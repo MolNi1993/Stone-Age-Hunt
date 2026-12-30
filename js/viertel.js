@@ -63,7 +63,7 @@ export function viertelTag(d,V,o){
   if(o.gefahr||h<6.9+e||h>=20.3+e)return schlaf;if(h<7.8+e||h>=12&&h<13||h>=18)return am(h<13||h<19.3?'ess':'sitz');if(regen||o.kalt&&(h<10||h>16))return schlaf;
   if(Fz&&d.alter>=12&&nr%2&&h>=9&&h<11.6)return feld();
   if(d.alter>=12&&h>=9&&h<11)return{ort:n+(nr%2?'n0':'n1'),tat:'naeh'};
-  const k=Math.floor(h*2.2)+nr;return o.still?am('sitz'):{ort:n+'s'+k%3,tat:k%4===1?'huepf':'spiel'}}
+  const k=Math.floor(h*2.2)+nr;return o.still?am('sitz'):o.schnee>4&&k%3===0?{ort:'schnee'+(4+nr%3),tat:'wirf'}:{ort:o.schnee?'schnee'+k%4:n+'s'+k%3,tat:k%4===1?'huepf':'spiel'}}
  // Wachen: drei Schichten, nachts und am Tag
  if(g==='wache'&&!alt&&!d.krank){const u=(h+3)%24,schicht=Math.floor(u/4);if((schicht+nr)%3===tag%3&&!(h>=12&&h<12.7))return{ort:'ring'+(nr*3+Math.floor(h*.8))%POSTEN,tat:'wache'}}
  if(o.gefahr&&alt||h<5.7+e||h>=21.6+e-(alt?.6:0))return schlaf;
@@ -88,10 +88,13 @@ export const FELD_LAGE={
  altwasser:[[-150,17.75,120,0],[24,39.5,120,1],[-24,39.5,60,1]],windhoehe:[[-120,17.75,150,0],[60,39.5,150,1],[-76,42.5,120,1]],birkengrund:[[155,17.75,60,0],[20,44,90,1],[48,41,120,1]],
  adlerstein:[[-115,17.75,150,0],[36,39.5,120,1],[96,39.5,0,1]],lachswehr:[[70,18.5,150,0],[-24,39.5,60,1],[36,42.5,120,1]],graurand:[[95,17.75,0,0],[-96,39.5,0,1],[56,39.5,150,1]],
  mammutfeld:[[-125,17.75,150,0],[24,39.5,120,1],[84,39.5,0,1]]};
+// Mit dem Lager waechst der Vorwall. Er reicht zuletzt bis dorthin, wo die grossen Felder des Hauptlagers lagen: Sie wandern mit hinaus, abseits der Wege. Gesucht mit bau/v12/werk/feldprobe.mjs
+export const FELD_FERN={2:[0,[-46,50.1,30,1]],3:[0,[-34,57,150,1],[54,57,120,1]],4:[0,[-30,60.5,60,1],[58,63.5,120,1],[34,62,30,1],[70,71,150,1]]};
 // Reihen laufen laengs (b) im Abstand REIHE quer (a), in der Mitte bleibt eine Gasse. orte: Arbeitsplaetze am Rand und in der Gasse
 export const REIHE=.62;
-export function feldPlan(id,tor,nr){
- const[w,r,dr,gross]=FELD_LAGE[id][nr],a=tor+w*G,f=tor+dr*G,c=Math.cos(f),s=Math.sin(f),x=Math.sin(a)*r,z=Math.cos(a)*r,A=gross?5:3.6,B=gross?7:4.8,orte={},P=(p,q)=>[x+p*c+q*s,z-p*s+q*c];
+// stufe: Lagerstufe
+export function feldPlan(id,tor,nr,stufe=0){
+ const[w,r,dr,gross]=id==='clan'&&FELD_FERN[stufe]?.[nr]||FELD_LAGE[id][nr],a=tor+w*G,f=tor+dr*G,c=Math.cos(f),s=Math.sin(f),x=Math.sin(a)*r,z=Math.cos(a)*r,A=gross?5:3.6,B=gross?7:4.8,orte={},P=(p,q)=>[x+p*c+q*s,z-p*s+q*c];
  const platz=(i,p,q,da)=>{const[X,Z]=P(p,q);orte['feld'+nr+'_'+i]={x:X,z:Z,yaw:Math.atan2(da*c,-da*s)}};
  if(gross)[[-A+.35,-4.6,1],[A-.35,-3.2,-1],[0,-5.2,1],[-A+.35,.4,1],[A-.35,2.2,-1],[0,1.6,-1],[-A+.35,5.0,1],[0,5.4,1]].forEach((o,i)=>platz(i,...o));
  else[[-A+.35,-2.4,1],[A-.35,-1.2,-1],[0,2.6,1],[-A+.35,2.2,1]].forEach((o,i)=>platz(i,...o));

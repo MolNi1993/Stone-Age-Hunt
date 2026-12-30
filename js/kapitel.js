@@ -4,8 +4,8 @@
 // Ohne st.kapitel, zu mehreren und im Weiten Land tut dieser Teil nichts. Sprecher haengen am Amt, nie an einer Person: jeder kann sterben.
 import {WEIT,drinnen,wechsle} from './modus.js';import {dienste,istErwachsen,leute,neuePerson,namen,rolle} from './personen.js';
 import {STAEMME,TAL} from './staemme.js';import {Fremdleute,Heim} from './fremdleute.js';import {gemeint} from './sippe.js';import {kennen} from './familie.js';
-import {setzeWinter} from './unwetterplan.js';import {weites,zieheUm,tauscheWeit} from './speicher.js';import {RAENGE} from './rang.js';import {V5} from './anschluss.js';
-import {t,fuell} from './sprache.js';import * as R from './wall.js';
+import {setzeWinter,setzeKampagne} from './unwetterplan.js';import {weites,zieheUm,tauscheWeit} from './speicher.js';import {RAENGE} from './rang.js';import {V5} from './anschluss.js';
+import {t,fuell} from './sprache.js';import * as R from './wall.js';import {prolog} from './prolog.js';
 const hyp=Math.hypot,X=(k,...a)=>t('v10.kap.'+k,...a),NACHBARN=STAEMME.filter(s=>s!=='clan');
 let C=null,an=false,leute_=null,sp=null,direkt=false,ruheT=0,H=null;
 const st=()=>C.st,v5=()=>C.v5(),K=()=>C.st.kapitel,D=()=>C.Lb.D;
@@ -120,7 +120,7 @@ function hoehle(dt){const s=jetzt(),da=s?.wer&&C.S.Orte.innen;leute_.schritt(dt)
  if(!da){for(const P of[...leute_.M.values()])leute_.weg(P);return}
  const h=C.S.Orte.raum?.herde?.[0];if(!h)return;const f=v5().hoehle?.feuer;if(f)f[0]=Math.max(f[0],4);
  if(!H.o){const L=platzAm(h);if(L.length<2)return;const o=new Heim(C.S,'hoehle',{x:h.x,z:h.z,wege:null,ort:n=>n,zelt:()=>'zelt1'});o.gruss=()=>beginneRede(jetzt());o.wahl=(P,L)=>{const s=faellig(P);if(!s)return;if(sp?.s!==s)beginneRede(s);L.push(...antworten())};H.o=o;H.L=L}
- Object.keys(FORT).forEach((x,i)=>{const d=datensatz(x);if(leute_.von(d.id))return;const[a,b]=H.L[i],yaw=Math.atan2(h.x-a,h.z-b),P=leute_.hole(d,H.o,a,b,yaw);if(!P)return;P.gast='kapitel';if(P.huelle)P.huelle.sicher=1;if(x==='halvo')P.stumm=1;P.stelle({ort:{x:a-h.x,z:b-h.z,yaw},tat:'boden'});P.befehl=P.ziel})}
+ Object.keys(FORT).forEach((x,i)=>{const d=datensatz(x);if(leute_.von(d.id))return;const[a,b]=H.L[i],yaw=Math.atan2(h.x-a,h.z-b),P=leute_.hole(d,H.o,a,b,yaw);if(!P)return;P.gast='kapitel';if(P.huelle){P.huelle.sicher=1;P.huelle.nurVon=P.huelle/* die Geschichte braucht sie lebend */}if(x==='halvo')P.stumm=1;P.stelle({ort:{x:a-h.x,z:b-h.z,yaw},tat:'boden'});P.befehl=P.ziel})}
 // zwei Plaetze am Feuer, auf ebenem Boden und nicht nebeneinander
 function platzAm(h){const O=C.S.Orte.raum,L=[];for(const r of[1.35,1.6,1.2])for(let i=0;i<16&&L.length<2;i++){const w=i*Math.PI/8,x=h.x+Math.sin(w)*r,z=h.z+Math.cos(w)*r;if(!O.raumBei(x,z)||Math.abs(O.boden(x,z)-O.boden(h.x,h.z))>.16||O.nass(x,z)>0||O.decke(x,z)-O.boden(x,z)<1.7||L.some(q=>hyp(q[0]-x,q[1]-z)<1.3))continue;L.push([x,z])}return L}
 
@@ -140,6 +140,7 @@ export function kopf(){if(!C||WEIT||C.S.mit>0||C.S.gast)return'';const k=K(),B=X
  else if(k.n>8){x=t('v10.kap.blatt.fertig',X('ende.'+(k.ende||'allein')));b=[kn('aufbruch',X('aufbruch.knopf'),1),kn('vorn',B.nochmal)]}
  else if(k.aus){x=t('v10.kap.blatt.ruht',k.n);b=[kn('an',B.an,1)]}
  else{x=t('v10.kap.blatt.laeuft',k.n,nameK(k.n));b=[kn('jetzt',B.jetzt,1),kn('aus',B.aus)]}
+ b.push(prolog.knopf());
  if(w.davor)b.push(kn('tausch',X('aufbruch.tausch')+` <small>${t('v10.kap.aufbruch.tauschT',w.davor.tag,w.davor.leute)}</small>`));
  return`<div class="kap-kopf"><p>${x}</p><div>${b.join('')}</div></div>`}
 // die Karte der laufenden Jagd fuehrt ins Tal
@@ -155,7 +156,7 @@ const gefahr=()=>{const v=v5();return!!v.alarm||v.kaempfe.some(k=>k.a==='clan'||
 function ziehUm(){if(gefahr()){C.meldung(X('aufbruch.jetztNicht'),'boese',5000);return}C.Lb.sichern();C.sichere();if(!zieheUm(abschrift(),C.ein)){C.meldung(X('aufbruch.voll'),'boese',9000);return}wechsle('weit')}
 
 export const kapitel={name:'kapitel',suchRang:19,aktiv,kopf,karteFuer,drehbuch,ausgang,abschrift,KAPITEL,get jetzt(){return jetzt()},weiter,wer,
- bereit(ctx){C=ctx;H={d:{},o:null,L:[]};leute_=new Fremdleute(ctx.S);leute_.beiTreffer=()=>{};leute_.beiTod=()=>{};wetter()},
+ bereit(ctx){C=ctx;setzeKampagne(aktiv);H={d:{},o:null,L:[]};leute_=new Fremdleute(ctx.S);leute_.beiTreffer=()=>{};leute_.beiTod=()=>{};wetter()},
  auf(){an=true;sp=null;direkt=false;ruheT=3.5;H.o=null;
   // Ein neues Spiel beginnt mit der Geschichte, ein gespieltes Tal bleibt, wie es war
   if(!K()&&!WEIT&&!(C.S.mit>0)&&!C.S.gast&&!gespielt())C.st.kapitel=NEUK();wetter()},

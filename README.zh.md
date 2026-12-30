@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>直接在浏览器中运行的写实冰河时代生存狩猎游戏</b><br>
-  八章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 船只 · 近身战斗 · 定居点与木栅栏 · 家庭 · 骏马与狼 · 八种语言
+  八章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 高墙与塔楼 · 信仰与祝福 · 严酷寒冬 · 传说中的野兽 · 家庭 · 骏马与狼 · 十种语言
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 11.0" src="https://img.shields.io/badge/Version-11.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 12.0" src="https://img.shields.io/badge/Version-12.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,35 +33,39 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 第 10 版的视频在[发布页面](../../releases)上，附在 10.0 版中。
+**预告片：** 视频在[发布页面](../../releases/latest)上。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
   <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="“章节”页面，列出故事的八个章节">
-  <img src="docs/screenshots/03-winter.jpg" width="49%" alt="雪夜里，三个人穿过象牙门回到营地，其中一人举着火把，氏族欢呼迎接">
-  <img src="docs/screenshots/04-pass.jpg" width="49%" alt="四个人和一匹狼从山口眺望辽阔大地的湖泊与森林">
-  <img src="docs/screenshots/05-twelve-clans.jpg" width="49%" alt="来自十二个氏族的十二个人在高处围着篝火站成一圈">
-  <img src="docs/screenshots/06-clan-sheet.jpg" width="49%" alt="辽阔大地的“部落”页面，显示十二个氏族及其同盟">
-  <img src="docs/screenshots/07-alliance.jpg" width="49%" alt="两位族长在河狸部落营地前的火堆旁握臂结盟">
-  <img src="docs/screenshots/08-allies.jpg" width="49%" alt="夜里，盟友举着火把冲过河流，去救援着火的营地">
-  <img src="docs/screenshots/09-together.jpg" width="49%" alt="四名玩家头顶显示名字，并肩走过高高的草丛">
-  <img src="docs/screenshots/10-rhino-together.jpg" width="49%" alt="四名玩家手持长矛和弓，迎战一头冲来的披毛犀">
-  <img src="docs/screenshots/11-raft-crew.jpg" width="49%" alt="四名玩家划着挂有兽皮帆的木筏渡过湖面">
-  <img src="docs/screenshots/12-rivals.jpg" width="49%" alt="来自对手氏族的两名玩家用石斧、木棒和盾牌交战">
-  <img src="docs/screenshots/13-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
-  <img src="docs/screenshots/14-fields.jpg" width="49%" alt="人们在大营地前成熟的谷田里劳作">
-  <img src="docs/screenshots/15-trader.jpg" width="49%" alt="一名女商人在晨雾中走在拉车的马旁">
-  <img src="docs/screenshots/16-market.jpg" width="49%" alt="营地里女商人的摊位，毯子上摆着陶罐、毛皮和首饰">
-  <img src="docs/screenshots/17-siege.jpg" width="49%" alt="夜里火焰箭落向营地，一名战士举起藤编盾">
-  <img src="docs/screenshots/18-appearance.jpg" width="49%" alt="“外貌”页面：脸、头发和面部彩绘">
-  <img src="docs/screenshots/19-wide-land.jpg" width="49%" alt="在辽阔大地上骑马跟随一群野马">
-  <img src="docs/screenshots/20-wildfire.jpg" width="49%" alt="驯鹿在草地上逃离野火">
-  <img src="docs/screenshots/21-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
-  <img src="docs/screenshots/22-wolf-pup.jpg" width="49%" alt="小狼在窝前歪着头，抬眼看着你">
-  <img src="docs/screenshots/23-cave-bear.jpg" width="49%" alt="黄昏的林边，洞熊用后腿站了起来">
-  <img src="docs/screenshots/24-rank.jpg" width="49%" alt="傍晚，氏族在火堆旁宣布新的地位">
-  <img src="docs/screenshots/25-graphics-test.jpg" width="49%" alt="画质测试的结果，显示四个场景的每秒帧数和建议的设置">
-  <img src="docs/screenshots/26-graphics-settings.jpg" width="49%" alt="展开“高级”后的画质设置，从分辨率到每秒帧数">
+  <img src="docs/screenshots/03-walls.jpg" width="49%" alt="石墙后的大营地，有壕沟、门楼和高高的瞭望塔">
+  <img src="docs/screenshots/04-siege.jpg" width="49%" alt="夜里火焰箭落向营地，一名战士举起藤编盾">
+  <img src="docs/screenshots/05-raven-flight.jpg" width="49%" alt="渡鸦之翼：渡鸦掠过营地上空，活着的动物在它眼中发光">
+  <img src="docs/screenshots/06-northern-lights.jpg" width="49%" alt="夜晚帐篷上空的极光">
+  <img src="docs/screenshots/07-winter-camp.jpg" width="49%" alt="雪中的营地，帐篷后面是挂满霜雪的树林和白色群山">
+  <img src="docs/screenshots/08-snow-mammoth.jpg" width="49%" alt="一个孩子在雪堆成的小猛犸象旁玩耍">
+  <img src="docs/screenshots/09-legendary.jpg" width="49%" alt="雪原上的白色猛犸象">
+  <img src="docs/screenshots/10-rainbow.jpg" width="49%" alt="雨后山谷上空的彩虹">
+  <img src="docs/screenshots/11-autumn-rut.jpg" width="49%" alt="两头大角鹿在金色的秋草中角抵着角较力">
+  <img src="docs/screenshots/12-spring-calves.jpg" width="49%" alt="春天开满鲜花的草地上，一匹野马带着小马驹">
+  <img src="docs/screenshots/13-contest.jpg" width="49%" alt="比试中对手拉开弓，靶子立在高高的草丛里">
+  <img src="docs/screenshots/14-chronicle.jpg" width="49%" alt="“编年史”页面，逐日列出氏族的大事">
+  <img src="docs/screenshots/15-twelve-clans.jpg" width="49%" alt="来自十二个氏族的十二个人在高处围着篝火站成一圈">
+  <img src="docs/screenshots/16-clan-sheet.jpg" width="49%" alt="辽阔大地的“部落”页面，显示十二个氏族及其同盟">
+  <img src="docs/screenshots/17-alliance.jpg" width="49%" alt="两位族长在河狸部落营地前的火堆旁握臂结盟">
+  <img src="docs/screenshots/18-together.jpg" width="49%" alt="四名玩家头顶显示名字，并肩走过高高的草丛">
+  <img src="docs/screenshots/19-rhino-together.jpg" width="49%" alt="四名玩家手持长矛和弓，迎战一头冲来的披毛犀">
+  <img src="docs/screenshots/20-rivals.jpg" width="49%" alt="来自对手氏族的两名玩家用石斧、木棒和盾牌交战">
+  <img src="docs/screenshots/21-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
+  <img src="docs/screenshots/22-fields.jpg" width="49%" alt="人们在大营地前成熟的谷田里劳作">
+  <img src="docs/screenshots/23-trader.jpg" width="49%" alt="一名女商人在晨雾中走在拉车的马旁">
+  <img src="docs/screenshots/24-raft-crew.jpg" width="49%" alt="四名玩家划着挂有兽皮帆的木筏渡过湖面">
+  <img src="docs/screenshots/25-wide-land.jpg" width="49%" alt="在辽阔大地上骑马跟随一群野马">
+  <img src="docs/screenshots/26-wildfire.jpg" width="49%" alt="驯鹿在草地上逃离野火">
+  <img src="docs/screenshots/27-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
+  <img src="docs/screenshots/28-wolf-pup.jpg" width="49%" alt="小狼在窝前歪着头，抬眼看着你">
+  <img src="docs/screenshots/29-appearance.jpg" width="49%" alt="“外貌”页面：脸、头发和面部彩绘">
+  <img src="docs/screenshots/30-graphics-settings.jpg" width="49%" alt="展开“高级”后的画质设置，从分辨率到每秒帧数">
 </p>
 
 图片展示的是最高画质下的游戏画面，其中几张不带界面，有十四张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
@@ -72,6 +76,11 @@
 - **辽阔大地上的十二个氏族：** 猞猁、狐狸、鹰、鹤、河狸、野牛、狼和山羊部落加入进来，与水獭、渡鸦、熊部落和你自己的氏族为邻。最多四个氏族结成同盟，他们互相求援、一同出征，也会反目和背叛，而你都可以参与其中
 - **一起玩：** 最多四名玩家同在一个氏族。你们在同一个世界里打猎、建造、划船、保卫营地。这需要下载版，因为其中一名玩家的电脑要运行一个小型服务器
 - **氏族对氏族：** 在辽阔大地上，每名玩家都可以带领自己的氏族。你们可以交换物品、结盟或交战，其余氏族由电脑控制
+- **信仰与祝福：** 献祭、宴会、体面的坟墓和大型狩猎会让祖先和动物之灵高兴。作为回报，他们每天赐予一项祝福，共有六种。借助渡鸦之翼，你可以在大地上空滑翔 30 秒，从高处看清敌友，而你的身体则毫无防备地跪在原地。这种信仰是为游戏虚构的
+- **传说中的野兽：** 猎人和外族人会讲起五只独一无二的动物，其中有白色的猛犸象和只剩一只眼睛的老狮子。向他们打听，追踪三处足迹，然后直面它。每一只都会带来永久的好处，你还可以把它画在洞穴的岩壁上
+- **四季与冬天：** 故事结束或关闭之后，秋天落叶松会变成金色，游戏中每 14 天会有两天大雪，春天大地又披上新绿，开满野花。夏天蝴蝶在草地上飞舞，夜里有萤火虫闪烁。秋天鹤群排成长队飞向南方，采集收获更多，大角鹿会抵角相斗；春天庄稼长得更快，幼崽和小马驹跟着母亲奔跑。冬天田地休耕，人人吃得更多，饥饿的狼会在夜里偷走存粮。靴子留下足迹，呼出的气化作白雾，孩子们会用雪堆出一头猛犸象，还会打雪仗。第二天晚上，大家围着火堆庆祝最长的一夜
+- **处处有故事的大地：** 天空中会出现极光、流星、日食和彩虹，成群的驯鹿会迁徙经过，路上还会遇到伤者、废弃的营地和猛犸象骨架，夏天有野蜂，只有拿着火把才能取到蜂蜜，秋天林中有蘑菇
+- **比试、故事与编年史：** 用弓、长矛或赛跑与族人和友好的部落一较高下。傍晚，最年长的人会在火堆旁讲述古老的故事，编年史则逐日记下氏族经历的一切，还附有狩猎簿：每种动物和你最远的一箭
 - **从无名之辈到族长：** 共有七级地位。打猎、为营地增加存粮、完成任务和救人都会为你赢得声望，每次晋升都有相应的考验，新的地位由氏族傍晚在火堆旁宣布。每一级都会给你新的权利：设陷阱和交换、带队出征、给族人分工、讲和、结盟
 - **百人营地：** 主营地分五级扩建，从 16 人增加到 100 人；定居点分四级，从 6 人增加到 50 人。每升一级，都会增加带有自己火堆的新帐篷群和更多田地，木栅栏也随之加长，你可以看着族人动手建造。在大营地里，由你决定多少人打猎、采集、建造和守卫
 - **流动商人：** 带着驮犬的 Mirka、牵着驮马的 Torvin、赶着马车的 Salja 和划独木舟的 Ostro 不属于任何部落，总在路上。你会在途中遇见他们，他们会在你的营地过夜，交换物品，带来各部落的消息，每人还带着一件稀有物品。如果你袭击其中一人，消息很快就会传开
@@ -83,7 +92,7 @@
 - **自己的定居点：** 在旧营地立起你的标志，在四波进攻中守住 15 分钟，族人就会搬来，并为你收集储备。其他部落也会建立定居点，并进攻你的定居点
 - **船只与航行：** 建造木筏，给它装上帆，或把树干凿成独木舟。木筏能载三名同伴和狼，绝不会翻。独木舟很快，但侧面打来的大浪会把它掀翻。你可以用手线钓鱼，发现岛屿（山谷里一座，辽阔大地上六座），与乘船而来的水獭部落交换物品，并抵御从水上来的袭击
 - **近身战斗：** 举起武器防御，在被击中前一刻格挡，让敌人踉跄，向旁或向后闪避，并用重击打破对方的防御。工坊可以制作木棒、石斧、藤编盾和飞石索，飞石索能缠住奔跑者的双腿
-- **防御工事：** 为营地和定居点修建荆棘篱、木栅栏、大门、壕沟和瞭望塔。族人白天会自己动工，你也可以帮忙。进攻者会砸开木桩，或者放火
+- **成圈成层的防御工事：** 尖桩、荆棘篱、土墙、木栅栏和干垒石墙各有弱点，此外还有大门、壕沟和瞭望塔。随着营地扩大，你可以修建第二圈围墙并向上加高，建起墙上走道、门楼和高处的瞭望台。进攻者会带来梯子和攻城槌，你可以推倒梯子，从上方投下石块
 - **最多八人的狩猎队：** 召集族人并下达命令：包围兽群、把兽群赶向你、等待、进攻，或回到你身边
 - **辽阔大地上的野马：** 给马喂食，直到它信任你，然后跳上马背并坐稳。之后你就能骑它，也能呼唤它。最多可以拥有三匹马
 - **风暴、洪水与野火：** 雷雨、飓风、暴风雪和洪水来临前都有预兆。闪电和火焰箭会点燃干草，风让火势蔓延，雨会把火浇灭
@@ -103,8 +112,11 @@
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
 - **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，以及步态各异的动物
+- **轻松上手：** 简短的序章会教你行走、狩猎和分割猎物，可以跳过，也可以重玩。辽阔大地会为你建议最初的目标
+- **拍照模式与舒适选项：** 暂停游戏，自由移动镜头，选择对焦和色调，然后保存照片。你还可以把奔跑改为按一下切换，关闭镜头晃动，并在三种文字大小中选择
 - **适合你电脑的画面：** 四档画质，在“高级”中可以单独调整分辨率、阴影、草地、可视距离等选项；画质测试用大约一分钟播放四个场景，然后按流畅、均衡或精美的目标给出设置建议
-- **游戏内支持八种语言：** 德语、英语、法语、意大利语、瑞典语、简体中文、印地语和日语
+- **4K 纹理（可选）：** 为显存充足的显卡单独提供下载。把它解压到游戏文件夹，然后在“高级”中开启。它需要多占用约 3 GB 显存，在高于全高清的屏幕上效果最明显
+- **游戏内支持十种语言：** 德语、英语、法语、意大利语、瑞典语、葡萄牙语（巴西）、俄语、简体中文、印地语和日语
 
 ## 操作
 
@@ -134,6 +146,7 @@
 | <kbd>R</kbd> | 向同伴喊“进攻！”或“靠拢！” |
 | <kbd>B</kbd> | 山谷里的部落 |
 | <kbd>X</kbd> | 呼唤你的马（辽阔大地） |
+| <kbd>N</kbd> | 神灵赐予你“渡鸦之翼”后，化作渡鸦起飞 |
 | <kbd>L</kbd> | 地图（辽阔大地） |
 | <kbd>O</kbd> | 切换越肩视角或第一人称 |
 
@@ -170,6 +183,7 @@
 | <kbd>Select</kbd> 再按 <kbd>Y</kbd> | 技能 |
 | <kbd>Select</kbd> 再按 <kbd>LB</kbd> | 山谷里的部落 |
 | <kbd>RB</kbd> 再按 方向键 <kbd>←</kbd> | 呼唤你的马（辽阔大地） |
+| <kbd>RB</kbd> 再按 方向键 <kbd>↑</kbd> | 神灵赐予你“渡鸦之翼”后，化作渡鸦起飞 |
 | <kbd>Select</kbd> 再按 <kbd>RB</kbd> | 地图（辽阔大地） |
 | <kbd>Start</kbd> | 暂停 |
 
@@ -205,6 +219,7 @@
 | 技能 | 技能 |
 | 部落 | 山谷里的部落 |
 | 唤马 | 呼唤你的马（辽阔大地） |
+| 渡鸦之翼 | 神灵赐予你“渡鸦之翼”后，化作渡鸦起飞 |
 | 地图 | 地图（辽阔大地） |
 | 暂停 | 暂停 |
 
@@ -225,7 +240,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 10 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 11 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 
