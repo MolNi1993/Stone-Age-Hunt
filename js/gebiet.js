@@ -142,7 +142,7 @@ export class Gebiete{
    // Fremde nehmen einander Siedlungen ab
    const Z=STAEMME.filter(b=>b!==h&&!St.mensch(b)&&St.bez(h,b)<=TAL.feind).flatMap(b=>this.von(b)).filter(p=>!this.nah(p));
    if(Z.length&&los>1-GEB.streit*(St.buende?.3:1))this.falle(Z[Math.floor(wahl*Z.length)].id,h)}
-  if(s.sturm||tag-s.letzter<GEB.sturmAlle)return;
+  if(s.sturm||tag-s.letzter<GEB.sturmAlle||St.friedenszeit)return;
   const M=this.von('clan').filter(p=>tag-s.orte[p.id].seit>=2);
   for(const h of STAEMME){
    const los=wuerfel(v);if(!M.length||!St.steht(h)||St.mensch(h)||St.bez('clan',h)>TAL.feind||los>=GEB.sturm)continue;

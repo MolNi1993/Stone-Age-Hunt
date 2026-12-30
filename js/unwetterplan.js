@@ -1,5 +1,6 @@
 // Wann kommt welches Unwetter? Ganz aus dem Tag berechnet, damit ein Spielstand dasselbe Wetter behaelt.
 // Je zwei Tage hoechstens eines, die ersten Tage bleiben ruhig. Zeit in Spielstunden (Tag 1, 0 Uhr = 24)
+import {WEIT} from './modus.js';
 export const FLUT=1.35;// so hoch steigt der Fluss; mehr vertragen die Lager am Ufer nicht
 export const DAUER={gewitter:3.6,sturm:6,orkan:4.6,schneesturm:6,flut:15};
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x)),gl=(x,a,b)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -27,7 +28,7 @@ const jahr=n=>{const k=n-(WAB-24)/6;return k>=0&&k%(WJAHR/6)<WLANG/6?k%(WJAHR/6)
 export const winterlich=n=>winter?n>=winter[0]&&n<winter[1]:!kampagne()&&jahr(n)>=0;
 // Wetter der acht Abschnitte: erst faellt der Schnee, dann ein klarer Frostmorgen, am zweiten Nachmittag der Sturm (planW)
 export const winterArt=n=>winter?'schnee':['schnee','schnee','wolkig','klar','klar','wolkig','schnee','klar'][jahr(n)]||'schnee';
-const planW=b=>{if(jahrAn()&&b>=WAB/48-.2&&(b*2-12)%14===0)return{art:'schneesturm',ab:(b*2+1)*24+13+wu(b*13+4)*3,bis:(b*2+1)*24+19+wu(b*13+4)*3,trocken:false};const p=plan(b);/* Schnee nur, wenn es Herbst oder Winter ist, sonst ein Gewitter */return p?.art==='schneesturm'&&jahrAn()&&jahreszeit(p.ab)<.5?{...p,art:'gewitter',bis:p.ab+DAUER.gewitter}:p};
+const planW=b=>{if(jahrAn()&&b>=WAB/48-.2&&(b*2-12)%14===0)return{art:'schneesturm',ab:(b*2+1)*24+13+wu(b*13+4)*3,bis:(b*2+1)*24+19+wu(b*13+4)*3,trocken:false};/* Grosses Treffen am zehnten und elften Tag: gutes Wetter */if(WEIT&&jahrAn()&&b%7===5)return null;const p=plan(b);/* Schnee nur, wenn es Herbst oder Winter ist, sonst ein Gewitter */return p?.art==='schneesturm'&&jahrAn()&&jahreszeit(p.ab)<.5?{...p,art:'gewitter',bis:p.ab+DAUER.gewitter}:p};
 const stoert=p=>{if(p.art==='schneesturm')return false;if(winter)return Math.floor((p.ab-24)/6)<winter[1]&&Math.floor((p.bis-24)/6)>=winter[0];if(kampagne())return false;const w=jahreswinter(p.ab);return p.ab<w.bis&&p.bis>w.ab};
 const RUHE={art:null,k:0,sturm:0,dicht:0,pegel:0,blitz:0,w:[0,0,0,0]};
 // Lage zur Zeit: k Staerke 0..1, w Mindestwerte fuer bedeckt, Regen, Nebel, Schnee

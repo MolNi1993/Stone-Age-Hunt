@@ -362,7 +362,7 @@ const teil={
   for(const f of this.L){
    const F=f.F;
    if(F.bis>u)F.bis=u;
-   if(f.due&&(sprung||S.gast)){/* Tiere fuehrt der Gastgeber: Beim Gast tritt keines eigens auf, es liegt gleich darin */this.brichAb(f);const a=f.due.art;f.due=null;this.fange(f,a,F.bis)}
+   if(f.due&&(sprung||this.ctx.S.gast)){/* Tiere fuehrt der Gastgeber: Beim Gast tritt keines eigens auf, es liegt gleich darin */this.brichAb(f);const a=f.due.art;f.due=null;this.fange(f,a,F.bis)}
    if(f.due||F.zu!=='scharf'&&F.zu!=='beute'){F.bis=u;continue}
    while(F.bis+TAKT<=u){
     F.bis+=TAKT;

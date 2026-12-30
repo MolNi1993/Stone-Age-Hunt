@@ -31,7 +31,7 @@ const v5=()=>C.v5(),jetzt=()=>G.stunde(v5());
 export function stand(v){let u=v.unterwegs;if(!u||typeof u!=='object'||Array.isArray(u))u=v.unterwegs={ab:G.stunde(v)+4,j:null,n:{}};if(!u.n||typeof u.n!=='object')u.n={};if(!(u.ab>=0)||u.ab>G.stunde(v)+48)u.ab=G.stunde(v)+4;
  if(u.j&&!(ARTEN_.includes(u.j.a)&&isFinite(u.j.x)&&isFinite(u.j.z)&&u.j.s>0))u.j=null;u.j??=null;return u}
 const geht=()=>an&&!C.S.gast&&!C.S.mitglied&&!v5().runde&&!(C.S.gaeste||[]).length;
-const frei=(x,z,r=95)=>(C.W.plaetze||[]).every(p=>hyp(p.x-x,p.z-z)>r)&&hyp(C.W.lager[0]-x,C.W.lager[1]-z)>r;
+const frei=(x,z,r=95)=>!C.Tr?.belegt(x,z,r)&&(C.W.plaetze||[]).every(p=>hyp(p.x-x,p.z-z)>r)&&hyp(C.W.lager[0]-x,C.W.lager[1]-z)>r;
 
 // ---------- Aufbau ----------
 function feuerring(s,f,x,z,R,glut){const y=(a,b)=>C.W.hoehe(x+a,z+b);for(let i=0;i<9;i++){const a=i/9*2*PI;brocken(s,v3(Math.cos(a)*.46,y(Math.cos(a)*.46,Math.sin(a)*.46)+.05,Math.sin(a)*.46),.10+.04*R(),.075,.09+.03*R(),R()*6,40+i)}

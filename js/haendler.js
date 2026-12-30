@@ -4,7 +4,7 @@
 // Die Runde rechnet rechne() allein aus der Uhr, Koerper gibt es nur in der Naehe des Spielers.
 import {T} from './kern.js';import {STAEMME,STUNDE,TAL} from './staemme.js';import {Fremdleute,Heim} from './fremdleute.js';import {Zahm} from './ki.js';
 import {Form,C as F_,v3,teil,zufall} from './form.js';import {kleinkram,RI,LE} from './lager.js';import {gemeint} from './sippe.js';import {stufeVon} from './gross.js';
-import {drinnen,WEIT} from './modus.js';import {Z} from './zeichen.js';import {stelleAuf} from './wege.js';import {bild} from './fremdwort.js';import {bereiteVor} from './aussehen.js';
+import {drinnen,WEIT} from './modus.js';import {ORT as TREFF} from './treffplan.js';import {Z} from './zeichen.js';import {stelleAuf} from './wege.js';import {bild} from './fremdwort.js';import {bereiteVor} from './aussehen.js';
 const PI=Math.PI,hyp=Math.hypot,kl=T.MathUtils.clamp,$=s=>document.querySelector(s);
 export const WER={
  mirka:{w:'f',alter:58,modell:'aelteste',tracht:{ton:0,leder:[.86,.98,.62],weste:[.27,.31,.17,0],schmuck:['kranz']},mit:'hunde',start:'raben',namen:['Mirka','Jorunn','Tilde']},
@@ -28,12 +28,12 @@ const streu=(...a)=>{let h=2166136261;for(const c of a.join('|')){h^=c.charCodeA
 
 // ---------- Runde ----------
 const siedlungen=()=>C.St.gebiete?.L?.filter(p=>C.St.gebiete.herr(p.id))||[];
-const lagerort=id=>{const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'||p.spieler?p.ring||22.5:17,aussen:g?0:p.aussen||0,siedlung:!!g}};
+const lagerort=id=>{if(id==='treffen')return{id,...TREFF,aussen:0,siedlung:true};const g=siedlungen().find(p=>p.id===id),p=g||W().plaetze.find(p=>p.id===id||p.stamm===id&&!p.siedlung);if(!p)return null;return{id,x:p.x,z:p.z,tor:p.tor??0,ring:g?W().gross?.von(id)?.ring||16.5:id==='clan'||p.spieler?p.ring||22.5:17,aussen:g?0:p.aussen||0,siedlung:!!g}};
 export const stand=()=>{const v=v5(),h=v.haendler??={L:{},zorn:0,teuer:0,hab:{},kennt:{},um:C.St.jetzt};if(!h.kennt||!h.L){/* ein eben uebernommener Clan kennt noch niemanden */h.L??={};h.zorn??=0;h.teuer??=0;h.hab??={};h.kennt??={};h.um??=C.St.jetzt}let i=0;for(const id in WER){h.L[id]??={zu:'da',ort:WER[id].start,bis:C.St.jetzt+3+i*11,seit:i+(id==='ostro'?0:1),treu:0,n:0,z:i*7,rest:[]};i++}return h};
 const dauer=(id,a,b)=>{const A_=lagerort(a),B=lagerort(b);return!A_||!B?7:hyp(A_.x-B.x,A_.z-B.z)*1.32/(WER[id].mit==='boot'?R_.BOOT:R_.TEMPO)};
 // Abgereist wird am Vormittag, ueber Nacht bleibt jeder
 const abreise=(an_,id,e)=>{let b=an_+(e.ort==='fort'?20:6.5),h=b%24;const s=streu(id,e.z,'b')*2.4;if(h<7.2+s)b+=7.2+s-h;else if(h>15)b+=24-h+7.2+s;return b};
-function ziel(id,e){const h=stand(),v=v5(),St=C.St,bleibtFern=tag()<h.zorn||!!v.alarm;
+function ziel(id,e){const h=stand(),v=v5(),St=C.St,bleibtFern=tag()<h.zorn||!!v.alarm;if(e.ort!=='treffen'&&!bleibtFern&&C.Tr?.markt(h.um))return'treffen';
  if(e.ort!=='clan'&&!bleibtFern&&e.seit>=R_.runde[stufeVon(v,'clan')])return'clan';
  if(WER[id].mit==='boot')return e.ort==='otter'||!St.steht('otter')?'fort':'otter';
  let L=[...STAEMME.filter(s=>St.steht(s)),...siedlungen().map(p=>p.id)].filter(o=>o!==e.ort&&o!==e.von&&lagerort(o));
@@ -43,10 +43,12 @@ function ziel(id,e){const h=stand(),v=v5(),St=C.St,bleibtFern=tag()<h.zorn||!!v.
 function laden(id,e){const n=R_.vorrat[stufeVon(v5(),'clan')];e.rest=WARE[id].map(()=>n)}
 // bis zur Stunde j weiterrechnen. Springt die Uhr (neuer Beginn der offenen Welt), wandern alle Zeiten mit
 function rechne(j){const h=stand(),d=j-h.um;if(d<-1||d>24*8)for(const id in h.L){const e=h.L[id];for(const k of['ab','an','bis'])if(e[k]!=null)e[k]+=d;if(e.tot!=null)e.tot+=d}h.um=j;
+ // Zum Grossen Treffen (treffen.js) kommen alle vier: wen gerade niemand sieht, der ist schon dort, die anderen brechen auf
+ const m=tag()<h.zorn?null:C.Tr?.markt(j);if(m)for(const id in WER){const e=h.L[id];if(e.tot!=null||e.ort==='treffen'||e.zu==='weg'&&e.nach==='treffen')continue;if(A[id]?.P){if(e.zu==='da')e.bis=Math.min(e.bis,j);continue}Object.assign(e,{von:e.ort||e.von,nach:null,ort:'treffen',zu:'da',bis:m,seit:e.ort==='clan'?0:e.seit+1});laden(id,e)}
  for(const id in WER){const e=h.L[id];for(let k=0;k<40;k++){
   if(e.tot!=null){if(j-e.tot<R_.nachfolge*24)break;Object.assign(e,{n:e.n+1,treu:0,seit:1,zu:'da',ort:'fort',bis:j+6,tot:null,beute:null});delete h.kennt[id];continue}
   if(e.zu==='da'){if(j<e.bis)break;if(A[id]?.P?.redend)break;const o=ziel(id,e);e.z++;e.seit=e.ort==='clan'?0:e.seit+1;e.von=e.ort;e.nach=o;e.ort=null;e.zu='weg';e.ab=Math.max(e.bis,j-60);e.an=e.ab+dauer(id,e.von,o);if(e.von==='clan')geht(id,e)}
-  else{if(j<e.an||A[id]?.P?.imBoot)break;e.zu='da';e.ort=e.nach;e.bis=abreise(e.an,id,e);laden(id,e);if(e.ort==='clan')kommt(id,e)}}}}
+  else{if(j<e.an||A[id]?.P?.imBoot)break;e.zu='da';e.ort=e.nach;e.bis=e.ort==='treffen'&&C.Tr?.markt(j)||abreise(e.an,id,e);laden(id,e);if(e.ort==='clan')kommt(id,e)}}}}
 function kommt(id,e){if(!an||C.St.sprung)return;C.meldung(tx('kommt.'+id,name(id)),'gut');C.S.ton.spiel('gemurmel',.5,C.J.p);C.tipp('v9haendler',tx('tipp'),{gilt:()=>e.zu==='da'&&e.ort==='clan'})}
 function geht(id,e){if(!an||C.St.sprung||!A[id]?.P)return;C.meldung(tx('geht',name(id)),'')}
 // Datensatz fuer Koerper und Gespraech, nie in v5.leute
@@ -61,7 +63,7 @@ function pfad(id,e){const k=[id,e.von,e.nach,W().plaetze[0].ring,W().plaetze[0].
  if(wege.size>60)wege.clear();wege.set(k,w);return w}
 function wo(id){const e=stand().L[id];if(e.tot!=null)return null;
  if(e.zu==='weg'){const w=grob(e);if(!w||hyp(w.x-C.J.p.x,w.z-C.J.p.z)>NAH+w.r)return null;const p=pfad(id,e);if(!p)return null;const s=kl((C.St.jetzt-e.ab)/Math.max(.01,e.an-e.ab),0,1)*p.laenge;return{...p.ort(s),s,w:p}}
- if(e.ort==='fort')return null;const o=lagerort(e.ort);if(!o||hyp(o.x-C.J.p.x,o.z-C.J.p.z)>NAH+60)return null;const q=rast(id,e.ort);return q&&{x:q.x,z:q.z,yaw:q.yaw,da:1}}
+ if(e.ort==='fort'||e.ort==='treffen'&&!C.Tr?.steht())return null;const o=lagerort(e.ort);if(!o||hyp(o.x-C.J.p.x,o.z-C.J.p.z)>NAH+60)return null;const q=rast(id,e.ort);return q&&{x:q.x,z:q.z,yaw:q.yaw,da:1}}
 // ungefaehr, ohne den Weg zu suchen: Mitte zwischen beiden Lagern und so weit reicht es
 function grob(e){const a=lagerort(e.von),b=lagerort(e.nach);return a&&b?{x:(a.x+b.x)/2,z:(a.z+b.z)/2,r:hyp(a.x-b.x,a.z-b.z)*.62}:null}
 
@@ -208,7 +210,7 @@ function wahl(id,L){const Lb=C.Lb,h=stand(),e=h.L[id];
  if(boese()||tag()<h.teuer){const k=R_.suehne,geht_=C.D.kann(k);L.push({t:`<span class="${geht_?'':'fr-fehlt'}">${tx('wahl.suehne',liste(k))}</span>`,f:()=>{if(!C.D.zahle(k)){C.S.ton.spiel('klick',.3);return}h.zorn=h.teuer=0;C.S.ton.spiel('fund',.5);C.sichern();Lb.anfang(tx('sag.suehne'))}})}
  L.push({t:tx('wahl.wer'),f:()=>Lb.anfang(C.fuell(tx('wer.'+id),{name:name(id)}))})}
 // art: bei, nach; wir: aus der eigenen Sicht (Blatt), sonst redet ein Haendler
-const ortName=(o,art,wir)=>{const k='ort.'+art+'.';return!o||o==='fort'?tx(k+'fort'):o==='clan'?tx(k+(wir?'uns':'clan')):STAEMME.includes(o)?tx(k+o):tx(k+'platz',C.t('v7.siedlung.ort.'+o))};
+const ortName=(o,art,wir)=>{const k='ort.'+art+'.';return!o||o==='fort'?tx(k+'fort'):o==='treffen'?tx(k+'treffen'):o==='clan'?tx(k+(wir?'uns':'clan')):STAEMME.includes(o)?tx(k+o):tx(k+'platz',C.t('v7.siedlung.ort.'+o))};
 function wohin(id,e){return e.zu==='weg'?tx('sag.nach',ortName(e.nach,'nach')):tx('sag.bleibt',ortName(e.ort,'bei'),Math.max(1,Math.round(e.bis-C.St.jetzt)))}
 const liste=k=>Object.entries(k).map(([a,n])=>`${n} ${C.Fr.ware(a)}`).join(C.t('v5.zeichen.liste'));
 // Was gerade bei den Staemmen los ist: zuerst Gefahr fuer den Clan, dann der Reihe nach alles andere

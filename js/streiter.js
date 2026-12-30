@@ -2,7 +2,7 @@
 // Ein Streiter hat einen Koerper, eine Huelle (Kaempfer), eine Bewegung (Kampfart) und einen Zustand zu; jeder Zustand ist eine Methode.
 // Gefecht (gefecht.js) entscheidet, wer wen angreifen darf und wann es vorbei ist. Hier steht, was einer daraus macht.
 import {istErwachsen} from './personen.js';import {ruestSchmuck} from './schmuck.js';import {T,U} from './kern.js';
-import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH,istSpieler} from './kampf.js';import {TAFEL} from './stammtafel.js';
+import {Kaempfer,Kampfart,BEWEGUNG,BOGENDREH,istSpieler} from './kampf.js';import {TAFEL} from './stammtafel.js';import {haenge,loslassen} from './klettern.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a);
 export const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const weit=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -104,14 +104,16 @@ export class Laeufer{
   this.bahn(u?u[0]:this.zx,u?u[1]:this.zz)}
  // vom Wachturm herunter
  hinab(dt){
-  const o=this.wacht,q=Math.min(1,(this.abT=(this.abT||0)+dt)/1.9);
+  const o=this.wacht,q=Math.min(1,(this.abT=(this.abT||0)+dt)/2.3);
   if(!o){this.oben=Math.max(0,this.oben-dt*6);if(!this.oben)this.durch=false;return}
   this.durch=true;this.aufLeiter(o,1-q);
-  if(q>=1){this.oben=0;this.abT=0;this.durch=false}}
- // auf der Leiter eines Postens, q 0 unten bis 1 oben
- aufLeiter(o,q){
-  const p=this.p,W=this.S.W,u=W.hoehe(o.leiter.x,o.leiter.z),h=W.boden(o.x,o.z)+o.hoch;
-  p.x=o.leiter.x+(o.x-o.leiter.x)*q;p.z=o.leiter.z+(o.z-o.leiter.z)*q;this.oben=Math.max(.01,u+(h-u)*q-W.hoehe(p.x,p.z))}
+  if(q>=1){this.oben=0;this.abT=0;this.durch=false;this.K?.ende();loslassen(this.t)}}
+ // auf der Leiter eines Postens, q 0 unten bis 1 oben; von: wo er angefasst hat
+ aufLeiter(o,q,von=null){
+  const p=this.p,W=this.S.W,z=W.wall.aufSprosse(o,q,o,von);p.x=z.x;p.z=z.z;this.oben=Math.max(.01,z.y-W.hoehe(z.x,z.z));
+  if(q<1){this.yaw=z.yaw;this.klimmt(o.art,q)}else if(this.t.sprosse){this.K?.ende();loslassen(this.t)}}
+ // Haende und Fuesse an die Sprossen
+ klimmt(art,k){const K=this.K;if(K&&K.art!=='klettern'){if(K.art)K.raeume();K.beginne('klettern')}haenge(this.t,art,k,V)}
  // Umweg ueber das Raster des Lagers, sobald etwas im Weg steht
  bahn(x,z){
   const p=this.p,A=this.K_.raster(p.x,p.z);
@@ -268,7 +270,7 @@ export class Streiter extends Laeufer{
   super.denke();
   const ka=this.K.art;
   // Leiter oder Stamm liegen am Boden, die Leiter ist zu Ende: Haende wieder frei
-  if((ka==='schultern'||ka==='tragen')&&this.last?.zu!=='getragen'||ka==='klettern'&&this.zu!=='steigt')this.K.ende();
+  if((ka==='schultern'||ka==='tragen')&&this.last?.zu!=='getragen'||ka==='klettern'&&!this.t.sprosse)this.K.ende();
   if(ka==='taumel'||this.zu==='steigt')return;
   if(this.dabei&&this.G&&!this.G.aus){if(this.zu==='turm')this.sucheOben();else if(this.zu!=='stellt')this.waehle();this.duck()}
   else if(this.F&&(this.F.tot||this.F.leben<=0||weit(this.F.p,this.p)>40))this.F=null}
@@ -363,17 +365,17 @@ export class Streiter extends Laeufer{
   const l=b.L,G=this.G,n=Math.max(0,G.zeug.reihe(this))+(l.auf?1:0),f=G.zeug.fuss(b,n),e=this.lenke(dt,f.x,f.z,this.stil.lauf*.9,.25);
   if(e>.7){if(e>3)this.locker();return}
   if(this.wende(dt,b.yaw,6)>.4){this.bereit();return}
-  if(!n&&!l.auf&&l.q>=1&&(!this.K.art||this.K.art==='bereit')){l.auf=this;this.stL=l;this.qk=0;this.lebT=this.h.leben;this.K.ende();this.setze('steigt');if(Math.random()<.6)this.ruf(.8)}else this.bereit()}
+  if(!n&&!l.auf&&l.q>=1&&(!this.K.art||this.K.art==='bereit')){l.auf=this;this.stL=l;this.qk=0;this.vonL={x:this.p.x,y:this.p.y,z:this.p.z};this.lebT=this.h.leben;this.K.ende();this.setze('steigt');if(Math.random()<.6)this.ruf(.8)}else this.bereit()}
  steigt(dt){
   const l=this.stL,M=this.S.W.wall,K=this.K,p=this.p;this.durch=true;this.vz=0;this.seh(null);
   // umgestossen, oder ein schwerer Treffer: er faellt
   if(!l||!M||l.zu!=='steht'||this.lebT-this.h.leben>this.h.max*.24){this.stuerzt(l);return}
   this.qk=Math.min(1,this.qk+dt/M.KLETTERT);
-  const o=M.sprosse(l,this.qk);p.x=o.x;p.z=o.z;this.yaw=o.yaw;this.oben=Math.max(.01,o.y-this.S.W.hoehe(o.x,o.z));
-  if(this.qk<.78){if(!K.art||K.art==='bereit')K.beginne('klettern')}else if(K.art==='klettern')K.ende();
-  if(this.qk>=1){if(l.auf===this)l.auf=null;this.stL=this.br=null;this.oben=0;this.durch=false;this.setze('nah');this.pause=.25;this.S.ton.spiel('sturz',.35,p,1.2);M.herein(l.s,this)}}
+  const o=M.sprosse(l,this.qk,this.vonL);p.x=o.x;p.z=o.z;this.yaw=o.yaw;this.oben=Math.max(.01,o.y-this.S.W.hoehe(o.x,o.z));
+  this.klimmt('sturm',this.qk);
+  if(this.qk>=1){K.ende();loslassen(this.t);if(l.auf===this)l.auf=null;this.stL=this.br=null;this.oben=0;this.durch=false;this.setze('nah');this.pause=.25;this.S.ton.spiel('sturz',.35,p,1.2);M.herein(l.s,this)}}
  stuerzt(l){
-  const w=l?l.a:this.yaw+Math.PI,h=this.h;if(l?.auf===this)l.auf=null;this.stL=this.br=null;this.durch=false;this.setze('nah');
+  const w=l?l.a:this.yaw+Math.PI,h=this.h;this.K.ende();loslassen(this.t);if(l?.auf===this)l.auf=null;this.stL=this.br=null;this.durch=false;this.setze('nah');
   h.stoss(Math.sin(w)*2.4,Math.cos(w)*2.4,3.5);const n=6+this.oben*5;this.oben=0;this.t.hoch=0;this.pause=2.6;h.nimm(n,'Bein',new V(Math.sin(w),0,Math.cos(w)),null)}
  // zu zweit mit dem Stamm gegen das Tor
  ramme(dt,b){
@@ -447,11 +449,11 @@ export class Streiter extends Laeufer{
   const o=this.wacht,K=this.K,p=this.p;
   if(!this.oben){
    this.seh(null);this.locker();
-   if(this.lenke(dt,o.leiter.x,o.leiter.z,4.2,.3)<.6){this.oben=.01;this.auT=0}
+   if(this.lenke(dt,o.leiter.x,o.leiter.z,4.2,.3)<.6){this.oben=.01;this.auT=0;this.vonL={x:p.x,y:p.y,z:p.z}}
    return}
   this.durch=true;this.vz=0;
-  if(this.auT<2.4){
-   this.aufLeiter(o,Math.min(1,(this.auT+=dt)/2.4));this.wende(dt,o.yaw,5);return}
+  if(this.auT<2.8){
+   this.aufLeiter(o,Math.min(1,(this.auT+=dt)/2.8),this.vonL);return}
   this.aufLeiter(o,1);
   const F=this.F,bogen=this.t.wa==='bogen',w=F?Math.atan2(F.p.x-p.x,F.p.z-p.z):o.yaw,w0=F&&bogen?w-BOGENDREH:w;
   this.seh(F?.p);

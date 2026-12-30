@@ -52,7 +52,7 @@ function nimm(l){
 const unser=o=>o.h&&!o.h.tot&&!o.h.unten&&(o.d?.stamm==='clan'||o.h.partei==='clan');
 const helferDa=l=>[...C.Kr?.L.values()||[]].some(o=>unser(o)&&(o.zu==='folgt'||o.dabei&&o.s===o.G?.ich)&&hyp(o.p.x-l.x,o.p.z-l.z)<45);
 function trageSchritt(dt){
- const l=ICH.last,J=C.J;if(!l){if(J.traegt)J.traegt=null;return}
+ const l=ICH.last,J=C.J;if(!l){if(J.traegt&&!J.traegt.boot)J.traegt=null;return}
  if(J.leben<=0||J.schw||J.reitet||drinnen(J.p)||!l.wer.includes(ICH)||l.art!=='ramme'&&l.zu!=='getragen'){lass();return}
  J.zaeh=(J.zaeh??1)*(l.art==='ramme'&&l.zu==='liegt'?.9:TEMPO[l.art]);
  if(l.art!=='ramme')return;const K=ICH.K;K.zeit+=dt;

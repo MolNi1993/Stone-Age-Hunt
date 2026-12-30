@@ -1,5 +1,5 @@
 // Landschaft: Gelaende, Wald, Felsen, Unterholz, Gras, Wasser
-import {welle,strom} from './see.js';import {T,U,Q,JAHR,material,entpacke,hole,bild,tex2,reihe,reihe4,VIERK,WIND,Blick,Sonne,gemeinsam} from './kern.js';
+import {welle,strom} from './see.js';import {EIS} from './eis.js';import {T,U,Q,JAHR,material,entpacke,hole,bild,tex2,reihe,reihe4,VIERK,WIND,Blick,Sonne,gemeinsam} from './kern.js';
 export const lagen=(o,...l)=>{o.layers.disableAll();l.forEach(x=>o.layers.enable(x));return o};
 // Netze, deren Punkte schon in Weltkoordinaten stehen: nie eine Matrix rechnen
 const nichts=()=>{},fest=o=>{o.matrixAutoUpdate=false;o.matrixWorldNeedsUpdate=false;o.updateMatrixWorld=nichts;return o};
@@ -11,7 +11,7 @@ vec3 gelN(vec2 p){float d=EM(p)<900.?2.:8.;return normalize(vec3(hoehe(p-vec2(d,
 float hoehe(vec2 p){float e=max(abs(p.x),abs(p.y));float a=texture(tHA,p/8192.+.5).r;return e>1015.?a:mix(texture(tHI,p/2048.+.5).r,a,smoothstep(1000.,1015.,e));}
 vec3 gelN(vec2 p){float e=max(abs(p.x),abs(p.y));float d=e<1000.?2.:8.;return normalize(vec3(hoehe(p-vec2(d,0.))-hoehe(p+vec2(d,0.)),2.*d,hoehe(p-vec2(0.,d))-hoehe(p+vec2(0.,d))));}
 `;
-import {baueWasser} from './wasser.js';import {fluss,vertiefe,ebne,naechster,felsfrei,BECKEN,SEE,PLAETZE,EIGEN,FURT,RAND,INSELN,abfluss} from './plaetze.js';import {TalWege} from './wege.js';import {WEIT,SITZ,HX} from './modus.js';export {fluss};
+import {baueWasser} from './wasser.js';import {fluss,vertiefe,ebne,naechster,felsfrei,BECKEN,SEE,PLAETZE,EIGEN,FURT,RAND,INSELN,abfluss} from './plaetze.js';import {TalWege} from './wege.js';import {WEIT,SITZ,HX,TZ} from './modus.js';export {fluss};
 // Abstand im Gelaendeshader, Grenze zwischen nahem und fernem Raster, Dunst am Rand der gezeichneten Welt
 const EP=WEIT?'EM(p)':'max(abs(p.x),abs(p.y))',INN=WEIT?'860.,888.':'985.,1012.';
 export const h32=(a,b,c=0)=>{let n=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1274126177)|0;n=Math.imul(n^n>>>13,1274126177);n^=n>>>16;return(n>>>0)/4294967296};
@@ -55,18 +55,20 @@ export class Welt{
   this.bx={tBG:{value:tex2(n,{rep:0})},tBM:{value:tex2(m,{rep:0})},tWA:{value:tex2(w)}}}
  // graben(x,z): so tief ist dort ein ausgehobener Graben (befestigung.js); boden: die Hoehe ohne ihn
  hoehe(x,z){const h=this.boden(x,z);return this.graben?h-this.graben(x,z):h}
- boden(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const e=Math.max(Math.abs(x),Math.abs(z));const f=(A,c)=>{const u=Math.max(0,Math.min(1022.99,x/c+511.5)),v=Math.max(0,Math.min(1022.99,z/c+511.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*1024+i;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+1024]*(1-a)+A[k+1025]*a)*b};return e<1000?f(this.H,2):e>1015?f(this.HA,8):f(this.H,2)*(1015-e)/15+f(this.HA,8)*(e-1000)/15}
+ // Hoehle oder Tiefe an einem Ort, sonst null (auch solange sie noch nicht steht)
+ raumAn(x,z){return x>HX-100&&x<HX+100?z>-100&&z<100?this.raum||null:z>TZ-100&&z<TZ+100?this.tiefe||null:null:null}
+ boden(x,z){const R=this.raumAn(x,z);if(R)return R.boden(x,z);const e=Math.max(Math.abs(x),Math.abs(z));const f=(A,c)=>{const u=Math.max(0,Math.min(1022.99,x/c+511.5)),v=Math.max(0,Math.min(1022.99,z/c+511.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*1024+i;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+1024]*(1-a)+A[k+1025]*a)*b};return e<1000?f(this.H,2):e>1015?f(this.HA,8):f(this.H,2)*(1015-e)/15+f(this.HA,8)*(e-1000)/15}
  normale(x,z,o=new T.Vector3){return o.set(this.boden(x-1,z)-this.boden(x+1,z),2,this.boden(x,z-1)-this.boden(x,z+1)).normalize()}
  // Kahle Erde: malt Kreise [x,z,r] in den Wegkanal der Bodenmaske, dort waechst auch kein Gras. Je Name eine Liste, [] nimmt sie zurueck
  kahl(name,L){const M=this.MI,B=this.kahlB??={L:{},alt:new Map};if(!L.length&&!B.L[name]?.length)return;B.L[name]=L;for(const[k,v]of B.alt)M[k]=v;B.alt.clear();
   for(const[x,z,r]of Object.values(B.L).flat()){const a=r+2.6,n=Math.ceil(a/2);const i0=Math.round(x/2+511.5),j0=Math.round(z/2+511.5);
    for(let j=j0-n;j<=j0+n;j++)for(let i=i0-n;i<=i0+n;i++){if(i<0||j<0||i>1023||j>1023)continue;const s=Math.min(1,Math.max(0,(a-Math.hypot((i-511.5)*2-x,(j-511.5)*2-z))/2.6)),k=(j*1024+i)*4+1,v=Math.round(255*s*s*(3-2*s));if(v>M[k]){if(!B.alt.has(k))B.alt.set(k,M[k]);M[k]=v}}}
   this.t.tMI.value.needsUpdate=true;this.kC?.clear();this.neu=true}
- maske(x,z,c){if(this.raum&&x>HX-100&&x<HX+100)return c===1||c===2?1:0;const i=Math.round(x/2+511.5),j=Math.round(z/2+511.5);if(i<0||j<0||i>1023||j>1023)return 0;return this.MI[(j*1024+i)*4+c]/255}
+ maske(x,z,c){if(this.raumAn(x,z))return c===1||c===2?1:0;const i=Math.round(x/2+511.5),j=Math.round(z/2+511.5);if(i<0||j<0||i>1023||j>1023)return 0;return this.MI[(j*1024+i)*4+c]/255}
  // darf hier jemand stehen? rand: Abstand vom Kartenmittelpunkt; in der Hoehle zaehlt die Wand
- drin(x,z,rand=RAND){return this.raum&&x>HX-100&&x<HX+100?this.raum.wand(x,z)>.3:Math.abs(x)<rand&&Math.abs(z)<rand}
+ drin(x,z,rand=RAND){const R=this.raumAn(x,z);return R?R.wand(x,z)>.3:Math.abs(x)<rand&&Math.abs(z)<rand}
  // haelt einen Punkt in der Welt oder in der Hoehle; r: Koerperradius
- halte(p,rand=RAND,r=.35){if(this.raum&&p.x>HX-100&&p.x<HX+100)return this.raum.schieb(p,r);p.x=Math.max(-rand,Math.min(rand,p.x));p.z=Math.max(-rand,Math.min(rand,p.z));return p}
+ halte(p,rand=RAND,r=.35){const R=this.raumAn(p.x,p.z);if(R)return R.schieb(p,r);p.x=Math.max(-rand,Math.min(rand,p.x));p.z=Math.max(-rand,Math.min(rand,p.z));return p}
  // naechstes Stammeslager {p,d}
  lagerBei(x,z){let b=null,d=1e9;for(const p of this.plaetze){if(!p.stamm)continue;const e=Math.hypot(x-p.x,z-p.z);if(e<d){d=e;b=p}}return{p:b,d}}
  // liegt der Punkt in einem fremden Lager?
@@ -99,7 +101,7 @@ void lage(float l,float g,vec2 uv,vec2 dx,vec2 dy,float w){vec4 a=textureGrad(tB
 #endif
  vec4 c=mix(a,b,w);c.rgb*=mix(1.,.62+.62*c.a,nahB*(l==3.?0.:1.));float k=g*sqrt(g)*exp2(c.a*5.);sC+=vec4(c.rgb*(l==3.?vec3(.78,.82,.88):vec3(1.)),1.)*k;sN+=nrm(n.rg)*k;sR+=n.b*k;}
 uniform sampler2D tBG,tBM,tWA;
-// Felswand als Kachel, von der Seite aufgelegt, die dem Hang am naechsten liegt; an schraegen Ecken weich ueberblendet. xyz Auslenkung der Normale, w Helligkeit
+${WEIT?EIS:''}// Felswand als Kachel, von der Seite aufgelegt, die dem Hang am naechsten liegt; an schraegen Ecken weich ueberblendet. xyz Auslenkung der Normale, w Helligkeit
 vec4 wand(vec3 q,float t,float m,vec3 dx,vec3 dy){vec4 s=vec4(0.);if(t<.99){vec3 a=textureGrad(tWA,vec2(q.x,-q.y)*m,vec2(dx.x,-dx.y)*m,vec2(dy.x,-dy.y)*m).rgb;s+=vec4(a.r*2.-1.,a.g*2.-1.,0.,a.b)*(1.-t);}if(t>.01){vec3 a=textureGrad(tWA,vec2(q.z,-q.y)*m+.37,vec2(dx.z,-dx.y)*m,vec2(dy.z,-dy.y)*m).rgb;s+=vec4(0.,a.g*2.-1.,a.r*2.-1.,a.b)*t;}return s;}
 void main(){aussparen(vP.xz);if(uPass>.5){gl_FragColor=vec4(1.);return;}
  vec2 p=vP.xz;float L=length(vP-cameraPosition);vec3 N=gelN(p),N0=N;float e=${EP};vec4 be=texture(tBG,p/8192.+.5),bm=texture(tBM,p/8192.+.5);float bw=max(smoothstep(110.,300.,L)*smoothstep(520.,760.,e),smoothstep(1010.,1180.,e));{vec2 q=be.xy*2.-1.;N=normalize(mix(N,vec3(q.x,sqrt(max(.02,1.-dot(q,q))),q.y),bw));}bm*=bw;float inn=1.-smoothstep(${INN},e);vec4 mi=texture(tMI,p/2048.+.5),ma=texture(tMA,p/8192.+.5);
@@ -141,7 +143,7 @@ w[7]=rest*smoothstep(.55,.75,r1.g+(r3.r-.5)*.2)*.8;rest-=w[7];w[0]=rest;
   float su=smoothstep(.22,.70,bm.g+(r2.g-.5)*.5);g=mix(g,vec3(.205,.190,.166)*(.72+.55*r2.r+.3*(b.w-.5)),su);nd*=1.-.8*su;
   c=mix(c,g,fw);r=mix(r,.88,fw);n=normalize(mix(n,vec3(0.,0.,1.),fw));sk=mix(sk,.4+((a.w-.5)*.9+(b.w-.5)*.4+nd.y*.25)*mix(1.,.8,uSchnee),fw);nd*=mix(1.,.55,uSchnee);}
  float wy=vP.y-uPegel,nass=max(kies,smoothstep(.02,.2,uPegel))*smoothstep(.9,.1,wy+(r3.r-.5)*.3);c*=mix(1.,.42,nass);r=mix(r,.25,nass*.8);if(wy<0.){float un=smoothstep(.0,-.7,wy);c*=mix(1.,2.1,un);r=mix(r,.92,un);}
- float ss=mix(hoch*smoothstep(.40,.72,N.y+(r2.r-.5)*.35+(r1.g-.5)*.3),smoothstep(.17,.42,bm.b+(sk-.4)*.55+nd.y*.30+(r2.r-.5)*.3)*step(.02,bm.b),bw);if(uSchnee<.01&&ss>.01){c=mix(c,vec3(.80,.83,.88),ss);r=mix(r,.6,ss);n=mix(n,vec3(0.,0.,1.),ss*.6);nd*=1.-.75*ss;}
+ float ss=mix(hoch*smoothstep(.40,.72,N.y+(r2.r-.5)*.35+(r1.g-.5)*.3),smoothstep(.17,.42,bm.b+(sk-.4)*.55+nd.y*.30+(r2.r-.5)*.3)*step(.02,bm.b),bw);ss*=1.-smoothstep(.05,.7,uSchnee);if(ss>.01){c=mix(c,vec3(.80,.83,.88),ss);r=mix(r,.6,ss);n=mix(n,vec3(0.,0.,1.),ss*.6);nd*=1.-.75*ss;}${WEIT?'float eis=smoothstep(.5,.85,ma.g)*smoothstep(.55,.9,mi.b)*inn;if(eis>.01){float er,es;vec3 ec=eisFarbe(p,wy,N0,L,0.,er,es);c=mix(c,ec,eis);r=mix(r,er,eis);n=mix(n,vec3(0.,0.,1.),eis*(.55+.35*es));nd*=1.-eis;}':''}
  vec3 T1=normalize(vec3(1.,-N.x/max(N.y,.2),0.)-N*0.),B1=normalize(cross(T1,N));float ns=mix(1.,.25,smoothstep(30.,300.,L));ns*=1.+.35*nahB;vec3 nn=normalize(T1*n.x*ns*1.1-B1*-n.y*ns*-1.1+N*n.z);nn=normalize(nn+nd*fw);
  vec3 far=vec3(0.);if(L>200.){vec4 q=texture(uRausch,p*.012+ve.rg*.6);nn=normalize(nn+vec3(q.r-.5,0.,q.g-.5)*.5*smoothstep(200.,900.,L)*(1.-fw));}
  // verbrannter Boden: schwarz, am Rand ausgefranst, frisch noch mit Glut
@@ -223,9 +225,11 @@ void main(){float k=ign(gl_FragCoord.xy);if(uPass<.5&&vD<uNah&&(vD-uNah+6.)/6.<=
   for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=this.bZ.get(bK(i,j));if(!a)continue;for(const k of a){if(b.weg[k])continue;const d=Math.hypot(b.x[k]-c.x,b.y[k]-c.y,b.z[k]-c.z);if(d>R)continue;const t=b.a[k];for(let l=0;l<2;l++){if(l===0?d>Q.baum0+3:d<Q.baum0-9)continue;const e=z[t+'_'+l];if(e.c>=e.n.iA.count)continue;const A=e.n.iA.array,B=e.n.iB.array,o=e.c++*4;A[o]=b.x[k];A[o+1]=b.y[k]-.08;A[o+2]=b.z[k];A[o+3]=b.m[k];B[o]=b.r[k];B[o+1]=this.kippt?.size?this.kippt.get(kk(b.x[k],b.z[k]))||0:0;B[o+2]=h32(b.id?b.id[k]:k,b.t[k]%8>=3?1:0,3);B[o+3]=b.y[k]}}}
   for(const n of this.nah){n.g.instanceCount=z[n.t+'_'+n.l].c;n.M.visible=n.g.instanceCount>0;n.iA.needsUpdate=n.iB.needsUpdate=true}}
  // Hoehe ueber dem Wasserspiegel (mit Flut)
- hw(x,z){return this.hoehe(x,z)-(this.pegel||0)}
+ // pegel gilt, wo der Jaeger ist; pegelA draussen (tag.js): zu mehreren ist oft einer in der Hoehle und die anderen nicht
+ pegelAn(x,z){const R=this.raumAn(x,z);return R?R.pegel||0:this.pegelA??this.pegel??0}
+ hw(x,z){return this.hoehe(x,z)-this.pegelAn(x,z)}
  // Hoehe der Welle an einem Ort und Stroemung dort (see.js)
- welle(x,z){return welle(this,x,z)}
+ welle(x,z){return this.raumAn(x,z)?0:welle(this,x,z)}
  strom(x,z,o){return strom(this,x,z,o)}
  baumNah(x,z,r,f,alle=0){const Z=this.zelle,b=this.bI;for(let i=Math.floor((x-r)/Z);i<=Math.floor((x+r)/Z);i++)for(let j=Math.floor((z-r)/Z);j<=Math.floor((z+r)/Z);j++)for(const k of this.bZ.get(bK(i,j))||[]){if(b.weg[k]&&!alle)continue;const d=Math.hypot(b.x[k]-x,b.z[k]-z);if(d<r)f(k,d)}}
  // Rodung: Baeume in den Kreisen [x,z,r] sind fort, solange name sie beansprucht (grosslager.js), [] gibt sie zurueck.
@@ -290,7 +294,7 @@ void main(){float s=floor(vX.x+.5);vec4 a=texture(tDF,vec3(vU,s));float al=a.a;i
    float ro=.75;schneeDecke(c,ro,n,vP,.25);vec3 V=normalize(cameraPosition-vP);float sh=schatten(vP,vec3(0.));gl_FragColor=vec4(nebel(laubLicht(c,normalize(n+vec3(0.,.5,0.)),V,vP,vX.w,sh),vP),A);}`});
   this.kM={};for(const k in this.G){if(!/^(busch|farn|nessel|gras|halm|zahn|schar|beere|ast|brenn|bluh|ampfer|polster|spross|blume|rispe|wurz|fels1[0-2]$)/.test(k))continue;const G=this.G[k];const n=/busch/.test(k)?260:/blume|rispe/.test(k)?1700:/polster/.test(k)?1200:900,ohne=/spross|fels|polster|brenn|bluh|ampfer|blume|rispe|wurz/.test(k),alle=/busch|farn|ast/.test(k);this.kM[k]=this.satz(G.lod.slice(/fels/.test(k)?1:0).filter(g=>g.index.count>30).map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g}),l=>l?n:Math.min(n,/blume|rispe/.test(k)?500:300),/^(ast|wurz|fels)/.test(k)?this.mFels:this.mKraut,{bild:[0],sonne:l=>alle||!ohne&&!l?l:-1,lagen:()=>[1],reicht:r=>r*6})}}
  krautZelle(i,j){const S=6,k=bK(i,j);let a=this.kC?.get(k);if(a)return a;this.kC??=new Map;if(this.kC.size>6000)this.kC.clear();a=[];const w0=this.maske((i+.5)*S,(j+.5)*S,0);const R=(n,q)=>h32(i,j,n*31+q);const put=(k,n,sMin,sMax,neig=.5,weg=0,o)=>{for(let q=0;q<n;q++){const id=a.length+1,x=o?o[0]+(R(id,1)-.5)*o[2]:(i+R(id,1))*S,z=o?o[1]+(R(id,2)-.5)*o[2]:(j+R(id,2))*S;const y=this.hoehe(x,z);if(y<.25)continue;if(this.maske(x,z,1)>.35&&!weg)continue;const N=this.normale(x,z);if(N.y<.72)continue;const kk=typeof k==='string'?k:k[R(id,3)*k.length|0];const s=sMin+(sMax-sMin)*R(id,4);const m=new T.Matrix4,up=new T.Vector3(0,1,0);const qn=new T.Quaternion().setFromUnitVectors(up,N.lerp(up,1-neig).normalize()).multiply(new T.Quaternion().setFromAxisAngle(up,R(id,5)*6.283));m.compose(new T.Vector3(x,y-.02,z),qn,new T.Vector3().setScalar(s*this.G[kk].s));a.push({k:kk,x,y,z,m,h:R(id,6),g:R(id,7),s});if(kk.startsWith('polster')&&FEIN())a.push({k:'spross'+kk.at(-1),x,y,z,m:m.clone().scale(new T.Vector3().setScalar(this.G['spross'+kk.at(-1)].s/this.G[kk].s)),h:R(id,6),g:R(id,7),s})}};
-  const kies=this.maske((i+.5)*S,(j+.5)*S,2);const cl=Math.sin(i*.31+Math.sin(j*.23)*2.1)+Math.sin(j*.37+1.3+Math.sin(i*.19)*1.7);const B=['busch0','busch1','busch2','busch3'];
+  const kies=this.maske((i+.5)*S,(j+.5)*S,2);const ku=this.kueste?.((i+.5)*S,(j+.5)*S);if(ku){if(!ku.eis){put(['halm0','halm1','halm2','halm3'],R(0,1)<.45?1+R(0,2)*2|0:0,.8,1.5);put(['fels10','fels11','fels12'],R(1,1)<.3?1+R(1,2)*3|0:0,.05,.16,.5,1);if(ku.hoch<.5)put(['gras0','gras1','gras5'],2,.8,1.3)}this.kC.set(k,a);return a}const cl=Math.sin(i*.31+Math.sin(j*.23)*2.1)+Math.sin(j*.37+1.3+Math.sin(i*.19)*1.7);const B=['busch0','busch1','busch2','busch3'];
   // Neues V6: eigene Zufallszahlen nach den alten, damit Bestehendes stehen bleibt. fl: Blumenflecken, je Fleck wenige Arten
   const neu=()=>{const fl=Math.sin(i*.47+Math.sin(j*.29)*2.3)+Math.sin(j*.53+2.1+Math.sin(i*.33)*1.9),sorte=Math.floor(h32(Math.floor(i/5+Math.sin(j*.4)),Math.floor(j/5+Math.sin(i*.4)),77)*6),ort=[(i+.2+.6*R(50,1))*S,(j+.2+.6*R(50,2))*S,3.4],pf=this.maske((i+.5)*S,(j+.5)*S,1);
    if(!FEIN()){if(w0>.4){put(['polster0','polster1'],R(51,1)<.3?2:0,.16,.42,.9,0,ort)}else if(kies<.4&&pf<.35&&fl>.35)put(['blume'+sorte],4,.8,1.2,.3,0,[ort[0],ort[1],5]);return}
@@ -322,7 +326,7 @@ ${JAHR}
 void main(){int nr=gl_InstanceID%int(iO.z+.5);vec4 iG=texelFetch(tG,ivec2(nr&127,nr>>7),0);vec2 o=iO.xy;vec2 hh=hash2(o*.37+.5);vec2 q=o+fract(iG.xy+hh)*uR.z;float r=iG.z,r2=iG.w;
  // Horste: ein Teil der Halme rueckt zu Bueschelmitten und neigt sich von dort nach aussen
  float sg=fract(r*91.7+r2*13.1);vec2 bz=floor(q/.62),bm=(bz+.5+(hash2(bz)-.5)*.7)*.62;vec2 bd=q-bm;float bf=texture(uRausch,bm*.043+.17).b;float bh=fract(sin(dot(bm,vec2(12.9,78.2)))*437.5);float segge=step(sg,.62*smoothstep(.50,.66,bf)*step(.52,bh))*step(uR.x,30.);if(segge>.5)q=bm+bd*.30;float D=distance(vec3(q.x,uKam.y,q.y),uKam);float D3=D+max(0.,uKam.y-60.);vec4 m=texture(tMI,q/2048.+.5);float inn=step(${WEIT?'EM(q),850.':'max(abs(q.x),abs(q.y)),1000.'});float hy=hoehe(q);vec3 N=gelN(q);
- float dn=(1.-smoothstep(.2,.6,m.g))*(1.-smoothstep(.35,.8,m.b))*smoothstep(.80,.93,N.y)*inn;dn*=mix(1.,.34,smoothstep(.35,.7,m.r));vec4 n1=texture(uRausch,q*.0071),n2=texture(uRausch,q*.043),n3=texture(uRausch,q*.13);dn*=mix(.45,1.,smoothstep(.25,.5,n2.r));
+ float dn=(1.-smoothstep(.2,.6,m.g))*(1.-smoothstep(.35,.8,m.b))*smoothstep(.80,.93,N.y)*inn;${WEIT?'dn*=1.-.95*smoothstep(.08,.50,texture(tMA,q/8192.+.5).g);':''}dn*=mix(1.,.34,smoothstep(.35,.7,m.r));vec4 n1=texture(uRausch,q*.0071),n2=texture(uRausch,q*.043),n3=texture(uRausch,q*.13);dn*=mix(.45,1.,smoothstep(.25,.5,n2.r));
  float j=(r2-.5)*uR.y*.16;float aus=uR.x>0.?step(uR.x,D+j*uR.x/uR.y):1.;aus*=step(D+j,uR.y);if(uR.x<50.)dn*=mix(1.,uD.z,smoothstep(uD.x,uD.y,D));else dn*=1.-smoothstep(100.,148.,D);
  if(fract(r*7.13+r2*3.7)>dn||aus<.5||hy<.22){gl_Position=vec4(0.,0.,-9.,1.);vP=vec3(0.);vN=vec3(0.,1.,0.);vC=vec4(0.);vT=vec3(0.);return;}
  float wd=smoothstep(.35,.7,m.r);float H=mix(.30,.85,smoothstep(.3,.75,n1.r*.55+n2.g*.5))*(.55+.75*r2);H*=mix(1.,.38,wd)*mix(1.,.55,smoothstep(.1,.35,m.g));H*=mix(1.,.62,uSchnee);float br=textureLod(tBR,q/1024.,0.).r;br=smoothstep(.2,.55,br+(n3.r-.5)*.4+(r-.5)*.3);H*=1.-.88*br;float an=r*6.2831;vec2 di=vec2(cos(an),sin(an));float t=position.y;
@@ -341,7 +345,7 @@ void main(){int nr=gl_InstanceID%int(iO.z+.5);vec4 iG=texelFetch(tG,ivec2(nr&127
    dicht:d=>r.r0<50?1+(r.d1-1)*T.MathUtils.smoothstep(d,r.r0?r.r0+(r.r1-r.r0)*.12:r.r1*.40,r.r1*.93):1-T.MathUtils.smoothstep(d,100,148)}});this.fr=new T.Frustum;this.pm=new T.Matrix4}
  grasKacheln(C){const c=C.position;this.pm.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse.copy(C.matrixWorld).invert());this.fr.setFromProjectionMatrix(this.pm);const sp=new T.Sphere;for(const r of this.gR){const L=r.L;L.length=0;const n=Math.ceil(r.r1/r.s);const cx=Math.floor(c.x/r.s),cz=Math.floor(c.z/r.s);const hy=this.hoehe(c.x,c.z);if(c.y-hy<r.r1)for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const x=(cx+i)*r.s,z=(cz+j)*r.s;const dx=Math.max(x-c.x,0,c.x-x-r.s),dz=Math.max(z-c.z,0,c.z-z-r.s),d=Math.hypot(dx,dz);if(d>r.r1*1.08)continue;const fx=Math.max(Math.abs(x-c.x),Math.abs(x+r.s-c.x)),fz=Math.max(Math.abs(z-c.z),Math.abs(z+r.s-c.z));if(Math.hypot(fx,fz)<r.r0*.9)continue;const h=this.hoehe(x+r.s/2,z+r.s/2);if(h<-1)continue;sp.center.set(x+r.s/2,h,z+r.s/2);sp.radius=r.s*.75+2.5;if(!this.fr.intersectsSphere(sp))continue;L.push([d,x,z])}L.sort((a,b)=>a[0]-b[0]);for(const e of r.st)e.n=0;for(const[d,x,z]of L){const k=r.dicht(d);let e=r.st[0];for(const q of r.st)if(q.f>=k)e=q;const o=e.n++*3,A=e.a.array;A[o]=x;A[o+1]=z;A[o+2]=e.z}
   for(const e of r.st){e.g.instanceCount=e.n*e.z;e.M.visible=e.n>0;e.a.clearUpdateRanges();if(e.n){e.a.addUpdateRange(0,e.n*3);e.a.needsUpdate=true}}}}
- ring(x,z,st=1){const r=this.uw.uRing.value[this.ringI++%6];r.set(x,z,0,st)}
+ ring(x,z,st=1){const R=this.raumAn(x,z);if(R){R.ring(x,z,st);return}const r=this.uw.uRing.value[this.ringI++%6];r.set(x,z,0,st)}
  // ---------- je Bild ----------
  schritt(dt,C){const c=C.position;for(const r of this.uw.uRing.value)if(r.z>=0){r.z+=dt;if(r.z>4)r.z=-1}
   if(this.K.innen){this.neu=true;return}

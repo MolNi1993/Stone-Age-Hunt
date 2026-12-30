@@ -1,4 +1,4 @@
-// Gerippe der neun Tierarten: ein Netz je Gerippe, aus Art und Saat immer gleich gebaut.
+// Gerippe der elf Tierarten: ein Netz je Gerippe, aus Art und Saat immer gleich gebaut.
 //
 // gerippe(S,{art,x,z,y,yaw,gr,saat,grube}) stellt eines in die Welt und liefert {weg,g,m}; es haengt an S.leute und geht mit S.leere().
 //   gr: Wuchs des Tiers (Wesen.gr), y: Hoehe, sonst das Gelaende, grube: Fallgrube, in der es liegt
@@ -32,6 +32,8 @@ const BAU={
  loewe:{l:1.12,t:.40,h:.24,hy:.08,k:.34,d:1.15,w:.05,rip:10,form:'raub',breit:1.16,vb:[.28,.28,.12],hb:[.31,.30,.15],huf:0,rollt:.85},
  baer:{l:1.06,t:.48,h:.22,hy:.02,k:.39,d:1.45,w:.07,rip:11,form:'raub',breit:1.08,vb:[.27,.24,.09],hb:[.30,.23,.10],huf:0,rollt:.75},
  nashorn:{l:1.22,t:.62,h:.24,hy:-.06,k:.50,d:1.6,w:.17,rip:14,form:'nashorn',vb:[.24,.22,.12],hb:[.28,.21,.12],huf:3,rollt:.30},
+ robbe:{l:1.36,t:.50,h:.26,hy:.02,k:.33,d:.80,w:.03,rip:13,form:'raub',breit:1.12,vb:[.12,.12,.13],hb:[.09,.17,.22],huf:0,rollt:.80},
+ walross:{l:1.24,t:.66,h:.22,hy:.02,k:.31,d:1.45,w:.06,rip:14,form:'raub',breit:1.28,vb:[.17,.16,.15],hb:[.12,.18,.20],huf:0,rollt:.20},
  mammut:{l:.86,t:.50,h:.12,hy:.06,k:.36,d:1.55,w:.10,rip:14,form:'mammut',vb:[.30,.24,.07],hb:[.36,.22,.07],huf:3,rollt:.10}};
 
 // ---- Bausteine ----
@@ -112,6 +114,8 @@ const GEWEIHE={
   f.rohr([v3(s*.050,.030,.050),v3(s*.115,.030,.040),v3(s*.175,.070,.030),v3(s*.190,.135,.040),v3(s*.165,.185,.055)],[.031,.029,.023,.014,.003],HORN,2,{seg:10,sub:5,rau:.04})},
  mammut(f,s,k){
   f.rohr([v3(s*.050,-.10,.33),v3(s*.085,-.20,.42),v3(s*.19,-.33,.60),v3(s*.32,-.32,.84),v3(s*.36,-.12,1.02),v3(s*.24,.08,1.05),v3(s*.12,.16,.98)],[.036,.036,.034,.031,.025,.017,.004],ELFEN,2,{seg:12,sub:8,rau:.02})},
+ walross(f,s,k){
+  f.rohr([v3(s*.035,-.02,.265),v3(s*.040,-.10,.290),v3(s*.044,-.22,.292),v3(s*.040,-.36,.262)],[.017,.018,.014,.003],ELFEN,2,{seg:10,sub:6,rau:.02})},
  nashorn(f,s,k){if(s<0)return;
   f.rohr([v3(0,.045,.415),v3(0,.17,.47),v3(0,.33,.485),v3(0,.52,.44)],[.062,.050,.032,.004],HORN,2,{seg:12,sub:6,flach:.62,rau:.04});
   f.rohr([v3(0,.050,.275),v3(0,.12,.300),v3(0,.20,.300)],[.050,.036,.004],HORN,2,{seg:11,sub:5,flach:.7,rau:.04})}};
@@ -196,5 +200,6 @@ export function gerippe(S,{art,x,z,y=null,yaw=0,gr=1,saat=1,grube=null}){
  return h}
 // Gerippe eines zerlegten Tiers; spiel.js ruft es als S.gerippe und merkt sich den Platz fuer die Raben
 export function gerippeNach(S,w){
+ /* im Wasser oder auf einer Scholle bleibt nichts liegen */if(w.w.flosser&&(w.e||w.im==='wasser'))return 1;
  const G=w.st?.grube||null,x=G?G.o.x:w.p.x,z=G?G.o.z:w.p.z;
  return w.gerippe=gerippe(S,{art:w.art,x,z,y:G?S.W.hoehe(x,z)-G.tiefe+.03:null,yaw:G?G.o.yaw+.25:w.yaw,gr:w.gr,saat:Math.abs(Math.round((w.p.x*7+w.p.z*13)*10))%9973+1,grube:G})}

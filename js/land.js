@@ -1,6 +1,6 @@
 // Weites Land: endlose Landschaft aus einer Formel, in der Mitte das Tal. Ohne three.js, laeuft auch in node.
 // Alles haengt nur von Ort und Saat ab: Wer zurueckkommt, findet dieselbe Gegend wieder.
-import {fluss,SIEDELN_WEIT,FERNLAGER,zertreten,INSELN,inselH,IT} from './plaetze.js';import {spur} from './pfade.js';
+import {fluss,SIEDELN_WEIT,FERNLAGER,zertreten,INSELN,inselH,IT} from './plaetze.js';import {spur} from './pfade.js';import {kueste,KUESTE} from './kueste.js';
 const N=1024,PI=Math.PI;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mi=(a,b,t)=>a+(b-a)*t;
 // Zufall aus ganzen Zahlen, 0 bis 1. Kein Muster, das sich wiederholt
@@ -12,20 +12,21 @@ export function rau(x,z,s){x=x*.62+s*17.13;z=z*.62-s*9.71;const f=(x+z)*.3660254
  const r=99*(ec(i,j,s,a,b)+ec(i+u,j+v,s,a-u+.21132486540518713,b-v+.21132486540518713)+ec(i+1,j+1,s,a-.5773502691896257,b-.5773502691896257));return r<-1?-1:r>1?1:r}
 
 // ---------- Gegenden ----------
-export const GEGEND=['wiese','urwald','felsenmeer','hochland','moor','see','steppe','schlucht','gebirge'];
+export const GEGEND=['wiese','urwald','felsenmeer','hochland','moor','see','steppe','schlucht','gebirge','eiskueste'];
 const G=Object.fromEntries(GEGEND.map((k,i)=>[k,i])),AG=GEGEND.length;
 export const ZELLE=1240;
 // die acht neuen Gegenden rund um das Tal: Spalte, Zeile (Norden ist -z)
 const KRANZ={'0,-1':'urwald','1,-1':'felsenmeer','1,0':'hochland','1,1':'moor','0,1':'see','-1,1':'steppe','-1,0':'schlucht','-1,-1':'gebirge','0,0':'wiese'};
 // weiter draussen: Anteile in derselben Reihenfolge wie GEGEND
-const ANTEIL=[.20,.17,.08,.12,.10,.08,.17,.05,.03];
+const ANTEIL=[.20,.17,.08,.12,.10,.08,.17,.05,.03,0];
 // Halbe Seite des Kerns (das Vierfache des Tals): 3,52 x 3,52 km
 export const KERN=1760;
 const TAL0=850,TAL1=1000,AUS=620;
 
+const KU={x:0,z:0,g:G.eiskueste,i:0,j:9999,q:.5};// die Kueste ist ein Streifen, keine Zelle
 export class Land{
  // tal: {H, MI} Hoehen und Masken des Tals (1024 x 1024, 2 m), schon geebnet
- constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.kahlB={};this.kahlZ=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0,spur:9}}
+ constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.kahlB={};this.kahlZ=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0,spur:9,eis:0};this.ku=kueste(rau,hz,this.s)}
  // Kahle Erde draussen (weitewelt.js kahl): je Name Kreise [x,z,r], dazu Zellen zu 16 m
  setzeKahl(name,L){if(L.length)this.kahlB[name]=L;else delete this.kahlB[name];const Z=this.kahlZ=new Map;
   for(const q of Object.values(this.kahlB).flat()){const a=q[2]+2.6;for(let i=Math.floor((q[0]-a)/16);i<=Math.floor((q[0]+a)/16);i++)for(let j=Math.floor((q[1]-a)/16);j<=Math.floor((q[1]+a)/16);j++){const k=i*65536+j;let l=Z.get(k);if(!l)Z.set(k,l=[]);l.push(q)}}}
@@ -36,7 +37,7 @@ export class Land{
  randBei(x,z){const f=(q,t)=>{const u=kl(t,-1000,1000)/8+128,i=Math.min(255,u|0),a=u-i,r=this.rand[q];return r[i]*(1-a)+r[i+1]*a},a=Math.abs(x),b=Math.abs(z),k=sm(-160,160,a-b);return f(x>0?0:1,z)*k+f(z>0?2:3,x)*(1-k)}
  // Mittelpunkt und Art einer Zelle
  zelle(i,j){const k=(i+1048576)*2097152+j+1048576;let e=this.zell.get(k);if(e)return e;if(this.zell.size>4000)this.zell.clear();
-  const fest=KRANZ[i+','+j],w=fest?.10:.27,s=this.s;let g;if(fest)g=G[fest];else{let r=hz(i,j,s+91);for(g=0;g<AG-1;g++)if((r-=ANTEIL[g])<0)break}
+  const fest=KRANZ[i+','+j],w=fest?.10:.27,s=this.s;let g;if(fest)g=G[fest];else{let r=hz(i,j,s+91);for(g=0;g<AG-2;g++)if((r-=ANTEIL[g])<0)break}
   e={x:(i+(hz(i,j,s+92)-.5)*2*w)*ZELLE,z:(j+(hz(i,j,s+93)-.5)*2*w)*ZELLE,g,i,j,q:hz(i,j,s+94)};this.zell.set(k,e);return e}
  // Anteile der Gegenden an einem Ort in this.w; die Grenzen sind verzogen und gehen weich ineinander ueber
  gewichte(x,z){const s=this.s,W=this.w;W.fill(0);const X=x+rau(x/430,z/430,s+1)*230+rau(x/140,z/140,s+3)*46,Z=z+rau(x/430,z/430,s+2)*230+rau(x/140,z/140,s+4)*46;
@@ -44,14 +45,14 @@ export class Land{
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const e=this.zelle(i,j),d=Math.hypot(e.x-X,e.z-Z);D[n]=d;E[n++]=e;if(d<m)m=d}
   let S=0;for(let k=0;k<9;k++){const q=(D[k]-m)/330;if(q<1){const g=(1-q)*(1-q)*(1-q);W[E[k].g]+=g;S+=g}}for(let k=0;k<AG;k++)W[k]/=S;return W}
  // die Zelle, in der man steht
- gegend(x,z){const s=this.s;if(Math.max(Math.abs(x),Math.abs(z))<900)return this.zelle(0,0);const X=x+rau(x/430,z/430,s+1)*230+rau(x/140,z/140,s+3)*46,Z=z+rau(x/430,z/430,s+2)*230+rau(x/140,z/140,s+4)*46,ci=Math.round(X/ZELLE),cj=Math.round(Z/ZELLE);let b=null,m=1e9;
+ gegend(x,z){const s=this.s;if(Math.max(Math.abs(x),Math.abs(z))<900)return this.zelle(0,0);if(z>KUESTE.ab&&this.ku.abstand(x,z)>-330)return KU;const X=x+rau(x/430,z/430,s+1)*230+rau(x/140,z/140,s+3)*46,Z=z+rau(x/430,z/430,s+2)*230+rau(x/140,z/140,s+4)*46,ci=Math.round(X/ZELLE),cj=Math.round(Z/ZELLE);let b=null,m=1e9;
   for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const e=this.zelle(i,j),d=Math.hypot(e.x-X,e.z-Z);if(d<m){m=d;b=e}}return b}
  // Bergketten am Horizont: 0 bis 1. Ein Kranz um den Kern mit Luecken, weiter draussen eigene Zuege; am grossen Fluss bleibt ein breites Tal
  kette(x,z,fd){const s=this.s,r=Math.hypot(x,z),n=rau(x/2600,z/2600,s+11)*.65+rau(x/1100,z/1100,s+12)*.35;
   const k=sm(1950,2900,r)*sm(5600,3900,r)*sm(-.42,.05,n),f=sm(3200,5200,r)*sm(.12,.42,n);return Math.max(k,f)*sm(330,1150,fd)}
  // Hoehe und Boden an einem Ort. Ergebnis in this.o (wird wiederverwendet)
  rechne(x,z){
-  const o=this.o,s=this.s,e=Math.max(Math.abs(x),Math.abs(z)),T=this.tal;o.spur=9;
+  const o=this.o,s=this.s,e=Math.max(Math.abs(x),Math.abs(z)),T=this.tal;o.spur=9;o.eis=0;
   if(T&&e<=TAL0){this.talWert(x,z,o);return o}
   const W=this.gewichte(x,z);
   const a=rau(x/520,z/520,s+21),b=rau(x/190,z/190,s+22),c=rau(x/64,z/64,s+23),d=rau(x/21,z/21,s+24),f=rau(x/7.3,z/7.3,s+25);
@@ -66,14 +67,17 @@ export class Land{
   if((w=W[G.see])>0){const t=a*.45+b*.6+c*.10;h+=w*(-6.5+sm(.12,.74,t)*22+klein*.6);wald+=w*sm(.36,.62,t);fels+=w*.2}
   if((w=W[G.steppe])>0){h+=w*(15+a*9+b*2.2+c*.5+d*.12);wald+=w*.6*sm(.60,.74,b*.7+c*.45);fels+=w*.05}
   if((w=W[G.schlucht])>0){const n=Math.abs(rau(x/760+7.7,z/760,s+31)+.16*rau(x/170,z/170,s+32)),t=sm(.035,.17,n+.02*c),q=sm(.012,.045,n);h+=w*(mi(-1.7+q*4.6,62+a*24+b*9+klein*1.6,t*t*(1.55-.55*t)));wald+=w*(t>.9?sm(.05,.35,b*.7+a*.3):.35*sm(.1,.5,c));fels+=w*mi(.7,.18,t)}
+  // Kueste im Sueden (kueste.js); vor dem Meer laufen die Berge aus
+  const ku=z>KUESTE.ab?this.ku.rechne(x,z,a,b,c,d,f):null;
   // Gebirge: gefaltete Grate, dazu die Ketten am Horizont
-  const ke=T&&e<1150?0:this.kette(x,z,fd),gb=Math.max(W[G.gebirge],ke);
+  const ke=T&&e<1150?0:this.kette(x,z,fd)*(ku?sm(-160,-780,ku.d):1),gb=Math.max(W[G.gebirge],ke);
   if(gb>0){let q=0,am=1,su=0,l=1500,v=1;for(let k=0;k<7;k++){const n=rau(x/l+k*3.7,z/l-k*2.3,s+41+k),r=1-Math.sqrt(n*n+.012+.02*k),y=k<2?r*r:r*r*.75+.12;q+=y*am*v;su+=am;v=kl(.35+y*.95,.2,1);am*=k<1?.42:.50;l*=.47}q/=su;q=sm(.02,.98,q)*.55+q*.45;
    const g0=W[G.gebirge],hoch=400+380*sm(-.12,.25,ke-g0);if(g0>0){const t=g0-Math.min(g0,ke);h+=g0*(26+q*430);wald+=t*.85*sm(-.1,.25,b*.6+c*.3)*sm(250,150,h)}if(ke>0)h+=ke*ke*(20+q*hoch);fels+=gb*.35}
   // Nebenfluesse folgen der Nulllinie eines grossen Rauschens
   {const n=rau(x/1700+3.1,z/1700-5.2,s+51)+.20*rau(x/420,z/420,s+52)+.045*rau(x/120,z/120,s+53),t=Math.abs(n),br=mi(.085,.26,kl(h/160,0,1)),k=sm(br,.012,t)*sm(300,150,h);if(k>0){const furt=sm(.25,.6,rau(x/90,z/90,s+54)),bett=-1.55+furt*1.25,au=.9+t*22+klein*.4,soll=t<.0115?bett+(t/.0115)**2*(.9-bett):au;if(h>soll||t<.012&&k>.99)h=mi(h,Math.min(h,soll),k);feucht=Math.max(feucht,k*.4)}}
+  if(ku&&ku.k>0){h=mi(h,ku.h,ku.k);fels=mi(fels,ku.klippe*.5*sm(8,-30,ku.d),ku.k);feucht*=1-ku.k;wald*=1-ku.kahl}
   // der grosse Fluss mit seiner Aue
-  if(fd<520){const br=190+70*a,au=1.3+Math.max(0,fd-17)*.028+klein*.45+Math.max(0,b)*1.2,bett=-1.75+.5*rau(z/70,3.3,s+55)+(fd/15)**2*2.2,soll=fd<16?Math.min(bett,au):au,k=sm(br+260,40+br*.35,fd);h=mi(h,Math.min(h,soll),k*Math.max(sm(1,.86,W[G.see]),sm(30,9,fd)));feucht=Math.max(feucht,k*.3)}
+  if(fd<520){const br=190+70*a,au=1.3+Math.max(0,fd-17)*.028+klein*.45+Math.max(0,b)*1.2,bett=-1.75+.5*rau(z/70,3.3,s+55)+(fd/15)**2*2.2,soll=fd<16?Math.min(bett,au):au,k=sm(br+260,40+br*.35,fd);h=mi(h,Math.min(h,soll),k*Math.max(sm(1,.86,W[G.see]),sm(30,9,fd))*(ku?sm(62,34,ku.d):1));feucht=Math.max(feucht,k*.3)}
   // die Berge am Talrand laufen draussen aus, statt abzubrechen
   if(T&&e<TAL1+AUS*1.4){const ra=this.randBei(x,z),l=AUS*(1+.38*a+.20*b),r=Math.max(0,Math.hypot(Math.max(0,Math.abs(x)-900),Math.max(0,Math.abs(z)-900))),k=sm(l,0,r);if(k>0){const zu=ra*k*(1+(b*.30+c*.13)*sm(0,120,r));if(zu>h)h=h+(zu-h)*sm(0,14,zu-h)*sm(12,70,fd)*sm(0,.15,k)}}
   // Uebergang zum Tal
@@ -94,6 +98,8 @@ export class Land{
   if(sp<9){const k=sm(860,890,e);pfad=Math.max(pfad,.85*k*sm(2.5,.7,sp+c*.5+d*.45)*sm(-.1,.15,h));wald*=1-k*sm(5.2,2.1,sp)}
   if(lager){pfad=Math.max(pfad,zertreten([[0,lager.x,lager.z,lager.tor]],x,z));wald*=sm(17,30,ld)}
   if(this.kahlZ.size)pfad=Math.max(pfad,this.kahl(x,z));
+  // Eis und Schnee der Kueste: hoch und kies zusammen heisst Eis (welt.js), hoch allein Schnee
+  if(ku&&ku.k>0){if(ku.eis&&h>.05){o.eis=1;hoch=1;kies=1;fels=0}else if(ku.d>0){hoch=0}else{hoch=Math.max(hoch*(1-ku.k),ku.schnee*sm(.5,1.6,h));if(hoch>.4)kies=Math.min(kies,.45)}}
   o.h=h;o.wald=kl(wald,0,1);o.kies=kies;o.hoch=hoch;o.pfad=pfad;o.ao=ao;o.fels=fels;o.feucht=feucht;o.spur=lager&&ld<27?0:sp;return o}
  talWert(x,z,o){const{H,MI}=this.tal,u=x/2+511.5,v=z/2+511.5,i=kl(u|0,0,1022),j=kl(v|0,0,1022),a=u-i,b=v-j,k=j*N+i;
   o.h=(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+N]*(1-a)+H[k+N+1]*a)*b;const q=(Math.round(v)*N+Math.round(u))*4;

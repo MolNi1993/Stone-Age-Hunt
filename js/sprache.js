@@ -20,7 +20,7 @@ const holen=k=>k.split('.').reduce((o,x)=>o?.[x],L)??k.split('.').reduce((o,x)=>
 const eigens=new Map;export const setzeName=(k,f)=>{if(f)eigens.set(k,f);else eigens.delete(k)},echt=k=>holen(k);
 export const t=(k,...a)=>{const s0=(eigens.size&&eigens.get(k)?.())||holen(k),s=tausch.get(s0)??s0;return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
 // {name} und andere benannte Luecken fuellen, auch in Listen; unbekannte bleiben stehen
-export const fuell=(s,o)=>typeof s==='string'?s.replace(/\{([a-z]+)\}/g,(g,k)=>o[k]??g):Array.isArray(s)?s.map(x=>fuell(x,o)):s;
+export const fuell=(s,o)=>typeof s==='string'?s.replace(/\{([a-zA-Z]+)\}/g,(g,k)=>o[k]??g):Array.isArray(s)?s.map(x=>fuell(x,o)):s;
 // ---------- Tasten und Knoepfe ----------
 // Marken in Texten: [Q] eine Taste, [ML] [MR] die Maustasten, [Shift] rennen, [Atem] beim Zielen, [Nah] genauer hinsehen, [Halt] absetzen, [Space] [Tab] [Esc] [Enter] [LS] [RS].
 // Welches Geraet in der Hand liegt, sagt geraet(): Bei 'maus' wird daraus der Name der Taste, bei 'touch' und 'pad' das Bild des Knopfs

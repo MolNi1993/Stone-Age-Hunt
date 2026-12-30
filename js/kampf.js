@@ -9,7 +9,7 @@
 //  BEWEGUNG[name]={dauer,wirkt,bis,weite,schutz}   Zeiten in s; das Trefferfenster geht von wirkt bis bis; schutz: Anteil abgewehrten Schadens
 //
 // Raum der Figur: +z vorn, +x links, y ueber der Sohle, Masse fuer Koerpergroesse 1 (t.A.gr).
-import {T} from './kern.js';import {WERTE,ZONE_MENSCH} from './arten.js';import {geschont} from './personen.js';
+import {T} from './kern.js';import {loslassen} from './klettern.js';import {WERTE,ZONE_MENSCH} from './arten.js';import {geschont} from './personen.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=(a,b,t)=>a+(b-a)*t;
 
 // Haltung je Zeitpunkt: L, R Hand (null: frei), w Richtung der Waffe, v Verschiebung der Waffe entlang ihrer Richtung,
@@ -105,11 +105,8 @@ export const BEWEGUNG={
   [.34,{R:[-.22,1.20,.30],L:[.22,1.20,.30],w:[.1,1,.1],b:[.10,0,0],l:[.08,0,0],k:[-.10,0,0],s:.34,f:[.12,-.24],g:-.08}],
   [.82,{R:[-.20,1.42,.66],L:[.20,1.42,.66],w:[.1,1,.2],b:[.32,0,0],l:[.22,0,0],h:[.08,0,0],k:[-.20,0,0],s:.20,f:[.40,-.30],g:.20}],
   [1.3,{}]]},
- // Leiter hinauf: Haende und Fuesse im Wechsel
- klettern:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[
-  [0,{R:[-.17,1.80,.36],L:[.17,1.40,.38],w:[0,1,.1],b:[.10,.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.26,.02],g:.05}],
-  [.42,{R:[-.17,1.40,.38],L:[.17,1.80,.36],w:[0,1,.1],b:[.10,-.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.02,.26],g:.05}],
-  [.84,{R:[-.17,1.80,.36],L:[.17,1.40,.38],w:[0,1,.1],b:[.10,.10,0],l:[.06,0,0],k:[-.35,0,0],s:.30,f:[.26,.02],g:.05}]]},
+ // auf einer Leiter: Griffe und Tritte rechnet klettern.js aus deren Sprossen
+ klettern:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:null},
  // Leiter auf der rechten Schulter
  schultern:{dauer:Infinity,wirkt:0,bis:0,weite:0,folge:[[0,SCHULTER],[9,SCHULTER]]},
  // Stamm an der rechten Seite tragen, und damit zustossen
@@ -147,7 +144,7 @@ export class Kampfart{
  // Bogen vorzeitig loslassen
  los(){if(this.art==='bogen'&&this.zeit<BEWEGUNG.bogen.wirkt)this.zeit=Math.max(this.zeit,BEWEGUNG.bogen.wirkt-.001)}
  raeume(){
-  const t=this.t;t.pose={};t.hand={};t.hocke=0;t.vers=0;t.sitzH=null;t.pol=this.merk?.pol;t.spann=0;t.fuss=null;t.vor=0;
+  const t=this.t;loslassen(t);t.pose={};t.hand={};t.hocke=0;t.vers=0;t.sitzH=null;t.pol=this.merk?.pol;t.spann=0;t.fuss=null;t.vor=0;
   if(this.merk){t.posenTempo=this.merk.tempo;t.handT=this.merk.hand}
   this.art=null;this.merk=null}
  schritt(dt){
@@ -159,7 +156,7 @@ export class Kampfart{
   if(this.art==='bogen')this.bogen(z);
   else if(this.art==='flucht')this.fliehe();
   else if(this.art==='ergeben')this.knie();
-  else if(this.art==='klettern'){this.zeit%=.84;this.stelle(b.folge,null)}
+  else if(this.art==='klettern')this.zeit%=8;
   else if(this.art==='schultern'||this.art==='tragen'){this.zeit%=8;this.stelle(b.folge,null)}
   else if(this.art==='bereit'){this.zeit%=8;this.stelle(b.folge,z,Math.sin(this.zeit*Math.PI*.75))}
   else this.stelle(b.folge,z);

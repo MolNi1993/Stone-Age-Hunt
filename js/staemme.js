@@ -3,7 +3,7 @@
 import {wuerfel,istErwachsen,nachfolge,neuePerson,dienste,istDu} from './personen.js';
 import * as F from './familie.js';
 import * as R from './rang.js';import {faktor,verschiebe} from './segen.js';
-import {TAFEL,FREMDE,ORTE,TAUSCH,GRUENDER,BEZ_ANFANG,BEZ_RUHE,BEZ_NEU,artVon} from './stammtafel.js';import {WEIT} from './modus.js';import {pfadlaenge} from './pfade.js';import {Buende} from './buende.js';
+import {TAFEL,FREMDE,ORTE,TAUSCH,GRUENDER,BEZ_ANFANG,BEZ_RUHE,BEZ_NEU,artVon} from './stammtafel.js';import {WEIT} from './modus.js';import {ruhe} from './treffplan.js';import {pfadlaenge} from './pfade.js';import {Buende} from './buende.js';
 
 export const STAEMME=FREMDE,PARTEIEN=['clan',...STAEMME];
 export const TAKT=.1,STUNDE=70;// Stunden je Rechenschritt, echte Sekunden je Spielstunde
@@ -775,7 +775,10 @@ export class Staemme{
   p*=WESEN[s].lust*(S.stimmung<.25?.3:1)*(S.hunger?1.5:1);
   if(this.buende&&p)p=this.buende.lust(p,s,z);
   return z!=='clan'&&this.erwachsene(z).length<=TAL.wandererAb?p*TAL.schonung:p}
+ // Grosses Treffen (treffen.js): vom Tag davor bis zur Heimkehr zieht niemand gegen einen anderen, und wer schon unterwegs ist, kehrt um
+ get friedenszeit(){return WEIT&&!this.v5.runde&&ruhe(this.tag)}
  plane(){
+  if(this.friedenszeit){for(const z of[...this.v5.zuege])if(z.von!=='clan'&&!z.spieler&&!z.hilfe&&(z.zu==='sammeln'||z.zu==='hin'))this.kehrt(z);return}
   const v=this.v5,W=STAEMME.map(s=>[wuerfel(v),s]).sort((a,b)=>a[0]-b[0]);
   for(const[,s]of W){
    const los=wuerfel(v),wer=wuerfel(v),wann=wuerfel(v),S=v.staemme[s];
@@ -1077,7 +1080,8 @@ export class Staemme{
  // Bereitschaft zum Frieden: Beziehung, dazu Kriegsmuedigkeit und Schwaeche
  bereitschaft(s){
   const v=this.v5,S=v.staemme[s];
-  return this.bez('clan',s)+4*(v.muede[paar('clan',s)]||0)+(S.stimmung<.35?10:0)+(this.erwachsene(s).length<=3?15:0)}
+  // milde: auf dem Grossen Treffen redet es sich leichter
+  return this.bez('clan',s)+(this.milde?12:0)+4*(v.muede[paar('clan',s)]||0)+(S.stimmung<.35?10:0)+(this.erwachsene(s).length<=3?15:0)}
  friedenGrund(s){
   if(!this.steht(s))return'zerfallen';
   if(this.mensch(s))return'vorbei';
@@ -1103,7 +1107,7 @@ export class Staemme{
   const g=this.buendnisGrund(s);
   if(g)return g;
   this.v5.staemme[s].angebot=this.tag;
-  if(this.bez('clan',s)<TAL.bundAb&&this.v5.einladung?.von!==s)return'nein';
+  if(this.bez('clan',s)+(this.milde?10:0)<TAL.bundAb&&this.v5.einladung?.von!==s)return'nein';
   if(this.buende){const g=this.buende.grund('clan',s);if(g)return g;this.buende.schliesse('clan',s);const S=this.v5.staemme[s];if(!S.bundTag){S.bundTag=this.tag;this.ansehen('buendnis')}this.melde('bd.wir',['s:'+s],'gut');return'ja'}
   this.setze('clan',s,TAL.bundAuf);
   return'ja'}
@@ -1130,6 +1134,7 @@ export class Staemme{
  zugGrund(ziel,ids=[],allein=false){
   const v=this.v5,K=new Set(this.kaempfer('clan',50).map(d=>d.id));
   if(!this.steht(ziel))return'zerfallen';
+  if(this.friedenszeit)return'waffenruhe';
   if(!R.darf(v,allein?'kriegsziel':'zug'))return'rang';
   if(v.zuege.some(z=>z.von==='clan'))return'schon';
   if(this.bez('clan',ziel)>TAL.frieden||this.ruht(ziel))return'freund';

@@ -4,7 +4,7 @@
 // Der Gastgeber rechnet die Welt. Ein Gast laedt dessen Stand in eine eigene Sitzung (?gast=1, speicher.js) und schreibt nichts in seinen eigenen.
 // Pakete: [an, leicht, art, …]. art 1: Zustand eines Spielers [id, mitspieler.js], art 2: Ereignis als JSON {k,…}, art 3: Tiere (mittiere.js), art 4: Streiter (mitkampf.js)
 import {T} from './kern.js';import {MODUS,WEIT,SITZ} from './modus.js';import {gegen} from './gegen.js';import {echt} from './sprache.js';import {ich} from './gestalt.js';import {Mitspieler,packe,lies,LANG} from './mitspieler.js';
-import {gehetzt,packeTiere,huelle,getrieben,treibAus,getroffen,gefesselt,genommen,gegeben,zerlegt,gastAn,gastAus,nimmTiere,abbild,vergiss,uhr as tierUhr} from './mittiere.js';import {WERTE} from './arten.js';
+import {gehetzt,packeTiere,huelle,getrieben,treibAus,getroffen,gefesselt,geleint,genommen,gegeben,zerlegt,gastAn,gastAus,nimmTiere,abbild,vergiss,uhr as tierUhr} from './mittiere.js';import {WERTE} from './arten.js';
 import {packeKampf,nimmKampf,kampfAn,kampfAus,dann,getroffen as streiterGetroffen,gestossen,taumelt} from './mitkampf.js';
 import {unterschied,wende,kopie} from './mitstand.js';import {rittAn,nrVon} from './mitritt.js';import {geherAn,packeGeher,nimmGeher,geherWeg,geherVon} from './mitgeher.js';import {rein} from './speicher.js';import {V5} from './anschluss.js';import {STAEMME,TAL,imSatz} from './staemme.js';import {sitzlager} from './mitlager.js';
 const $=s=>document.querySelector(s),V=T.Vector3,TAKT=1/15,SITZUNG='steinzeitjagd_gast',WER='steinzeitjagd_name',ART='steinzeitjagd_runde';
@@ -60,7 +60,7 @@ function paket(b){
  if(art===4){if(!wirt&&spielt())nimmKampf(b.subarray(3));return}
  if(art!==2)return;const o=JSON.parse(dec.decode(b.subarray(3)),rein);
  // Was Gaeste melden, prueft der Gastgeber und reicht es weiter. o.id ist dann der wahre Absender
- if(wirt){o.id=von;if(o.k==='hallo'){L.get(von)?.bild(o.ich,o.ruest||{});gegen.an?gegen.hallo(L.get(von),o):welt(von)}else if(gegen.an&&gegen.post(o,L.get(von)))return;else if(o.k==='rudel')return gehetzt(C.S,o,L.get(von)?.H);else if(o.k==='treffer')return getroffen(C.S,o,L.get(von)?.H);else if(o.k==='zerlegt')return zerlegt(C.S,C.Lb,o.nr);else if(o.k==='fest')return gefesselt(C.S,o);else if(o.k==='treib')return getrieben(C.S,o,L.get(von)?.H);else if(o.k==='nimm')return genommen(C.S,C.Lb,o.nr);else if(o.k==='gib')return gegeben(C.S,o);else if(o.k==='stand'){nachziehen(wende(C.st,o.o,true));return}else if(o.k==='beet')return beet(o);else if(KAMPF[o.k])return void(spielt()&&KAMPF[o.k](o,L.get(von)?.H));else if(o.k==='bett')return bett(von,o);else if(o.k==='phieb')return void(o.an===id?phieb(o):L.has(o.an)&&sag(o,o.an));else if(o.k==='hoch'&&o.an!==id)return void(L.has(o.an)&&sag({k:'hoch',id:von},o.an));else if(!/^(bild|schuss|hoch|sagt|ruf|geher)$/.test(o.k))return;
+ if(wirt){o.id=von;if(o.k==='hallo'){L.get(von)?.bild(o.ich,o.ruest||{});gegen.an?gegen.hallo(L.get(von),o):welt(von)}else if(gegen.an&&gegen.post(o,L.get(von)))return;else if(o.k==='rudel')return gehetzt(C.S,o,L.get(von)?.H);else if(o.k==='treffer')return getroffen(C.S,o,L.get(von)?.H);else if(o.k==='zerlegt')return zerlegt(C.S,C.Lb,o.nr);else if(o.k==='fest')return gefesselt(C.S,o);else if(o.k==='leine')return geleint(C.S,o,L.get(von)?.H);else if(o.k==='treib')return getrieben(C.S,o,L.get(von)?.H);else if(o.k==='nimm')return genommen(C.S,C.Lb,o.nr);else if(o.k==='gib')return gegeben(C.S,o);else if(o.k==='stand'){nachziehen(wende(C.st,o.o,true));return}else if(o.k==='beet')return beet(o);else if(KAMPF[o.k])return void(spielt()&&KAMPF[o.k](o,L.get(von)?.H));else if(o.k==='bett')return bett(von,o);else if(o.k==='phieb')return void(o.an===id?phieb(o):L.has(o.an)&&sag(o,o.an));else if(o.k==='hoch'&&o.an!==id)return void(L.has(o.an)&&sag({k:'hoch',id:von},o.an));else if(!/^(bild|schuss|hoch|sagt|ruf|geher)$/.test(o.k))return;
   if(L.size>1)for(const x of L.keys())if(x!==von)sag(o.k==='hallo'?{...o,k:'bild'}:o,x)}
  if(!wirt&&gegen.post(o))return;
  if(o.k==='bild')L.get(o.id)?.bild(o.ich,o.ruest||{});
@@ -83,6 +83,7 @@ function paket(b){
   else if(o.k==='satz'&&/^v5\.krieger\.zug\.\w+$/.test(o.satz))C.meldung(imSatz(C.t,o.satz,dreh(o.s)),o.art==='boese'||o.art==='gut'?o.art:'');
   else if(o.k==='ergebnis')setTimeout(()=>{try{C.Kr.ergebnis(o.erg)}catch(x){console.warn('ergebnis',x)}},700);
   else if(o.k==='biss'&&o.n>0&&o.n<400)J.schaden(o.n,String(o.art),abbild(o.nr)||(zahl(o.x,1e6)&&zahl(o.z,1e6)?{p:new V(o.x,J.p.y,o.z)}:null));
+  else if(o.k==='ramm'&&punkt(o.v,30)){const r=J.reitet;if(r?.boot&&r.b){r.b.v.x+=o.v[0];r.b.v.z+=o.v[2];r.b.w=(r.b.w||0)+o.v[1];J.schuettel=Math.max(J.schuettel||0,.6);C.S.ton.spiel('treffer_holz',1,r.b.p,.7);if(o.um&&r.b.art!=='floss'&&!r.roll5)r.kipp=2}}
   else if(o.k==='stoss'&&punkt(o.v,40)){J.v.x+=o.v[0];J.v.z+=o.v[2];if(o.v[1]>0){J.v.y=o.v[1];J.boden=false}}}}
 
 // ---------- Gemeinsamer Stand (mitstand.js) ----------

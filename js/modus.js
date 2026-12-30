@@ -15,7 +15,10 @@ export const MODUS=WEIT?'weit':'tal';
 // Mitte der Hoehle: im Tal gleich nebenan, im Weiten Land weit draussen, damit dort kein Gelaende verloren geht
 export const HX=WEIT?30000:1300;
 // Steht p ({x,z}) im Innern der Hoehle?
-export const drinnen=WEIT?p=>Math.abs(p.x-HX)<150&&Math.abs(p.z)<150:p=>p.x>1200;
+// Die Tiefe (zweite, groessere Hoehle unter der ersten) liegt daneben bei z = TZ
+export const TZ=300;
+export const drinnen=WEIT?p=>Math.abs(p.x-HX)<150&&p.z>-150&&p.z<TZ+150:p=>p.x>1200;
+export const inTiefe=p=>drinnen(p)&&p.z>TZ-150;
 // true, wenn die Seite jetzt neu laedt
 export function wechsle(neu){if(neu===MODUS)return false;try{localStorage.setItem(KEY,neu)}catch{return false}
  const u=new URL(location.href);if(u.searchParams.has('modus')){u.searchParams.set('modus',neu);location.replace(u.href)}else location.reload();return true}

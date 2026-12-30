@@ -39,14 +39,15 @@ float dicke(vec2 p){float d=hand(p);vec2 s=p*.13+uSaat;vec4 n=texture(uRausch,s)
  float s2=texture(uRausch,s*23.+.4).b*.55+w.r*.45;a*=mix(smoothstep(.34,.60,s2+(a-.30)*.85),1.,smoothstep(.45,.85,a));return sat(a*1.15)*smoothstep(1.45,.35,p.y+(n.g-.5)*1.1)*smoothstep(2.45,1.6,length(p+vec2(0.,.2)));}
 void main(){if(uPass>.5)discard;vec2 p=(q-.5)*5.;p.y-=.2;float a=dicke(p),e=.05;vec2 dh=vec2(dicke(p+vec2(e,0.))-a,dicke(p+vec2(0.,e))-a);
  aus(uFarbe,sat(a*(1.35+korn(vP.xy+vP.zz)*.35))*uKraft,relief(q,dh*.5));}`;
-// Spuren an der Wand. uArt 0: Russ, mit der Fackel aufgewischt, dicker Kopf links, Schweif nach rechts; 1: Kratzer von Krallen, von oben nach unten
+// Spuren an der Wand. uArt 3: Roetel, ueber den Boden gestreut; 0: Russ, mit der Fackel aufgewischt, dicker Kopf links, Schweif nach rechts; 1: Kratzer von Krallen, von oben nach unten
 const fSpur=kopf+/*glsl*/`uniform float uSaat,uArt;
 float dicke(vec2 p){vec4 n=texture(uRausch,p*vec2(.22,.5)+uSaat),m=texture(uRausch,p*1.7+uSaat*3.);
  if(uArt<.5){float x=p.x*.5+.5,y=p.y*(1.15+.9*x)+(n.g-.5)*.8+.22*sin(x*2.6+uSaat*9.);float k=smoothstep(.02,.16,x)*mix(1.,.0,pow(x,1.35));
   return sat((exp(-y*y*4.2)*1.5*k+.6*exp(-dot(vec2(x-.17,y*.42),vec2(x-.17,y*.42))*46.))*(.55+m.b)-.10*m.g);}
+ if(uArt>2.5){float r=length(p*vec2(1.,1.06))+(n.r-.5)*.85+(m.g-.5)*.30;return sat(smoothstep(1.,.45,r)*(.55+.9*m.b)+.5*smoothstep(1.12,.8,r)*step(.58,texture(uRausch,p*4.3+uSaat).g));}
  float a=0.;for(int i=0;i<4;i++){float f=float(i),o=(f-1.5)*.42+.10*sin(p.y*2.2+uSaat*7.+f*.4)+(n.g-.5)*.10,l=.78-.16*abs(f-1.4)+.1*sin(f*5.+uSaat*20.),w=.050+.034*sin((p.y+1.)*1.5);
   a=max(a,smoothstep(w,w*.35,abs(p.x-o+(m.b-.5)*.03))*smoothstep(l,l-.18,abs(p.y+.06*sin(f*3.)))*(.55+.7*m.g));}return sat(a);}
-void main(){if(uPass>.5)discard;vec2 p=(q-.5)*2.;p.y=-p.y;float a=dicke(p),e=.03;vec2 dh=vec2(dicke(p+vec2(e,0.))-a,dicke(p-vec2(0.,e))-a);float r=relief(q,dh*(uArt>.5?-1.6:.2));
+void main(){if(uPass>.5)discard;vec2 p=(q-.5)*2.;p.y=-p.y;float a=dicke(p),e=.03;vec2 dh=vec2(dicke(p+vec2(e,0.))-a,dicke(p-vec2(0.,e))-a);float r=relief(q,dh*(uArt>.5?-1.6:.2));if(uArt>2.5){gl_FragColor=vec4(mix(vec3(1.),vec3(.62,.20,.12)*(.75+.5*texture(uRausch,vP.xz*2.3).r),a*uKraft)*mix(1.,r,.5),1.);return;}
  if(uArt>.5){float rand=sat(dicke(p+vec2(.075,-.03))-a);/* dunkle Furche, frischer heller Bruch an einer Seite */
   gl_FragColor=vec4(mix(vec3(1.),vec3(.24,.19,.15),a*uKraft)*(1.+.75*rand*uKraft)*r,1.);}else aus(vec3(.075,.06,.05),a*uKraft,r);}`;
 const stoff=(name,f,uniforms)=>{const m=material({name,v,f,transparent:true,depthWrite:false,blending:T.CustomBlending,uniforms:{uKraft:{value:1},...uniforms}});
@@ -74,7 +75,7 @@ export function handbild(saat,{alter=25,w='m',farbe='roetel',art='schablone',lin
 // Russzeichen ('russ', der Schweif zeigt nach rechts, mit spiegel nach links) oder Kratzspuren ('krallen')
 export function wandspur(art,{breite=.5,hoehe=.22,saat=1,kraft=.9,spiegel=0,netz=8}={}){
  mSpur??=stoff('wandspur',fSpur,{uSaat:{value:0},uArt:{value:0}});
- const M=flaeche(breite,hoehe,netz,teile(mSpur,{uKraft:kraft,uSaat:zufall(saat)()*7,uArt:art==='krallen'?1:0}));
+ const M=flaeche(breite,hoehe,netz,teile(mSpur,{uKraft:kraft,uSaat:zufall(saat)()*7,uArt:art==='krallen'?1:art==='ocker'?3:0}));
  if(spiegel)M.geometry.attributes.uv.array.forEach((x,i,a)=>{if(!(i%2))a[i]=1-x});
  M.name='spur_'+art;return M}
 // Bild an eine unebene Wand legen. ort/norm in Weltkoordinaten; treffer(von,richtung) liefert den Punkt auf dem Fels

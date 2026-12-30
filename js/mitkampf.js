@@ -4,7 +4,7 @@
 // Gastgeber: packeKampf(Kr,p,nr) fuer das, was ein Gast sehen kann; getroffen, gestossen, taumelt: was ein Gast gemeldet hat.
 // Gast: Ein Abbild ist ein gewoehnlicher Streiter (oder Laeufer), dessen schritt durch folge ersetzt ist: Ort, Blick, Bewegung und Waffe kommen aus den Paketen.
 // Es zeigt, was vor SPAET Sekunden war. Hiebe und Pfeile gegen den Gast warten ebenso lange, sonst traefen sie, ehe man sie kommen sieht.
-import {T} from './kern.js';import {BEWEGUNG} from './kampf.js';import {ZONE_MENSCH} from './arten.js';
+import {T} from './kern.js';import {BEWEGUNG} from './kampf.js';import {ARTEN_L,haenge,loslassen} from './klettern.js';import {ZONE_MENSCH} from './arten.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),enc=new TextEncoder,dec=new TextDecoder;
 const WAFFE=['','speer','keule','axt','bogen'],ART=['',...Object.keys(BEWEGUNG)],ZONEN=[...new Set(['Brust',...Object.keys(ZONE_MENSCH),'Blut'])];
 const SICHT=230,MEIST=48,SPAET=.2,KOPF=5,KLANG=26,ICH=200,ZEUG=24,ZU=['liegt','getragen','steht','kippt'];// KLANG: Bytes je Streiter nach dem Namen; ab ICH ist das Ziel ein Spieler
@@ -24,7 +24,7 @@ export function packeKampf(Kr,p,nr,partei='clan'){
   d.setUint8(q+11,(h?1:0)|(t.weit?2:0)|(t.lieg!=null?4:0)|(h?.tot?8:0)|(o.dabei?16:0)|(o.zu==='ergibt'?32:0)|(h?.partei===partei?64:0)|(h?.nieder?128:0));
   d.setUint8(q+12,WAFFE.includes(t.wa||'')?WAFFE.indexOf(t.wa||''):255);d.setUint8(q+13,Math.max(0,ART.indexOf(K?.art||'')));d.setUint16(q+14,kl(K?.art?K.zeit:0,0,60)*1000);d.setUint8(q+16,kl((K?.tempo||1)/4,0,1)*255);
   d.setUint8(q+17,F?N.has(F)?N.get(F)+1:nr(F)?ICH+nr(F):0:0);d.setUint8(q+18,kl((h?.leben??100)/200,0,1)*255);d.setUint8(q+19,kl((t.hoch||0)/8,0,1)*255);d.setUint8(q+20,kl(t.hocke||0,0,1)*255);
-  d.setUint8(q+21,Math.max(0,ZONEN.indexOf(h?.zone)));d.setUint8(q+22,((von?.p?Math.atan2(o.p.x-von.p.x,o.p.z-von.p.z):o.yaw+PI)/(2*PI)%1+1)%1*255);d.setUint8(q+23,kl((K?.hoch||1.15)/3,0,1)*255);d.setUint16(q+24,0);q+=KLANG});
+  d.setUint8(q+21,Math.max(0,ZONEN.indexOf(h?.zone)));d.setUint8(q+22,((von?.p?Math.atan2(o.p.x-von.p.x,o.p.z-von.p.z):o.yaw+PI)/(2*PI)%1+1)%1*255);d.setUint8(q+23,kl((K?.hoch||1.15)/3,0,1)*255);d.setUint8(q+24,t.sprosse?1+ARTEN_L.indexOf(t.sprosse.art):0);d.setUint8(q+25,kl(t.sprosse?.k||0,0,1)*255);q+=KLANG});
  // Leitern und Rammbock: Nummer, Art und Zustand, Ort, Drehung, Aufrichten, wie weit jemand hinauf ist
  if(Z.length){d.setUint8(q++,Z.length);for(const l of Z){const m=l.m;d.setUint8(q,l.nr);d.setUint8(q+1,(l.art==='ramme'?8:l.art==='dach'?4:0)|Math.max(0,ZU.indexOf(l.zu)));['x','y','z'].forEach((k,i)=>d.setFloat32(q+2+i*4,m.position[k]));['x','y','z','w'].forEach((k,i)=>d.setInt16(q+14+i*2,m.quaternion[k]*32000));d.setUint8(q+22,kl(l.q,0,1)*255);d.setUint8(q+23,l.auf?1+kl(l.auf.qk||0,0,1)*254:0);q+=ZEUG}}
  return b}
@@ -86,6 +86,7 @@ function folge(o,dt){
   if(/stich|keule/.test(e.art)&&!K.gewirkt){if(o.F===S.J)S.J.bedroht?.(h,(B.wirkt-K.zeit)/e.tempo);if(Math.random()<.5)S.ton.spiel('muehe_'+o.d.w,.45,p)}}
  else if(!e.art&&K.art)K.ende();else if(e.art&&isFinite(B.dauer)&&Math.abs(soll-K.zeit)>.12&&soll<B.dauer)K.zeit=soll;
  const was=K.schritt(dt),wa=L.at(-1).waffe;
+ if(e.leiter&&K.art==='klettern'){const g=b.leiter===a.leiter;T_.hoch=mi(a.hoch,b.hoch,w);haenge(T_,e.leiter,g?mi(a.lk,b.lk,w):e.lk,V)}else loslassen(T_);
  if(was==='wirkt'){const art=K.art;
   if(/stich|keule/.test(art))S.ton.spiel('schwung',.5,p);
   else if(art==='griff'){if(wa!==null)S.bewaffne(T_,wa||null)}
@@ -103,7 +104,7 @@ export function nimmKampf(b){
  for(let i=0;i<n;i++){const l=b[q];if(q+1+l+KLANG>b.length)return;const id=dec.decode(b.subarray(q+1,q+1+l));q+=1+l;const f=d.getUint8(q+11),wa=d.getUint8(q+12);
   E.push({id,t,x:d.getFloat32(q),z:d.getFloat32(q+4),yaw:d.getUint16(q+8)/65535*2*PI,v:d.getInt8(q+10)/10,streitet:!!(f&1),weit:!!(f&2),liegt:!!(f&4),tot:!!(f&8),dabei:!!(f&16),ergibt:!!(f&32),clan:!!(f&64),nieder:!!(f&128),
    waffe:wa===255?null:WAFFE[wa]??null,art:ART[d.getUint8(q+13)]||'',zeit:d.getUint16(q+14)/1000,tempo:Math.max(.1,d.getUint8(q+16)/255*4),ziel:d.getUint8(q+17),leben:d.getUint8(q+18)/255*200,hoch:d.getUint8(q+19)/255*8,hocke:d.getUint8(q+20)/255,
-   zone:ZONEN[d.getUint8(q+21)]||'Brust',td:d.getUint8(q+22)/255*2*PI,hoehe:d.getUint8(q+23)/255*3});q+=KLANG}
+   zone:ZONEN[d.getUint8(q+21)]||'Brust',td:d.getUint8(q+22)/255*2*PI,hoehe:d.getUint8(q+23)/255*3,leiter:ARTEN_L[d.getUint8(q+24)-1]||null,lk:d.getUint8(q+25)/255});q+=KLANG}
  if(q<b.length){const G=[];for(let i=d.getUint8(q++);i>0&&q+ZEUG<=b.length;i--,q+=ZEUG){const a=d.getUint8(q+1),e={nr:d.getUint8(q),art:a&8?'ramme':a&4?'dach':'leiter',zu:ZU[a&3],p:[0,1,2].map(i=>d.getFloat32(q+2+i*4)),w:[0,1,2,3].map(i=>d.getInt16(q+14+i*2)/32000),q:d.getUint8(q+22)/255,auf:d.getUint8(q+23)?{qk:(d.getUint8(q+23)-1)/254}:null};if(e.p.every(Number.isFinite))G.push(e)}S.W.wall?.zeigGeraete(G)}
  const hier=new Set;
  for(const e of E){

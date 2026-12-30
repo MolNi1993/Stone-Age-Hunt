@@ -13,7 +13,7 @@ const BRENNT=6,GLIMMT=2,HOLZ=3;                  // Spielstunden Feuer je Lage H
 const EP_BILD=6,EP_ALLE=40,EP_TAT=25;
 const SCHLAF=.6;                                 // Erholung gegenueber dem Zelt
 // Nachhall je Raum
-const HALL={ende:.25,tor:.3,g1:.35,g2:.45,g3:.6,h1:.95,h2:1,n1:.85,k1:.5,k2:.6,s1:.25,s2:.25,v1:.5};
+const HALL={ende:.25,tor:.3,g1:.35,g2:.45,g3:.6,h1:.95,h2:1,n1:.85,k1:.5,k2:.6,s1:.25,s2:.25,v1:.5,v2:.55};
 const _p=new V,_r=new V;
 
 export const hoehle={name:'hoehle',suchRang:55,
@@ -42,8 +42,8 @@ export const hoehle={name:'hoehle',suchRang:55,
   // Der Hall wird beim ersten Mal gerechnet, das soll nicht beim Eintreten geschehen
   if(this.S.ton.hallBau)yield*this.S.ton.hallBau();this.S.ton.hall(.001);this.S.ton.hall(0);yield;
   this.fertig=true},
- get R(){return this.S.W.raum},
- get innen(){return this.fertig&&this.S.K.innen&&!!this.S.Uhr.an},
+ get R(){return this.S.Orte.raum},
+ get innen(){return this.fertig&&this.S.K.innen&&!this.S.Orte.unten&&!!this.S.Uhr.an},
 
  // ---- Beginn und Ende ----
  auf(){
@@ -65,7 +65,8 @@ export const hoehle={name:'hoehle',suchRang:55,
 
  // ---- je Bild ----
  bild(dt){
-  if(!this.innen){if(this.schau)this.schluss();return}
+  // in der Tiefe zeigt tiefe.js seine Funde mit derselben Anzeige
+  if(!this.innen){if(this.schau&&!this.S.Orte.unten)this.schluss();return}
   this.haus.bild();this.kopf();this.feuer(dt);this.tropfen(dt);this.waende();this.spuren(dt);
   if(this.schau)this.schaue(dt);if(this.trocknet)this.trockne(dt);
   if((this.nT-=dt)<0){this.nT=.12;this.zeigeName()}
@@ -73,7 +74,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  selten(){
   if(!this.fertig)return;
   this.haus.selten(this.S.K.innen);
-  document.body.classList.toggle('ho-innen',!!this.innen);
+  document.body.classList.toggle('ho-innen',!!this.S.K.innen);
   if(!this.innen)return;
   const J=this.S.J,wo=this.R.raumBei(J.p.x,J.p.z);
   if(wo!==this.wo){this.wo=wo;this.S.ton.hall(HALL[wo]??.5)}

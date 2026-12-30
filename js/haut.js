@@ -1,7 +1,7 @@
 // Haut, Fell und Fett der Tiere: wie viel vom Schaden einer Waffe innen ankommt. Dazu Stoffe und Werte der Ruestung.
 // Reine Zahlen, ohne Bild und Welt, damit Pruefungen ohne Browser damit rechnen koennen.
 // [Pfeil, Speer, Hieb]: 1 geht alles durch. Beim Mammut bleibt ein Pfeil in Fell und Fett stecken, ein Speer kommt durch
-export const HAUT={wolf:[1,1,1],rentier:[1,1,1],hirsch:[.95,1,1],pferd:[.95,1,1],loewe:[.88,1,.95],wisent:[.60,.95,.7],baer:[.52,.90,.65],nashorn:[.28,.84,.35],mammut:[.20,.80,.25]};
+export const HAUT={wolf:[1,1,1],rentier:[1,1,1],hirsch:[.95,1,1],pferd:[.95,1,1],loewe:[.88,1,.95],wisent:[.60,.95,.7],baer:[.52,.90,.65],nashorn:[.28,.84,.35],mammut:[.20,.80,.25],robbe:[.92,1,.95],walross:[.24,.80,.30]};
 // duenne Stellen: Anteil, um den die Haut dort weniger schuetzt
 const DUENN={Bauch:.30,Hals:.18,Bein:.15,Keule:.05};
 export function durch(art,zone,typ){

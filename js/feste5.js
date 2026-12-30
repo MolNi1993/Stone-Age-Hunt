@@ -23,7 +23,7 @@ const ARTEN={
  gross:{von:18.5,bis:22.8,tage:3,musik:'trommel_rang',dauer:16},
  fest:{von:18.5,bis:22.8,tage:2,musik:'trommel_bund',dauer:20,ich:[2.35,3.75]},// ich: beim Fest steht der Spieler weiter weg und sieht die ganze Runde
  kapitel:{von:0,bis:24,tage:999,musik:null,dauer:20},// eine Szene der Kampagne, Zeilen aus kapitel.js; n: 'Kapitel:Schritt'
- grab:{von:6.4,bis:11.5,tage:2,musik:null,dauer:19}};
+ grab:{von:6.4,bis:11.5,tage:2,musik:null,dauer:19}};// der Rat (rat.js) kommt ueber versammle() und steht nicht in v5.feste
 const RUHE=/^(angriff|drohen|sprung|kreisen|weichen|aufrecht|schlag)/;
 const a_=new V,b_=new V;
 
@@ -94,6 +94,26 @@ export const feste={
   F.zu='laeuft';
   await schwarz(false,900)},
 
+ // Rat (rat.js): dieselbe Buehne, gesprochen wird aber im Gespraech. A:{ich,alt,zwei: Plaetze; b: wer dort als Zweiter steht; ab(): gestoert}. raeume(true) loest die Runde auf
+ async versammle(e,A){
+  if(this.F)return null;
+  const{S,J,schwarz}=this.ctx,F=this.F={e,A:{...A,frei:1},t:0,zu:'dunkel',i:0,L:[],takte:[],dauer:1e9,leben:J.leben,s0:J.sicht,blick:null,dinge:[],wort:null};
+  $('#hud').classList.add('rede');
+  if(this.ctx.jagd())this.ctx.jagd().ruhe=0;
+  await schwarz(true,480);
+  if(this.F!==F){schwarz(false,300);return null}
+  try{this.stelle(F)}catch(x){console.error('V14 Rat',x);this.raeume(true);schwarz(false,300);return null}
+  F.zu='laeuft';
+  S.ton.spiel('trommel_rang',.35);
+  schwarz(false,800);
+  return F},
+ takte_rat(F){
+  const R=F.L.find(R=>R.P.d.id===F.A.b);
+  if(!R)return;
+  const[lx,lz]=this.ctx.W.lager,x=lx+F.A.zwei[0],z=lz+F.A.zwei[1],hin=(R,x,z,zu)=>{Object.assign(R,{x,z,zu,ort:null,yaw:undefined,tat:'steh'});const g=R.P.t.g;g.position.x=x;g.position.z=z;R.P.yaw=g.rotation.y=Math.atan2(zu[0]-x,zu[1]-z);R.P.t.sitzW=0};
+  hin(R,x,z,F.ich);R.rolle='zwei';
+  for(const Q of F.L)if(Q!==R&&Q.rolle==='zuschauer'&&Math.hypot(Q.x-x,Q.z-z)<.85){Q.x=1e9;const[a,b]=this.dahinter(F);hin(Q,a,b,[lx,lz])}},
+
  // ---------- Aufstellung ----------
  stelle(F){
   const{S,Si,J,W}=this.ctx,[lx,lz]=W.lager,v=this.v,e=F.e,grab=e.art==='grab';
@@ -114,7 +134,7 @@ export const feste={
    if(grab){const q=O.platz(k++);Object.assign(R,{x:q[0],z:q[1],zu:O.mitte,tat:'steh'})}
    else if(P===F.du||P===F.sprecher){
     // ist niemand zu ehren als der Spieler, steht, wer spricht, vorn am Feuer
-    const[x,z]=am(P===F.du||!F.du?PLATZ.du:PLATZ.alt);
+    const[x,z]=am(P===F.du||!F.du?PLATZ.du:F.A.alt||PLATZ.alt);
     Object.assign(R,{x,z,zu:ich,tat:'steh',rolle:P===F.du?'du':'sprecher'})}
    else{
     const ort=weg(P.platz)?rest.shift():P.platz,o=!F.L.some(R=>R.ort===ort)&&ORT[ort];
@@ -291,6 +311,7 @@ export const feste={
   J.yaw+=dw(J.yaw,Math.atan2(-dx,-dz))*Math.min(1,k);J.pit+=(Math.atan2(y+h-e.y,d)-.05-J.pit)*Math.min(1,k)},
  lauf(dt,echt){
   const F=this.F,{J,S,Lb}=this.ctx,v=this.v;
+  if(F.A.frei){if(F.zu!=='laeuft')return;F.t+=dt;if(v.alarm||J.leben<=0||J.leben<F.leben-3||v.kaempfe.some(k=>k.b==='clan'))F.A.ab?.();return}
   J.taste={};J.ziel=J.zug=J.wurf=0;J.instinkt=0;J.wneu=null;
   const jagd=this.ctx.jagd();
   if(jagd)jagd.ruhe=0;
@@ -374,7 +395,7 @@ export const feste={
   bund(a,b){if(a.id==='du')this.plane({art:'bund',id:b.id})},
   aufstieg(n){this.v.feste=this.v.feste.filter(e=>e.art!=='aufstieg');this.plane({art:'aufstieg',n})},
   erwachsen(d){if(d.stamm==='clan')this.plane({art:'gross',id:d.id})},
-  alarm(){if(this.F)this.brichAb()},
+  alarm(){const F=this.F;if(F?.A.frei&&F.A.ab)F.A.ab();else if(F)this.brichAb()},
   tod(d){
    const F=this.F;
    if(!F)return;

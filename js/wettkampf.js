@@ -25,8 +25,9 @@ function bahnFrei(x,z,a,L){const Wl=C.W,s=Math.sin(a),c=Math.cos(a),y0=Wl.hoehe(
   if(frei)for(const q of Wl.sperren||[])if(!q.pers&&hyp(q[0]-px,q[1]-pz)<(q[2]||0)+2.6){frei=false;break}
   if(frei)for(const p of Wl.plaetze||[])if(hyp(p.x-px,p.z-pz)<(p.aussen||p.ring||20)+3){frei=false;break}}
  if(frei&&Wl.wall?.wand?.(new V(x,y0,z),new V(x+s*L,y0,z+c*L)))frei=false;return frei}
-export function suche(m,L){const p=(C.W.plaetze||[]).find(q=>hyp(q.x-m.x,q.z-m.z)<4),r0=(p?.aussen||p?.ring||22)+7,start=Math.random()*2*PI;
- for(const r of[r0,r0+8,r0+17,r0+28,r0+42])for(let i=0;i<24;i++){const w=start+i*PI/12,x=m.x+Math.sin(w)*r,z=m.z+Math.cos(w)*r;for(const e of[0,.55,-.55,1.15,-1.15])if(bahnFrei(x,z,w+e,L))return{x,z,a:w+e}}
+// m.r, m.w: so weit draussen und in dieser Richtung zuerst suchen (Grosses Treffen)
+export function suche(m,L){const p=(C.W.plaetze||[]).find(q=>hyp(q.x-m.x,q.z-m.z)<4),r0=m.r||(p?.aussen||p?.ring||22)+7,start=m.w??Math.random()*2*PI;
+ for(const r of[r0,r0+8,r0+17,r0+28,r0+42])for(let i=0;i<24;i++){const w=start+(m.r?(i%2?1:-1)*(i+1>>1):i)*PI/12,x=m.x+Math.sin(w)*r,z=m.z+Math.cos(w)*r;for(const e of[0,.55,-.55,1.15,-1.15])if(bahnFrei(x,z,w+e,L))return{x,z,a:w+e}}
  return null}
 
 // ---------- Scheiben ----------
@@ -72,18 +73,20 @@ function laeuft(P,dt){const w=W,t=P.t,p=t.g.position,b=w.b,s=Math.sin(b.a),c=Mat
  if(hin){if(hyp(w.um.x-p.x,w.um.z-p.z)<1.3)w.erUm=1}else if((p.x-b.x)*s+(p.z-b.z)*c<.8)w.erDa=1}
 
 // ---------- Ablauf ----------
-export async function beginne(P,art){
- if(W||laedt)return false;const{S,J}=C,q=ART[art],m=P.fremd?{x:P.heim.x,z:P.heim.z}:{x:C.W.lager[0],z:C.W.lager[1]},b=suche(m,q.weit[q.weit.length-1]+1);if(!b){C.meldung(tx(q.lauf?'platzLauf':'platz'));return false}
+// o: {platz:{x,z,r,w}, bereit(b): die Bahn steht, das Bild ist noch schwarz, fertig({du,er,zeit,sieg}): statt Karte und Lohn}
+export async function beginne(P,art,o={}){
+ if(W||laedt)return false;const{S,J}=C,q=ART[art],m=o.platz?o.platz:P.fremd?{x:P.heim.x,z:P.heim.z}:{x:C.W.lager[0],z:C.W.lager[1]},b=suche(m,q.weit[q.weit.length-1]+1);if(!b){C.meldung(tx(q.lauf?'platzLauf':'platz'));return false}
  laedt=1;await C.schwarz(true,420);laedt=0;if(!an||!(J.leben>0)||P.d.tot||P.t.weg&&!P.t.g.parent){await C.schwarz(false,300);return false}
  raeume();const s=Math.sin(b.a),c=Math.cos(b.a),{M,Z,um}=baue(b,q);J.setze(b.x,b.z,b.a+PI);J.pit=0;
- W={P,art,b,M,Z,n:0,du:0,er:0,st:'du',g:null,gT:0,k:koennen(P.d),K:new Kampfart(P.t),reste:[],alt:new Set(S.Ge.L),mun:J.mun[q.typ],wa:J.waffe,ruhe:0,warT:0};
+ W={P,art,b,M,Z,fertig:o.fertig,n:0,du:0,er:0,st:'du',g:null,gT:0,k:koennen(P.d),K:new Kampfart(P.t),reste:[],alt:new Set(S.Ge.L),mun:J.mun[q.typ],wa:J.waffe,ruhe:0,warT:0};
  reste.push({M,Z,g:W.reste,t:30});if(um){Object.assign(W,{um,st:'stell',warT:3.2,zeit:0,v:0,duUm:0,erUm:0,erDa:0});J.kraft=100;J.ersch=0;J.taste={}}else{C.W.ziel=ziel;S.Ge.sport=1;J.mun[q.typ]=Math.max(J.mun[q.typ]||0,q.n);if(J.waffe!==q.wa){J.waffe=q.wa;J.wneu=null;J.wechsel=0;J.zeig()}}
  nimm(P);const p=P.t.g.position;p.set(b.x+c*NEBEN,0,b.z-s*NEBEN);p.y=C.W.hoehe(p.x,p.z);P.t.g.rotation.y=P.yaw=b.a-.25;P.t.weit=false;P.t.g.visible=true;C.S.bewaffne(P.t,q.wa||null);
- stand(v5()).tag[P.d.id]=G.tag(v5());C.tipp('wettkampf12_'+art,tx(um?'regelLauf':'regel'),{eilt:1});await C.schwarz(false,420);return true}
+ stand(v5()).tag[P.d.id]=G.tag(v5());C.tipp('wettkampf12_'+art,tx(um?'regelLauf':'regel'),{eilt:1});o.bereit?.(b);await C.schwarz(false,420);return true}
 function werte(n){const w=W,ich=w.st==='flug';if(ich){w.du+=n;C.meldung(n?tx('punkte',n):tx('daneben'),n?'gut':'',2600)}else{w.er+=n;C.meldung(n?tx('erPunkte',C.name(w.P.d),n):tx('erDaneben',C.name(w.P.d)),'',2600)}w.g=null;w.warT=.9;w.dann=ich?'er':'du';w.st='pause';
  if(!ich&&++w.n>=ART[w.art].n)w.dann='schluss'}
 function zurueck(){const w=W,{J}=C,q=ART[w.art];if(q.typ){J.mun[q.typ]=w.mun;J.zeig();C.S.Ge.sport=0}w.st='ende';lass(w.P);W=null}
-function schluss(){const w=W,v=v5(),s=stand(v),name=C.name(w.P.d),st=w.P.d.stamm,fremd=w.P.fremd,sieg=w.du>w.er,gleich=w.du===w.er;let lohn='';
+function schluss(){if(W.fertig){const w=W,s=stand(v5()),sieg=w.du>w.er;if(!w.um)s.best[w.art]=Math.max(s.best[w.art]||0,w.du);else if(sieg)s.best.lauf=Math.min(s.best.lauf>0?s.best.lauf:1e9,+w.zeit.toFixed(1));if(sieg)s.siege++;zurueck();w.fertig({du:w.du,er:w.er,zeit:w.zeit||0,sieg});return}
+ const w=W,v=v5(),s=stand(v),name=C.name(w.P.d),st=w.P.d.stamm,fremd=w.P.fremd,sieg=w.du>w.er,gleich=w.du===w.er;let lohn='';
  if(!w.um)s.best[w.art]=Math.max(s.best[w.art]||0,w.du);else if(sieg)s.best.lauf=Math.min(s.best.lauf>0?s.best.lauf:1e9,+w.zeit.toFixed(1));if(sieg){s.siege++;const g=ansehen(v,'wettkampf');if(g)V5.ruf('ansehen',g,'wettkampf');if(fremd){C.D.gib('fell',1);lohn=' '+tx('lohn',name)}}if(fremd)C.St.aendere('clan',st,sieg||gleich?4:3);
  C.S.ton.spiel(sieg?'aufstieg':'gemurmel',.7);C.karte(tx(sieg?'sieg':gleich?'gleich':'verloren'),C.satz((w.um?sieg?tx('laufSieg',C.zahl(w.zeit,1)):tx('laufAus',name):tx('stand',w.du,name,w.er))+lohn),6500);zurueck();C.sichern()}
 // Wettlauf: aufstellen, los, um den Pfahl, zurueck

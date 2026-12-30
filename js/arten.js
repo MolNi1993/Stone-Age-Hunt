@@ -78,6 +78,19 @@ export const WERTE={
   fress:[.42,.30,.05],vor:.16,drohNick:-.30,ohren:1,schwanz:.4,breit:.20,sturz:{lang:1.2,kipp:1,kopf:.14,beinM:1.2,beinR:1.4},
   spur:5,spurG:[.105,0],huf:{n:'stampf',z:2,max:.7,a:.05,b:.05,k:1,r:1.5},haar:[.17,.10,.06],augen:[.0645,.7025,.8200]},
 
+ // ---- V14: Flossentiere der Eisküste. Verhalten und Bewegung in robben.js und flosser.js ----
+ //  flosser 1, koerper Methode in Flosser, schwimm [ruhig, zuegig, Flucht] m/s, tran Fett fuer die Lampe, glanz nasses Fell
+ robbe:{name:'Ringelrobbe',flosser:1,koerper:'robbe',glanz:.75,buesch:.25,leben:50,v:[.55,1.25,2.1],schwimm:[1.0,2.1,4.4],tran:2,sicht:62,nase:55,ohr:1.15,wut:0,dreh:2.1,beute:{fleisch:2,fell:1,knochen:1},
+  verhalten:'flosser',anlauf:4,ep:22,
+  wucht:.8,taumel:.4,taumelV:.6,dick:1,wunde:1,
+  fress:[.1,.1,.1],vor:0,drohNick:0,ohren:0,schwanz:0,breit:.30,sturz:{lang:1,kipp:1,kopf:.14,beinM:1,beinR:1},
+  spur:2,spurG:[.05,0],haar:[.36,.33,.29]},
+ walross:{name:'Walross',flosser:1,koerper:'walross',glanz:.35,buesch:.2,leben:430,v:[.45,1.05,2.6],schwimm:[.9,1.9,4.1],tran:6,sicht:46,nase:80,ohr:.95,wut:.8,reich:2.05,biss:46,dreh:1.25,beute:{fleisch:12,fell:4,knochen:6},
+  verhalten:'flosser',droh:{t:3.0,weit:7.5},stoss:{k:6,y:2.4},feuer:0,gross:1,anlauf:3,ep:90,
+  wucht:.22,taumel:.8,taumelV:.6,kopf:1.3,schaedel:.20,dick:.78,wunde:.8,schwer:1,
+  fress:[.1,.1,.1],vor:0,drohNick:0,ohren:0,schwanz:0,breit:.36,sturz:{lang:1.3,kipp:1,kopf:.14,beinM:1,beinR:1},
+  spur:3,spurG:[.10,0],haar:[.34,.24,.17]},
+
  // Menschen: Koerperwerte fuer Treffer und Haltung; nie zerlegt, keine Beute, keine Erfahrung
  jaeger:{name:'Mensch',mensch:1,leben:100,v:[1.5,3.4,6.4],sicht:90,nase:0,ohr:1,wut:0,reich:1.9,biss:0,dreh:5,
   ep:0,wucht:1,taumel:0,taumelV:.6,dick:.42,wunde:.55,
@@ -99,10 +112,12 @@ export const LEIB={
  pferd:[['brust',.745,.17,.145,.215,.30],['brust',.91,.25,.055,.09,.18],['lende',.765,-.10,.15,.195,.30],['becken',.815,-.37,.135,.175,.20]],
  nashorn:[['brust',.64,.09,.235,.30,.33],['brust',.89,.28,.08,.11,.22],['lende',.60,-.14,.235,.265,.33],['becken',.64,-.45,.20,.24,.21]],
  baer:[['brust',.665,.11,.20,.295,.33],['brust',.90,.25,.08,.11,.21],['lende',.605,-.15,.22,.265,.32],['becken',.625,-.42,.19,.22,.20]],
+ robbe:[['brust',.33,.20,.38,.32,.38],['lende',.31,-.22,.36,.30,.38],['becken',.26,-.68,.25,.21,.42]],
+ walross:[['brust',.47,.16,.44,.45,.37],['lende',.40,-.28,.44,.40,.42],['becken',.33,-.72,.33,.29,.37]],
  jaeger:[['brust',1.30,0,.165,.20,.115],['lende',1.13,0,.145,.13,.105],['becken',.96,0,.165,.13,.115]]};
 // Radien der Kapseln: Halsansatz, Hals, Kopf, Beine
 export const HALS={hirsch:[.13,.09,.075,.035],rentier:[.16,.115,.08,.042],wisent:[.19,.155,.13,.052],wolf:[.14,.12,.09,.042],loewe:[.165,.14,.11,.05],mammut:[.20,.18,.001,.08],
- pferd:[.165,.115,.085,.04],nashorn:[.22,.17,.13,.055],baer:[.22,.17,.125,.05],jaeger:[.065,.065,.105,.050]};
+ pferd:[.165,.115,.085,.04],nashorn:[.22,.17,.13,.055],baer:[.22,.17,.125,.05],robbe:[.25,.19,.125,.055],walross:[.34,.24,.165,.085],jaeger:[.065,.065,.105,.050]};
 
 // Liste der Tierarten ohne den Menschen
 export const TIERE=Object.keys(WERTE).filter(a=>!WERTE[a].mensch);

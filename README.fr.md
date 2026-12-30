@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Un jeu réaliste de survie et de chasse à l’âge de glace, directement dans le navigateur</b><br>
-  Une histoire en huit chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs, tours et sièges · Croyances et bénédictions · Hivers rudes · Animaux légendaires · Famille · Chevaux, rennes, mammouth et loup · Dix langues
+  Une histoire en huit chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs, tours et sièges · Croyances et bénédictions · Hivers rudes · Animaux légendaires · Côte de glace et grottes profondes · Famille · Chevaux, rennes, mammouth et loup · Dix langues
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 13.0" src="https://img.shields.io/badge/Version-13.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 14.0" src="https://img.shields.io/badge/Version-14.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -38,39 +38,39 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
   <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="La page Chapitres avec les huit chapitres de l’histoire">
-  <img src="docs/screenshots/03-mammoth-calf.jpg" width="49%" alt="Une chasseuse agenouillée dans l’herbe nourrit de sa main un petit mammouth orphelin">
-  <img src="docs/screenshots/04-mammoth-ride.jpg" width="49%" alt="Elle traverse la steppe sur le dos du mammouth adulte">
-  <img src="docs/screenshots/05-reindeer-ride.jpg" width="49%" alt="Au galop dans la neige à dos de renne, en manteau d’hiver">
-  <img src="docs/screenshots/06-siege-breach.jpg" width="49%" alt="Un mammouth et sa cavalière enfoncent une palissade">
-  <img src="docs/screenshots/07-siege-ladder.jpg" width="49%" alt="Un guerrier grimpe à une échelle contre un mur de pieux">
-  <img src="docs/screenshots/08-siege-ram.jpg" width="49%" alt="À deux, sous un abri de peaux, ils frappent la porte avec le bélier">
-  <img src="docs/screenshots/09-walls.jpg" width="49%" alt="Un grand camp derrière un mur de pierre, avec fossé, porte fortifiée et haute tour de guet">
-  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
-  <img src="docs/screenshots/11-camouflage.jpg" width="49%" alt="Une chasseuse en camouflage de fourrure et d’herbe tend son arc">
-  <img src="docs/screenshots/12-bone-armour.jpg" width="49%" alt="Un guerrier en armure d’os avec une hache de pierre">
-  <img src="docs/screenshots/13-shaman.jpg" width="49%" alt="Un chamane coiffé de bois de cerf près du feu, la nuit">
-  <img src="docs/screenshots/14-clan-colours.jpg" width="49%" alt="Un clan à ses propres couleurs, rouge sombre, crème et vert">
-  <img src="docs/screenshots/15-raven-flight.jpg" width="49%" alt="Le vol du corbeau : l’oiseau plane au-dessus du camp et un animal vivant luit sous son regard">
-  <img src="docs/screenshots/16-northern-lights.jpg" width="49%" alt="Une aurore boréale au-dessus des tentes, la nuit">
-  <img src="docs/screenshots/17-winter-camp.jpg" width="49%" alt="Le camp sous la neige, avec une forêt givrée et des montagnes blanches derrière les tentes">
-  <img src="docs/screenshots/18-snow-mammoth.jpg" width="49%" alt="Un enfant joue à côté d’un petit mammouth de neige">
-  <img src="docs/screenshots/19-legendary.jpg" width="49%" alt="Le Mammouth blanc dans une prairie enneigée">
-  <img src="docs/screenshots/20-autumn-rut.jpg" width="49%" alt="Deux mégacéros s’affrontent bois contre bois dans l’herbe dorée de l’automne">
-  <img src="docs/screenshots/21-chronicle.jpg" width="49%" alt="La page Chronique avec les événements du clan jour après jour">
-  <img src="docs/screenshots/22-twelve-clans.jpg" width="49%" alt="Douze personnes de douze clans forment un cercle autour d’un feu, haut au-dessus du pays">
-  <img src="docs/screenshots/23-clan-sheet.jpg" width="49%" alt="La page Tribus des Grandes Terres avec les douze clans et leurs alliances">
-  <img src="docs/screenshots/24-alliance.jpg" width="49%" alt="Deux chefs de clan se serrent l’avant-bras près d’un feu devant le camp des Castors">
-  <img src="docs/screenshots/25-together.jpg" width="49%" alt="Quatre joueurs, leur nom au-dessus de la tête, marchent côte à côte dans les hautes herbes">
-  <img src="docs/screenshots/26-rhino-together.jpg" width="49%" alt="Quatre joueurs armés de lances et d’un arc affrontent un rhinocéros laineux qui charge">
-  <img src="docs/screenshots/27-rivals.jpg" width="49%" alt="Deux joueurs de clans rivaux s’affrontent avec hache, massue et bouclier">
-  <img src="docs/screenshots/28-great-camp.jpg" width="49%" alt="Une femme contemple le grand camp le matin, la fumée monte de huit feux">
-  <img src="docs/screenshots/29-trader.jpg" width="49%" alt="Une marchande marche à côté de son cheval et de sa charrette dans la brume du matin">
-  <img src="docs/screenshots/30-raft-crew.jpg" width="49%" alt="Quatre joueurs font avancer à la pagaie un radeau à voile de peau sur le lac">
-  <img src="docs/screenshots/31-wide-land.jpg" width="49%" alt="À cheval derrière un troupeau de chevaux sauvages dans les Grandes Terres">
-  <img src="docs/screenshots/32-wildfire.jpg" width="49%" alt="Des rennes fuient un feu dans la prairie">
-  <img src="docs/screenshots/33-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
-  <img src="docs/screenshots/34-wolf-pup.jpg" width="49%" alt="Devant sa tanière, un louveteau penche la tête et lève les yeux vers vous">
-  <img src="docs/screenshots/35-appearance.jpg" width="49%" alt="La page « Apparence » avec visage, cheveux et peinture de visage">
+  <img src="docs/screenshots/03-kayak.jpg" width="49%" alt="Une chasseuse pagaie en kayak le long de la glace">
+  <img src="docs/screenshots/04-harpoon.jpg" width="49%" alt="Vue depuis le kayak : le harpon est levé, un phoque sort la tête de l’eau">
+  <img src="docs/screenshots/05-seals.jpg" width="49%" alt="Deux phoques annelés sur la glace lèvent la tête">
+  <img src="docs/screenshots/06-walrus.jpg" width="49%" alt="Un morse aux longues défenses se dresse sur la glace">
+  <img src="docs/screenshots/07-deep-cave.jpg" width="49%" alt="Une chasseuse avec une torche dans une immense salle de concrétions">
+  <img src="docs/screenshots/08-crystals.jpg" width="49%" alt="La lumière de la torche tombe sur de grands cristaux dans la paroi">
+  <img src="docs/screenshots/09-cave-lion.jpg" width="49%" alt="Un lion des cavernes montre les dents à la lueur de la torche">
+  <img src="docs/screenshots/10-council.jpg" width="49%" alt="Le soir, le clan tient conseil assis autour du feu">
+  <img src="docs/screenshots/11-gathering.jpg" width="49%" alt="Des tentes, des bannières et des gens des douze clans sur le lieu du rassemblement">
+  <img src="docs/screenshots/12-gathering-contest.jpg" width="49%" alt="Deux archers s’affrontent au Grand Rassemblement">
+  <img src="docs/screenshots/13-wedding.jpg" width="49%" alt="Un couple se marie près du grand feu, sous les yeux des invités de tous les clans">
+  <img src="docs/screenshots/14-great-fire.jpg" width="49%" alt="La nuit au Grand Rassemblement : un large cercle de gens autour du grand feu">
+  <img src="docs/screenshots/15-mammoth-calf.jpg" width="49%" alt="Une chasseuse agenouillée dans l’herbe nourrit de sa main un petit mammouth orphelin">
+  <img src="docs/screenshots/16-mammoth-ride.jpg" width="49%" alt="Elle traverse la steppe sur le dos du mammouth adulte">
+  <img src="docs/screenshots/17-reindeer-ride.jpg" width="49%" alt="Au galop dans la neige à dos de renne, en manteau d’hiver">
+  <img src="docs/screenshots/18-siege-breach.jpg" width="49%" alt="Un mammouth et sa cavalière enfoncent une palissade">
+  <img src="docs/screenshots/19-siege-ladder.jpg" width="49%" alt="Un guerrier grimpe à une échelle contre un mur de pieux">
+  <img src="docs/screenshots/20-siege-ram.jpg" width="49%" alt="À deux, sous un abri de peaux, ils frappent la porte avec le bélier">
+  <img src="docs/screenshots/21-walls.jpg" width="49%" alt="Un grand camp derrière un mur de pierre, avec fossé, porte fortifiée et haute tour de guet">
+  <img src="docs/screenshots/22-siege.jpg" width="49%" alt="Des flèches enflammées s’abattent la nuit sur le camp, un guerrier lève son bouclier d’osier">
+  <img src="docs/screenshots/23-bone-armour.jpg" width="49%" alt="Un guerrier en armure d’os avec une hache de pierre">
+  <img src="docs/screenshots/24-shaman.jpg" width="49%" alt="Un chamane coiffé de bois de cerf près du feu, la nuit">
+  <img src="docs/screenshots/25-clan-colours.jpg" width="49%" alt="Un clan à ses propres couleurs, rouge sombre, crème et vert">
+  <img src="docs/screenshots/26-raven-flight.jpg" width="49%" alt="Le vol du corbeau : l’oiseau plane au-dessus du camp et un animal vivant luit sous son regard">
+  <img src="docs/screenshots/27-northern-lights.jpg" width="49%" alt="Une aurore boréale au-dessus des tentes, la nuit">
+  <img src="docs/screenshots/28-winter-camp.jpg" width="49%" alt="Le camp sous la neige, avec une forêt givrée et des montagnes blanches derrière les tentes">
+  <img src="docs/screenshots/29-autumn-rut.jpg" width="49%" alt="Deux mégacéros s’affrontent bois contre bois dans l’herbe dorée de l’automne">
+  <img src="docs/screenshots/30-chronicle.jpg" width="49%" alt="La page Chronique avec les événements du clan jour après jour">
+  <img src="docs/screenshots/31-twelve-clans.jpg" width="49%" alt="Douze personnes de douze clans forment un cercle autour d’un feu, haut au-dessus du pays">
+  <img src="docs/screenshots/32-clan-sheet.jpg" width="49%" alt="La page Tribus des Grandes Terres avec les douze clans et leurs alliances">
+  <img src="docs/screenshots/33-together.jpg" width="49%" alt="Quatre joueurs, leur nom au-dessus de la tête, marchent côte à côte dans les hautes herbes">
+  <img src="docs/screenshots/34-great-camp.jpg" width="49%" alt="Une femme contemple le grand camp le matin, la fumée monte de huit feux">
+  <img src="docs/screenshots/35-family.jpg" width="49%" alt="Votre compagne et votre fille près du berceau du bébé, au camp">
   <img src="docs/screenshots/36-graphics-settings.jpg" width="49%" alt="Les réglages graphiques avec « Avancé » ouvert, de la résolution aux images par seconde">
 </p>
 
@@ -102,6 +102,10 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Sièges :** les clans rivaux fortifient eux aussi leurs camps. Fabriquez des échelles et escaladez vous-même le mur, portez un bélier à deux sous un abri de peaux, lancez des pots de poix, creusez sous le mur ou glissez-vous à l’intérieur la nuit pour ouvrir la porte. Dans les Grandes Terres, un cheval ou un mammouth arrache les pieux avec une corde
 - **Un groupe de chasse de huit personnes au maximum :** rassemblez les vôtres et donnez-leur des ordres : encercler un troupeau, le rabattre vers vous, attendre, attaquer ou revenir près de vous
 - **Chevaux, rennes et un mammouth dans les Grandes Terres :** nourrissez un cheval sauvage ou un renne jusqu’à ce qu’il vous fasse confiance, sautez sur son dos et tenez bon. Dans la neige profonde, un renne est plus rapide que n’importe quel cheval. Si vous trouvez un petit mammouth orphelin, gagnez sa confiance, ramenez-le au camp et nourrissez-le chaque jour. Il grandit, vous porte avec votre gibier et enfonce les palissades. Vous pouvez garder jusqu’à trois chevaux, trois rennes et un mammouth
+- **Une côte de glace :** tout au sud des Grandes Terres, le fleuve se jette dans une mer grise et glaciale, avec ses falaises, sa banquise et ses glaces flottantes. Fabriquez un kayak d’os et de peaux, chassez le phoque avec un harpon attaché à une ligne et gardez vos distances avec les morses, qui se défendent et éperonnent les bateaux. Si vous tombez à l’eau, hissez-vous sur la glace avant que le froid ne vous prenne vos forces
+- **Des grottes profondes :** dans la grotte peinte, un puits mène à un autre monde, avec des salles de concrétions, un lac souterrain, des cristaux et les traces de ceux qui étaient là bien avant vous. Vous descendez par une corde que vous nouez vous-même. Une torche ne dure que quelques minutes, l’huile de phoque fait brûler les lampes de pierre plus longtemps, les chauves-souris éteignent votre lumière, des pierres tombent des plafonds fragiles, et un lion des cavernes dort tout au bout
+- **Le Grand Rassemblement :** une fois par année de jeu, les douze clans des Grandes Terres déposent les armes pendant deux jours. Au programme : un marché, des concours à l’arc, à la lance et à la course, des querelles réglées devant tous, des mariages entre clans et une fête autour du grand feu. Il a lieu quand vous jouez seul
+- **Le conseil au coin du feu :** dans votre clan, chacun a son caractère et son avis. Tous les quelques jours, un différend ou une proposition est débattu le soir près du feu. Vous écoutez les voix, vous tranchez, et les gens s’en souviennent : certains se rapprochent de vous, d’autres gardent rancune ou s’en vont
 - **Tempêtes, crues et feux de forêt :** orages, ouragans, tempêtes de neige et crues s’annoncent à temps. La foudre et les flèches enflammées mettent le feu à l’herbe sèche, le vent pousse les flammes et la pluie les éteint
 - **Blessures et armure :** les grands animaux résistent bien plus que les petits. Les saignements et les blessures aux bras et aux jambes vous gênent tant qu’ils ne sont pas soignés ou guéris. Une armure de fourrure, de cuir ou d’os protège la tête, le torse et le dos, les bras et les jambes
 - **Un loup qui grandit avec vous :** trouvez un louveteau qui gémit, gagnez sa confiance en trois jours avec de la viande et donnez-lui un nom. Plus tard, il flaire le gibier, vous avertit du danger, rapporte de petites proies et se bat à vos côtés
@@ -240,7 +244,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 180 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 190 Mo.
 
 ## L’héberger soi-même
 
@@ -248,7 +252,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 12 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 13 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

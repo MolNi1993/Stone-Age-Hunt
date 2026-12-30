@@ -1,6 +1,6 @@
 // Grundriss der Hoehle als reine Rechnung, laeuft in node. Aus dem Plan entsteht ein Abstandsfeld;
 // Fels, Boden, Wandabstand, Wege und Tropfsteine kommen alle daraus, darum passen Bild und Kollision zusammen.
-import {HX} from './modus.js';
+import {HX,TZ} from './modus.js';
 import {rausch,smin} from './netz.js';
 const kl=(x,a,b)=>x<a?a:x>b?b:x;
 const sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -24,8 +24,9 @@ export const HOEHLE={mitte:[HX,0],hoch:10,aus:'tor',
   h1:[-7,0,-1.5,6.8,6.2],h2:[6,3,-1.7,8.2,7.8],
   n1:[11,14,-2.0,4.7,4.8],
   k1:[17,-7,-1.5,1.9,2.8],k2:[27,-14,-1.3,5.4,4.3],
-  s1:[18.2,17.4,-1.85,.92,2.38],s2:[23.6,15.2,-1.6,.88,2.32],v1:[28.6,9.0,-1.25,3.5,3.7]},
- kanten:[['ende','tor'],['tor','g1'],['g1','g2'],['g2','g3'],['g3','h1'],['h1','h2'],['h2','n1'],['h2','k1'],['k1','k2'],['n1','s1'],['s1','s2'],['s2','v1']],
+  s1:[18.2,17.4,-1.85,.92,2.38],s2:[23.6,15.2,-1.6,.88,2.32],v1:[28.6,9.0,-1.25,3.5,3.7],v2:[35.6,12.4,-1.45,2.5,4.4]},
+ kanten:[['ende','tor'],['tor','g1'],['g1','g2'],['g2','g3'],['g3','h1'],['h1','h2'],['h2','n1'],['h2','k1'],['k1','k2'],['n1','s1'],['s1','s2'],['s2','v1'],['v1','v2']],
+ schacht:[36.3,12.7,.72,5.2],// Loch im Boden der hintersten Kammer: x, z, halbe Breite, Tiefe. Hier geht es hinab in die Tiefe
  glatt:[[-3,-7,7.5,.72],[-7,7,4.2,.75],[7.5,-6,4.6,.65],[4,13.6,2.6,.6],[30,6,3.5,.6],[27.5,7,3,.6],[27,-19,3.5,.5],[-23.8,-2.3,1.9,.45],[-34.9,3,1.5,.45],[19.2,-11.3,2.4,.5],[11.3,18.4,2.4,.6],[20.8,14.9,1.3,.4]],
  saeulen:[[5.6,10.4,.42],[14.9,8.2,.36],[-1.6,5.4,.30]],
  brocken:[[12.6,2.9,1.15,.95],[12.9,4.7,.75,.6],[-11.4,-3.6,.8,.55],[23.9,-8.9,.75,.6],[12.4,9.6,.6,.45]],
@@ -35,6 +36,32 @@ export const HOEHLE={mitte:[HX,0],hoch:10,aus:'tor',
  // Blick auf die Bilder, hier wachsen keine Stalagmiten: Strecken [x0, z0, x1, z1]
  sicht:[[-9.5,-4.4,5,-4.2],[5,-4.2,11,-4.6],[-10,3.2,-2,6.2],[8,14,8,11],[20,-9.4,24,-12.4]],
  zonen:[[-6,0,8,26,1],[6,3,9.5,46,1.25],[11,14,5.5,34,1],[27,-14,6,18,.8],[28.6,9,4,20,.75],[-19,1,4,10,.7],[-30,-1,8,8,.5]]};
+
+// Die Tiefe: verzweigte Gaenge unter der alten Hoehle, erreichbar durch den Schacht. Zusaetzlich zu oben:
+//  lampen   Steinlampen statt Feuerstellen: kein Steinkreis, sie stehen auf einem flachen Block
+//  kluefte  Spalten im Boden: [ax,az,bx,bz, halbe Breite, Tiefe, Auslauf]; an beiden Enden laeuft sie als Rampe aus. grat: Felsruecken darueber [ax,az,bx,bz,halbe Breite]
+//  steine   einzelne Bloecke [x,z,Halbmesser,Saat]: die ersten drei tragen Funde (tiefenbau.js), die anderen umgeben das Grab
+//  unten    tiefster Punkt des Netzes; der See ist die tiefste begehbare Stelle, alles andere liegt ueber seinem Spiegel
+export const TIEFE={mitte:[HX-42,TZ],hoch:10,aus:'schacht',einAb:1.7,unten:-8.4,lampen:1,geroell:260,
+ knoten:{
+  schacht:[0,0,.2,2.3,8.6],a1:[7,3.4,-.2,1.6,2.7],gabel:[15,1.4,-.8,3.5,4.1],
+  b1:[18.6,-8,-1.0,1.6,2.6],b2:[15.4,-17.5,-1.3,1.8,2.8],loewen:[24,-28,-1.7,6.0,4.8],b3:[35,-26.5,-2.0,1.45,2.4],b4:[42.5,-18.5,-2.4,1.8,2.9],
+  c1:[25,5.4,-1.5,1.8,2.9],dom:[40,0,-2.7,9.2,9.8],kr0:[52,-8.6,-2.3,.95,2.2],kristall:[59.5,-12,-2.1,3.3,3.9],
+  d1:[13.6,11.6,-.2,1.25,2.35],d2:[9.6,20.4,1.0,.95,2.2],kluft:[18.5,32.5,1.7,7.4,7.4],d3:[32.5,37.5,.2,1.7,2.7],d4:[39.5,28.5,-2.6,2.0,3.0],
+  e1:[50,7.4,-3.5,2.9,4.6],see1:[57,14.6,-4.0,7.4,8.4],see2:[70.5,20.6,-4.1,7.0,7.2],ufer:[80.5,24.4,-3.9,3.5,4.0],
+  f1:[84.6,16.6,-3.8,1.3,2.35],ahnen:[86,6.4,-3.6,5.2,5.4]},
+ kanten:[['schacht','a1'],['a1','gabel'],['gabel','b1'],['b1','b2'],['b2','loewen'],['loewen','b3'],['b3','b4'],['b4','dom'],['gabel','c1'],['c1','dom'],['dom','kr0'],['kr0','kristall'],
+  ['gabel','d1'],['d1','d2'],['d2','kluft'],['kluft','d3'],['d3','d4'],['d4','see1'],['dom','e1'],['e1','see1'],['see1','see2'],['see2','ufer'],['ufer','f1'],['f1','ahnen']],
+ glatt:[[86,.6,4.6,.75],[91,6,3.6,.7],[81.4,6,3.4,.7],[20,-1.4,2.4,.5],[59.5,-15,3.0,.3],[12.6,39.4,3.6,.75],[34,8,3.2,.5]],
+ saeulen:[[36.4,-3.6,.62],[44.6,3.4,.5],[41.8,-6.2,.44],[34.6,4.4,.36],[17.6,3.6,.34],[52.6,10.6,.4]],
+ brocken:[[26.5,-24.6,1.1,.9],[20.6,-30.6,.9,.6],[46.6,-3.6,1.2,1.0],[34.6,35.4,.7,.5],[82.6,22.4,.8,.6],[25.6,30.2,1.0,.8]],
+ teich:{x:64.2,z:17.8,r:8.7,tief:3.3,spiegel:-4.25,tropf:[[58.6,16.2],[62.4,14.6],[66.8,19.4],[70.4,18.2],[63.4,20.6]]},
+ kluefte:[[24.2,26.6,12.8,38.6,1.5,5.0,8.6]],grat:[[11,24,18.5,32.5,.34],[18.5,32.5,27,35.6,.34]],
+ lager:[25.4,-30.2,1.9,.30],
+ steine:[[42.8,1.4,.44,3],[28.4,-30.6,.30,5],[86.8,3.0,.38,9],...Array.from({length:11},(_,i)=>[89+Math.cos(i*.571)*1.42,8.6+Math.sin(i*.571)*.98,.13+.05*(i%3),20+i])],
+ feuer:[[-1.3,1.2,.42],[17.2,-1.2,.44],[33.4,3.2,.5],[48.6,9.6,.46],[13.2,24.6,.42],[80.4,26.6,.46],[83.4,8.8,.52]],
+ sicht:[[80,6,91,6],[86,0,86,11]],
+ zonen:[[40,0,9.4,74,1.7],[15,1,3.6,12,.7],[24,-28,6,20,.9],[59.5,-12,3.4,16,.7],[18.5,32.5,7.4,26,1.1],[50,7,3.4,12,.9],[57,14,7,14,1.2],[71,21,7,18,1.2],[80,24,3.6,9,.8],[86,6,5,12,.8],[0,0,2.4,6,.6]]};
 
 const zufall=s=>()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
 // Abstand eines Punkts zur Strecke a-b in der Ebene
@@ -49,6 +76,7 @@ export class Gewoelbe{
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
   for(const k in N){const[x,z,y,r,h]=N[k];
    x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r);y0=Math.min(y0,y);y1=Math.max(y1,y+h)}
+  if(plan.unten!==undefined)y0=Math.min(y0,plan.unten+1.2);if(plan.schacht)y0=Math.min(y0,-3.6);
   this.box=[x0-1.9,x1+1.9,y0-1.2,y1+1.9,z0-1.9,z1+1.9];
   const[a,b,,,c,d]=this.box;
   this.nx=Math.ceil((b-a)/RAS)+1;this.nz=Math.ceil((d-c)/RAS)+1;
@@ -57,7 +85,9 @@ export class Gewoelbe{
   // Ausgang: Mitte und Richtung hinein; ein: hier steht man nach dem Eintreten
   const e=N[plan.aus],n=N[plan.kanten.find(k=>k.includes(plan.aus)&&!k.includes('ende')).find(k=>k!==plan.aus)],l=Math.hypot(n[0]-e[0],n[1]-e[1]),rx=(n[0]-e[0])/l,rz=(n[1]-e[1])/l;
   this.aus={x:this.mx+e[0],z:this.mz+e[1],rx,rz};
-  this.ein={x:this.aus.x+rx*2.6,z:this.aus.z+rz*2.6,yaw:Math.atan2(-rx,-rz)}}
+  const ab=plan.einAb??2.6;this.ein={x:this.aus.x+rx*ab,z:this.aus.z+rz*ab,yaw:Math.atan2(-rx,-rz)};
+  // Wasserspiegel in Metern (Welt): danach richtet sich, wo man schwimmt
+  this.pegel=plan.lampen?this.my+plan.teich.spiegel:0}
 
  // ---- Abstandsfeld (relativ zur Mitte): kleiner 0 ist Luft ----
  // sicher nur Fels, auf jeder Hoehe
@@ -70,11 +100,18 @@ export class Gewoelbe{
    const ex=x-e.x,ez=z-e.z,t=kl((ex*e.dx+ez*e.dz)/e.l2,0,1),d=Math.hypot(ex-e.dx*t,ez-e.dz*t)/(e.r+e.dr*t),g=1/(.04+d*d)**2;
    s+=g*(e.y+e.dy*t);w+=g;if(d<m)m=d}
   const P=this.plan;let k=1;
-  for(const[fx,fz]of P.feuer)k=Math.min(k,sm(.7,2.2,Math.hypot(x-fx,z-fz)));
+  for(const[fx,fz]of P.feuer)k=Math.min(k,P.lampen?sm(.3,1.1,Math.hypot(x-fx,z-fz)):sm(.7,2.2,Math.hypot(x-fx,z-fz)));
   let y=s/w+k*(.30*rausch(x*.45,3,z*.45)+.10*rausch(x*1.7,7,z*1.7))+.40*sm(.62,1.15,m);
   // Mulde, in der der Baer liegt
   const[lx,lz,lr,lt]=P.lager,l=Math.hypot(x-lx,z-lz)/lr;
   if(l<1.4)y-=lt*sm(1.35,.25,l)-.10*sm(1.4,1.1,l)*sm(.8,1.1,l);
+  // Spalten: steile Waende, an beiden Enden eine Rampe nach oben; ein Felsruecken fuehrt hinueber
+  if(P.kluefte)for(const[ax,az,bx,bz,hb,ti,lauf]of P.kluefte){
+   const d=strecke(x,z,ax,az,bx,bz)+.7*rausch(x*.5,21,z*.5);if(d>hb+.5)continue;
+   const L=Math.hypot(bx-ax,bz-az),t=((x-ax)*(bx-ax)+(z-az)*(bz-az))/L;let g=9;for(const q of P.grat)g=Math.min(g,strecke(x,z,...q)-q[4]+.24*rausch(x*1.1,4,z*1.1));
+   y-=ti*sm(hb+.45,hb-.35,d)*sm(L+.5,L-lauf,t)*sm(-.5,lauf,t)*sm(-.05,.5,g)}
+  // der Schacht hinab in die Tiefe
+  if(P.schacht){const[sx,sz,sr,st]=P.schacht,d=Math.hypot(x-sx,z-sz)+.16*rausch(x*1.4,8,z*1.4);if(d<sr+.6)y-=st*sm(sr+.16,sr-.22,d)-.12*sm(sr+.6,sr+.2,d)}
   // Teich: das Ufer steigt sanft an, darunter ein Becken
   const T=P.teich,q=Math.hypot(x-T.x,(z-T.z)*1.12)+1.15*rausch(x*.42,11,z*.42)+.4*rausch(x*1.3,17,z*1.3);
   if(q<T.r+2.4){const u=q-T.r,ufer=T.spiegel+(u>0?u*.17:-T.tief*sm(0,T.r*.62,-u))+.03*rausch(x*2.1,5,z*2.1);y+=(ufer-y)*sm(T.r+2.4,T.r+.5,q)}
@@ -89,7 +126,9 @@ export class Gewoelbe{
    if(d<m)rm=r;
    m=m+(d-m)*k-1.3*k*(1-k);
    // Durchgang, den kein Rauschen verengt
-   const c=Math.max(q-Math.min(r*.72,1.2),hoch-Math.min(h*.9,2.3),-1.5-hoch);if(c<kern)kern=c}
+   const c=Math.max(q-Math.min(r*.72,1.2),hoch-Math.min(h*.9,2.3),(this.plan.kluefte?-7:-1.5)-hoch);if(c<kern)kern=c}
+  // Schacht: ein Rohr nach unten durch den Fels
+  if(this.plan.schacht){const[sx,sz,sr,st]=this.plan.schacht,c=Math.max(Math.hypot(x-sx,z-sz)-sr-.12,y+.6,-st-2.2-y);if(c<kern)kern=c}
   if(m>2.2&&kern>1)return m;
   if(m>-2.4){
    let s=kl(rm/5,.42,1);
@@ -97,7 +136,7 @@ export class Gewoelbe{
    m-=s*(1.5*rausch(x*.33+9,y*.42,z*.33)+.62*rausch(x*.95,y*1.25+5,z*.95)+.16*Math.sin(y*3.1+x*.35+4*rausch(x*.2,y*.2,z*.2)))+.16*Math.min(1,s*2)*rausch(x*2.6,y*2.9,z*2.6)}
   m=smin(m,kern,.35);
   // Saeulen werden an Boden und Decke breiter, Bloecke liegen halb im Boden
-  for(const[sx,sz,sr]of this.plan.saeulen){const d=Math.hypot(x-sx,z-sz);if(d<2.2){const u=y+1.6,b=sr+.34*Math.exp(-Math.max(0,u)*1.6)+.10*Math.sin(u*2.3+sx)+.22*rausch(x*1.1,y*.9,z*1.1)+.5*sm(3.6,6.6,u);m=-smin(-m,d-b,.35)}}
+  for(const[sx,sz,sr]of this.plan.saeulen){const d=Math.hypot(x-sx,z-sz);if(d<2.2){const u=this.plan.lampen?y-this.unter(sx,sz):y+1.6,b=sr+.34*Math.exp(-Math.max(0,u)*1.6)+.10*Math.sin(u*2.3+sx)+.22*rausch(x*1.1,y*.9,z*1.1)+.5*sm(3.6,6.6,u);m=-smin(-m,d-b,.35)}}
   for(const[bx,bz,br,bh]of this.plan.brocken){const dx=x-bx,dz=z-bz;if(Math.abs(dx)<br+1&&Math.abs(dz)<br+1){const g=this.unter(bx,bz),d=(Math.sqrt((dx*dx+dz*dz)/(br*br)+((y-g)/bh)**2)-1)*Math.min(br,bh)+.30*rausch(x*1.3+bx,y*1.6,z*1.3);m=-smin(-m,d,.12)}}
   return m}
  // ruhige Wand an dieser Stelle, 0..1
@@ -141,12 +180,15 @@ export class Gewoelbe{
    if(steh){L.push({x,z,y:u,l:hs,r:rs,art:ganz?2:1,s:R()*99});this.sperre(x,z,rs*(ganz?1.05:1.2))}
    else R()}
   // Geroell am Fuss der Waende, Steinkreise um die Feuerstellen
-  for(let i=0,v=0;i<150&&v<2400;v++){
+  const viel=P.geroell||150;for(let i=0,v=0;i<viel&&v<viel*16;v++){
    if(v%24===23)yield;
    const e=this.E[Math.floor(R()*this.E.length)],t=R(),w=R()*6.283,q=(.72+.4*R())*(e.r+e.dr*t),x=e.x+e.dx*t+Math.cos(w)*q,z=e.z+e.dz*t+Math.sin(w)*q,d=frei(x,z),r=.03+.17*R()**2.6;
    if(d<.08||d>.95||Math.hypot(x-P.teich.x,z-P.teich.z)<P.teich.r&&R()<.7)continue;
    i++;L.push({x,z,y:this.grund(x,z),l:r,r,art:3,s:R()*99});if(r>.15&&e.r>3)this.sperre(x,z,r*.7)}
+  for(const[x,z,r,s]of P.steine||[]){L.push({x,z,y:this.grund(x,z),l:r,r,art:3,s,sockel:1});this.sperre(x,z,r*.9)}
+  if(P.schacht)this.sperre(P.schacht[0],P.schacht[1],P.schacht[2]+.05);
   for(const[x,z]of P.feuer){
+   if(P.lampen){L.push({x,z,y:this.grund(x,z),l:.34,r:.34,art:3,s:x+z,sockel:1});this.sperre(x,z,.30);continue}
    const n=9;for(let i=0;i<n;i++){const w=(i+.3*R())/n*6.283,r=.11+.06*R(),q=.50+.05*R(),X=x+Math.cos(w)*q,Z=z+Math.sin(w)*q;L.push({x:X,z:Z,y:this.grund(X,Z),l:r,r,art:3,s:R()*99})}
    this.sperre(x,z,.5)}}
  // ein Hindernis mit Halbmesser r in den Wandabstand eintragen

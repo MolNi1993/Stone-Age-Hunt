@@ -39,29 +39,32 @@ const RUSS=[[-30.5,-1.2,.3,1],[-21.5,.4,.2,1],[-12.8,1.4,-.35,1],[-11.6,-1.4,-.5
 const KRALLEN=[[23.6,-13.8,-.75,-.65,1.9],[24.6,-15.4,-.6,-.8,1.6],[28.6,-10.6,.3,.95,1.8],[30.2,-12.4,1,.25,2.1],[18.8,-7.0,.5,.86,1.7]];
 
 // eine Stelle an der Wand suchen, hoch Meter ueber dem Boden davor
-function stelle(R,[x,z],[rx,rz],hoch,r){
+export function stelle(R,[x,z],[rx,rz],hoch,r){
  const X=x+R.mx,Z=z+R.mz;
  return R.wandStelle(v3(X,R.boden(X,Z)+hoch,Z),v3(rx,0,rz),r)}
 
-const mal=(c,k)=>c.map(q=>q*k);
+export const mal=(c,k)=>c.map(q=>q*k);
 // Roehrenknochen mit dicken Enden; l Laenge, d Richtung
-function knochen(f,o,d,l,r,c){
+export function knochen(f,o,d,l,r,c){
  const e=o.clone().addScaledVector(d,l),m=o.clone().lerp(e,.5);m.y+=l*.03;
  f.rohr([o,o.clone().lerp(e,.14),m,o.clone().lerp(e,.86),e],[r*1.7,r*1.05,r*.8,r*1.0,r*1.75],c,2,{seg:7,sub:2})}
-function rippe(f,o,w,l,r,c){
+export function rippe(f,o,w,l,r,c){
  const P=[];for(let i=0;i<=5;i++){const t=i/5,b=t*2.1;P.push(v3(o.x+Math.cos(w)*Math.sin(b)*l*.5,o.y+(1-Math.cos(b))*l*.16,o.z+Math.sin(w)*Math.sin(b)*l*.5).add(v3(-Math.sin(w)*t*l*.35,0,Math.cos(w)*t*l*.35)))}
  f.rohr(P,t=>r*(1-.55*t),c,2,{seg:5,sub:2,flach:.6})}
-// Schaedel eines Baeren: Hirnkapsel mit Kamm, Schnauze, Jochbogen, Zaehne. w Blickrichtung
-function schaedel(f,o,w,k,c){
- const a=v3(Math.cos(w),0,Math.sin(w)),q=v3(-a.z,0,a.x),P=(v,h,s)=>o.clone().addScaledVector(a,v*k).addScaledVector(q,s*k).add(v3(0,h*k,0));
- f.rohr([P(-.21,.12,0),P(-.12,.15,0),P(0,.17,0),P(.07,.13,0),P(.17,.095,0),P(.25,.085,0)],[.03*k,.085*k,.085*k,.062*k,.045*k,.030*k],c,2,{seg:12,sub:3,flach:.92,rau:.03});
- f.rohr([P(-.22,.15,0),P(-.10,.235,0),P(.02,.235,0)],[.006*k,.016*k,.006*k],c,2,{seg:5,sub:3,flach:.4});
+// Schaedel eines Hoehlenbaeren: hohe steile Stirn, Kamm, weite Jochbogen, Augen- und Nasenhoehle, Reisszaehne. w Blickrichtung
+const zug=(L,t)=>{let i=0;while(i<L.length-2&&t>L[i+1][0])i++;const a=L[i],b=L[i+1],q=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))),s=q*q*(3-2*q);return a[1]+(b[1]-a[1])*s};
+const OBEN=[[0,.115],[.10,.205],[.24,.238],[.42,.232],[.52,.205],[.62,.158],[.80,.134],[.93,.112],[1,.082]],UNTEN=[[0,.075],[.15,.050],[.45,.058],[.7,.062],[.93,.058],[1,.066]],BREIT=[[0,.030],[.10,.082],[.24,.092],[.40,.060],[.50,.078],[.62,.058],[.80,.047],[.92,.046],[1,.024]];
+export function schaedel(f,o,w,k,c){
+ const a=v3(Math.cos(w),0,Math.sin(w)),q=v3(-a.z,0,a.x),P=(v,h,s)=>o.clone().addScaledVector(a,v*k).addScaledVector(q,s*k).add(v3(0,h*k,0)),dun=[.030,.021,.015],le=(t)=>-.24+.50*t;
+ const loch=(u,t)=>{const s=Math.cos(u),h=Math.sin(u),au=Math.hypot((t-.575)/.062,(Math.abs(Math.atan2(h,Math.abs(s)))-.42)/.40),na=t>.84?Math.hypot((t-.955)/.05,(h-.80)/.42,s/.62):9;return Math.max(1-au,h>0?1-na:0)};
+ f.platte((u,t)=>{const g=u*Math.PI*2,s=Math.cos(g),h=Math.sin(g),ob=zug(OBEN,t),un=zug(UNTEN,t),br=zug(BREIT,t),m=(ob+un)/2,H=(ob-un)/2,d=Math.max(0,Math.min(1,loch(g,t)*2.2)),e=1-.50*d,kamm=.018*Math.exp(-s*s*60)*(h>0?1:0)*Math.max(0,1-Math.abs(t-.2)/.24),
+   x=Math.sign(s)*Math.pow(Math.abs(s),.85)*br*e,y=m+Math.sign(h)*Math.pow(Math.abs(h),.85)*H*(h>0?e:1)+kamm;return P(le(t),y,x)},30,34,(u,t)=>{const d=Math.min(1,Math.max(0,loch(u*Math.PI*2,t)*3));return c.map((x,i)=>x+(dun[i]-x)*d)},2);
  for(const s of[-1,1]){
-  f.rohr([P(-.10,.09,s*.07),P(-.02,.075,s*.125),P(.08,.085,s*.055)],[.014*k,.011*k,.015*k],c,2,{seg:6,sub:3});
-  f.rohr([P(.055,.150,s*.045),P(.075,.150,s*.060)],[.024*k,.020*k],[.03,.022,.016],2,{seg:8,sub:1});
-  f.rohr([P(.225,.065,s*.024),P(.232,.02,s*.026),P(.222,-.005,s*.025)],[.010*k,.008*k,.002*k],mal(c,1.15),2,{seg:6,sub:2});
-  for(let i=0;i<4;i++)f.rohr([P(.05+i*.035,.06,s*.034),P(.05+i*.035,.035,s*.034)],[.012*k,.008*k],mal(c,1.05),2,{seg:5,sub:1})}
- f.rohr([P(.252,.09,0),P(.262,.088,0)],[.018*k,.014*k],[.03,.022,.016],2,{seg:8,sub:1})}
+  f.rohr([P(-.13,.090,s*.080),P(-.08,.098,s*.128),P(.0,.092,s*.136),P(.055,.090,s*.105),P(.085,.095,s*.056)],[.015*k,.012*k,.012*k,.016*k,.018*k],c,2,{seg:7,sub:4,flach:.7});
+  f.rohr([P(.208,.070,s*.036),P(.222,.020,s*.041),P(.206,-.026,s*.037)],[.0135*k,.0115*k,.0015*k],mal(c,1.12),2,{seg:8,sub:3});
+  for(let i=0;i<5;i++)f.rohr([P(.045+i*.030,.066,s*.043),P(.045+i*.030,.034,s*.043)],[.015*k,.010*k],mal(c,1.05),2,{seg:6,sub:1});
+  for(let i=0;i<3;i++)f.rohr([P(.243-i*.003,.070,s*(.006+i*.010)),P(.249-i*.003,.036,s*(.006+i*.010))],[.007*k,.004*k],mal(c,1.1),2,{seg:5,sub:1});
+  f.rohr([P(-.225,.085,s*.012),P(-.245,.078,s*.030)],[.016*k,.012*k],c,2,{seg:7,sub:2})}}
 
 // Holz neben einer Feuerstelle: drei Lagen fuer drei Feuer. Liefert die Netze, damit der Stapel schrumpfen kann
 function stapel(R,H,mat,Z){

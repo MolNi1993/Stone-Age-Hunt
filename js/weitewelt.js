@@ -3,7 +3,7 @@
 import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2} from './kern.js';
 import {Welt,baumArt,bK,h32} from './welt.js';
 import {Land,Fenster,GEGEND,rau,hz} from './land.js';
-import {RAND,felsfrei} from './plaetze.js';import {HX} from './modus.js';
+import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX} from './modus.js';
 const N=1024,KA=256,FERN=1024,MASCHE=5.6,FMASCHE=21,PLATZ=2300,RING=4,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const G=Object.fromEntries(GEGEND.map((k,i)=>[k,i]));
 const ms_=()=>performance.now();
@@ -23,8 +23,8 @@ export class WeiteWelt extends Welt{
   this.wasserStellen()}
  // Baeume des Tals stehen nur bis 900 m, dahinter waechst neuer Wald
  ohne(x,z){return Math.max(Math.abs(x),Math.abs(z))>=900}
- boden(x,z){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return this.raum.boden(x,z);const F=this.FN;return Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950?F.hoehe(x,z):this.land.hoeheR(x,z)}
- maske(x,z,c){if(this.raum&&x>HX-100&&x<HX+100&&z>-100&&z<100)return c===1||c===2?1:0;const F=this.FN;
+ boden(x,z){const R=this.raumAn(x,z);if(R)return R.boden(x,z);const F=this.FN;return Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950?F.hoehe(x,z):this.land.hoeheR(x,z)}
+ maske(x,z,c){if(this.raumAn(x,z))return c===1||c===2?1:0;const F=this.FN;
   if(Math.abs(x-F.x)<950&&Math.abs(z-F.z)<950)return F.M[((Math.round(z/2+511.5)&1023)*N+(Math.round(x/2+511.5)&1023))*4+c]/255;
   const o=this.land.rechne(x,z);return c===0?o.wald:c===1?o.pfad:c===2?o.kies:o.ao}
  // Kahle Stellen werden im Tal gemerkt; liegt es im Raster, gleich dorthin uebernehmen (gleiche Nummern, siehe land.js)
@@ -38,10 +38,14 @@ export class WeiteWelt extends Welt{
   const nass=(x,z)=>this.hoehe(x,z)<-.4;let p=w.p,l=0;if(B)p=umRing(p,B,B.aussen||B.ring||22.5,nass);if(A)p=umRing([...p].reverse(),A,A.aussen||A.ring||22.5,nass).reverse();
   for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return{p,laenge:l}}
  // Die Welt hat keinen Rand
- drin(x,z){return this.raum&&Math.abs(x-HX)<100&&Math.abs(z)<100?this.raum.wand(x,z)>.3:true}
- halte(p,rand=RAND,r=.35){if(this.raum&&Math.abs(p.x-HX)<100&&Math.abs(p.z)<100)return this.raum.schieb(p,r);return p}
+ drin(x,z){const R=this.raumAn(x,z);return R?R.wand(x,z)>.3:true}
+ halte(p,rand=RAND,r=.35){const R=this.raumAn(p.x,p.z);return R?R.schieb(p,r):p}
  // Art der Gegend, siehe land.js GEGEND
  gegend(x,z){return this.land.gegend(x,z)}
+ // Eis oder Schnee der Kueste an einem Ort, sonst null
+ kueste(x,z){if(z<KUESTE.ab)return null;const o=this.land.rechne(x,z);return o.eis||o.hoch>.3&&o.h<60?{eis:o.eis,hoch:o.hoch}:null}
+ // Abstand zur Uferlinie des Meeres: ueber 0 Meer, unter 0 Land; weit weg -9999
+ meer(x,z){return z<KUESTE.ab?-9999:this.land.ku.abstand(x,z)}
 
  // ---------- Kacheln: Baeume und Felsen ----------
  baeume(){super.baeume();
@@ -72,7 +76,7 @@ export class WeiteWelt extends Welt{
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;
   // Felsen
   const F=[];this.fHin=null;const wahl=q=>hz(I*7919+q,J*104729-q,s+77),fe=L.rechne(x0+KA/2,z0+KA/2).fels,A=Math.round(34+fe*210);
-  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
+  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||o.eis||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
    const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)continue;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
   // umgestuerzte Staemme und Stuempfe im Wald
   for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
@@ -126,7 +130,7 @@ export class WeiteWelt extends Welt{
  // die Bilder der Ferne nacheinander hochladen, damit kein Bild stockt
  hochFern(alle){const q=[this.t.tHA,this.t.tMA,this.bx.tBG,this.bx.tBM];if(alle){for(const t of q)t.value.needsUpdate=true;this.nochF=0;this.wasserStellen()}else{q[4-this.nochF].value.needsUpdate=true;if(--this.nochF===0)this.wasserStellen()}}
  schritt(dt,C){const c=C.position;if(Math.abs((this.pegel||0)-(this.pegelW||0))>.15||!this.pegel&&this.pegelW){this.pegelW=this.pegel||0;this.wasserStellen()}
-  if(!this.K.innen&&(Math.abs(c.x-HX)>200||Math.abs(c.z)>200)){
+  if(!this.K.innen&&(Math.abs(c.x-HX)>200||Math.abs(c.z)>500)){
    const F=this.FN,D=this.FF;this.t.uWM.value.set(c.x,c.z);
    if(Math.max(Math.abs(c.x-F.x),Math.abs(c.z-F.z))>130)this.springe(c.x,c.z);
    if(this.nochF)this.hochFern();

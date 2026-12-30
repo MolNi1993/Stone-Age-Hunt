@@ -12,14 +12,15 @@ const REVIER={
  see:[['hirsch',2,5,1,3],['wisent',4,6,1.3,2],['rentier',4,8,1.3,2],['pferd',4,7,1.4,1.5]],
  steppe:[['pferd',6,11,1.5,5],['wisent',5,9,1.4,3],['mammut',3,6,1.6,2.4],['nashorn',1,2,1.4,1.4],['loewe',1,2,1,1.2]],
  schlucht:[['hirsch',2,4,1,3],['loewe',1,1,1,1.3],['wolf',2,4,1.2,2],['baer',1,1,1,1]],
- gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]]};
-const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36};
+ gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]],
+ eiskueste:[['rentier',4,9,1.3,4],['wolf',2,4,1.2,1.5],['mammut',2,3,1.4,.6]]};// Robben und Walrosse: robben.js
+const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36,eiskueste:.34};
 let C=null,an=false,da=new Map,bau=[],reihe=0;
 const w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
 // was in einer Zelle lebt: {k,x,z,art,n,s} oder null
 export function herdeIn(W,i,j){
  const x=(i+.18+.64*hz(i,j,302))*ZE,z=(j+.18+.64*hz(i,j,303))*ZE;if(Math.max(Math.abs(x),Math.abs(z))<TAL)return null;
- const g=GEGEND[W.gegend(x,z).g];if(hz(i,j,301)>DICHTE[g])return null;
+ const g=GEGEND[W.gegend(x,z).g];if(hz(i,j,301)>DICHTE[g]||W.meer(x,z)>-45)return null;
  const L=REVIER[g];let r=hz(i,j,304)*L.reduce((s,q)=>s+q[4],0),q=L[0];for(const a of L){q=a;if((r-=a[4])<0)break}
  return{k:i+','+j,x,z,art:q[0],n:q[1]+Math.floor(hz(i,j,305)*(q[2]-q[1]+.999)),s:q[3]}}
 const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);

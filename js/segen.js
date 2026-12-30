@@ -16,7 +16,7 @@ export const SEGEN={
 // Opfergaben: wie viel davon, wie viel Gunst; jede einmal am Tag
 export const GABEN={fleisch:{n:6,g:6},fell:{n:1,g:8},knochen:{n:3,g:4},kraut:{n:3,g:4}};
 // Anlaesse, die die Geister freuen; jeder zaehlt einmal am Tag
-export const ANLASS={fest:12,bund:12,grab:10,jagd:15,wild:8,geburt:3,aufstieg:6,legende:20,ahnen:10,wand:12,zeichen:8,winter:10};
+export const ANLASS={fest:12,bund:12,grab:10,jagd:15,wild:8,geburt:3,aufstieg:6,legende:20,ahnen:10,wand:12,tiefe:16,zeichen:8,winter:10};
 export const stunde=v5=>(v5.takt||TAKTE)/TAKTE*24;
 export const tag=v5=>Math.floor((v5.takt||TAKTE)/TAKTE);
 export const NEU=()=>({g:20,s:null,tag:0,o:{}});
@@ -40,6 +40,8 @@ export function verschiebe(v5,h){const G=v5.glaube,n=Math.round(h/24);if(!G)retu
 export const faktor=(v5,partei,k)=>{const a=segenVon(v5,partei);return a&&SEGEN[a][k]||1};
 export const rest=v5=>segenVon(v5)?v5.glaube.s.bis-stunde(v5):0;
 function plus(G,n){const a=G.g;G.g=Math.min(HOECHST,a+n);return G.g-a}
+// Gunst, die der Rat beschliesst (rat.js)
+export const schenke=(v5,n)=>aus(v5)?0:plus(glaube(v5),n);
 // Ein Anlass: liefert, wie viel Gunst dazukam
 export function anlass(v5,k){const G=glaube(v5),t=tag(v5);if(!ANLASS[k]||G.o[k]===t||aus(v5))return 0;G.o[k]=t;return plus(G,ANLASS[k])}
 // Warum eine Gabe gerade nicht geht: 'heute', 'voll' oder null. Ob genug da ist, weiss der Aufrufer

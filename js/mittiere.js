@@ -25,12 +25,15 @@ export function packeTiere(S,p,zahm){
  return b}
 // Koerper eines Gasts fuer die Tiere: sag(o) schickt ihm, was ihm geschieht
 export function huelle(Z,sag){return{mitspieler:1,art:'jaeger',p:Z.p,get partei(){return Z.partei},sicher:false,T:{treffer:()=>null},get v(){return Z.tempo},get yaw(){return Z.tempo>.2?Math.atan2(Z.v.x,Z.v.z):Z.yaw+PI},get hock(){return Z.hock||0},get fackel(){return Z.waffe==='fackel'&&!Z.schw},auge:o=>Z.auge(o),get leben(){return Z.unter?0:Z.leben},get tot(){return!!Z.tot||!Z.mit.da||Z.leben<=0},
- an:true,sag,maxLeben:100,laerm:0,get unter(){return!!Z.unter},get schw(){return!!Z.schw},get tempo(){return Z.tempo},get ziel(){return Z.ziel?1:0},
+ an:true,sag,maxLeben:100,laerm:0,get unter(){return!!Z.unter},get schw(){return!!Z.schw},/* ein Boot gilt fuer Walrosse, robben.js */get reitet(){const r=Z.reitet;return r?.boot&&r.b?r:null},get tempo(){return Z.tempo},get ziel(){return Z.ziel?1:0},
  schaden(n,art,von,x){sag({k:'biss',n:+n.toFixed(1),art,nr:von?.mitNr||0,...von?.kopf?{kid:von.kopf.id,t:Math.round(performance.now()),...x}:{},x:von?.p?.x,z:von?.p?.z})},stoss(x,z,y=0){sag({k:'stoss',v:[+x.toFixed(2),+y.toFixed(2),+z.toFixed(2)]})}}}
 // Ein Gast hat ein Tier getroffen oder zerlegt
 export function getroffen(S,o,H){const w=S.tiere.find(x=>x.mitNr===o.nr);if(!w||w.tot||!ZONEN.includes(o.zone)||!(o.s>=0)||!Array.isArray(o.d)||!o.d.every(Number.isFinite))return;
  if(o.g>0){w.gift=14;w.giftS=Math.min(20,o.g)}if(o.b)w.brennt=5;if(o.dk)w.dakoT=(w.dakoT||0)+1;else w.gastT=(w.gastT||0)+1;
- w.treffer(o.zone,Math.min(400,o.s),new V(...o.d).normalize(),H,{typ:o.typ==='speer'?'speer':'pfeil',wucht:kl(+o.w||.5,0,2)})}
+ w.treffer(o.zone,Math.min(400,o.s),new V(...o.d).normalize(),H,{typ:o.typ==='speer'?'speer':'pfeil',wucht:kl(+o.w||.5,0,2),harpune:!!o.hp})}
+// Leine der Harpune eines Gasts: o.x,o.z wo sie beginnt, o.l wie lang; gezogen wird in harpune.js
+export function geleint(S,o,H){const w=S.tiere.find(x=>x.mitNr===o.nr);if(!w||!H||!S.fremdeLeine)return;if(o.aus)return S.fremdeLeine(w,{aus:1});
+ if([o.x,o.z,o.l].every(Number.isFinite)&&o.l>0&&o.l<26&&Math.hypot(o.x-H.p.x,o.z-H.p.z)<14&&Math.hypot(o.x-w.p.x,o.z-w.p.z)<45)S.fremdeLeine(w,o)}
 export function gefesselt(S,o){const w=S.tiere.find(x=>x.mitNr===o.nr);if(w&&!w.tot&&o.t>0){w.festT=Math.max(w.festT||0,Math.min(12,o.t));w.alarm=1.6}}
 // Die Leute eines Gasts treiben eine Herde oder scheuchen sie im Ring zurueck (Bande, unten). neu: sie brechen gerade los
 export function getrieben(S,o,H){
@@ -94,7 +97,7 @@ class Abbild extends Wesen{
  set festT(t){if(t>(this.fest_||0)+.3)melde({k:'fest',nr:this.mitNr,t:+t.toFixed(1)});this.fest_=t}
  // meine Treffer gehen an den Gastgeber, hier zuckt es nur
  treffer(zone,schaden,d,wer,info){if(this.tot)return 0;this.T.zuck=.6;this.T.ruck(d,kl((info?.wucht??.5)*this.w.wucht*.9,.02,1.2),true);if(info?.p&&this.S.blutAn!==false)this.wu=this.T.wunde(info.p,info.k,this.T.A.gr*.06*this.w.wunde);
-  const ich=wer===this.S.J;if(ich||wer?.d&&this.S.Si.von(wer.d.id)?.folge)melde({k:'treffer',dk:ich?0:1,nr:this.mitNr,zone,s:+schaden.toFixed(1),d:[d.x,d.y,d.z].map(x=>+x.toFixed(3)),typ:info?.typ,w:info?.wucht,g:this.gift>13?+this.giftS.toFixed(2):0,b:this.brennt>4?1:0});return schaden}}
+  const ich=wer===this.S.J;if(ich||wer?.d&&this.S.Si.von(wer.d.id)?.folge)melde({k:'treffer',dk:ich?0:1,nr:this.mitNr,zone,s:+schaden.toFixed(1),d:[d.x,d.y,d.z].map(x=>+x.toFixed(3)),typ:info?.typ,w:info?.wucht,g:this.gift>13?+this.giftS.toFixed(2):0,b:this.brennt>4?1:0,hp:ich&&info?.typ==='speer'&&!this.leine&&this.S.W.harpune?.an()?1:0});return schaden}}
 
 // Der Wolf der Sippe: ein zahmes Tier ohne eigenen Willen, das den Paketen folgt (wolf.js ruht beim Gast)
 let zahm=null;
@@ -108,7 +111,7 @@ function nachgehen(dt,h){
 const zahmFort=()=>{if(zahm&&S.gefolge.includes(zahm))zahm.fort();zahm=null};
 // S_: Buehne, m(o): an den Gastgeber
 // eigen: der Gast fuehrt einen eigenen Clan (gegen.js). S.mitglied heisst: Er gehoert zum Clan des Gastgebers, der auch Vorrat, Leute und Zeit rechnet
-export function gastAn(S_,m,eigen){S=S_;melde=m;S.gast=1;S.mitglied=eigen?0:1;S.zeitN=0;ver=null;da.clear();fort.clear();banden.clear();H0=new Herde(S,'hirsch',0,0,0);H0.L=[];S.mitTier={nimm(w){if(w.mitNr){fort.add(w.mitNr);melde({k:'nimm',nr:w.mitNr})}},gib:(art,p,gr)=>melde({k:'gib',art,x:+p.x.toFixed(2),z:+p.z.toFixed(2),gr:+gr.toFixed(3)}),hetz:(art,n,x,z)=>melde({k:'rudel',art,n,x:+x.toFixed(1),z:+z.toFixed(1)})};herde0??=S.herde;S.herde=function(art,n,...r){return herde0.call(this,art,0,...r)};for(const w of[...S.tiere])w.T.weg();S.tiere.length=0}
+export function gastAn(S_,m,eigen){S=S_;melde=m;S.gast=1;S.mitglied=eigen?0:1;S.zeitN=0;ver=null;da.clear();fort.clear();banden.clear();H0=new Herde(S,'hirsch',0,0,0);H0.L=[];S.mitTier={leine(w,a,l,b,zug){if(w.mitNr)melde(a?{k:'leine',nr:w.mitNr,x:+a.x.toFixed(2),z:+a.z.toFixed(2),l:+l.toFixed(2),b:b?1:0,zug:zug?1:0}:{k:'leine',nr:w.mitNr,aus:1})},nimm(w){if(w.mitNr){fort.add(w.mitNr);melde({k:'nimm',nr:w.mitNr})}},gib:(art,p,gr)=>melde({k:'gib',art,x:+p.x.toFixed(2),z:+p.z.toFixed(2),gr:+gr.toFixed(3)}),hetz:(art,n,x,z)=>melde({k:'rudel',art,n,x:+x.toFixed(1),z:+z.toFixed(1)})};herde0??=S.herde;S.herde=function(art,n,...r){return herde0.call(this,art,0,...r)};for(const w of[...S.tiere])w.T.weg();S.tiere.length=0}
 export function gastAus(){if(!S)return;zahmFort();S.gast=S.mitglied=0;S.mitTier=null;S.herde=herde0;for(const w of da.values()){const i=S.tiere.indexOf(w);if(i>=0){S.tiere.splice(i,1);w.T.weg()}}da.clear();for(const h of[...banden.values()])ohne(h)}
 export const abbild=n=>da.get(n);
 export const vergiss=w=>{if(w?.mitNr)fort.add(w.mitNr)};

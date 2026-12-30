@@ -5,7 +5,7 @@
 // spiel.js fragt im Hauptmenue gestalt.sicht() (Kamera vor der Figur, solange das Blatt offen ist) und in der Pause gestalt.pause(dt)
 // Die Figur steht nicht in S.leute: Sippe, Krieger und Tiere sollen sie nicht mitzaehlen.
 import {griff,haltung,Ruder,obenL} from './bootleute.js';import {T,Q,U} from './kern.js';import {drinnen} from './modus.js';import {kleide,ladeBilder,TOENE,clanFarben} from './aussehen.js';import {ruestSchmuck} from './schmuck.js';
-import {BEWEGUNG,sehnenpunkt} from './kampf.js';import {teil,schildForm,bolaForm,fackelForm} from './form.js';import {HIEB} from './nahkampf.js';import {faerbe} from './tier.js';
+import {BEWEGUNG,sehnenpunkt} from './kampf.js';import {haenge,loslassen} from './klettern.js';import {teil,schildForm,bolaForm,fackelForm} from './form.js';import {HIEB} from './nahkampf.js';import {faerbe} from './tier.js';
 import {tafel,TRACHTEN,VORSCHLAG,EIGEN,GRUND,trachtUnter} from './tracht.js';import {fallen} from './fallen.js';import {ichblatt} from './ichblatt.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,ss=T.MathUtils.smoothstep,OBEN=new V(0,1,0);
 const dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),weich=(dt,k)=>1-Math.exp(-dt*k);
@@ -139,7 +139,7 @@ export const gestalt={name:'gestalt',
  // Anteil des Wegs vom Kopf zur Kamera, der frei von Boden, Staemmen, Felsen und Zelten ist
  freiBis(a,b){
   const W=C.W,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l2=dx*dx+dz*dz+1e-6;let f=1;
-  if(drinnen(J.p)&&W.raum){const R=W.raum;for(let i=1;i<=16;i++){const u=i/16;if(R.fels(a.x+dx*u-R.mx,a.y+dy*u-R.my,a.z+dz*u-R.mz)>-.24)return(i-1)/16}return 1}
+  const Rm=drinnen(J.p)&&W.raumAn(J.p.x,J.p.z);if(Rm){const R=Rm;for(let i=1;i<=16;i++){const u=i/16;if(R.fels(a.x+dx*u-R.mx,a.y+dy*u-R.my,a.z+dz*u-R.mz)>-.24)return(i-1)/16}return 1}
   for(let i=1;i<=8;i++){const u=i/8;if(a.y+dy*u<W.hoehe(a.x+dx*u,a.z+dz*u)+.24){f=Math.max(0,(i-1)/8);break}}
   const rund=(x,z,r,hoch)=>{const u=kl(((x-a.x)*dx+(z-a.z)*dz)/l2,0,1),e=Math.hypot(a.x+dx*u-x,a.z+dz*u-z);if(e<r&&a.y+dy*u<hoch){const l=Math.sqrt(l2),v=u-Math.sqrt(Math.max(0,r*r-e*e))/l;f=Math.min(f,Math.max(0,v))}};
   const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=Math.sqrt(l2)/2+1;
@@ -178,10 +178,11 @@ export const gestalt={name:'gestalt',
   t.setzeLod(was===2?Math.min(2,t.lod.length-1):Q.leute?.[0]>2?0:1)},
  // die Waffe, die der Jaeger in der Hand hat
  nimm(t){
-  let w=J.leer||J.geist?null:J.waffe;if(w==='bola'||w==='fackel')w=null;if(w==='speer'&&(!(J.mun.speer>0)||J.lade>.45&&!J.schw))w=null;
+  let w=J.leer&&!J.sprosse||J.geist?null:J.waffe;if(w==='bola'||w==='fackel')w=null;if(w==='speer'&&(!(J.mun.speer>0)||J.lade>.45&&!J.schw))w=null;
   if((t.wa||null)!==w){S.Fi.bewaffne(t,w);t.wq=null;t.wq0=0;this.lage=-1}},
 
  halte(dt,t){
+  if(J.sprosse){this.klimmt(dt,t,J.sprosse);return}loslassen(t);
   const W=C.W,w=J.leer||J.geist?'leer':J.waffe,v=J.tempo,front=J.yaw+PI,n=J.pit,reit=J.reitet,H=this.hd,schild=C.S&&J.nah?.schild;
   let P=null,L=null,R=null,wr=null,vers=0,spann=0,dreh=0,s0=0,pol=null,lz=0,rasch=14,st=null;
   const bog=w==='bogen'?Math.max(ss(J.zug,0,.22),(J.hebA||0)*ss(J.heb||0,0,.82)):0;
@@ -221,8 +222,8 @@ export const gestalt={name:'gestalt',
    const q=J.stoss>0?Math.sin((1-J.stoss)*PI):0;R=[mi(-.31,-.14,q),mi(1.20,1.24,q)+.02*sw,mi(.34,.66,q)];wr=[mi(-.06,.02,q),1,mi(.10,1.3,q)];if(q>0)rasch=26;
    if(J.dk>0){R=[mi(R[0],-.16,J.dk),mi(R[1],1.34,J.dk),mi(R[2],.44,J.dk)];wr=[mi(wr[0],.8,J.dk),mi(wr[1],.8,J.dk),mi(wr[2],.2,J.dk)]}}
   else if(w==='bola'){const a=ss(J.wurf,0,.35),q=J.nach;R=[mi(-.31,-.26,a),mi(.95,1.86,a)-q*.5,mi(.12,.06,a)+q*.55];if(q>0)rasch=26}
-  // Leiter, Rammbock oder Schutzdach in den Haenden, oder auf der Sturmleiter
-  const tr=J.steigt&&!J.turm?{h:'klettern',z:(J.t*1.0)%.84}:J.traegt;if(tr){P=an(BEWEGUNG[tr.h].folge,tr.z||0,WACH);rasch=tr.h==='ramme'?30:18}
+  // Leiter, Rammbock oder Schutzdach in den Haenden
+  const tr=J.traegt;if(tr){P=an(BEWEGUNG[tr.h].folge,tr.z||0,WACH);rasch=tr.h==='ramme'?30:18}
   // Waffenwechsel: Griff an die Huefte
   if(J.wechsel>.05&&!P&&R){const q=J.wechsel;R=[mi(R[0],-.30,q),mi(R[1],.98,q),mi(R[2],-.12,q)]}
   // ---- anwenden ----
@@ -239,8 +240,9 @@ export const gestalt={name:'gestalt',
   if(J.aus>0)pose.becken=[.05,0,-J.ausQ*.22*Math.sin(PI*kl(1-J.aus/.34,0,1))];
   // Der Geist fliegt als Rabe: Der Koerper kniet, die Haende auf den Schenkeln, der Kopf sinkt nach vorn
   if(J.geist){const at=.012*Math.sin(J.t*1.7);L=[.15,.66+at,.36];R=[-.15,.66+at,.36];wr=null;Object.assign(pose,KNIET,{brust:[.16+at,0,0],lende:[.12,0,0],becken:[.10,0,0],kopf:[.42,0,0]});hk=0}
-  const bt=reit?.boot?reit:null;if(bt){const st=bt.b.A.sitz[0][2],pd=!!J.rudert&&!bt.angel,z={},s=-bt.s;haltung(t,st,z,.30,pd?bt.ph:.98,s,pd&&bt.rege>.2);for(const k in z)if(/^h/.test(k)||pd&&!P)pose[k]=z[k];hk=0;bsz=st==='sitz'?-.62:0;if(pd&&!P){const[o,u]=griff(bt.stake?'stange':'paddel',bt.ph,s,bsz,_h,_bt);const l=obenL(bt.stake?'stange':'paddel',s);L=l?[o.x,o.y,o.z]:[u.x,u.y,u.z];R=l?[u.x,u.y,u.z]:[o.x,o.y,o.z];rasch=26}else{for(const q of[L,R])if(q&&!pd)q[1]+=bsz}}else if(J.geist){t.sitzT=6;t.sitzH=.46}else t.sitzH=null;
-  if(reit&&!bt){pose.hAL=[-1.12,0,.46];pose.hAR=[-1.12,0,-.46];pose.hBL=[1.16,0,-.10];pose.hBR=[1.16,0,.10];pose.hCL=[-.18,0,0];pose.hCR=[-.18,0,0];hk=0;if(!L&&w!=='bogen')L=[.07,.98,.36]}
+  const bt=reit?.boot?reit:null;if(bt){const BA=bt.b.A,st=BA.sitz[0][2],ra=BA.ruder||(bt.stake?'stange':'paddel'),pd=!!J.rudert&&!bt.angel,z={},s=-bt.s;haltung(t,st,z,BA.sitzH,pd?bt.ph:.98,s,pd&&bt.rege>.2);for(const k in z)if(/^h/.test(k)||pd&&!P)pose[k]=z[k];hk=0;bsz=st==='steh'?0:BA.sitzH-.92;if(pd&&!P){const[o,u]=griff(ra,bt.ph,s,bsz,_h,_bt,bt.rege);const l=obenL(ra,s);L=l?[o.x,o.y,o.z]:[u.x,u.y,u.z];R=l?[u.x,u.y,u.z]:[o.x,o.y,o.z];rasch=26}else{for(const q of[L,R])if(q&&!pd)q[1]+=bsz}}else if(J.geist){t.sitzT=6;t.sitzH=.46}else t.sitzH=null;
+  if(reit&&!bt&&reit.h.art==='mammut'){/* der Nacken ist breit: Knie weit auseinander, die Unterschenkel liegen seitlich am Fell */pose.hAL=[-1.01,0,.88];pose.hAR=[-1.01,0,-.88];pose.hBL=[.90,0,0];pose.hBR=[.90,0,0];pose.hCL=[-.10,0,0];pose.hCR=[-.10,0,0];hk=0;if(!L&&w!=='bogen')L=[.09,1.02,.38]}
+  else if(reit&&!bt){pose.hAL=[-1.12,0,.46];pose.hAR=[-1.12,0,-.46];pose.hBL=[1.16,0,-.10];pose.hBR=[1.16,0,.10];pose.hCL=[-.18,0,0];pose.hCR=[-.18,0,0];hk=0;if(!L&&w!=='bogen')L=[.07,.98,.36]}
   t.pose=pose;t.pol=pol;t.v+=(gang-t.v)*weich(dt,12);t.hocke+=(hk-t.hocke)*weich(dt,10);
   const sink=(t.hocke-(P?P.s:0))*.44,f=weich(dt,rasch),bogW=w==='bogen'&&bog>.001;
   for(const[k,q]of[['L',L],['R',R]]){const h=H[k];if(!q){t.hand[k]=null;continue}
@@ -251,9 +253,9 @@ export const gestalt={name:'gestalt',
   t.o={blick:P?null:J.richtung(this._bl??=new V)};
   const p=t.g.position;if(bt){const[a,z]=bt.b.A.sitz[0];bt.b.ort(a,z,bt.b.A.deck,p)}else p.set(J.p.x,J.p.y+(reit?(1-t.g.scale.y)*.95-.02:0),J.p.z);
   if(!reit&&!J.geist&&this.w<.5){p.x+=Math.sin(J.yaw)*.24;p.z+=Math.cos(J.yaw)*.24}// der Schatten faellt nicht auf die eigenen Haende
-  if(bt)t.g.rotation.set(-bt.b.nick,yaw,bt.b.roll,'YXZ');else t.g.rotation.set(0,yaw,0);
+  if(bt)t.g.rotation.set(-bt.b.nick,yaw,bt.b.roll+(bt.b.dreh||0),'YXZ');else if(reit?.h.sitz5){/* auf dem Mammut neigt und dreht sich die Figur mit dem Brustkorb, um die Huefte */const q=reit.h.sitz5;t.g.quaternion.copy(q.q);p.addScaledVector(q.u,-.86);p.y+=.86}else t.g.rotation.set(0,yaw,0);
   t.animiere(dt,W,t.o);t.g.updateMatrixWorld(true);
-  if(bt||this.ruder){const r=this.ruder??=new Ruder(S),z=bt&&J.rudert&&!bt.angel&&t.g.visible;r.zeige(z,bt?.stake?'stange':'paddel',bt?.sitzt?1:1.35);if(z){r.bild(t,-bt.s,yaw);const ich=(this.lage/10|0)%10===2;for(const m of[r.p,r.st]){const l=m.userData.ich??=m.layers.mask;m.layers.mask=ich?l&~1:l}}}
+  if(bt||this.ruder){const r=this.ruder??=new Ruder(S),z=bt&&J.rudert&&!bt.angel&&t.g.visible;r.zeige(z,bt?.b.A.ruder||(bt?.stake?'stange':'paddel'),bt?.sitzt?1:1.35);if(z){r.bild(t,-bt.s,yaw);const ich=(this.lage/10|0)%10===2;for(const m of[r.p,r.st,r.d]){const l=m.userData.ich??=m.layers.mask;m.layers.mask=ich?l&~1:l}}}
   if(t.w)S.Fi.halte(t,dt);
   const fa=this.fak;fa.visible=w==='fackel';
   if(fa.visible){t.punkt('vDR',fa.position,.55);fa.quaternion.setFromUnitVectors(OBEN,_c.copy(t.richt).applyAxisAngle(OBEN,yaw).normalize());this.fk.set(0,.37,0).applyQuaternion(fa.quaternion).add(fa.position)}
@@ -262,6 +264,13 @@ export const gestalt={name:'gestalt',
   const sc=this.sch;sc.visible=!!schild;
   if(sc.visible){t.punkt('vDL',sc.position,.3);sc.quaternion.setFromEuler(_eu.set(mi(-.10,-n,J.dk),front+PI+mi(-.75,-.10,J.dk),mi(.10,0,J.dk),'YXZ'))}
   this.bolen(dt,t,w);this.jp.copy(J.p)},
+ // auf einer Leiter: beide Haende an den Sprossen, Waffe und Schild auf dem Ruecken
+ klimmt(dt,t,q){
+  const H=this.hd,sc=this.sch;this.yaw=q.yaw;for(const k of['L','R'])t.hand[k]??=H[k];haenge(t,q.art,q.k,V);t.o={blick:null};
+  t.g.position.copy(J.p);t.g.rotation.y=q.yaw;t.animiere(dt,C.W,t.o);t.g.updateMatrixWorld(true);if(t.w)S.Fi.halte(t,dt);
+  this.fak.visible=false;t.punkt('vDR',this.fk,.6);
+  if(sc.visible=!!(C.S&&J.nah?.schild)){t.punkt('brust',sc.position,.35);sc.quaternion.setFromRotationMatrix(_m.extractRotation(t.B.brust.matrixWorld));sc.position.add(_a.set(0,0,-.25).applyQuaternion(sc.quaternion))}
+  this.bolen(dt,t,'leer');this.jp.copy(J.p)},
  bolen(dt,t,w){
   const[hang,kreis]=this.bola,a=ss(J.wurf,0,.35),da=w==='bola'&&J.mun.bola>0&&J.lade<.4;hang.visible=da&&a<.4;kreis.visible=da&&a>=.4;if(!da)return;
   t.punkt('vDR',_a,.6);
@@ -330,7 +339,7 @@ export const foto={an:false,k:{},st:[0,0,0],F:new Map,
   if(this.fo)this.flamme(_c.copy(g.fk).setY(g.fk.y-(this.ich?0:500)))},
  // Flamme und Licht der eigenen Fackel dorthin ruecken (buehne.js haengt sie an die Hand der Ich-Ansicht)
  flamme(z){const o=this.fo,x=z.x-o.x,y=z.y-o.y,w=z.z-o.z,F=U.uFeuer.value[1];for(const p of S.P.d)if(p.t>=0&&p.an&&p.an===S._fA){p.x+=x;p.y+=y;p.z+=w}F.x+=x;F.y+=y;F.z+=w;o.copy(z)},
- frei(p){const R=C.W.raum;return!(drinnen(J.p)&&R)||R.fels(p.x-R.mx,p.y-R.my,p.z-R.mz)<=-.22},
+ frei(p){const R=C.W.raumAn(p.x,p.z);return!(drinnen(J.p)&&R)||R.fels(p.x-R.mx,p.y-R.my,p.z-R.mz)<=-.22},
  // Grenzen: Umkreis, Boden, Wasserspiegel, nicht in Leute hinein
  halt(p){
   const W=C.W,in_=drinnen(J.p),k=J.p,r=REICH[in_?1:0],dx=p.x-k.x,dy=p.y-k.y-1.2,dz=p.z-k.z,d=Math.hypot(dx,dy,dz);if(d>r){const q=r/d;p.set(k.x+dx*q,k.y+1.2+dy*q,k.z+dz*q)}

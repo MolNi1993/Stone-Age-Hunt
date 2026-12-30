@@ -17,6 +17,11 @@ export function torhausLeiter(p){const w=p.tor-3.5/p.r,[x,z]=punkt(p,w,p.r-.9);r
 export function turmOrt(p){const w=p.tor+BUEHNE.seit/p.r,[x,z]=punkt(p,w,p.r-BUEHNE.ein);return{x,z,yaw:w}}
 // Fuss der Leiter, innen
 export function leiterOrt(p){const o=turmOrt(p);return{x:o.x-Math.sin(o.yaw)*2.05,z:o.z-Math.cos(o.yaw)*2.05,yaw:o.yaw}}
+// Fuss der wirklichen Leiter, yaw zeigt in Kletterrichtung, y ueber dem Gelaende bei (gx,gz); Masse wie unten in turm, torhaus und ausguck
+export function sprossenFuss(p,art){
+ const um=(o,a,c,yaw,y)=>{const s=Math.sin(o.yaw),q=Math.cos(o.yaw);return{x:o.x+s*a+q*c,z:o.z+q*a-s*c,yaw,y,gx:o.x,gz:o.z}};
+ if(art==='torhaus'){const[x,z]=punkt(p,p.tor,p.r);return um({x,z,yaw:p.tor},-.90,-3.34,p.tor+Math.PI/2,GANG.hoch)}
+ const o=turmOrt(p);return art==='ausguck'?um(o,-.57,-.92,o.yaw-Math.PI/2,BUEHNE.hoch):um(o,-2.02,0,o.yaw,0)}
 // Bauholz und Zeichenpfahl neben dem Weg, innen
 export function holzOrt(p){const w=p.tor-4.3/p.r,[x,z]=punkt(p,w,p.r-3.4);return{x,z,yaw:w}}
 

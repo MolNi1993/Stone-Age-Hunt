@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>A realistic Ice Age survival and hunting game that runs right in your browser</b><br>
-  A story in eight chapters · Twelve clans · Play together or against each other · A clan of a hundred · Walls, towers and sieges · Faith and blessings · Hard winters · Legendary animals · Family · Horses, reindeer, a mammoth and a wolf · Ten languages
+  A story in eight chapters · Twelve clans · Play together or against each other · A clan of a hundred · Walls, towers and sieges · Faith and blessings · Hard winters · Legendary animals · An ice coast and deep caves · Family · Horses, reindeer, a mammoth and a wolf · Ten languages
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 13.0" src="https://img.shields.io/badge/Version-13.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 14.0" src="https://img.shields.io/badge/Version-14.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -38,39 +38,39 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
   <img src="docs/screenshots/02-chapters.jpg" width="49%" alt="The Chapters sheet with the eight chapters of the story">
-  <img src="docs/screenshots/03-mammoth-calf.jpg" width="49%" alt="A hunter kneels in the grass and feeds an orphaned mammoth calf from her hand">
-  <img src="docs/screenshots/04-mammoth-ride.jpg" width="49%" alt="She rides the grown mammoth across the steppe">
-  <img src="docs/screenshots/05-reindeer-ride.jpg" width="49%" alt="Galloping through the snow on a reindeer in a winter coat">
-  <img src="docs/screenshots/06-siege-breach.jpg" width="49%" alt="A mammoth with its rider breaks through a palisade">
-  <img src="docs/screenshots/07-siege-ladder.jpg" width="49%" alt="A warrior climbs a siege ladder against a wall of stakes">
-  <img src="docs/screenshots/08-siege-ram.jpg" width="49%" alt="Two people swing the battering ram at the gate under a shelter of hides">
-  <img src="docs/screenshots/09-walls.jpg" width="49%" alt="A great camp behind a stone wall with a ditch, a gatehouse and a tall lookout tower">
-  <img src="docs/screenshots/10-siege.jpg" width="49%" alt="Fire arrows rain down on the camp at night while a warrior raises a wicker shield">
-  <img src="docs/screenshots/11-camouflage.jpg" width="49%" alt="A hunter in camouflage of fur and grass draws the bow">
-  <img src="docs/screenshots/12-bone-armour.jpg" width="49%" alt="A warrior in bone armour with a stone axe">
-  <img src="docs/screenshots/13-shaman.jpg" width="49%" alt="A shaman with antlers by the fire at night">
-  <img src="docs/screenshots/14-clan-colours.jpg" width="49%" alt="A clan in its own colours, dark red, cream and green">
-  <img src="docs/screenshots/15-raven-flight.jpg" width="49%" alt="Raven Flight: the raven glides over the camp and a living animal glows in its sight">
-  <img src="docs/screenshots/16-northern-lights.jpg" width="49%" alt="Northern lights over the tents at night">
-  <img src="docs/screenshots/17-winter-camp.jpg" width="49%" alt="The camp in the snow, with frosted woods and white mountains behind the tents">
-  <img src="docs/screenshots/18-snow-mammoth.jpg" width="49%" alt="A child plays beside a small mammoth made of snow">
-  <img src="docs/screenshots/19-legendary.jpg" width="49%" alt="The White Mammoth on a snowy meadow">
-  <img src="docs/screenshots/20-autumn-rut.jpg" width="49%" alt="Two giant deer wrestle antler to antler in the golden autumn grass">
-  <img src="docs/screenshots/21-chronicle.jpg" width="49%" alt="The Chronicle sheet with the events of the clan day by day">
-  <img src="docs/screenshots/22-twelve-clans.jpg" width="49%" alt="Twelve people from twelve clans stand in a circle around a fire high above the land">
-  <img src="docs/screenshots/23-clan-sheet.jpg" width="49%" alt="The Tribes sheet of the Wide Land with the twelve clans and their alliances">
-  <img src="docs/screenshots/24-alliance.jpg" width="49%" alt="Two clan leaders clasp arms by a fire in front of the Beavers’ camp">
-  <img src="docs/screenshots/25-together.jpg" width="49%" alt="Four players with their names above their heads walk side by side through tall grass">
-  <img src="docs/screenshots/26-rhino-together.jpg" width="49%" alt="Four players with spears and a bow face a charging woolly rhinoceros">
-  <img src="docs/screenshots/27-rivals.jpg" width="49%" alt="Two players from rival clans fight each other with axe, club and shield">
-  <img src="docs/screenshots/28-great-camp.jpg" width="49%" alt="A woman looks over the great camp in the morning, smoke rising from eight fires">
-  <img src="docs/screenshots/29-trader.jpg" width="49%" alt="A trader walks beside her horse and cart through the morning mist">
-  <img src="docs/screenshots/30-raft-crew.jpg" width="49%" alt="Four players paddle a raft with a hide sail across the lake">
-  <img src="docs/screenshots/31-wide-land.jpg" width="49%" alt="Riding a horse behind a herd of wild horses in the Wide Land">
-  <img src="docs/screenshots/32-wildfire.jpg" width="49%" alt="Reindeer flee from a wildfire on the meadow">
-  <img src="docs/screenshots/33-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
-  <img src="docs/screenshots/34-wolf-pup.jpg" width="49%" alt="A wolf pup in front of its den tilts its head and looks up at you">
-  <img src="docs/screenshots/35-appearance.jpg" width="49%" alt="The Appearance sheet with face, hair and face paint">
+  <img src="docs/screenshots/03-kayak.jpg" width="49%" alt="A hunter paddles a kayak past the edge of the ice">
+  <img src="docs/screenshots/04-harpoon.jpg" width="49%" alt="View from the kayak: the harpoon is raised, a seal looks out of the water ahead">
+  <img src="docs/screenshots/05-seals.jpg" width="49%" alt="Two ringed seals on the ice raise their heads">
+  <img src="docs/screenshots/06-walrus.jpg" width="49%" alt="A bull walrus with long tusks towers over the ice">
+  <img src="docs/screenshots/07-deep-cave.jpg" width="49%" alt="A hunter with a torch in a huge dripstone hall">
+  <img src="docs/screenshots/08-crystals.jpg" width="49%" alt="Torchlight falls on large crystals in the cave wall">
+  <img src="docs/screenshots/09-cave-lion.jpg" width="49%" alt="A cave lion bares its teeth in the light of the torch">
+  <img src="docs/screenshots/10-council.jpg" width="49%" alt="In the evening the clan sits around the fire and holds council">
+  <img src="docs/screenshots/11-gathering.jpg" width="49%" alt="Tents, banners and people of all twelve clans at the gathering place">
+  <img src="docs/screenshots/12-gathering-contest.jpg" width="49%" alt="Two archers compete at the Great Gathering">
+  <img src="docs/screenshots/13-wedding.jpg" width="49%" alt="A couple marries by the great fire, watched by the guests of all clans">
+  <img src="docs/screenshots/14-great-fire.jpg" width="49%" alt="Night at the Great Gathering: a wide circle of people around the great fire">
+  <img src="docs/screenshots/15-mammoth-calf.jpg" width="49%" alt="A hunter kneels in the grass and feeds an orphaned mammoth calf from her hand">
+  <img src="docs/screenshots/16-mammoth-ride.jpg" width="49%" alt="She rides the grown mammoth across the steppe">
+  <img src="docs/screenshots/17-reindeer-ride.jpg" width="49%" alt="Galloping through the snow on a reindeer in a winter coat">
+  <img src="docs/screenshots/18-siege-breach.jpg" width="49%" alt="A mammoth with its rider breaks through a palisade">
+  <img src="docs/screenshots/19-siege-ladder.jpg" width="49%" alt="A warrior climbs a siege ladder against a wall of stakes">
+  <img src="docs/screenshots/20-siege-ram.jpg" width="49%" alt="Two people swing the battering ram at the gate under a shelter of hides">
+  <img src="docs/screenshots/21-walls.jpg" width="49%" alt="A great camp behind a stone wall with a ditch, a gatehouse and a tall lookout tower">
+  <img src="docs/screenshots/22-siege.jpg" width="49%" alt="Fire arrows rain down on the camp at night while a warrior raises a wicker shield">
+  <img src="docs/screenshots/23-bone-armour.jpg" width="49%" alt="A warrior in bone armour with a stone axe">
+  <img src="docs/screenshots/24-shaman.jpg" width="49%" alt="A shaman with antlers by the fire at night">
+  <img src="docs/screenshots/25-clan-colours.jpg" width="49%" alt="A clan in its own colours, dark red, cream and green">
+  <img src="docs/screenshots/26-raven-flight.jpg" width="49%" alt="Raven Flight: the raven glides over the camp and a living animal glows in its sight">
+  <img src="docs/screenshots/27-northern-lights.jpg" width="49%" alt="Northern lights over the tents at night">
+  <img src="docs/screenshots/28-winter-camp.jpg" width="49%" alt="The camp in the snow, with frosted woods and white mountains behind the tents">
+  <img src="docs/screenshots/29-autumn-rut.jpg" width="49%" alt="Two giant deer wrestle antler to antler in the golden autumn grass">
+  <img src="docs/screenshots/30-chronicle.jpg" width="49%" alt="The Chronicle sheet with the events of the clan day by day">
+  <img src="docs/screenshots/31-twelve-clans.jpg" width="49%" alt="Twelve people from twelve clans stand in a circle around a fire high above the land">
+  <img src="docs/screenshots/32-clan-sheet.jpg" width="49%" alt="The Tribes sheet of the Wide Land with the twelve clans and their alliances">
+  <img src="docs/screenshots/33-together.jpg" width="49%" alt="Four players with their names above their heads walk side by side through tall grass">
+  <img src="docs/screenshots/34-great-camp.jpg" width="49%" alt="A woman looks over the great camp in the morning, smoke rising from eight fires">
+  <img src="docs/screenshots/35-family.jpg" width="49%" alt="Your partner and your daughter beside the baby’s cradle in camp">
   <img src="docs/screenshots/36-graphics-settings.jpg" width="49%" alt="The graphics settings with “Advanced” opened, from resolution to frames per second">
 </p>
 
@@ -102,6 +102,10 @@ The pictures show the game at its highest graphics level, some of them without t
 - **Sieges:** rival clans fortify their camps too. Build siege ladders and climb the wall yourself, carry a battering ram with a companion under a shelter of hides, throw pitch pots, dig under the wall or slip in at night and open the gate from inside. In the Wide Land a horse or a mammoth pulls the stakes down with a rope
 - **A hunting party of up to eight:** call your people together and give them orders: surround a herd, drive it towards you, wait, attack or come back to you
 - **Horses, reindeer and a mammoth in the Wide Land:** feed a wild horse or a reindeer until it trusts you, jump on and stay on its back. In deep snow a reindeer is faster than any horse. If you find an orphaned mammoth calf, win its trust, bring it home and feed it every day. It grows up, carries you and your kill and breaks through palisades. You can keep up to three horses, three reindeer and one mammoth
+- **An ice coast:** far in the south of the Wide Land the river runs into a grey, freezing sea with cliffs, shore ice and drifting floes. Build a kayak from bone and hides, hunt seals with a harpoon on a line and keep your distance from the walruses, which defend themselves and ram boats. If you fall in, pull yourself onto the ice before the cold takes your strength
+- **Deep caves:** a shaft in the painted cave leads down into another world with dripstone halls, an underground lake, crystals and traces of people who were there long before you. You climb down on a rope you tie yourself. A torch lasts only a few minutes, seal oil keeps the stone lamps burning longer, bats put out your light, brittle ceilings drop stones, and a cave lion sleeps at the end
+- **The Great Gathering:** once in every year of the game all twelve clans of the Wide Land lay down their weapons for two days. There is a market, contests with bow, spear and in a footrace, quarrels that are settled in front of everyone, weddings between clans and a feast by the great fire. It takes place when you play alone
+- **Council by the fire:** everyone in your clan has a nature and an opinion of their own. Every few days a dispute or a proposal comes before the evening fire. You hear the voices, you decide, and people remember it: some grow closer to you, others hold a grudge or leave
 - **Storms, floods and wildfire:** thunderstorms, hurricanes, blizzards and floods announce themselves in good time. Lightning and fire arrows set dry grass alight, the wind drives the fire on, and rain puts it out
 - **Wounds and armor:** large animals withstand far more than small ones. Bleeding and wounds to arms and legs hold you back until they are treated or heal. Armor made of fur, leather or bone protects the head, the chest and back, and the arms and legs
 - **A wolf that grows up with you:** find a whimpering pup, win its trust with meat over three days and give it a name. Later it scents game, warns you of danger, fetches small prey and fights at your side
@@ -240,7 +244,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 180 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 190 MB.
 
 ## Host it yourself
 
@@ -248,7 +252,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 12 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 13 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

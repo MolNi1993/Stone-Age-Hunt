@@ -3,11 +3,11 @@
 // Alle anderen Dateien fragen nur W.wall?.… (unten API). Stand: v5.wall[id], id: 'clan' oder ein Siedlungsplatz.
 // Das Holz sind Kreise in W.sperren mit q.wall=id; die des Tors haben q.torw, liegen bei offenem Tor weit weg und fehlen im Wegeraster.
 import {T,U} from './kern.js';import {drinnen} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {leiste} from './blaetter5.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';import {TAFEL} from './stammtafel.js';
-import * as R from './wall.js';import * as SW from './stammwall.js';import * as GR from './gross.js';import {Wallform,DACH,BUEHNE,HOCH,MAUER,TORHAUS,SPITZE,LEITER,turmOrt,leiterOrt,holzOrt,torhausOrt,torhausLeiter,geraet,wurfstein} from './wallform.js';
+import * as R from './wall.js';import * as SW from './stammwall.js';import * as GR from './gross.js';import {LEITERN,wohin} from './klettern.js';import {Wallform,DACH,BUEHNE,HOCH,MAUER,TORHAUS,SPITZE,LEITER,sprossenFuss,turmOrt,leiterOrt,holzOrt,torhausOrt,torhausLeiter,geraet,wurfstein} from './wallform.js';
 const kl=T.MathUtils.clamp,hyp=Math.hypot,PI=Math.PI,zf=(a,b)=>a+Math.random()*(b-a),WEG=-9999,_v=new T.Vector3;
 const tx=(k,...a)=>C.t('v8.wall.'+k,...a);
 // Sicht: ab da stehen die Modelle; HOLZ: Schaden eines Hiebs auf Holz; HILF: Stunden je Handgriff des Spielers; FLICK: Zustand je Handgriff
-const SICHT=650,HOLZ={speer:6,keule:10,axt:15},HILF=.25,FLICK=.22,STEIG=1.5,VORAN=25;
+const SICHT=650,HOLZ={speer:6,keule:10,axt:15},HILF=.25,FLICK=.22,STEIG=2.6,VORAN=25;
 let C=null,O=[],an=false,takt=0,rasterT=0,rasterNeu=false,klettert=null,stichT=0;
 const st=()=>C.v5().wall??={},Ge=()=>C.St?.gebiete;
 // 'clan+1' ist der Vorwall um 'clan': gleicher Herr, gleiche Leute, gleicher Kampf
@@ -212,7 +212,7 @@ const API={
  hinter(s,n,vorn){const{p}=s;if(vorn){const a=R.winkel(p,s.druck)+(n?.65:-.65)/p.r,[x,z]=R.punkt(p,a,p.r-1.05);return{x,z,yaw:a}}
   const a=R.winkel(p,s.druck)+((n%2?1:-1)*((n+1)>>1)*1.5)/(p.r-3.4),[x,z]=R.punkt(p,a,p.r-3.4-(n>4?1.4:0));return{x,z,yaw:R.winkel(p,s.druck)}},
  // Posten oben am Platz eines Kampfs: Wachturm und Torhaus
- posten(ort){const s=bei(ort.x,ort.z,0),L=[];if(!s||!eigen(s.id)&&!ki(s.id))return L;const{p,w}=s;if(w.hat.turm)L.push({...turmOrt(p),leiter:leiterOrt(p),hoch:BUEHNE.hoch,s,art:'turm'});if(w.hat.torhaus){const o=torhausOrt(p);L.push({x:o.x+Math.sin(o.yaw)*.55,z:o.z+Math.cos(o.yaw)*.55,yaw:o.yaw,leiter:torhausLeiter(p),hoch:TORHAUS.hoch,s,art:'torhaus'})}return L},
+ posten(ort){const s=bei(ort.x,ort.z,0),L=[];if(!s||!eigen(s.id)&&!ki(s.id))return L;const{p,w}=s;if(w.hat.turm)L.push({...turmOrt(p),leiter:leiterOrt(p),sprossen:sprossenFuss(p,'turm'),hoch:BUEHNE.hoch,s,art:'turm'});if(w.hat.torhaus){const o=torhausOrt(p);L.push({x:o.x+Math.sin(o.yaw)*.55,z:o.z+Math.cos(o.yaw)*.55,yaw:o.yaw,leiter:torhausLeiter(p),sprossen:sprossenFuss(p,'torhaus'),hoch:TORHAUS.hoch,s,art:'torhaus'})}return L},
  // Platz auf dem Wehrgang: der n-te neben Abschnitt i oder neben dem Winkel a. null: dort ist keiner
  aufGang(s,n,i=s.druck,a=R.winkel(s.p,i)){const{p,w}=s,l=2*PI/p.n*p.r;for(let k=n;k<n+8;k++){const q=(k%2?1:-1)*((k+1)>>1)*1.7,b=a+q/p.r,[x,z]=R.punkt(p,b,p.r-.95),j=R.abschnitt(p,x,z);if(R.gang(w,j)&&(j||Math.abs(Math.sin(b-p.tor))*p.r>3.3)&&R.erdHoehe(p,w,x,z)>R.GANG.hoch-.1)return{x,z,yaw:b}}return null},
  gangBei(ort,yaw,n){const s=O.find(q=>q.basis===bei(ort.x,ort.z,0)?.basis&&!R.lage(q.id));if(!s||!eigen(s.id)||!R.umzaeunt(s.p,s.w))return null;s.druck=R.abschnitt(s.p,...R.punkt(s.p,yaw,s.p.r));return API.aufGang(s,n,s.druck,yaw)},
@@ -233,7 +233,7 @@ const API={
  // Ring, in dem p steht und an dem in der Naehe eine Leiter lehnt, die vom Wehrgang aus umzustossen ist
  leiterBei(p,partei){for(const s of O)if(API.kennt(s,partei)&&R.abstand(s.p,p.x,p.z)<s.p.r){const l=API.leiterAn(s,p,12);if(l&&R.gang(s.w,l.i))return l}return null},
  belagerung(G,dt){if(G.zeug===undefined){G.zeug=null;const s=G.lager&&(!G.still||G.k.leise)?API.geschuetzt(G.ort):null,q=s&&O.find(q=>q.basis===s.basis&&R.umzaeunt(q.p,q.w));if(q){G.zeug=new Belagerung(G,q);ZEUG.push(G.zeug)}}G.zeug?.schritt(dt)},
- sprosse,lehnAn,kippe,stoss,wirf,
+ sprosse,aufSprosse,lehnAn,kippe,stoss,wirf,
  // Leiter, die gerade an diesem Ring steht und umgestossen werden kann
  leiterAn(s,p,r=99){let b=null,d=r;for(const z of ZEUG)for(const l of z.L)if(l.zu==='steht'&&l.s===s&&l.q>=1&&!(l.auf&&l.auf.qk>.72)){const[x,y]=R.punkt(s.p,l.a,s.p.r-.95),e=hyp(x-p.x,y-p.z);if(e<d){d=e;b=l}}return b},
  kopf(l){const[x,z]=R.punkt(l.s.p,l.a,l.s.p.r-.95);return{x,z,yaw:l.a,gang:R.gang(l.s.w,l.i)}},
@@ -359,9 +359,13 @@ function stelleGeraet(l){
 // Weg des Stamms beim Stoss, passend zur Bewegung 'ramme' in kampf.js
 const schwung=t=>{const s=T.MathUtils.smoothstep;return t<.62?-.40*s(t,0,.62):t<1.12?-.40+.80*Math.pow((t-.62)/.5,1.8):.40*(1-s(t,1.2,2.1))};
 // Ort auf der Leiter und darueber hinweg, k 0..1
-function sprosse(l,k){
- const{p,w}=l.s,W=C.W,u=Math.min(1,k/.78),v=kl((k-.78)/.22,0,1),r=k<.78?p.r+LEITER.fuss-.10-(LEITER.fuss-.36)*u:p.r+.26-1.26*v,[x,z]=R.punkt(p,l.a,r),[ax,az]=R.punkt(p,l.a,p.r+LEITER.fuss),[bx,bz]=R.punkt(p,l.a,p.r-1),y0=W.hoehe(ax,az),y1=y0+LEITER.hoch-.10,y2=W.hoehe(bx,bz);
- return{x,z,yaw:l.a+PI,y:k<.78?y0+(y1-y0)*u:y1+(y2-y1)*v*v+.25*Math.sin(v*PI)}}
+function sprosse(l,k,von=null){
+ const p=l.s.p,W=C.W,[x,z]=R.punkt(p,l.a,p.r+LEITER.fuss),[bx,bz]=R.punkt(p,l.a,p.r+LEITER.fuss-LEITERN.sturm.ende[0]);
+ return wohin(LEITERN.sturm,{x,z,yaw:l.a+PI},k,W.hoehe(x,z),W.hoehe(bx,bz),null,von)}
+// Ort auf einer festen Leiter; o: ein Posten aus platzAuf oder posten
+function aufSprosse(o,k,ziel=o,von=null){const e=o.sprossen;return wohin(LEITERN[o.art],e,k,C.W.boden(e.gx,e.gz)+e.y,C.W.boden(o.x,o.z)+o.hoch,ziel,von)}
+// der Spieler haelt sich nicht mehr fest
+function lasslos(){klettert=null;C.J.steigt=0;C.J.sprosse=null}
 function lehnAn(b,o){
  const l=b.L;if(l.zu!=='getragen')return;Object.assign(l,{zu:'steht',s:b.s,a:b.a,i:b.i,q:0,t:0,auf:null,wer:[]});o.last=null;b.s.druck=b.i;
  // wer bisher nur zuschlug, ueberlegt neu
@@ -399,23 +403,22 @@ const OBEN={
 const aufPlatz=(o,a,b)=>({x:o.x+Math.sin(o.yaw)*a+Math.cos(o.yaw)*b,z:o.z+Math.cos(o.yaw)*a-Math.sin(o.yaw)*b});
 // Lage des Spielers auf dem Platz: [nach aussen, zur Seite]
 const lagePlatz=(o,p)=>{const x=p.x-o.x,z=p.z-o.z,s=Math.sin(o.yaw),c=Math.cos(o.yaw);return[x*s+z*c,x*c-z*s]};
-const platzAuf=(s,art)=>{const e=OBEN[art](s.p);return{x:e.o.x,z:e.o.z,yaw:e.o.yaw,y:C.W.boden(e.o.x,e.o.z)+e.hoch,ha:e.ha,hb:e.hb,id:s.id,art}};
+const platzAuf=(s,art)=>{const e=OBEN[art](s.p);return{x:e.o.x,z:e.o.z,yaw:e.o.yaw,y:C.W.boden(e.o.x,e.o.z)+e.hoch,hoch:e.hoch,sprossen:sprossenFuss(s.p,art),ha:e.ha,hb:e.hb,id:s.id,art}};
 function podest(p,h){
- if(klettert?.l){const o=sprosse(klettert.l,kl(klettert.t/HINAUF,0,1));p.x=o.x;p.z=o.z;return p.y=o.y}
- if(klettert){const k=klettert,q=kl(k.t/STEIG,0,1),e=k.auf?q:1-q,a=k.a,b=k.b;p.x=a.x+(b.x-a.x)*e;p.z=a.z+(b.z-a.z)*e;return p.y=a.y+(b.y-a.y)*Math.min(1,e*1.08)}
+ if(klettert){const k=klettert,q=kl(k.t/(k.l?HINAUF:STEIG),0,1),e=k.l||k.auf?q:1-q,o=k.l?sprosse(k.l,e,k.a):aufSprosse(k.p,e,k.b,k.a);p.x=o.x;p.z=o.z;C.J.sprosse={art:k.l?'sturm':k.p.art,k:e,yaw:o.yaw};return p.y=o.y}
  const o=C.J.turm;if(!o)return h;
  if(hyp(p.x-o.x,p.z-o.z)>5){C.J.turm=null;return h}
  const[a,b]=lagePlatz(o,p),q=aufPlatz(o,kl(a,-o.ha,o.ha),kl(b,-o.hb,o.hb));p.x=q.x;p.z=q.z;return o.y}
 function steige(s,art,auf){
  const{J,W,S}=C,e=OBEN[art](s.p),oben=platzAuf(s,art),k=aufPlatz(e.o,...e.kopf),unten=e.von?{...aufPlatz(e.o,-.50,-.50),y:platzAuf(s,e.von).y}:{x:e.fuss.x,z:e.fuss.z,y:W.hoehe(e.fuss.x,e.fuss.z)};
- klettert={t:0,auf,a:unten,b:{...k,y:oben.y},o:auf?oben:e.von?platzAuf(s,e.von):null};J.v.set(0,0,0);J.ziel=0;J.steigt=1;S.ton.spiel('knacks',.4,J.p,.8)}
+ klettert={t:0,auf,p:oben,a:auf?{x:J.p.x,y:J.p.y,z:J.p.z}:unten,b:auf?k:{x:J.p.x,z:J.p.z},o:auf?oben:e.von?platzAuf(s,e.von):null};J.v.set(0,0,0);J.ziel=0;J.steigt=1;S.ton.spiel('knacks',.4,J.p,.8)}
 // ueber eine Sturmleiter hinauf und hinter der Wand hinunter. Stoesst sie jemand um, fallen wir
 const HINAUF=3.1;
-function hinauf(l){const{J}=C;klettert={t:0,l,leben:J.leben};l.auf=ICH;ICH.zu='steigt';J.v.set(0,0,0);J.ziel=0;J.steigt=1;C.S.ton.spiel('knacks',.4,J.p,.8)}
+function hinauf(l){const{J}=C;klettert={t:0,l,leben:J.leben,a:{x:J.p.x,y:J.p.y,z:J.p.z}};l.auf=ICH;ICH.zu='steigt';J.v.set(0,0,0);J.ziel=0;J.steigt=1;C.S.ton.spiel('knacks',.4,J.p,.8)}
 function hinaufSchritt(dt){
  const k=klettert,{l}=k,{J,S}=C;k.t+=dt;J.v.set(0,0,0);
- if(l.zu!=='steht'||J.leben<=0){const y=J.p.y-C.W.hoehe(J.p.x,J.p.z);klettert=null;J.steigt=0;ICH.zu='';if(l.auf===ICH)l.auf=null;if(J.leben<=0)return;const[x,z]=R.punkt(l.s.p,l.a,l.s.p.r+1.5);J.p.x=x;J.p.z=z;J.boden=false;J.v.set(Math.sin(l.a)*2.6,1.6,Math.cos(l.a)*2.6);J.schaden(7+y*6,'sturz');C.meldung(C.t('v13.sturm.sturz'),'boese');return}
- if(k.t>=HINAUF){klettert=null;J.steigt=0;ICH.zu='';if(l.auf===ICH)l.auf=null;J.lande=.5;S.ton.spiel('sturz',.35,J.p,1.2);return}
+ if(l.zu!=='steht'||J.leben<=0){const y=J.p.y-C.W.hoehe(J.p.x,J.p.z);lasslos();ICH.zu='';if(l.auf===ICH)l.auf=null;if(J.leben<=0)return;const[x,z]=R.punkt(l.s.p,l.a,l.s.p.r+1.5);J.p.x=x;J.p.z=z;J.boden=false;J.v.set(Math.sin(l.a)*2.6,1.6,Math.cos(l.a)*2.6);J.schaden(7+y*6,'sturz');C.meldung(C.t('v13.sturm.sturz'),'boese');return}
+ if(k.t>=HINAUF){lasslos();ICH.zu='';if(l.auf===ICH)l.auf=null;J.lande=.5;S.ton.spiel('sturz',.35,J.p,1.2);return}
  if(Math.floor(k.t*2.6)!==k.n){k.n=Math.floor(k.t*2.6);S.ton.spiel('knacks',.2,J.p,.9)}}
 // Von der Turmspitze sieht man Zuege und Gegner weit im Land
 const SPAEH=420;
@@ -431,13 +434,13 @@ export const WALL={O:()=>O,ZEUG:()=>ZEUG,bei,eigen,ki,sperrt,feindlich,laut,herr
 export const befestigung={name:'befestigung',O:()=>O,
  bereit(ctx){C=ctx;C.W.wall=API;C.J.podest=podest},
  auf(){an=true;klettert=null;C.J.turm=null;O=[];sammle();for(const s of O){s.p.y=C.W.boden(s.p.x,s.p.z);richte(s)}sicht();raster()},
- ab(){an=false;klettert=null;C.J.turm=null;C.J.zaeh=1;C.J.steigt=0;raeumeZeug();for(const s of[...O])raeume(s);C.W.graben=null;const g=C.W.gx;if(g?.uRing)for(const q of g.uRing.value)q.w=0},
- leere(){klettert=null;C.J.turm=null;C.J.zaeh=1;C.J.steigt=0;raeumeZeug()},
+ ab(){an=false;lasslos();C.J.turm=null;C.J.zaeh=1;raeumeZeug();for(const s of[...O])raeume(s);C.W.graben=null;const g=C.W.gx;if(g?.uRing)for(const q of g.uRing.value)q.w=0},
+ leere(){lasslos();C.J.turm=null;C.J.zaeh=1;raeumeZeug()},
  // wer beim Klettern umfaellt, wacht im Lager auf und haengt nicht mehr an der Leiter
- erwacht(){if(!klettert)return;if(klettert.l?.auf===ICH)klettert.l.auf=null;klettert=null;ICH.zu='';C.J.steigt=0},
+ erwacht(){if(!klettert)return;if(klettert.l?.auf===ICH)klettert.l.auf=null;lasslos();ICH.zu=''},
  schritt(dt){
   if(!an)return;const{J,S}=C;
-  if(klettert?.l)hinaufSchritt(dt);else if(klettert){klettert.t+=dt;if(klettert.t>=STEIG){J.turm=klettert.o;klettert=null;J.steigt=0}else if(Math.floor(klettert.t*3)!==klettert.n){klettert.n=Math.floor(klettert.t*3);S.ton.spiel('knacks',.22,J.p,.9)}}
+  if(klettert?.l)hinaufSchritt(dt);else if(klettert){klettert.t+=dt;if(klettert.t>=STEIG){J.turm=klettert.o;lasslos()}else if(Math.floor(klettert.t*3)!==klettert.n){klettert.n=Math.floor(klettert.t*3);S.ton.spiel('knacks',.22,J.p,.9)}}
   if(J.turm&&J.leben<=0)J.turm=null;
   steine(dt);for(const z of[...ZEUG])if(z.bild)gleite(z,dt);else if(z.G.aus){/* der Angriff ist vorbei: was noch getragen wird, liegt jetzt am Boden */if(!z.ab){z.ab=1;for(const l of z.L)if(l.zu==='getragen'&&!l.weg){z.lege(l);if(l.m)stelleGeraet(l)}}if((z.rest-=dt)<0){z.ende();ZEUG=ZEUG.filter(q=>q!==z)}}
   for(const s of O){tor(s,dt);pforte(s,dt);for(const k in s.w.br){brennt(s,dt);break}if(s.licht?.an&&!Object.keys(s.w.br).length)brennt(s,dt)}

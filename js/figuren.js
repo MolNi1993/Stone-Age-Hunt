@@ -1,6 +1,6 @@
 // Menschen auf der Buehne: Bewegung je Bild, Detailstufen, Fallen und Liegen, Waffen in der Hand und am Boden, Nahkampf.
 // Buehne reicht die oeffentlichen Teile durch: S.falle, S.aufstehen, S.bewaffne, S.waffeWeg, S.ziele, S.schlage, S.schiesse.
-import {T,U,Q} from './kern.js';import {MenschSturz} from './menschsturz.js';import {sehnenpunkt,parteiVon} from './kampf.js';import {geschont} from './personen.js';
+import {T,U,Q} from './kern.js';import {MenschSturz} from './menschsturz.js';import {sehnenpunkt,parteiVon} from './kampf.js';import {loslassen} from './klettern.js';import {geschont} from './personen.js';
 import {Form,C,v3,teil,werkstoff,speerForm,bogenForm,keulenForm,beilForm,pfeilForm} from './form.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=T.MathUtils.lerp;
 const _a=new V,_b=new V,_c=new V,_x=new V,_y=new V,_z=new V,_q=new T.Quaternion,_m=new T.Matrix4,OBEN=new V(0,1,0),VORN=new V(0,0,-1);
@@ -32,8 +32,17 @@ export class Figuren{
   q.mat.uniforms.uBieg.value=k;
   q.s.forEach((s,i)=>{const d=_a.set(0,(i?-1:1)*y0,z0-nz),l=d.length();s.position.set(0,0,nz);s.quaternion.setFromUnitVectors(OBEN,d.divideScalar(l));s.scale.set(1,l,1)});
   q.pf.visible=z>.03;q.pf.position.set(.012,.006,nz+.006)}
+ // Auf der Leiter braucht er beide Haende: Die Waffe haengt schraeg auf dem Ruecken
+ amRuecken(t){
+  const w=t.w,m=_m.extractRotation(t.B.brust.matrixWorld),q=_q.setFromRotationMatrix(m),f=_f.set(-.42,.90,.05).normalize().applyQuaternion(q),bogen=!!t.sehne;
+  t.punkt('brust',w.position,.45);w.position.add(_a.set(0,0,bogen?-.17:-.19).applyQuaternion(q));
+  if(bogen){this.spanne(t,0);_y.copy(f);_z.set(0,0,-1).applyQuaternion(q);_z.addScaledVector(_y,-_y.dot(_z)).normalize();_x.crossVectors(_y,_z);w.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z));return}
+  w.position.addScaledVector(f,t.wa==='speer'?-.22:-.26);
+  if(t.wa==='speer'){w.quaternion.setFromUnitVectors(VORN,f);return}
+  _z.copy(f).negate();_y.set(0,0,-1).applyQuaternion(q);_x.crossVectors(_y,_z).normalize();_y.crossVectors(_z,_x);w.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
  // Waffe in die Hand legen (nach der Bewegung des Koerpers)
  halte(t,dt=1/60){
+  if(t.sprosse){this.amRuecken(t);return}
   const w=t.w,d=t.richt,speer=t.wa==='speer';
   t.punkt(t.wa==='bogen'||!WAFFE[t.wa]?'vDL':'vDR',w.position,.55);
   const f=_f.set(d.x,d.y,d.z).applyAxisAngle(OBEN,t.g.rotation.y).normalize();
@@ -110,6 +119,7 @@ export class Figuren{
  // ---- Fallen und Liegen ----
  // o: {zone, d Richtung des Treffers, wucht m/s, v Lauftempo, nieder 1: verletzt, lebt noch; bleibt 1: nicht wegraeumen}
  falle(t,{zone='Blut',d=null,wucht=1,v=t.v||0,nieder=0,bleibt=0,waffe=1}={}){
+  loslassen(t);
   // wer schon verletzt daliegt und jetzt stirbt, hoert auf zu atmen
   if(t.fall){if(!nieder){t.nieder=0;t.bleibt=bleibt;t.stil=null}return t.fall}
   t.steht=null;

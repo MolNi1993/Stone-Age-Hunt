@@ -6,12 +6,12 @@ const FRUEH=5.5,SPAET=20.5;     // in dieser Zeit schlaeft er
 export const LEER_TAGE=4;       // so lange bleibt die Kammer leer, wenn er erlegt wurde
 const HELL=9;                   // so weit stoert ihn der Schein einer Fackel, Meter
 // hierhin folgt er nicht: der Gang zum Ausgang und der enge Durchschlupf
-const SICHER=/^(ende|tor|g1|g2|s1|s2|v1)$/;
+const SICHER=/^(ende|tor|g1|g2|s1|s2|v1|v2)$/;
 
 export class Hausbaer{
  // stand(): st.v5.hoehle; tag(): Kalendertag
  constructor(S,Lb,stand){Object.assign(this,{S,Lb,stand,w:null,drin:false,pause:0})}
- get R(){return this.S.W.raum}
+ get R(){return this.S.Orte.raum}
  lebt(){const b=this.stand().baer;return !b||this.S.Uhr.tag-b>=LEER_TAGE}
  schlafenszeit(){const h=this.S.Uhr.stunde;return h>=FRUEH&&h<SPAET}
  get mulde(){const[x,z]=this.R.plan.lager;return new V(x+this.R.mx,0,z+this.R.mz)}
@@ -36,7 +36,7 @@ export class Hausbaer{
   if(!this.lebt())return;
   if(innen){
    if(w&&!this.drin){this.weg();return}
-   if(!w&&this.schlafenszeit()){const m=this.mulde;if(Math.hypot(S.J.p.x-m.x,S.J.p.z-m.z)>7)this.setze(true,m.x,m.z)}
+   if(!w&&this.schlafenszeit()){const m=this.mulde;if([S.J,...S.gaeste||[]].every(q=>Math.hypot(q.p.x-m.x,q.p.z-m.z)>7))this.setze(true,m.x,m.z)}
    return}
   if(w&&this.drin){this.weg();return}
   const O=S.Orte.portal.aussen,d=Math.hypot(S.J.p.x-O.x,S.J.p.z-O.z);
@@ -45,7 +45,7 @@ export class Hausbaer{
   this.pause=6;
   for(let i=0;i<12;i++){
    const a=Math.random()*6.283,r=25+Math.random()*60,x=O.x+Math.cos(a)*r,z=O.z+Math.sin(a)*r;
-   if(Math.hypot(S.J.p.x-x,S.J.p.z-z)<55||S.W.hoehe(x,z)<.5||S.W.normale(x,z).y<.86)continue;
+   if([S.J,...S.gaeste||[]].some(q=>Math.hypot(q.p.x-x,q.p.z-z)<55)||S.W.hoehe(x,z)<.5||S.W.normale(x,z).y<.86)continue;
    this.setze(false,x,z);return}}
 
  // je Bild nach der Bewegung: er bleibt im Raum und geht nachts hinaus

@@ -3,12 +3,15 @@
 import {T,U} from './kern.js';import {see} from './see.js';import {Bootbild} from './bootform.js';
 const kl=T.MathUtils.clamp,hyp=Math.hypot,PI=Math.PI,mi=(a,b,t)=>a+(b-a)*t,sm=(x,a,b)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // L, B halbe Laenge und Breite; tief Tiefgang; v Tempo (ruhig, kraeftig); kl, kq Widerstand laengs und quer; w Drehen; feder Rollen
-// sitz: Plaetze [quer, laengs, Art], der erste gehoert dem, der steuert. deck: Hoehe des Bodens ueber der Wasserlinie
+// sitz: Plaetze [quer, laengs, Art], der erste gehoert dem, der steuert. deck: Hoehe des Bodens ueber der Wasserlinie, sitzH: so hoch darueber sitzt man
 export const BOOT={
  floss:{L:2.15,B:1.06,tief:.17,v:[2.5,3.4],kl:.17,kq:[.9,.8],w:.46,wd:1.5,feder:[34,7],deck:.105,platz:4,wolf:[.42,.55],
   sitz:[[0,-1.32,'steh'],[-.74,-.62,'steh'],[.74,-.20,'steh'],[-.62,1.12,'hock']],kreis:[[-1.12,1.04],[0,1.04],[1.12,1.04]],wasser:[2.10,1.03,0]},
- einbaum:{L:2.92,B:.41,tief:.21,v:[3.9,5.4],kl:.11,kq:[1.5,1.8],w:.86,wd:1.8,feder:[15,2.3],deck:-.085,platz:3,wolf:null,
-  sitz:[[0,-1.72,'sitz'],[0,.55,'sitz'],[0,-.60,'sitz']],kreis:[[-2.5,.24],[-1.5,.38],[-.5,.42],[.5,.42],[1.5,.38],[2.5,.24]],wasser:[2.50,.355,1]}};
+ einbaum:{L:2.92,B:.41,tief:.21,v:[3.9,5.4],kl:.11,kq:[1.5,1.8],w:.86,wd:1.8,feder:[15,2.3],deck:-.085,sitzH:.30,platz:3,wolf:null,
+  sitz:[[0,-1.72,'sitz'],[0,.55,'sitz'],[0,-.60,'sitz']],kreis:[[-2.5,.24],[-1.5,.38],[-.5,.42],[.5,.42],[1.5,.38],[2.5,.24]],wasser:[2.50,.355,1]},
+ // Haut auf Gerippe: leicht, schnell, fuer einen allein. ruder: Doppelpaddel
+ kajak:{L:2.55,B:.30,tief:.115,v:[4.6,6.4],kl:.085,kq:[1.5,1.9],w:1.12,wd:2.1,feder:[14,2.7],deck:-.070,sitzH:.12,platz:1,wolf:null,ruder:'doppel',
+  sitz:[[0,-.34,'lang']],kreis:[[-2.2,.13],[-1.1,.26],[0,.30],[1.1,.26],[2.2,.13]],wasser:[2.05,.235,1]}};
 export const flotte=[];
 const _u=[0,0];
 export class Boot{
@@ -62,8 +65,9 @@ export class Boot{
    W.stamm(x,z,r+1.2,(X,Z,R)=>druck(X,Z,R+r));
    W.felsNah(x,z,r+6,f=>{if(f.r>.4&&W.hoehe(f.x,f.z)+f.r*.55>Q-this.A.tief)druck(f.x,f.z,f.r*.74+r)});
    for(const f of W.sperren||[])if(f[2]>0&&!f.boot)druck(f[0],f[1],f[2]+r);
+   W.schollen?.nah(x,z,r,(X,Z,R,e)=>{const vx=v.x,vz=v.z;druck(X,Z,R+r);const k=hyp(v.x-vx,v.z-vz);if(k>.01)W.schollen.stoss(e,(v.x-vx)/k,(v.z-vz)/k,k*.9)});
    for(const o of flotte)if(o!==this&&hyp(o.p.x-p.x,o.p.z-p.z)<o.A.L+this.A.L+.3){const S=Math.sin(o.yaw),K=Math.cos(o.yaw);for(const[B,R]of o.A.kreis)druck(o.p.x+B*S,o.p.z+B*K,R+r)}}}
- stelle(){const g=this.bild?.g;if(!g)return;g.position.set(this.p.x,this.y,this.p.z);g.rotation.set(-this.nick,this.yaw,this.roll+this.um*PI);if(this.um)g.position.y+=.10*this.um;this.bild.segel(this.auf,this.bauch,this.rah,this.flatter,this.t)}}
+ stelle(){const g=this.bild?.g;if(!g)return;g.position.set(this.p.x,this.y,this.p.z);g.rotation.set(-this.nick,this.yaw,this.roll+this.um*PI+(this.dreh||0));if(this.um)g.position.y+=.10*this.um;this.bild.segel(this.auf,this.bauch,this.rah,this.flatter,this.t)}}
 // ---------- Wasser um die Boote: Aussparung, Bugwelle, Kielwasser (wasser.js) ----------
 const SP=Array.from({length:20},()=>[0,0,0,0]);let sn=0;
 export function spur(x,z,k){const q=SP[sn=(sn+1)%20];q[0]=x;q[1]=z;q[2]=0;q[3]=k}

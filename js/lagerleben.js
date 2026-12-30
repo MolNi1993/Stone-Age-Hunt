@@ -5,7 +5,7 @@ import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';im
 const $=s=>document.querySelector(s),V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 // Wer oder was den Jaeger zu Boden brachte: durch=[Art des Schadens, Stamm]. Darunter steht, was daraus wird
 export const gefallen=durch=>{const[a,s]=durch||[],k='v5.anzeige.tod.'+a,x=STAEMME.includes(s)?imSatz(t,'v5.anzeige.tod.stamm',s):TOD.includes(a)?t(k):'';return(x?`<b>${x}</b><br>`:'')+t('verloren')};
-const TOD=['wolf','loewe','baer','mammut','nashorn','wisent','hirsch','sturz','luft','falle','brand','blitz','kaelte','baum','treibholz'];
+const TOD=['wolf','loewe','baer','mammut','nashorn','walross','wisent','hirsch','sturz','luft','falle','brand','blitz','kaelte','baum','treibholz','steinschlag'];
 // Herden im Tal: Art, Zahl, Ort, Suchkreis, Streuung
 // Auf welcher Seite des Flusses liegt das Lager? Streunende Woelfe bleiben auf dieser Seite, mindestens r Meter vom Wasser
 const SEITE=EIGEN.fern?0:Math.sign(EIGEN.x-fluss(EIGEN.z)),hueben=(x,z,r)=>!SEITE||(x-fluss(z))*SEITE>r;
@@ -20,7 +20,7 @@ const ding=a=>t(GRUND.test(a)?a:'ding.'+a),bild=a=>Z[a]||'';
 const eigen=d=>!!SECHS[d.id]&&rolle(d)===(SECHS[d.id].amt||'kind');
 export const nameVon=d=>!d?'':d.id==='du'?t('v5.personen.du'):SECHS[d.id]?t('leute.'+d.id)[0]:nameIn(String(d.name)).replace(/[<>&]/g,'');
 const amtName=(amt,d)=>t('v5.personen.amt.'+amt)[d.w==='m'?1:0];
-export const amtVon=d=>d.haendler?t('v9.haendler.amt')[d.w==='m'?1:0]:eigen(d)?t('leute.'+d.id)[1]:amtName(rolle(d),d);
+export const amtVon=d=>d.amt_?t('v14.treffen.amt.'+d.amt_):d.haendler?t('v9.haendler.amt')[d.w==='m'?1:0]:eigen(d)?t('leute.'+d.id)[1]:amtName(rolle(d),d);
 // [Vorstellung, Satz, Satz, Satz]
 const worte=d=>eigen(d)?t('leute.'+d.id).slice(2):fuell(t('v5.personen.rede.'+rolle(d)),{name:nameVon(d)});
 // Reihenfolge der Handlungen, die [E] ausloest, wie in V4
@@ -97,7 +97,7 @@ export class Leben{
  ohne(h){const L=this.S.herden,i=L.indexOf(h);if(i>=0)L.splice(i,1)}
  neuerTag(n){this.v.tag=n;this.v.stunde=0;this.G.ziel?.();if(!this.S.mitglied)V5.alle('tag',n)}
  // ---------- Was [E] gerade tut ----------
- suche(){const J=this.S.J;if(J.geist)return J.geist.tun;if(J.reitet)return J.reitet.wild||J.ziel?null:this.S.W.sturm?.imSattel()||(J.reitet.h.v>2.5?null:J.reitet.tun);if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
+ suche(){const J=this.S.J;if(J.geist)return J.geist.tun;if(J.reitet)return J.reitet.wild||J.ziel?null:this.S.W.sturm?.imSattel()||(J.reitet.h.v>2.5?null:J.reitet.tun);if(J.schw&&!J.ziel&&J.leben>0)return this.S.W.boot?.schwimmer(J.p)||(J.unter?null:this.S.W.eiskante?.(J.p))||null;if(J.schw||J.ziel||J.leben<=0)return null;const a=this.lagerTun(),b=V5.suche(J.p),r=b&&(!a||b.rang<RANGE[a.art]||b.tu&&!a.tu||b.wert<a.wert)?b:a;J.meint=r?.wer||null;return r}
  lagerTun(){const{S,D}=this,J=S.J,p=J.p,Ga=S.Ga,[lx,lz]=S.W.lager,sx=-Math.sin(J.yaw),sz=-Math.cos(J.yaw),vor=(x,z)=>{const d=Math.hypot(x-p.x,z-p.z)||1;return((x-p.x)*sx+(z-p.z)*sz)/d};
   if(this.fd&&Math.hypot(this.fd.x-p.x,this.fd.z-p.z)<2.3)return{art:'mammut',text:t(D.aktiv('lumi')?.id==='lumi1'?'tun.mammut':'v5.personen.mammut'),tu:()=>this.hebAuf()};
   const P=S.Si.naechste(J);if(P)return{art:'reden',wer:P,wert:gemeint(J,P,2.5),text:t('tun.reden',nameVon(P.d)),tu:()=>this.sprich(P)};
@@ -156,6 +156,9 @@ export class Leben{
  // P: jemand der Sippe aus Si.L, oder mit fremd:1 jeder andere Koerper {name:Kennung,d:Datensatz,t:Figur,o:{gr},fremd:1,wende(an){}};
  // Fremde haben nur die Wahl, die die Teile ueber den Haken wahl(P,liste) anbieten. gruss(P) liefert [Text] statt der ueblichen Begruessung
  sprich(P){const{S,D,G}=this,J=S.J;if(this.rede)return;J.taste={};J.instinkt=0;J.greif=0;J.ziel=0;J.zug=J.wurf=0;if(P.fremd)P.wende?.(1);else if(!P.folge)S.Si.rede(P,1);this.rede={P,n:P.name,L:[],w:0,s0:J.sicht};this.danach=null;this.akt=null;G.entsperren();$('#rede').hidden=false;$('#hud').classList.add('rede');$('#karte1').className='';const neu=!P.fremd&&D.rede(P.name),W=worte(P.d);P.d.kennenAlter??=P.d.alter;V5.ruf('gespraech',P.d);const gruss=neu?null:P.heim?.gruss?P.heim.gruss(P):V5.sammle('gruss',P)[0];this.anfang(neu?W[0]:gruss?gruss:this.macht('feuer')&&this.v.vorrat<.5?t('antwort.hunger'):W[1+((this.redeN=(this.redeN??(Math.random()*3|0))+1)%3)]);G.ziel?.()}
+ // Gespraech mit mehreren, die reihum sprechen (rat.js): ohne Begruessung, der Spieler bleibt stehen, wo er ist
+ oeffne(P){const{S,G}=this,J=S.J;if(this.rede)return false;J.taste={};J.instinkt=0;J.greif=0;J.ziel=0;J.zug=J.wurf=0;this.rede={P,n:P.name,L:[],w:0,s0:J.sicht,steht:1};this.danach=null;this.akt=null;G.entsperren();$('#rede').hidden=false;$('#hud').classList.add('rede');$('#karte1').className='';return true}
+ spricht(P){const r=this.rede;if(r){r.P=P;r.n=P.name}}
  // hat oder vertritt die Person im Gespraech dieses Amt?
  macht(amt){const d=this.rede.P.d;return rolle(d)===amt||dienste(this.D.v5)[amt]===d.id}
  seite(text,L){const r=this.rede;if(!r)return;r.L=L;r.w=0;$('#rede .wer').innerHTML=`<b>${nameVon(r.P.d)}</b> ${amtVon(r.P.d)}`;const w=$('#rede .wort');w.innerHTML=satz(text);w.style.animation='none';void w.offsetWidth;w.style.animation='';$('#rede .wahl').innerHTML=L.map((o,i)=>`<li><button data-wahl="${i}"><kbd>${i+1}</kbd><span>${o.t}</span></button></li>`).join('');this.zeigWahl()}
@@ -168,7 +171,7 @@ export class Leben{
  schluss(stumm){const r=this.rede;if(!r)return;this.rede=null;$('#rede').hidden=true;$('#hud').classList.remove('rede');if(r.P.fremd)r.P.wende?.(0);else if(!r.P.folge)this.S.Si.rede(r.P,0);const f=this.danach,J=this.S.J;this.danach=null;J.sicht=r.s0;J.taste={};f?.();J.zeig();if(!stumm)this.G.sperren();this.G.ziel?.()}
  blick(dt){const P=this.rede.P,J=this.S.J,p=P.t.g.position,e=J.auge(_p),w=P.t.sitzW||0,h=w*((P.t.sitzH||.45)+.66*P.o.gr)+(1-w)*1.50*P.o.gr,dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz)||1,k=1-Math.exp(-dt*6);
   // zu Sitzenden und zum Kind hinunterbeugen, naeher heran
-  const klein=P.o.gr<.8;J.taste=w>.4||klein?{hock:1}:{};const z=klein?1.15:w>.4?1.30:1.40,q=(d-z)*(1-Math.exp(-dt*3));if(!P.folge){J.p.x+=dx/d*q;J.p.z+=dz/d*q}J.sicht+=(this.rede.s0*.74-J.sicht)*k;J.yaw+=dw(J.yaw,Math.atan2(-dx,-dz))*k;J.pit+=(Math.atan2(p.y+h-e.y,d)-this.ueber(dt)-J.pit)*k}
+  const klein=P.o.gr<.8,steht=this.rede.steht;J.taste=(w>.4||klein)&&!steht?{hock:1}:{};const z=klein?1.15:w>.4?1.30:1.40,q=(d-z)*(1-Math.exp(-dt*3));if(!P.folge&&!steht){J.p.x+=dx/d*q;J.p.z+=dz/d*q}J.sicht+=(this.rede.s0*.74*(steht?Math.max(.6,Math.min(1,2.5/d)):1)-J.sicht)*k;J.yaw+=dw(J.yaw,Math.atan2(-dx,-dz))*k;J.pit+=(Math.atan2(p.y+h-e.y,d)-this.ueber(dt)-J.pit)*k}
  // so weit sieht man an der Person vorbei nach unten, dass ihr Gesicht ueber dem Textfeld steht: auf flachen und schmalen Bildschirmen mehr. mT: nicht in jedem Bild messen
  ueber(dt){const r=this.rede;if((r.mT=(r.mT??0)-dt)<=0){r.mT=.25;r.oben=$('#rede').getBoundingClientRect().top/innerHeight}return Math.max(.13,Math.atan((1-2*Math.max(.17,r.oben-.115))*Math.tan(this.S.K.C.fov*Math.PI/360)))}
  bald(){return{t:t('wahl.bald'),f:()=>this.schluss()}}

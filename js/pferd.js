@@ -13,9 +13,13 @@ export const TIER={
  mammut:{hoechst:1,trab:2.7,schritt:1.2,hetz:.90,schnee:.96,last:1,platz:2.3,nah:4.6,atem:4.5,stark:1}};
 const KALB={gr:.34,gross:.80,tage:6,trau:2},artVon=h=>TIER[h.art]?h.art:'pferd',je=h=>TIER[artVon(h)],zu13=(k,...a)=>C.t('v13.tier.'+k,...a),zuArt=(h,k,...a)=>h.art==='pferd'?tx(k,...a):zu13(h.art+'.'+k,...a);
 const anzahl=art=>w5().pferde.filter(d=>(d.art||'pferd')===art).length,reitbar=h=>!h.pferd?.waise&&!h.pferd?.kalb;
-// Sattelpunkt: Hoehe ueber den Fuessen und wie weit hinter der Mitte (mitritt.js rechnet ebenso)
-const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],mammut:['brust',.5,.62,-.62]};
-export function sattel(h){const[k,t,o,z]=SITZ[artVon(h)];h.T.g.updateMatrixWorld();h.T.punkt(k,_s,t);return[_s.y-h.p.y+o*h.gr,z]}
+// Sattelpunkt: Hoehe ueber den Fuessen und wie weit hinter der Mitte (mitritt.js rechnet ebenso). Beim Mammut [Knochen, Stelle, hoch, vor] in den Achsen des
+// Brustknochens, sattel nennt dazu die Verschiebung zur Seite und legt die Lage des Brustkorbs in h.sitz5 ab (gestalt.js neigt die Figur mit). Man sitzt in der Mulde zwischen Widerrist und Schaedel, das Gesaess auf dem Fell (gemessen mit v14/werk/ritt14.js PROFIL)
+const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],mammut:['brust',.5,.88,-.23,1]};
+export function sattel(h){const[k,t,o,z,fest]=SITZ[artVon(h)];h.T.g.updateMatrixWorld();h.T.punkt(k,_s,t);
+ if(fest){const M=h.T.B[k].matrixWorld,Q=h.sitz5??={q:new T.Quaternion,u:new V,f:new V,r:new V};Q.u.set(0,1,0).transformDirection(M);Q.f.set(0,0,1).transformDirection(M);Q.r.crossVectors(Q.u,Q.f).normalize();Q.q.setFromRotationMatrix(_m.makeBasis(Q.r,Q.u,Q.f));_s.addScaledVector(Q.u,o*h.gr).addScaledVector(Q.f,z*h.gr);
+  const x=_s.x-h.p.x,q=_s.z-h.p.z,s=Math.sin(h.yaw),c=Math.cos(h.yaw);return[_s.y-h.p.y,-x*s-q*c,x*c-q*s]}
+ return[_s.y-h.p.y+o*h.gr,z,0]}
 const FARBE={korn:[.42,.30,.10],wurzel:[.36,.20,.09],beere:[.30,.03,.05],kraut:[.10,.20,.05]};
 let C=null,an=false,L=[],lock=null,futter=null,R=null;
 const w5=()=>{const w=C.v5().weit??={};w.pferde??=[];return w},tx=(k,...a)=>C.t('v7.pferd.'+k,...a);
@@ -52,7 +56,7 @@ function tu(dt){const h=this,J=C.J,d=hyp(J.p.x-h.p.x,J.p.z-h.p.z),o=h.o;if(h===J
  if(d<4.5&&J.tempo<4){o.blick=h.blickzu(J.p);return}
  o.fressen=1;if(h.t5<0&&d<300){const a=Math.random()*6.283,r=zf(3,9),x=h.anker[0]+Math.sin(a)*r,z=h.anker[1]+Math.cos(a)*r;if(C.W.hw(x,z)>.2){h.zu5='geht';h.zu6=[x,z];h.t5=9}else h.t5=2}}
 // ein kurzer Pfiff auf zwei Toenen
-function pfiff(){const t=C.S.ton,a=t.ac;if(!a||a.state!=='running'||t.stumm)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type='sine';o.frequency.setValueAtTime(1500,n);o.frequency.exponentialRampToValueAtTime(2350,n+.16);o.frequency.setValueAtTime(2350,n+.22);o.frequency.exponentialRampToValueAtTime(1750,n+.52);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.10*(t.vol?.alles??1),n+.03);g.gain.setValueAtTime(.09*(t.vol?.alles??1),n+.42);g.gain.linearRampToValueAtTime(0,n+.56);o.connect(g).connect(a.destination);o.start(n);o.stop(n+.6)}
+function pfiff(){const t=C.S.ton,a=t.ac;if(t.hat('pfiff')){t.spiel('pfiff',1.2);return}if(!a||a.state!=='running'||t.stumm)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type='sine';o.frequency.setValueAtTime(1500,n);o.frequency.exponentialRampToValueAtTime(2350,n+.16);o.frequency.setValueAtTime(2350,n+.22);o.frequency.exponentialRampToValueAtTime(1750,n+.52);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.10*(t.vol?.alles??1),n+.03);g.gain.setValueAtTime(.09*(t.vol?.alles??1),n+.42);g.gain.linearRampToValueAtTime(0,n+.56);o.connect(g).connect(a.destination);o.start(n);o.stop(n+.6)}
 function ruf(){const h=deins(),J=C.J;if(!h||J.reitet||drinnen(J.p))return;pfiff();let d=hyp(h.p.x-J.p.x,h.p.z-J.p.z);
  // von weit her: es taucht hinter dem Spieler auf und kommt angaloppiert
  if(d>130||drinnen(h.p)){let b=null;for(let i=0;i<40&&!b;i++){const a=J.yaw+zf(-1.5,1.5),r=zf(55,85),x=J.p.x+Math.sin(a)*r,z=J.p.z+Math.cos(a)*r;if(C.W.hw(x,z)>.3&&C.W.normale(x,z).y>.85)b=[x,z]}if(b){h.p.set(b[0],C.W.hoehe(...b),b[1]);h.v=0;h.yaw=h.zy=Math.atan2(J.p.x-b[0],J.p.z-b[1]);h.g_=null}}
@@ -89,7 +93,7 @@ function waise(){const w=w5(),t=heute(),h=C.S.Uhr.stunde;if(C.S.gast||C.S.mitgli
 // kaempft er gegen uns? Gaeste kennen das Gefecht nicht, dort zaehlt die Feindschaft
 const gegenUns=k=>{const o=k.kopf,G=o.G;return G?!!G.ich&&o.s!==G.ich:C.St.feind('clan',k.partei)};
 // ---------- Im Sattel ----------
-const _s=new V;
+const _s=new V,_m=new T.Matrix4;
 class Ritt{
  constructor(h,wild){this.h=h;this.wild=wild;this.t=0;this.b=0;this.bv=0;this.st=.8;this.je=je(h);this.want=h.yaw;this.kraft=100;this.y=null;h.tempo5=0;h.weit5=new V;h.geritten=1;h.zu5='da';this.tun={art:'absitzen',text:tx('ab'),tu:()=>absitzen()}}
  reite(dt){const J=C.J,h=this.h,k=J.taste,W=C.W;this.t+=dt;J.t+=dt;J.vers=0;J.hock=0;k.hock=0;k.sprung=0;J.luft=100;if(J.schw){J.schw=0;J.unter=false;J.zeig()}J.lahm=0;
@@ -104,8 +108,8 @@ class Ritt{
    }
   h.weit5.set(h.p.x+Math.sin(this.want)*9,0,h.p.z+Math.cos(this.want)*9);h.tempo5=vz;h.schritt(dt);if(J.reitet!==this)return;this.hufe(h);if(A.stark)this.stampft(dt);
   // Sattelhoehe aus dem Ruecken, geglaettet: im Galopp wiegt es, statt zu ruetteln
-  const[y,hint]=sattel(h);this.y=this.y===null?y:this.y+(y-this.y)*(1-Math.exp(-dt*11));
-  J.p.set(h.p.x-Math.sin(h.yaw)*hint,h.p.y+this.y+.80-1.66,h.p.z-Math.cos(h.yaw)*hint);
+  const[y,hint,quer]=sattel(h);this.y=this.y===null?y:this.y+(y-this.y)*(1-Math.exp(-dt*11));
+  J.p.set(h.p.x-Math.sin(h.yaw)*hint+Math.cos(h.yaw)*quer,h.p.y+this.y+.80-1.66,h.p.z-Math.cos(h.yaw)*hint-Math.sin(h.yaw)*quer);
   J.v.set(Math.sin(h.yaw)*h.v,0,Math.cos(h.yaw)*h.v);J.tempo=h.v;J.boden=true;J.lande=0;J.bew+=(0-J.bew)*(1-Math.exp(-dt*6));J.laerm=.25+.75*kl(h.v/13,0,1);
   J.waffen(dt,false);J.nah?.takt(dt);J.kamera(dt,h.v>9);if(J.leben<J.maxLeben&&(J.ruhe=(J.ruhe||0)+dt)>7)J.leben=Math.min(J.maxLeben,J.leben+dt*2.2)}
  // Hufschlag genau dann, wenn ein Huf aufsetzt: Schritt im Viertakt, Trab im Zweitakt (zwei Beine zugleich), Galopp mit Pause in der Schwebe
