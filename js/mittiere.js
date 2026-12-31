@@ -5,7 +5,7 @@
 // Zerlegen laufen wie immer. Wen er trifft, meldet er; ob das Tier stirbt, sagt der Gastgeber.
 import {T} from './kern.js';import {Wesen,Herde,Zahm} from './ki.js';import {gestalt,koerpersprache} from './wolf.js';import {WERTE,TIERE,ZONE} from './arten.js';import {ARTEN} from './tier.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const ZU=['grasen','wandern','schauen','wachsam','flucht','angriff','sprung','schlag','kreisen','weichen','drohen','aufrecht','schleichen','kauern','schlafen','beute','satt','tot'],ZONEN=[...Object.keys(ZONE),'Blut'];
+const ZU=['grasen','wandern','schauen','wachsam','flucht','angriff','sprung','schlag','kreisen','weichen','drohen','aufrecht','schleichen','kauern','schlafen','beute','satt','tot','lauern','ducken','packen','sonnen'],ZONEN=[...Object.keys(ZONE),'Blut'];
 export const TLANG=31,SICHT=320,MEIST=70;const SPAET=.2,KOPF=6;// ab hier zeigt der Gast, was vor .2 s war: Tiere kommen zehnmal je Sekunde
 let nr=0,herdeNr=0;
 const byte=(d,o,x,m)=>d.setUint8(o,kl(x/m,0,1)*255);

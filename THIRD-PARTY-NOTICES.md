@@ -20,3 +20,70 @@ Source: https://polyhaven.com
 The base bodies and skin images of the people and hands in `assets/` are based on material from MakeHuman. They were reworked for this game.
 License: CC0 1.0 (public domain dedication)
 Source: http://www.makehumancommunity.org
+
+## Sound recordings
+
+Most animal voices, calls and noises in `assets/ton/` are based on the recordings below. All of them were cut, cleaned up and mixed for this game. The same list is shown in the game under Settings, Credits and licences.
+
+Creative Commons Attribution:
+
+- "Lion roars 1.wav" by eardeer, https://freesound.org/s/458903/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "wolf-growl.wav" by newagesoup, https://freesound.org/s/338674/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Elephant trumpet: Fuchs E, Beeck VC, Baotic A, Stoeger AS (2021), PLoS ONE 16(11): e0260284, https://doi.org/10.1371/journal.pone.0260284, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Elephant rumble: King LE, Soltis J, Douglas-Hamilton I, Savage A, Vollrath F (2010), PLoS ONE 5(4): e10346, https://doi.org/10.1371/journal.pone.0010346, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5/), edited
+- "Horse Snort 2.wav" by GoodListener, https://freesound.org/s/322454/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "horse snort 2.wav" by ERH, https://freesound.org/s/32043/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "Rhinos Clashing" by iamaviolin, https://freesound.org/s/463032/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "Baby Rhino" by iamaviolin, https://freesound.org/s/463024/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "Warcry Yarghh! - British Male" by theuncertainman, https://freesound.org/s/402645/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "cheer 01.wav" by tim.kahn, https://freesound.org/s/337000/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "Red Deer Stag Bellowing" by naturenotesuk, https://freesound.org/s/757773/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "Lappi, poroerotus, porot kirnussa" by YleArkisto (Yle), https://freesound.org/s/250314/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- "ice" by Sempoo, https://freesound.org/s/380761/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Bobcat (iNaturalist sound 131435), Bob Nieman, https://www.inaturalist.org/observations/56997232, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Bobcat (iNaturalist sound 1238364), lucky, https://www.inaturalist.org/observations/249174262, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Eurasian lynx (iNaturalist sound 169086), Christoph Moning, https://www.inaturalist.org/observations/70611896, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Spotted hyena (iNaturalist sound 1557042), i_c_riddell, https://www.inaturalist.org/observations/295627373, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Spotted hyena (iNaturalist sound 2229965), i_c_riddell, https://www.inaturalist.org/observations/414854816, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Turkey vulture (iNaturalist sound 1107301), Cas Colangelo, https://www.inaturalist.org/observations/224866141, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Gopher snake (iNaturalist sound 1945073), ayden, https://www.inaturalist.org/observations/360761247, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Western rattlesnake (iNaturalist sound 1109156), Parsa Fard, https://www.inaturalist.org/observations/225173161, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Roe deer (iNaturalist sound 1839483), Andrejus Gaidamavičius, https://www.inaturalist.org/observations/347245686, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Alpine ibex (iNaturalist sound 1130820), Valentin Moser, https://www.inaturalist.org/observations/229027580, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Chamois (iNaturalist sound 842341), Lucy Milan Neuhaus, https://www.inaturalist.org/observations/190197357, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- American beaver (iNaturalist sound 607998), Alina Martin, https://www.inaturalist.org/observations/150194198, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- American beaver (iNaturalist sound 1814917), Zoe O., https://www.inaturalist.org/observations/344058867, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- River otter (iNaturalist sound 258919), B Staffan Lindgren, https://www.inaturalist.org/observations/83957952, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Spotted hyena giggles: Mathevon N, Koralek A, Weldele M, Glickman S, Theunissen F (2010), BMC Ecology 10:9, https://doi.org/10.1186/1472-6785-10-9, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), edited
+- Spotted hyena whoop (W1CDR0000381 BD12), David Watts, British Library, https://commons.wikimedia.org/wiki/File:Spotted_Hyaena_(Crocuta_crocuta)_(W1CDR0000381_BD12).ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “tiger roar”, videog, https://freesound.org/s/149190/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “1F+1M-GatorsBellowingCalusaNatureCenter.mp3”, Astronomica, https://freesound.org/s/272408/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “01 Footsteps Sand.mp3”, Coral_Island_Studios, https://freesound.org/s/459449/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+
+Public domain or CC0 1.0 (public domain dedication):
+
+- Wolves, coyotes, bison, raven, cranes, eagle, ptarmigan, bears: National Park Service (public domain)
+- Horses, dogs, babies, children, breathing: Joseph Sardin, https://bigsoundbank.com (CC0)
+- Ducks: Denis Chardonnet, https://bigsoundbank.com (CC0)
+- Lion growl: GJ55GB, https://freesound.org/s/488348/ (CC0)
+- Grizzly bear: Nivatius, https://freesound.org/s/519599/ (CC0)
+- Black bear: celldroid, https://freesound.org/s/763026/ (CC0)
+- Dog barks: joelcarrsound, https://freesound.org/s/521829/ (CC0)
+- War cries: WelvynZPorterSamples, https://freesound.org/s/621343/ and /621338/ (CC0)
+- Female voice: Volonda, https://freesound.org/s/439515/ (CC0)
+- Male voices: MrFossy, https://freesound.org/people/MrFossy/packs/30826/ and kentspublicdomain, https://freesound.org/s/344681/ (CC0)
+- Crowds: ShangusBurger, https://freesound.org/s/764265/ and jayfrosting, https://freesound.org/s/333395/ (CC0)
+- Water drops and horse breath: Joseph Sardin, https://bigsoundbank.com (CC0)
+- Bees: Globofonia, https://freesound.org/s/553728/ (CC0)
+- Eating: ProductionNow, https://freesound.org/s/234237/ and D.jones, https://freesound.org/s/527780/ (CC0)
+- Many steps, weather, water, camp, hit, bird and bat sounds: Joseph Sardin, https://bigsoundbank.com (CC0)
+- Walruses: Anthony Fischbach, U.S. Geological Survey (public domain)
+- Seals: schaarsen, https://freesound.org/s/495932/ and RavenWolfProds, https://freesound.org/s/503682/ (CC0)
+- Horns: Sauron974, https://freesound.org/s/223368/ (CC0)
+- Bow and arrow: saturdaysoundguy, https://freesound.org/s/394178/ and /388036/ (CC0)
+- Kayak paddle: Danjocross, https://freesound.org/s/503208/ (CC0)
+- Knife and sled: kyles, https://freesound.org/s/637470/ and /450847/ (CC0)
+- Wood hits: j1987, https://freesound.org/s/79391/ (CC0)
+- Cave: banasz, https://freesound.org/s/583804/ (CC0)
+- Walrus and seal breath: Ben, https://www.inaturalist.org/observations/414909800 (CC0)
+- More animal voices, building and desert sounds: felix.blume, craigsmith, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)

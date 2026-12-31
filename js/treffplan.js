@@ -5,7 +5,9 @@ const PI=Math.PI,kl=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const JAHR=14,AB=10,TAGE=2,KOMMT=6.5,ENDE=5;
 // offenes, ebenes Grasland suedoestlich des Tals, gesucht mit v14/werk/platz14.js; das Tor zeigt zum Tal
 export const ORT={x:560,z:988,tor:3.67,ring:25};
-export const jahr=tag=>Math.floor(tag/JAHR),bis=tag=>AB-((tag%JAHR)+JAHR)%JAHR;// bis: Tage bis zum ersten Tag, 0 erster, -1 zweiter
+// schub: die Kampagne rueckt den Kalender einmal zurecht (v5.treffSchub), danach laeuft er von dort weiter
+let schub=0;export const setzeSchub=n=>{schub=n|0};
+export const jahr=tag=>Math.floor((tag-schub)/JAHR),bis=tag=>AB-(((tag-schub)%JAHR)+JAHR)%JAHR;// bis: Tage bis zum ersten Tag, 0 erster, -1 zweiter
 export const laeuft=(tag,h)=>{const b=bis(tag);return b===0&&h>=KOMMT||b===-1||b===-TAGE&&h<ENDE};
 // Waffenruhe: vom Tag davor, wenn alle unterwegs sind, bis alle wieder daheim sind
 export const ruhe=tag=>{const b=bis(tag);return b<=1&&b>=-TAGE};

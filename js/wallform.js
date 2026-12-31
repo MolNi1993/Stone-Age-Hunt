@@ -6,7 +6,7 @@ import {T} from './kern.js';import {lagen} from './welt.js';import {Form,C,v3,zu
 import {eimerOrte,TOR,PFORTE,pf,HECKE,GRABEN,SPIESS,ERDWALL,GANG,gang,winkel,punkt,grabenBogen,grabenTief,erdHoehe,anteil} from './wall.js';
 const kl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,PI=Math.PI,RINDE=[.86,.80,.70],OCKER=[.42,.10,.035];
 // immer gleicher Zufall 0..1 je Stueck
-const wurf=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
+export const wurf=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
 export const HOCH=2.5,BUEHNE={hoch:3.55,halb:.98,seit:4.1,ein:2.15};
 // Hoehe des Bodens im Torhaus und auf der Turmspitze, ueber dem Gelaende
 export const TORHAUS={hoch:3.62,ein:.47,seit:2.0,tief:.82},SPITZE={hoch:6.5,halb:.40};
@@ -28,7 +28,7 @@ export function holzOrt(p){const w=p.tor-4.3/p.r,[x,z]=punkt(p,w,p.r-3.4);return
 // ---------- Formen, einmal je Sitzung ----------
 let F=null;
 const HECKE_NAH=26;// m, darueber genuegt die einfache Hecke
-function formen(){
+export function formen(){
  if(F)return F;F={pfahl:[],dorn:[],dornFern:[]};
  for(let k=0;k<4;k++){const f=new Form,R=zufall(k*71+5),r=.122+.018*R(),b=()=>(R()-.5)*.06;
   f.rohr([v3(0,-.40,0),v3(b(),.75,b()),v3(b(),1.55,b()),v3(0,HOCH-.40,0)],[r*1.08,r*1.03,r*.98,r*.92],RINDE,k%2?RI:RI2,{seg:9,sub:2,uv:.4,rau:.05,deckel:0,w0:k});
@@ -71,7 +71,7 @@ export function brocken(f,o,a,b,c_,dreh,k,kipp=1){
  const e=new T.Euler((wurf(k,11)-.5)*.5*kipp,dreh,(wurf(k,12)-.5)*.5*kipp,'YXZ'),M=new T.Matrix4().makeRotationFromEuler(e),s=f.z,c=FARBE[wurf(k,3)*6|0],hell=.78+.46*wurf(k,4),id=wurf(k,5),n1=8,n2=5;
  for(let j=0;j<=n2;j++)for(let i=0;i<=n1;i++){const w=i/n1*2*PI,h=-PI/2+j/n2*PI,p4=x=>Math.sign(x)*Math.pow(Math.abs(x),.55),q=j===0||j===n2?0:i%n1,r=1+(wurf(k,q+20,j)-.5)*.30,v=v3(p4(Math.cos(w))*p4(Math.cos(h))*a*r,p4(Math.sin(h))*b*r,p4(Math.sin(w))*p4(Math.cos(h))*c_*r).applyMatrix4(M);f.pt(v.add(o),v,id,j<2?.55:1,c.map(x=>x*hell),6)}
  for(let j=0;j<n2;j++)for(let i=0;i<n1;i++){const q=s+j*(n1+1)+i,t=q+n1+1;f.i.push(q,t,q+1,q+1,t,t+1)}}
-const inst=(g,mat,n)=>{const M=lagen(new T.InstancedMesh(g,mat,n),0,1,3);M.instanceMatrix.setUsage(T.DynamicDrawUsage);M.count=n;return M};
+export const inst=(g,mat,n)=>{const M=lagen(new T.InstancedMesh(g,mat,n),0,1,3);M.instanceMatrix.setUsage(T.DynamicDrawUsage);M.count=n;return M};
 const _m=new T.Matrix4,_q=new T.Quaternion,_q2=new T.Quaternion,_e=new T.Euler,_v=new T.Vector3,_s=new T.Vector3,_c=new T.Color,NULL=new T.Matrix4().makeScale(0,0,0);
 
 // Sturmleiter: Fuss im Ursprung, laeuft nach +y. Rammbock: Mitte im Ursprung, laeuft nach +z. Wurfstein

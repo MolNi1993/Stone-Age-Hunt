@@ -44,7 +44,7 @@ export class Sturz extends Masse{
   const ring=(kn,[,y,z,rx,ry],m)=>Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return P(kn,rx*gr*Math.cos(a),(y+ry*Math.sin(a))*gr,z*gr,m,.004,{leib:1})});
   const E=t.leib||LEIB[this.art],find=k=>E.find(e=>e[0]===k);const rh=ring('becken',find('becken'),.9),rm=ring('lende',find('lende'),1.0),rv=ring('brust',find('brust'),1.3);const buckel=E.filter(e=>e[0]==='brust')[1];const wi=buckel?[P('brust',0,(buckel[1]+buckel[4])*gr,buckel[2]*gr,.4,.004,{leib:1})]:[];
   // Beine: Huefte/Schulter gehoert zum Rumpf, der Rest haengt daran
-  this.beine=t.b.map((b,i)=>{const h=b.w==='h',kn=b.up,J=b.J.map((q,j)=>j?P(b.n[j-1],b.J[j].x,b.J[j].y,b.J[j].z,[0,.45,.22,.12,.07][j]*w_.beinM,[0,.040,.028,.020,.012][j]*w_.beinR):P(kn,q.x,q.y,q.z,.8,.05));for(let j=1;j<5;j++)this.D.push([J[j-1],J[j],b.J[j].distanceTo(b.J[j-1])*this.s]);return{b,h,J,L:b.s==='L',sx:Math.sign(b.J[0].x)||1,ph:Math.random()*6.28,
+  this.beine=(WERTE[t.art].vogel?t.b.filter(b=>b.w==='h'):t.b).map((b,i)=>{const h=b.w==='h',kn=b.up,J=b.J.map((q,j)=>j?P(b.n[j-1],b.J[j].x,b.J[j].y,b.J[j].z,[0,.45,.22,.12,.07][j]*w_.beinM,[0,.040,.028,.020,.012][j]*w_.beinR):P(kn,q.x,q.y,q.z,.8,.05));for(let j=1;j<5;j++)this.D.push([J[j-1],J[j],b.J[j].distanceTo(b.J[j-1])*this.s]);return{b,h,J,L:b.s==='L',sx:Math.sign(b.J[0].x)||1,ph:Math.random()*6.28,
     // Beugerichtung der mittleren Gelenke im Koerper
     bz:[1,2].map(j=>{const p=b.J[j-1],q=b.J[j],r=b.J[j+1];const f=(q.y-p.y)/((r.y-p.y)||-1);const o=q.z-(p.z+(r.z-p.z)*f);return Math.abs(o)<.008*gr?(j===1?(h?1:-1):(h?-1:1)):Math.sign(o)})}});
   const hin=this.beine.filter(b=>b.h).map(b=>b.J[0]),vor=this.beine.filter(b=>!b.h).map(b=>b.J[0]);
@@ -83,7 +83,7 @@ export class Sturz extends Masse{
     const[n0,n1,n2]=this.hals,mu=this.kopfP[1];const hv=this._hv??=richt(this.t.k0.hals1),kv=this._kv??=richt(this.t.k0.kopf);this.kegel(n0,n1,_a.copy(hv).applyQuaternion(this.F.q),.50,.6,this.F);this.streck(n0,n1,n2,.6);const kr=_c.copy(kv).applyQuaternion(_q.copy(this.F.q));this.kegel(n2,mu,kr,.05,.35,this.F);
     this.kegel(this.schw[0],this.schw[1],_a.set(0,-.55,-.83).applyQuaternion(this.H.q),.35,.6,this.H);if(this.rues){const K=this.rues;this.kegel(K[0],K[1],_a.set(0,-.95,.3).applyQuaternion(this.K.q),.35,.6,this.K);for(let j=1;j<5;j++)this.streck(K[j-1],K[j],K[j+1],.74)}
     // Beine eines Paares nicht ineinander
-    for(const[i,j]of[[0,1],[2,3]])for(const k of[1,2,3,4]){const p=this.beine[i].J[k],r=this.beine[j].J[k],l=(p.r+r.r)*1.5;const d=Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z);if(d<l&&d>1e-5)this.stab(p,r,l,.5)}
+    for(const[i,j]of this.beine[2]?[[0,1],[2,3]]:[[0,1]])for(const k of[1,2,3,4]){const p=this.beine[i].J[k],r=this.beine[j].J[k],l=(p.r+r.r)*1.5;const d=Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z);if(d<l&&d>1e-5)this.stab(p,r,l,.5)}
     this.form(this.K,1);this.form(this.H,1);this.form(this.F,1);this.boden(h);this.zaun()}
    const da=Math.exp(-h*(t>4?3:t>1.6?1.3:.35));vm=0;for(const p of this.L){p.vx=(p.x-p.ox)/h*da;p.vy=(p.y-p.oy)/h*da;p.vz=(p.z-p.oz)/h*da;if(p.leib&&p.auf&&!p.war)schlag=Math.max(schlag,-p.va);vm=Math.max(vm,p.vx*p.vx+p.vy*p.vy+p.vz*p.vz)}
    // Das Mammut ist traege: Es sinkt um, statt sich zu ueberschlagen, und bleibt auf der Flanke liegen. Bremst nur die Bewegung gegen den eigenen Schwerpunkt, nicht das Rutschen

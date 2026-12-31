@@ -3,6 +3,8 @@
 // Licht, Schatten und Struktur kommen vom Fels, die Farbe bringt nur etwas Dicke mit.
 import {T,material,klon,bild,tex2} from './kern.js';import {lagen} from './welt.js';
 export const MOTIVE=['pferd','wisent','mammut','nashorn','loewe','hirsch','baer','wolf','jaeger','jagd','tanz','zeichen','haende1','haende2','haende3','steinbock'];
+// zweiter Atlas 2x2 (assets/malerei2.webp, bau/v15/werk/malerei15.py): was hinter den Bergen liegt
+const ZWEITE=['eis','kreis','sonne','boot'];
 // uebliche Breite in Metern; die Handfelder sind damit lebensgross
 export const MASS={haende1:.44,haende2:.64,haende3:.62,zeichen:1.1,jaeger:1.4,jagd:1.9,tanz:1.7,wolf:1.3,mammut:2.2,nashorn:1.9};
 // Farben der Haende als Faktor auf den Fels (Weiss hellt auf)
@@ -52,14 +54,14 @@ void main(){if(uPass>.5)discard;vec2 p=(q-.5)*2.;p.y=-p.y;float a=dicke(p),e=.03
   gl_FragColor=vec4(mix(vec3(1.),vec3(.24,.19,.15),a*uKraft)*(1.+.75*rand*uKraft)*r,1.);}else aus(vec3(.075,.06,.05),a*uKraft,r);}`;
 const stoff=(name,f,uniforms)=>{const m=material({name,v,f,transparent:true,depthWrite:false,blending:T.CustomBlending,uniforms:{uKraft:{value:1},...uniforms}});
  m.blendSrc=T.ZeroFactor;m.blendDst=T.SrcColorFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor;m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-8;return m};
-const tB={value:null};let laeuft=null,mBild,mHand,mSpur;
-export const ladeMalerei=()=>laeuft??=bild('assets/malerei.webp').then(b=>{tB.value=tex2(b,{rep:0});return tB.value});
+const tB={value:null},tB2={value:null};let laeuft=null,mBild,mHand,mSpur;
+export const ladeMalerei=()=>laeuft??=Promise.all([bild('assets/malerei.webp').then(b=>{tB.value=tex2(b,{rep:0})}),bild('assets/malerei2.webp').then(b=>{tB2.value=tex2(b,{rep:0})}).catch(e=>console.warn('Malerei 2',e))]).then(()=>tB.value);
 const teile=(M,U)=>{const m=klon(M);for(const k in U)m.uniforms[k]={value:U[k]};return m};
 const flaeche=(b,h,n,m)=>{const g=new T.PlaneGeometry(b,h,n,n);const M=lagen(new T.Mesh(g,m),0,3);M.renderOrder=650;g.attributes.uv.array.forEach((x,i,a)=>{if(i%2)a[i]=1-x});return M};
 // Motiv aus dem Atlas. breite in Metern, spiegel dreht die Laufrichtung um, kraft 0..1 (verblasst), satt 0..1 (dicker, dunkler aufgetragen)
 export function malerei(name,{breite=0,kraft=.92,spiegel=0,netz=0,satt=0,grund=0,ton=null}={}){
- const i=typeof name==='number'?name:MOTIVE.indexOf(name),x=i%4/4,y=(i>>2)/4;breite||=MASS[MOTIVE[i]]||1.6;netz||=Math.min(44,Math.ceil(breite/.055));mBild??=stoff('malerei',fBild,{tB,uFeld:{value:new T.Vector4},uSatt:{value:0},uGrund:{value:0},uTon:{value:new T.Vector4(0,0,0,0)}});
- const M=flaeche(breite,breite,netz,teile(mBild,{uKraft:kraft,uSatt:satt,uGrund:grund,uTon:ton?new T.Vector4(...PIGMENT[ton],1):new T.Vector4(0,0,0,0),uFeld:new T.Vector4(x+(spiegel?.25:0),y,spiegel?-.25:.25,.25)}));M.name='malerei_'+MOTIVE[i];return M}
+ const z=ZWEITE.indexOf(name),i=typeof name==='number'?name:MOTIVE.indexOf(name),n=z<0?.25:.5,x=z<0?i%4/4:z%2/2,y=z<0?(i>>2)/4:(z>>1)/2;breite||=MASS[MOTIVE[i]]||1.6;netz||=Math.min(44,Math.ceil(breite/.055));mBild??=stoff('malerei',fBild,{tB,uFeld:{value:new T.Vector4},uSatt:{value:0},uGrund:{value:0},uTon:{value:new T.Vector4(0,0,0,0)}});
+ const M=flaeche(breite,breite,netz,teile(mBild,{uKraft:kraft,uSatt:satt,uGrund:grund,uTon:ton?new T.Vector4(...PIGMENT[ton],1):new T.Vector4(0,0,0,0),uFeld:new T.Vector4(x+(spiegel?n:0),y,spiegel?-n:n,n)}));if(z>=0)M.material.uniforms.tB=tB2;M.name='malerei_'+(z<0?MOTIVE[i]:name);return M}
 const zufall=s=>{let a=Math.imul((s|0)^0x9e3779b9,0x85ebca6b)>>>0;return()=>{a=a+0x6d2b79f5>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}};
 export const saatVon=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const BREITE=[[0,.036],[1,.042],[3,.050],[6,.058],[9,.066],[12,.074],[15,.081],[18,.084]];

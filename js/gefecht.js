@@ -87,7 +87,7 @@ export class Gefecht{
   if(o.t.weit)o.heraus();
   if(!o.t.wa||!['speer','keule','axt','bogen'].includes(o.t.wa))o.ruest(this.K_.waffe(o.d));
   else if(o.t.wa==='bogen')o.bogner=true;
-  if(this.burg?.q===s)this.wache(o);
+  if(this.burg?.q===s||s==='b'&&this.ohneHorn)this.wache(o);
   this.L.push(o);const br=o.last?.wer[0]?.ich&&this.S.W.sturm?.brief(o);if(br)o.br=br;o.setze(br?'bricht':this.sammeln>0&&s==='a'?'stellt':o.wacht?'turm':'nah')}
  // Das befestigte Lager eines Stamms, um das es hier geht, und seine Seite q: im Lagerkampf b. Gehen die Bewohner auf den Spieler los, der vor
  // ihrer Wand steht, sind sie die Angreifer, dann a
@@ -95,9 +95,12 @@ export class Gefecht{
   if(this.burg_!==undefined)return this.burg_;const q=this.lager?'b':'a',id=this.k[q];
   if(this.heim&&this.lager||this.St.mensch(id)||!STAEMME.includes(id))return this.burg_=null;const m=this.K_.lagerVon(id);
   return this.burg_=m&&weit(m,this.ort)<95?{q,ort:{x:m.x,z:m.z}}:null}
+ // Ueberfall auf das eigene Lager, ohne dass jemand das Horn geblasen hat (oder mitten im Kampf geladen): Es gibt keine geordnete Abwehr
+ // (trupp.js), Turm und Torhaus besetzen die Verteidiger dann selbst
+ get ohneHorn(){return this.lager&&this.k.b==='clan'&&!this.S.gast&&!this.K_.abwehr?.L.some(q=>q.h)}
  // Ein Stamm stellt in seinem befestigten Lager je einen auf Turm und Torhaus, auf den Turm mit dem Bogen
  wache(o){
-  if(o.wacht||this.am[o.s]<4)return;this.posten??=[...this.S.W.wall?.posten(this.burg.ort)||[]];const q=this.posten[0];if(!q)return;
+  if(o.wacht||this.am[o.s]<4)return;this.posten??=[...this.S.W.wall?.posten(this.burg?.ort||{x:this.S.W.lager[0],z:this.S.W.lager[1]})||[]];const q=this.posten[0];if(!q)return;
   // Wer schon einen Bogen hat, geht zuerst. Ist keiner mehr uebrig, holt sich der Naechste einen
   if(o.t.wa!=='bogen'&&this.rest.some(r=>r.s===o.s&&this.K_.waffe(this.St.v5.leute[r.id]||o.d)==='bogen'))return;
   this.posten.shift();o.wacht=q;if(q.art==='turm'?o.t.wa!=='bogen':!/speer|bogen/.test(o.t.wa))o.ruest(q.art==='turm'?'bogen':'speer')}

@@ -3,9 +3,9 @@ import {brauche,KNOTEN} from './koennen.js';import {NEU5,ergaenze,leute,rolle,st
 // Mahlzeiten je Stueck
 export const SATT={fleisch:2,beere:1,wurzel:1,korn:1};
 const GRUND=['fleisch','fell','knochen'];
-export const PFLANZEN=['beere','wurzel','kraut','korn','eisenhut'],SACHEN=[...PFLANZEN,'stein','harz'],GEMACHT=['braten','salbe','gift','brand','schmuck'];
+export const PFLANZEN=['beere','wurzel','kraut','korn','eisenhut'],SACHEN=[...PFLANZEN,'stein','harz'],GEMACHT=['braten','salbe','gift','brand','schmuck','schlauch'];
 // g: was herauskommt, v: Mahlzeiten fuer den Vorrat
-export const REZEPT=[{id:'braten',i:'braten',k:{fleisch:1},g:{braten:1}},{id:'salbe',i:'salbe',k:{kraut:2,harz:1},g:{salbe:1}},{id:'gift',i:'gift',k:{eisenhut:1},g:{gift:4}},{id:'brand',i:'brand',k:{harz:1,fell:1},g:{brand:6}},{id:'eintopf',i:'topf',k:{fleisch:1,wurzel:2},v:9},{id:'fladen',i:'fladen',k:{korn:3,beere:1},v:9}];
+export const REZEPT=[{id:'braten',i:'braten',k:{fleisch:1},g:{braten:1}},{id:'salbe',i:'salbe',k:{kraut:2,harz:1},g:{salbe:1}},{id:'gift',i:'gift',k:{eisenhut:1},g:{gift:4}},{id:'brand',i:'brand',k:{harz:1,fell:1},g:{brand:6}},{id:'schlauch',i:'schlauch',k:{fell:2,harz:1},g:{schlauch:1},eins:1},{id:'eintopf',i:'topf',k:{fleisch:1,wurzel:2},v:9},{id:'fladen',i:'fladen',k:{korn:3,beere:1},v:9}];
 // typ: bring (k), koche, ernte, rede, finde, hase, erlege, jagd (zusammen mit der Person), klein
 // Die Kennungen stammen aus V4 und stehen in Spielstaenden; wer einen Auftrag vergibt, entscheidet das Amt (REIHE)
 export const AUF={
@@ -67,7 +67,7 @@ export class Dorf{
  // Anteil bis zur naechsten Stufe
  get fort(){const w=this.v.wachs;return w<-.5?(w+1)/.5:w<4?Math.max(0,w)/4:w<10?(w-4)/6:1}
  // ---- Kochen ----
- koche(id){const r=REZEPT.find(x=>x.id===id);if(!r||!this.zahle(r.k))return null;const mehr=id==='salbe'&&this.v.koennen.kraut?1:0;if(r.g)for(const a in r.g)this.gib(a,r.g[a]+mehr);if(r.v)this.bringe(r.v);this.ereignis('koche',id,1);return r}
+ koche(id){const r=REZEPT.find(x=>x.id===id);if(!r||r.eins&&this.hab(id)>0||!this.zahle(r.k))return null;const mehr=id==='salbe'&&this.v.koennen.kraut?1:0;if(r.g)for(const a in r.g)this.gib(a,r.g[a]+mehr);if(r.v)this.bringe(r.v);this.ereignis('koche',id,1);return r}
  // ---- Auftraege: je Person hoechstens einer ----
  // {id,p,typ,was,k,n,xp,lohn} aus der Kennung; Wiederholungen heissen w:typ:was:n:person
  auf(id,p){if(AUF[id])return{id,p,...AUF[id]};const[,typ,was,n,q]=id.split(':'),k=+n;return{id,p:q,typ,was,n:k,k:typ==='bring'?{[was]:k}:null,xp:typ==='erlege'||typ==='jagd'?50:30,w:1}}

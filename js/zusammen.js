@@ -99,7 +99,7 @@ const neuAuf=n=>{const x=teil(n);if(!x)return;x.leere?.();x.auf?.()},FOLGT=[
  [/^v4\.stufe$/,()=>C.S.A.setze(C.D.v.stufe)],[/^v4\.koennen|^v4\.rang|^v5\.legenden\.tot/,()=>globalThis.test.ausruesten()],
  [/^v5\.fallen(\.-?\d+(\.zu)?)?$/,()=>neuAuf('fallen')],[/^v5\.weit\.pferde(\.-?\d+(\.(waise|gr|kalb(\.w)?))?)?$/,()=>teil('pferd')?.gleich()],
  [/^v5\.boot\.(L(\.-?\d+)?(\.segel)?|bau(\.\w+)?(\.h)?)$/,()=>teil('boot')?.gleich()],[/^v5\.gross(\.\w+)?(\.(L|zelte|felder|stufe)(\.-?\d+)?)?$/,()=>teil('grosslager')?.auf()],
- [/^v5\.gross\.[\w+]+\.(s|bau)(\.\w+)?$/,()=>teil('grosslager')?.gleich()],[/^v5\.(wall|gross\.[\w+]+(\.s)?$)/,()=>teil('befestigung')?.nach()],
+ [/^v5\.gross\.[\w+]+\.(s|bau)(\.\w+)?$/,()=>teil('grosslager')?.gleich()],[/^v5\.(wall|gross\.[\w+]+(\.s)?$)/,()=>teil('befestigung')?.nach()],[/^v5\.frei(\.|$)/,()=>teil('freibau')?.nach()],
  [/^v5\.siedlung/,()=>{const s=teil('siedlung');s?.auf()}],[/^v5\.staemme\.\w+\.(tot|zerfallen|ziel)|^v5\.krieger\.lager/,()=>{const r=teil('regeln');if(r)r.umbau=true}],
  [/^v5\.welpe(\.st)?$/,()=>C.S.gast&&neuAuf('wolf')],[/^v5\.hoehle\.haende/,()=>teil('hoehle')?.auf()]];
 function nachziehen(P){if(!P.length||!spielt())return;for(const[r,f]of FOLGT)if(P.some(p=>r.test(p)))try{f()}catch(x){console.error('V5 zusammen nachziehen '+r,x)}

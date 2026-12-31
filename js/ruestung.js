@@ -44,10 +44,10 @@ export const ruestung={name:'ruestung',
    if((bT-=dt*(.5+w.blut*2))<0&&!J.schw&&C.S.blutAn!==false){bT=1.2;C.S.Sp.neu(0,J.p.x+(Math.random()-.5)*.4,J.p.z+(Math.random()-.5)*.4,Math.random()*6,.05+.07*w.blut)}}
   J.beinW=w.bein;J.armW=w.arm},
  // Beine und Arme heilen mit der Zeit, im Schlaf schneller
- zeit(h,sprung){const w=W_(),k=sprung?.16:.055;for(const x of['bein','arm'])w[x]=Math.max(0,w[x]-h*k);if(sprung)w.blut=0;C.J.beinW=w.bein;C.J.armW=w.arm},
+ zeit(h,sprung){const w=W_(),k=sprung?.16:.055;for(const x of['bein','arm'])w[x]=Math.max(0,w[x]-h*k);if(sprung)w.blut=w.gift=0;C.J.beinW=w.bein;C.J.armW=w.arm},
  // Salbe, Verband und Heilkundige
- heile(ganz){const w=W_();w.blut=0;if(ganz){w.bein=w.arm=0}C.J.beinW=w.bein;C.J.armW=w.arm;schT=''},
- verbinde(){const w=W_(),D=C.D;if(w.blut<.05)return false;
+ heile(ganz){const w=W_();w.blut=0;w.gift=0;if(ganz){w.bein=w.arm=0}C.J.beinW=w.bein;C.J.armW=w.arm;schT=''},
+ verbinde(){const w=W_(),D=C.D;/* Gift (gifttiere.js) */if(w.gift>.05&&D.hab('kraut')>0){D.gib('kraut',-1);w.gift=0;w.blut=0;this.schritt(0);C.S.ton.spiel('schaben',.6);C.meldung(C.t('v15.gift.geheilt'),'gut');return true}if(w.blut<.05)return false;
   const k=D.hab('kraut')>0?'kraut':D.hab('fell')>0?'fell':null;if(!k)return false;
   D.gib(k,-1);w.blut=0;w.bein*=.7;w.arm*=.7;this.schritt(0);C.S.ton.spiel('schaben',.6);C.meldung(tx(k==='kraut'?'verbandKraut':'verbandFell'),'gut');return true},
  get wunden(){return W_()},get stand(){return R()},
@@ -91,5 +91,5 @@ export const ruestung={name:'ruestung',
  selten(){
   const r=R(),w=W_(),L=[];
   for(const p of PLATZ){const s=r.an[p];if(s){const h=r.hab[p+'.'+s]||0;L.push(`<span class="ru-st${h<.25?' boese':''}">${Z['ru_'+p]}<i><u style="width:${Math.round(h*100)}%"></u></i></span>`)}}
-  for(const k of['blut','bein','arm'])if(w[k]>.05)L.push(`<span class="ru-w" title="${tx('wunde.'+k)}">${Z['w_'+k]}<i><u style="width:${Math.round(w[k]*100)}%"></u></i></span>`);
+  for(const k of['blut','bein','arm','gift'])if(w[k]>.05)L.push(`<span class="ru-w" title="${tx('wunde.'+k)}">${Z['w_'+k]}<i><u style="width:${Math.round(w[k]*100)}%"></u></i></span>`);
   const h=L.join('');if(h!==schT){schT=h;el.innerHTML=h}}};

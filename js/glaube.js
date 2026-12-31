@@ -9,7 +9,7 @@ const V=T.Vector3,kl=T.MathUtils.clamp,mi=T.MathUtils.lerp,ss=T.MathUtils.smooth
 const tx=(k,...a)=>C.t('v12.glaube.'+k,...a);
 // Mitte des Platzes neben dem Lagerfeuer (relativ), Blick zum Feuer; ORT hinter dem Stein steht der Pfahl
 const PLATZ=[-13,-4.5],BLICK=Math.atan2(13,4.5),STEIN=[-13+.62,-4.5+.22];
-const GROSSWILD=/walross|mammut|loewe|baer|wisent|nashorn|riesenhirsch|elch/,SICHT=90,LEINE=250;
+const GROSSWILD=/walross|mammut|loewe|saebel|krokodil|auerochse|moschus|baer|wisent|nashorn|riesenhirsch|elch/,SICHT=90,LEINE=250;
 let C=null,an=false,B=null,alt=null,werteAlt='',funke=0,pause=0,gesehen=new Map;
 const v5=()=>C.v5(),segen=()=>G.segenVon(v5());
 

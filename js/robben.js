@@ -16,11 +16,13 @@ function flaeche(w,x,z){const e=w.e;if(e){const u=x-e.x,v=z-e.z;return Math.max(
 // ---------- Lage im Raum: Hoehe, Neigung, Rollen. Fuer das eigene Tier und fuer Abbilder ----------
 function lage(w,dt){
  const T_=w.T,F=lage5(T_),gr=T_.A.gr*w.gr,p=w.p,g=T_.g,W=C.W,s=Math.sin(w.yaw),c=Math.cos(w.yaw),k=(r,a=dt)=>a?1-Math.exp(-a*r):1;
- F.nass=w.im==='wasser'?1:0;F.hoch=w.kopf5||0;F.hieb=w.zu==='schlag'?kl(w.zt/.95,0,1):0;
+ F.nass=w.im==='wasser'?1:0;F.tauch=F.nass?kl((w.tief||0)/(.6*gr),0,1):0;F.hoch=w.kopf5||0;F.hieb=w.zu==='schlag'?kl(w.zt/.95,0,1):0;
  if(w.im==='wasser'){
-  const y0=w.py??p.y,o=Q()+W.welle(p.x,p.z)*.8-.47*gr-w.tief,sp=w.spaeh=(w.spaeh||0)+((w.zu==='schauen'&&w.tief<.7?1:0)-(w.spaeh||0))*k(2.2);
+  const y0=w.py??p.y,o=Q()+W.welle(p.x,p.z)*.8-(w.w.echse?.385:w.w.paddel||.47)*gr-w.tief,sp=w.spaeh=(w.spaeh||0)+((w.zu==='schauen'&&w.tief<.7?1:0)-(w.spaeh||0))*k(2.2);
   p.y+=(o-sp*gr*(w.w.schwer?.20:.36)-p.y)*k(5);const vy=dt?(p.y-y0)/dt:0;w.py=p.y;
   const nick=-sp*(w.w.schwer?.42:.92)-kl(Math.atan2(vy,Math.max(.8,w.v)),-.7,.7)*(1-sp)*.8;w.np=(w.np||0)+(nick-(w.np||0))*k(4);w.nr=(w.nr||0)+(kl(-(w.dreh||0)*.28,-.6,.6)-(w.nr||0))*k(4)}
+ else if(w.w.paddel){// Biber und Otter stehen auf vier Beinen: Neigung wie bei allen Tieren (ki.js), den Rest gleichen die Beine aus
+  const n=W.normale(p.x,p.z,w._n??=new V),v=-(n.x*s+n.z*c),q=-(n.x*c-n.z*s);p.y+=(Math.max(W.hoehe(p.x,p.z),Q()-.5*gr)-p.y)*k(12);w.py=p.y;w.spaeh=0;w.np=(w.np||0)+(-Math.atan(v/n.y)*.75-(w.np||0))*k(6);w.nr=(w.nr||0)+(Math.atan(q/n.y)*.35-(w.nr||0))*k(6)}
  else{
   const f=gr*.52,h=gr*.78,a=flaeche(w,p.x+s*f,p.z+c*f),b=flaeche(w,p.x-s*h,p.z-c*h),m=flaeche(w,p.x,p.z),n=gr*.3,l=flaeche(w,p.x+c*n,p.z-s*n),r=flaeche(w,p.x-c*n,p.z+s*n);
   const y=Math.max((a*h+b*f)/(f+h),m-.10*gr)-.012*gr;p.y+=(y-p.y)*k(w.spr>0?5:14);w.py=p.y;w.spaeh=0;
@@ -31,7 +33,7 @@ function abbild(w,dt){
  const o=w.o,im=o.ruessel>.5?'wasser':'eis';if(w.im&&w.im!==im)platsch(w,im==='wasser'?1:.5);w.im=im;o.ruessel=0;
  if(im==='wasser'){w.e=null;w.tief=(w.tief||0)+((w.auf||0)*TIEF-(w.tief||0))*(1-Math.exp(-dt*4));w.kopf5=0}
  else{w.kopf5=w.auf||0;w.tief=0;if((w.eT=(w.eT||0)-dt)<0){w.eT=.4;binde(w)}}
- w.auf=0;w.T.auf=0;lage(w,dt)}
+ w.auf=0;w.T.auf=w.w.paddel&&im==='eis'?w.kopf5:0;lage(w,dt)}
 // auf welcher Scholle liegt es?
 function binde(w,q=Sch()?.auf(w.p.x,w.p.z,.05)){if(!q){w.e=null;return}const e=q.e,u=w.p.x-e.x,v=w.p.z-e.z;if(w.e!==e){w.e=e;w.eo=q.y-(e.y+e.nx*u+e.nz*v)}merke(w)}
 const merke=w=>{const e=w.e,u=w.p.x-e.x,v=w.p.z-e.z,s=Math.sin(e.a),c=Math.cos(e.a);w.lx=u*c-v*s;w.lz=u*s+v*c;w.ea=e.a};
@@ -43,7 +45,7 @@ class Treib{
  energie(){return 0}
  stosse(p,d,k){const q=this.L[0];q.vx+=d.x*k*.35;q.vz+=d.z*k*.35;this.ruht=0;this.still=0}
  schritt(dt){
-  const w=this.w,q=this.L[0],p=w.p,W=C.W,T_=w.T,F=lage5(T_),c=.33*this.gr;this.zeit+=dt;this.schlag=0;F.schlaff=1;w.kopf5=0;w.v=0;T_.v=0;
+  const w=this.w,q=this.L[0],p=w.p,W=C.W,T_=w.T,F=lage5(T_),c=.33*this.gr;this.zeit+=dt;this.schlag=0;F.schlaff=1;F.griff=0;w.kopf5=0;w.v=0;T_.v=0;
   if(w.py!==undefined)p.y=w.py;w.spr=Math.max(0,(w.spr||0)-dt);if(w.e){fahre(w);q.x+=p.x-(this.px??p.x);q.z+=p.z-(this.pz??p.z)}
   q.x+=q.vx*dt;q.z+=q.vz*dt;const im=w.im==='wasser',br=Math.exp(-dt*(im?.55:w.w.schwer?2.6:1.7));q.vx*=br;q.vz*=br;
   if(im&&!nass(q.x,q.z)&&hyp(q.vx,q.vz)>.05){// an der Kante: wer zieht, zieht es hinauf
@@ -178,13 +180,13 @@ export class Flosser extends Wesen{
   vz*=1-.6*kl(Math.abs(dy)-.6,0,1);const be=im?w.anlauf*1.6:w.anlauf;this.v+=kl(vz-this.v,-be*dt,be*dt);if(this.v<1e-3)this.v=0;
   /* an Land geht es in Schueben voran */const sch=im?1:1+.55*Math.sin(this.T.ph*PI*2-.6),x=p.x+Math.sin(this.yaw)*this.v*sch*dt,z=p.z+Math.cos(this.yaw)*this.v*sch*dt;
   if(im){if(W.hw(x,z)>-.42){this.v*=.5;this.zr=this.yaw+PI*.8;return}p.x=x;p.z=z;return}
-  p.x=x;p.z=z;{const ph=this.T.ph;if(this.v>.4&&ph<(this.ph5||0)&&(this.d??99)<34)C.S.ton?.spiel('rutsch',this.w.schwer?.8:.5,p,this.w.schwer?.75:1.05);this.ph5=ph}if(this.v<.01){if(this.e)merke(this);return}
+  p.x=x;p.z=z;{const ph=this.T.ph;if(!this.w.echse&&this.v>.4&&ph<(this.ph5||0)&&(this.d??99)<34)C.S.ton?.spiel('rutsch',this.w.schwer?.8:.5,p,this.w.schwer?.75:1.05);this.ph5=ph}if(this.v<.01){if(this.e)merke(this);return}
   const e=Sch()?.auf(x,z,-.05);if(e)binde(this,e);else{this.e=null;if(nass(x,z)){this.hinein();return}}
   // Schleifspur im Schnee
-  if(!this.e&&(this.spur+=this.v*dt)>gr*.8){this.spur=0;if(this.v>1.5&&(this.d??99)<60)C.S.P.schnee(x,p.y,z,.25*gr)}}}
+  if(!this.e&&!this.w.echse&&(this.spur+=this.v*dt)>gr*.8){this.spur=0;if(this.v>1.5&&(this.d??99)<60)C.S.P.schnee(x,p.y,z,.25*gr)}}}
 // ---------- Wo sie liegen ----------
 // Kante des Eises oder Strands an einer Stelle: von See her der erste feste Punkt; null: Steilufer oder Muendung
-function kante(x){const W=C.W,E=W.land.ku;if(E.offen(x)>.55)return null;const l=E.linie(x),b=E.breite(x,l);if(b<12&&E.klippe(x)>.25)return null;let z=l+Math.max(8,b)+27;for(let i=0;i<44;i++,z-=3)if(W.hw(x,z)>.10){for(let j=0;j<3&&W.hw(x,z+1)>.10;j++)z+=1;return W.hw(x,z)<1.5?z:null}return null}
+export function kante(x){const W=C.W,E=W.land.ku;if(E.offen(x)>.55)return null;const l=E.linie(x),b=E.breite(x,l);if(b<12&&E.klippe(x)>.25)return null;let z=l+Math.max(8,b)+27;for(let i=0;i<44;i++,z-=3)if(W.hw(x,z)>.10){for(let j=0;j<3&&W.hw(x,z+1)>.10;j++)z+=1;return W.hw(x,z)<1.5?z:null}return null}
 const RU=new Map;
 export function rudel(i){if(RU.has(i))return RU.get(i);const q=rudel_(i);RU.set(i,q);return q}
 function rudel_(i){
@@ -201,7 +203,10 @@ function lege(e){const S=C.S,q=e.q,W=C.W,g=WERTE[q.art],n=e.h.L.length;
  return false}
 // eine gewoehnliche Herde davon (Proben, alte Wege) bleibt einfach liegen
 Wesen.prototype.flosser=function(){this.vz=0;this.ruhe=1};
-export const robben={name:'robben',da5:()=>da,Flosser,rudel5:rudel,lege5:(art,x,z,n=1)=>{const h=new Herde(C.S,art,0,x,z);h.ort=new V(x,0,z);C.S.herden.push(h);const e={q:{k:'x'+Math.random(),x,z,art,n},h,n,tot:0,noch:0};for(let i=0;i<n;i++)lege(e);da.set(e.q.k,e);return h},
+// ein Rudel wird Tier fuer Tier gebaut (bild)
+function stelle(q,n){const S=C.S,h=new Herde(S,q.art,0,q.x,q.z);h.ort=new V(q.x,0,q.z);S.herden.push(h);const e={q,h,n,tot:0,noch:n};da.set(q.k,e);bau.push(e);return e}
+// hole5: die Geschichte braucht dieses Rudel, auch wenn der Spieler schon naeher steht als sonst erlaubt (kapitel2.js)
+export const robben={name:'robben',hole5:q=>{if(an&&!C.S.gast&&!da.has(q.k))stelle(q,Math.max(1,rest(q)))},da5:()=>da,Flosser,rudel5:rudel,lege5:(art,x,z,n=1)=>{const h=new Herde(C.S,art,0,x,z);h.ort=new V(x,0,z);C.S.herden.push(h);const e={q:{k:'x'+Math.random(),x,z,art,n},h,n,tot:0,noch:0};for(let i=0;i<n;i++)lege(e);da.set(e.q.k,e);return h},
  bereit(ctx){C=ctx;const S=C.S;S.flosser=abbild;S.treibkoerper=(w,v)=>new Treib(w,v)},
  auf(){an=true;da=new Map;bau=[]},ab(){an=false;da=new Map;bau=[]},leere(){da=new Map;bau=[]},
  hoert:{zerlegt(w){const n=w.w.tran;if(n){const v=C.v5();v.tran=(v.tran||0)+n;C.tipp('tran14',C.t('v14.robbe.tran'))}}},
@@ -215,4 +220,4 @@ export const robben={name:'robben',da5:()=>da,Flosser,rudel5:rudel,lege5:(art,x,
    if(P.every(p=>hyp(e.q.x-p.x,e.q.z-p.z)>WEG&&L.every(w=>w.tot||hyp(w.p.x-p.x,w.p.z-p.z)>WEG*.6)))fort(e)}
   const p=P[reihe=(reihe+1)%P.length];if(W.meer(p.x,p.z)<-DA[1]||[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST*Math.min(2,P.length))return;
   const c=Math.floor(p.x/ZX),R=Math.ceil(DA[1]/ZX);let b=null,bd=1e9;for(let i=c-R;i<=c+R;i++){if(da.has('r'+i))continue;const q=rudel(i);if(!q)continue;const d=hyp(q.x-p.x,q.z-p.z);if(d>DA[1]||d<DA[0]*(p===J.p?1:.8)||d>=bd||!rest(q))continue;b=q;bd=d}
-  if(!b)return;const n=rest(b),h=new Herde(S,b.art,0,b.x,b.z);h.ort=new V(b.x,0,b.z);S.herden.push(h);const e={q:b,h,n,tot:0,noch:n};da.set(b.k,e);bau.push(e)}};
+  if(b)stelle(b,rest(b))}};

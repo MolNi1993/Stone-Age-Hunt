@@ -9,7 +9,7 @@ export const ZUSATZ={raben:'r',luchse:'l',kraniche:'k',wisente:'w'};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 
 // ---------- Was allen gehoert ----------
-const GANZ=new Set(['leute','bez','muede','ruhe','wandel','zuege','kaempfe','buende','brand','wall','runde']);
+const GANZ=new Set(['leute','bez','muede','ruhe','wandel','zuege','kaempfe','buende','brand','wall','frei','runde']);
 // Je Stamm steht auch, wie er zu 'clan' steht: das hat jeder Spieler fuer sich
 const ZUMIR=new Set(['handel','angebot','bundTag','tief','friedenTag','zorn','gnade','durchsucht']);
 const TEILS={siedlung:k=>k==='orte'||k==='pause',gross:k=>k!=='rest',boot:k=>k==='L'||k==='bau'||k==='n',haendler:k=>k==='L'||k==='um',krieger:k=>k!=='schaden'};

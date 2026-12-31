@@ -178,6 +178,8 @@ const teil={
 
  // ---------- Aussuchen mit [G] ----------
  tasten:{KeyG(an){
+  // beim Aussuchen eines Bauteils gehoert die Taste dem freien Bauen (freibau.js)
+  if(this.ctx.W.freibau?.an()){if(an)this.ctx.W.freibau.weiter();return}
   const{S,J}=this.ctx;
   if(!an){
    if(this.abbau){if(this.abbau.t<.35)this.sag('abbauHalt');this.abbau=null;this.tafel()}
@@ -194,7 +196,7 @@ const teil={
   if(this.wahl<0)this.schliesse();else{this.wT=0;this.sucheOrt();this.tafel()}}},
  knoepfe(){
   const{J}=this.ctx;
-  if(!this.offen||!this.draussen()||J.schw||!darf(this.ctx.v5(),'fallen'))return[];
+  if(!this.offen||!this.draussen()||J.schw||!darf(this.ctx.v5(),'fallen')||this.ctx.W.freibau?.an())return[];
   return[{code:'KeyG',zeichen:'schlinge',text:this.t(this.wahl>=0?'knopf.weiter':this.bei(J.p)?'knopf.abbau':'knopf.bau')}]},
  schliesse(){this.wahl=-1;this.platz=null;this.ring?.zeige(null);this.tafel()},
  // die Stelle vor dem Spieler

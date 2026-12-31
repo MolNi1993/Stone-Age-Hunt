@@ -154,8 +154,9 @@ const arbeiter=i=>{const v=C.v5(),id=G_(i);return id==='clan'?leute(v,'clan').fi
 const kraft=i=>{const id=G_(i),n=arbeiter(id);return n?(id==='clan'&&GR.gibtGruppen(C.v5())?GR.baukraft(C.v5(),id,n):kl(n/6,.35,1.5)*(GR.rar(C.v5(),'beil')?1.25:1))*(C.S.segen?.('clan','bau')??1):0};
 // so viele der letzten h Stunden waren hell genug zum Arbeiten
 function helle(h){const e=C.S.Uhr.stunde;if(h<.5)return e>6.5&&e<20?h:0;let s=0;for(let k=.25;k<h;k+=.5){const x=((e-k)%24+24)%24;if(x>6.5&&x<20)s+=.5}return s}
-function fertig(s,t){
- richte(s);C.S.ton.spiel('erfolg',.6);C.D.ep(60);
+function fertig(s,t,b){
+ richte(s);if(t==='stueck'){C.S.ton.spiel('erfolg',.4);C.D.ep(Math.max(3,Math.round(60*(b?.L?.length||1)/s.p.n)));C.meldung(C.t('v15.frei.fertig',tx('teil.'+(b?.t||'palisade'))),'gut');C.sichern();return}
+ C.S.ton.spiel('erfolg',.6);C.D.ep(60);
  C.karte(tx('teil.'+t),tx('fertig.'+t),6500);C.sichern()}
 // Ein fremdes Lager baut und flickt bei Tag, ohne dass jemand etwas dafuer tut
 function fremdbau(s,h,t,sprung){
@@ -165,13 +166,15 @@ function fremdbau(s,h,t,sprung){
  if(e||k!==Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n))richte(s);
  if(R.bessere(s.w,t,n*4)&&((s.bT=(s.bT||0)+h)>.3||sprung)){s.bT=0;richte(s)}}
 function arbeite(s,h){
- const{w}=s,t=R.baue(s.p,w,h);richte(s);if(t)fertig(s,t);return t}
+ const{w}=s,b=w.bau,t=R.baue(s.p,w,h);richte(s);if(t)fertig(s,t,b);return t}
 
 // ---------- Was die anderen Dateien fragen ----------
 const API={
  orte:()=>O,helle:h=>helle(h),
  // Das Lager ist gewachsen: dieselbe Wand steht weiter aussen (grosslager.js)
- wachse(basis){for(const s of O)if(s.basis===basis)API.groesser(s);sammle();for(const s of O)s.p.y??=C.W.boden(s.p.x,s.p.z);sicht()},
+ wachse(basis){for(const s of O)if(s.basis===basis)API.groesser(s);sammle();for(const s of O)s.p.y??=C.W.boden(s.p.x,s.p.z);sicht();C.W.freibau?.gewachsen()},
+ // Sperren haben sich geaendert: Wege bald neu rechnen
+ neuRaster(){rasterNeu=true},
  groesser(s){const id=s.id,n0=s.p.n;s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+id,[]);s.p=Object.assign(platzVon({id,x:s.p.x,z:s.p.z,tor:s.p.tor},s.w),{y:s.p.y});if(n0!==s.p.n)R.versetze(s.w,n0,s.p.n);s.k=s.kk='';s.plan=null;if(C.J.turm?.id===id)C.J.turm=null;richte(s,true);sicht();ringe();C.W.neu=true},
  // naechster Punkt [x,z] um Holz herum und durch Tor und Luecken; null: geradeaus
  // Zwei Ringe um dieselbe Mitte: Der Weg durch den aeusseren ist das Ziel fuer den inneren
@@ -267,11 +270,11 @@ const API={
  wert(k){const m=C.St.mensch(k.b),id=k.art==='lager'?k.b:m&&k.wie==='sturm'?k.gebiet:null;return id?Math.min(.4,O.reduce((a,q)=>a+(q.basis===id?R.wert(q.p,q.w)*(R.lage(q.id)?.35:1):0),0))*(m?1:.55):0},
  warnung(id='clan'){const h=O.find(s=>s.id===id)?.w.hat;return h?.turm?h.ausguck?VORAN+15:VORAN:0},
  // Bauplatz fuer den Tagesplan: Punkt innen am naechsten Abschnitt
- baustelle(nr){const s=O.find(q=>q.basis==='clan'&&q.w.bau),b=s?.w.bau;if(!b||kampfUm('clan'))return null;const{p,w}=s,F=R.folge(p.n),k=Math.floor(R.anteil(s.id,w,p.n)*p.n);
+ baustelle(nr){const s=O.find(q=>q.basis==='clan'&&q.w.bau),b=s?.w.bau;if(!b||kampfUm('clan'))return null;const{p,w}=s,F=b.L||R.folge(p.n),k=Math.floor(R.anteil(s.id,w,p.n)*F.length);
   if(/turm|tor|ausguck/.test(b.t)){const hoch=/turm|ausguck/.test(b.t),o=hoch?turmOrt(p):{x:0,z:0},a=hoch?o.yaw+(nr-1)*.19:p.tor+[-2.9,3.1,5.4][nr]/p.r,[x,z]=R.punkt(p,a,p.r-(hoch?4.4:b.t==='torhaus'?3.6:2.2));return{x,z,yaw:a,k:b.t+nr,tat:['hammer','spalten','leg'][nr]}}
   // jeder bleibt auf seiner Seite des Lagers, sonst liefen alle nach jedem Abschnitt quer hindurch
   // Sie stehen am zuletzt fertigen Stueck: innen an den Pfaehlen, vor der Hecke, unten im Graben
-  const seite=i=>i*2>p.n===(nr===1),gr=b.t==='graben',i=gr?Math.max(1,w.g||0):F.slice(0,k).filter(seite).pop()??F.find(seite),a=R.winkel(p,i)+(gr?-nr*1.7:nr===2?1.6:0)/p.r,[x,z]=R.punkt(p,a,p.r+{palisade:nr===2?-.72:-.64,hecke:R.HECKE.ab+1.05,graben:R.GRABEN.ab,spiesse:R.SPIESS.ab+1.1,erdwall:-1.9,wehrgang:-1.95,mauer:-.95}[b.t]);
+  const seite=i=>i*2>p.n===(nr===1),gr=b.t==='graben',i=gr?Math.max(1,w.g||0):F.slice(0,k).filter(seite).pop()??F.find(seite)??F[Math.min(k,F.length-1)]??1,a=R.winkel(p,i)+(gr?-nr*1.7:nr===2?1.6:0)/p.r,[x,z]=R.punkt(p,a,p.r+{palisade:nr===2?-.72:-.64,hecke:R.HECKE.ab+1.05,graben:R.GRABEN.ab,spiesse:R.SPIESS.ab+1.1,erdwall:-1.9,wehrgang:-1.95,mauer:-.95}[b.t]);
   return{x,z,yaw:a+({hecke:PI,graben:PI/2,spiesse:PI}[b.t]||0),k:(R.lage(s.id)?'v':'')+b.t+i+'_'+nr,riegel:.80,tat:{palisade:nr===2?'binden':'ramm',hecke:'hecke',graben:'graben',spiesse:nr===2?'binden':'ramm',erdwall:'graben',wehrgang:nr===2?'binden':'hammer',mauer:'leg'}[b.t]}}};
 const HECKE_WART=4.9;
 const RAMM_M=150;
@@ -428,7 +431,7 @@ function erspaeht(){
  return L.slice(0,6)}
 
 // was sturm.js braucht
-export const WALL={O:()=>O,ZEUG:()=>ZEUG,bei,eigen,ki,sperrt,feindlich,laut,herr:herrVon,bricht,stoss,hinauf,stelle:l=>stelleGeraet(l),weg:l=>wegGeraet(l),kampfUm,
+export const WALL={kraft,steige,O:()=>O,ZEUG:()=>ZEUG,bei,eigen,ki,sperrt,feindlich,laut,herr:herrVon,bricht,stoss,hinauf,stelle:l=>stelleGeraet(l),weg:l=>wegGeraet(l),kampfUm,
  behaelter(G){const z=new Belagerung(G,null);ZEUG.push(z);return z},nr:()=>ZNR=ZNR%250+1,schau:s=>s.f?.zeige(s.w)};
 
 export const befestigung={name:'befestigung',O:()=>O,
@@ -462,7 +465,7 @@ export const befestigung={name:'befestigung',O:()=>O,
   for(const s of O){if(!eigen(s.id)||kampfUm(s.id)||s.id==='clan'&&C.v5().alarm)continue;if(sprung||!((s.kz=(s.kz||0)+1)%20)||s.kr==null)s.kr=kraft(s.id);const n=s.kr;if(!n)continue;
    if(sprung&&Object.keys(s.w.br).length){for(const i in s.w.br)s.w.z[i]=Math.max(0,s.w.z[i]-.3);s.w.br={}}
    if(!t)continue;
-   if(s.w.bau){const k=Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n);const f=R.baue(s.p,s.w,t*n);if(f)fertig(s,f);else if(k!==Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n))richte(s)}
+   if(s.w.bau){const k=Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n);const b=s.w.bau,f=R.baue(s.p,s.w,t*n);if(f)fertig(s,f,b);else if(k!==Math.floor(R.anteil(s.id,s.w,s.p.n)*s.p.n))richte(s)}
    if(R.bessere(s.w,t,n*6)&&((s.bT=(s.bT||0)+h)>.3||sprung)){s.bT=0;richte(s)}}},
  suchRang:62,
  suche(p){
@@ -484,21 +487,21 @@ export const befestigung={name:'befestigung',O:()=>O,
   const feindNah=C.S.kaempfer.some(k=>feind(k)&&hyp(k.p.x-p.x,k.p.z-p.z)<6);
   if(da&&!feindNah){const x=i===0&&w.hat.tor&&dt_<2.2?w.t:w.z[i];if(x!==undefined&&x<.97&&(x>0||!s.feind))return{art:'wallflick',rang:63,halten:1.3,text:tx('tun.flick',Math.round(x*100)),tu:()=>{R.flicke(w,i,FLICK);if(i!==0&&!(w.z[i]>0))w.z[i]=FLICK;C.S.ton.spiel('treffer_holz',.7,J.p,.9);C.S.P.spaene(_v.set(p.x+(tx_-p.x)*.1,s.p.y+1,p.z+(tz_-p.z)*.1),6);richte(s)}}}
   const o=holzOrt(s.p);if(hyp(o.x-p.x,o.z-p.z)>2.3)return null;
-  if(w.bau)return{art:'wallbau',rang:61,halten:1.2,text:tx('tun.bau',tx('teil.'+w.bau.t),Math.round(R.anteil(s.id,w,s.p.n)*100)),tu:()=>{C.S.ton.spiel('treffer_holz',.8,J.p,zf(.8,1));C.S.P.spaene(_v.set(o.x,s.p.y+1.1,o.z),8);arbeite(s,HILF)}};
+  if(w.bau)return{art:'wallbau',rang:61,halten:1.2,text:tx('tun.bau',tx('teil.'+w.bau.t),Math.round(R.anteil(s.id,w,s.p.n)*100)),tu:()=>{C.S.ton.spiel(Math.random()<.28?'binden':'pfahl',.9,J.p,zf(.92,1.05));C.S.P.spaene(_v.set(o.x,s.p.y+1.1,o.z),8);arbeite(s,HILF)}};
   return{art:'wallplan',rang:61,text:tx('tun.plan'),tu:()=>C.blatt('befestigung')}},
  // ---------- Blatt ----------
  blatt:{befestigung(el){
-  const v=C.v5(),d=C.D,ok=darf(v,'wall'),L=O.filter(s=>eigen(s.id)).sort((a,b)=>R.lage(a.id)-R.lage(b.id));
-  const kachel=(s,t)=>{const w=s.w,g=grund(s,t),k=R.preis(s.id,t,s.p.n),kann=d.kann(k),steht=g==='steht',laeuft=g==='laeuft',q=laeuft?R.anteil(s.id,w,s.p.n):0;
+  BLATT=el;  const v=C.v5(),d=C.D,ok=darf(v,'wall'),L=O.filter(s=>eigen(s.id)).sort((a,b)=>R.lage(a.id)-R.lage(b.id));
+  const kachel=(s,t)=>{const w=s.w,g=grund(s,t),k=R.preis(s.id,t,s.p.n,w),kann=d.kann(k),steht=g==='steht',laeuft=g==='laeuft',q=laeuft?R.anteil(s.id,w,s.p.n):0;
    const zu=t==='tor'?w.t:t==='palisade'?R.heil({...w,hat:{}}):t==='hecke'||t==='spiesse'?w[t==='hecke'?'d':'s'].reduce((a,b)=>a+(b||0),0)/s.p.n:1;
    const unten=steht?`<small class="${zu<.97?'boese':'gut'}">${zu<.97?tx('zustand',Math.round(zu*100)):tx('steht')}</small>`:laeuft?`<span class="strich"><i style="transform:scaleX(${q.toFixed(3)})"></i></span><small>${tx('stunden',Math.ceil(R.stunden(s.id,t,s.p.n)-w.bau.h))}</small>`
     :g==='braucht'?`<small>${tx('braucht',tx('teil.'+R.fehlt(w,t)))}</small>`:g==='anderes'?`<small>${tx('anderes')}</small>`:!ok?`<small>${C.t('v5.blaetter.abRang',C.t('v5.rang.name.'+RAENGE[RECHTE.wall].id))}</small>`:`<span class="preis">${Object.entries(k).map(([a,n])=>`<b class="${d.hab(a)>=n?'':'fehlt'}">${n}${Z[a]}</b>`).join('')}</span>`;
    const frei=!g&&ok&&kann;return`<button class="wa-teil ${steht?'steht':laeuft?'laeuft':''}" ${frei?`data-wallbau="${s.id}|${t}"`:'disabled'}><i>${ZEICHEN[t]}</i><strong>${tx('teil.'+t)}</strong><p>${tx('was.'+t)}</p>${unten}</button>`};
   // was es erst auf der naechsten Lagerstufe gibt, steht in einer Zeile darunter
   const spaeter=s=>{const n=stufe(s.id)+1;if(R.lage(s.id)||n>GR.hoechst(s.basis))return'';const T=R.teileVon(s.id).filter(t=>R.BAU[t].s===n).map(t=>tx('teil.'+t));if(s.id==='clan'&&n===R.VOR.stufe)T.push(tx('vorwall'));return T.length?`<small>${tx('spaeter',T.join(', '))}</small>`:''};
-  el.innerHTML=`${leiste('siedlungen')}<div class="wa-blatt"><p>${tx('text')}</p>${L.map(s=>`<section><h3>${name(s.id)}</h3><div class="wa-reihe">${R.teileVon(s.id).filter(t=>grund(s,t)!=='stufe').map(t=>kachel(s,t)).join('')}</div>${spaeter(s)}</section>`).join('')}${C.W.sturm?.kacheln?.()||''}</div>`;
+  el.innerHTML=`${leiste('siedlungen')}<div class="wa-blatt"><p>${tx('text')}</p>${L.map(s=>`<section><h3>${name(s.id)}</h3><div class="wa-reihe">${R.teileVon(s.id).filter(t=>grund(s,t)!=='stufe').map(t=>kachel(s,t)).join('')}</div>${spaeter(s)}${ok?plan(s):''}</section>`).join('')}${C.W.freibau?.kacheln()||''}${C.W.sturm?.kacheln?.()||''}</div>`;
   return tx('titel')}},
- klick(b){const k=b.dataset.wallbau;if(!k)return false;const[id,t]=k.split('|'),s=O.find(q=>q.id===id);if(!s||!eigen(id)||!darf(C.v5(),'wall')||grund(s,t)||!C.D.zahle(R.preis(id,t,s.p.n)))return true;
+ klick(b){if(b.dataset.wallplan)return planKlick(b.dataset.wallplan);const k=b.dataset.wallbau;if(!k)return false;const[id,t]=k.split('|'),s=O.find(q=>q.id===id);if(!s||!eigen(id)||!darf(C.v5(),'wall')||grund(s,t)||!C.D.zahle(R.preis(id,t,s.p.n,s.w)))return true;
   R.beginne(s.w,t);richte(s);C.S.ton.spiel('schaben',.7);C.sichern();C.zeige('befestigung');return true},
  marken(){const o=[];for(const s of O)for(const i in s.w.br){const[x,z]=R.punkt(s.p,R.winkel(s.p,+i),s.p.r);if(hyp(x-C.J.p.x,z-C.J.p.z)>12&&eigen(s.id))o.push({x,z,zeichen:'brand',text:'',farbe:'#ff9a4a'});break}for(const q of erspaeht())o.push({...q,zeichen:'krieg',text:'',farbe:'#ff6a4a'});return o},
  hoert:{
@@ -509,8 +512,32 @@ export const befestigung={name:'befestigung',O:()=>O,
    // wer den Vorwall nicht genommen hat, kam auch nicht an den Hauptring
    L.forEach((s,i)=>{if(!k.echt){if(weg||!i)R.spuren(s.p,s.w,weg,Math.random)}else if(weg&&s.w.hat.tor)s.w.t=0;s.plan=null;s.druck=0;richte(s)})},
   alarm(){const w=st().clan;if(w&&!w.z.length&&darf(C.v5(),'wall'))C.tipp('v8wall',tx('tipp'),{gilt:()=>!C.v5().alarm&&!kampfUm('clan')})}}};
+// ---------- Einzelne Abschnitte ----------
+// Der Ring von oben, das Tor dort, wo es auf der Karte liegt. Gewaehlt wird mit einem Tipp auf den Abschnitt, gebaut wird nur, was dort geht
+let BLATT=null,WAHL={id:null,L:new Set};
+const fx=(k,...a)=>C.t('v15.frei.'+k,...a);
+function plan(s){
+ const{p,w}=s,d=C.D;if(WAHL.id!==s.id)return`<button class="wa-auf" data-wallplan="auf|${s.id}">${fx('einzeln')}</button>`;
+ const L=[...WAHL.L].filter(i=>i<p.n).sort((a,b)=>a-b),da=i=>R.LISTEN.filter(k=>w[k]?.[i]!==undefined).length,/* ein Graben laesst sich nicht abschnittweise zuschuetten */
+  was=i=>[...R.STUECKE.filter(t=>t==='graben'?i&&i<=(w.g||0):w[R.LISTE[t]]?.[i]!==undefined).map(t=>tx('teil.'+t)),...!i&&w.hat.tor?[tx('teil.tor')]:[]],
+  knopf=i=>{const a=R.winkel(p,i),z=w.z[i];return`<button class="wa-ab ${z===undefined?'':z>0?w.m[i]?'stein':'holz':'bruch'}${w.e[i]?' erde':''}${w.d[i]||w.s[i]?' dorn':''}${i&&i<=(w.g||0)?' grabig':''}${WAHL.L.has(i)?' an':''}${i?'':' tor'}" style="left:${(50+Math.sin(a)*42).toFixed(2)}%;top:${(50+Math.cos(a)*42).toFixed(2)}%;transform:translate(-50%,-50%) rotate(${(-a*180/PI).toFixed(1)}deg)" aria-pressed="${WAHL.L.has(i)}" aria-label="${fx('abschnitt',i+1)}: ${was(i).join(', ')||fx('leer')}" data-wallplan="ab|${i}"></button>`},
+  bau=s.w.bau||O.some(q=>q!==s&&q.basis===s.basis&&q.w.bau),teile=L.length&&!bau?R.STUECKE.filter(t=>R.teileVon(s.id).includes(t)&&(R.BAU[t].s||0)<=stufe(s.id)).map(t=>[t,R.stuecke(p,w,t,L).length]).filter(q=>q[1]):[];
+ return`<div class="wa-plan"><div class="wa-ring" style="--n:${p.n}">${Array.from({length:p.n},(_,i)=>knopf(i)).join('')}<div class="wa-mitte"><b>${L.length}</b><small>${fx('gewaehlt')}</small></div></div><div class="wa-wahl"><p>${bau?tx('anderes'):L.length?teile.length?fx('wasBauen'):fx('nichts'):fx('hilfe')}</p>${teile.map(([t,m])=>{const k=R.preisStueck(s.id,t,p.n,m);return`<button ${d.kann(k)?`data-wallplan="bau|${t}"`:'disabled'}><i>${ZEICHEN[t]}</i><span>${tx('teil.'+t)} <small>${fx('mal',m)}</small></span><span class="preis">${Object.entries(k).map(([a,n])=>`<b class="${d.hab(a)>=n?'':'fehlt'}">${n}${Z[a]}</b>`).join('')}</span></button>`}).join('')}<div class="wa-neben">${L.some(da)&&!bau?`<button data-wallplan="weg">${fx('reissen')}</button>`:''}${w.z.filter(z=>z>0).length<p.n?`<button data-wallplan="luecken">${fx('luecken')}</button>`:''}${L.length?`<button data-wallplan="leer">${fx('keine')}</button>`:''}<button data-wallplan="auf|">${fx('zu')}</button></div></div></div>`}
+function planKlick(k){
+ const[tu,x]=k.split('|');C.S.ton.spiel('fund',.2);
+ if(tu==='auf')WAHL={id:x||null,L:new Set};
+ const s=O.find(q=>q.id===WAHL.id);
+ if(s&&eigen(s.id)&&darf(C.v5(),'wall')){const{p,w}=s,L=[...WAHL.L].filter(i=>i<p.n).sort((a,b)=>a-b);
+  if(tu==='ab'){const i=+x;WAHL.L.has(i)?WAHL.L.delete(i):WAHL.L.add(i)}
+  if(tu==='leer')WAHL.L=new Set;
+  if(tu==='luecken')WAHL.L=new Set(Array.from({length:p.n},(_,i)=>i).filter(i=>!R.steht(w,i)));
+  if(tu==='bau'&&!w.bau&&!O.some(q=>q!==s&&q.basis===s.basis&&q.w.bau)&&(R.BAU[x]?.s||0)<=stufe(s.id)){const m=R.stuecke(p,w,x,L).length;if(m&&C.D.zahle(R.preisStueck(s.id,x,p.n,m))){R.beginneStueck(p,w,x,L);WAHL.L=new Set;richte(s);C.S.ton.spiel('schaben',.7);C.sichern()}}
+  // Die Haelfte kommt zurueck
+  if(tu==='weg'&&!w.bau){for(const t in R.LISTE){const m=L.filter(i=>w[R.LISTE[t]]?.[i]>0).length;if(m)for(const[a,n]of Object.entries(R.preisStueck(s.id,t,p.n,m))){const z=Math.floor(n*.5);if(z)C.D.gib(a,z)}}
+   if(R.reisse(p,w,L)){for(const i of L){aus(s.fl[i]);delete s.fl[i]}if(C.J.turm?.id===s.id&&!w.hat[C.J.turm.art])C.J.turm=null;WAHL.L=new Set;s.plan=null;richte(s,true);C.S.ton.spiel('treffer_holz',.9,C.J.p,.7);C.sichern()}}}
+ if(BLATT?.isConnected)befestigung.blatt.befestigung(BLATT);return true}
 const S_=(d)=>`<svg class="bild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZEICHEN={
+export const ZEICHEN={
  hecke:S_('<path d="M2 20c3-7 6-9 10-9s7 3 10 9M5 20c2-9 7-14 12-16M19 20c-2-8-6-12-13-14M8.5 9.5 6 8.600M12 11l1.500-3M15.500 8.500l3 .3M9 14.500l-3-.5M15 14l3-1.500"/>'),
  palisade:S_('<path d="M3 21V7l2-3 2 3v14M8.500 21V6l2-3 2 3v15M14 21V7l2-3 2 3v14M19.500 21V6.500L21 4.200M2 11h19M2 17h19"/>'),
  tor:S_('<path d="M4 22V4M20 22V4M2 5.500h20M12 8v14M4 9h16M4 13l8 6M20 13l-8 6"/>'),

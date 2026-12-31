@@ -13,15 +13,29 @@ const REVIER={
  steppe:[['pferd',6,11,1.5,5],['wisent',5,9,1.4,3],['mammut',3,6,1.6,2.4],['nashorn',1,2,1.4,1.4],['loewe',1,2,1,1.2]],
  schlucht:[['hirsch',2,4,1,3],['loewe',1,1,1,1.3],['wolf',2,4,1.2,2],['baer',1,1,1,1]],
  gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]],
- eiskueste:[['rentier',4,9,1.3,4],['wolf',2,4,1.2,1.5],['mammut',2,3,1.4,.6]]};// Robben und Walrosse: robben.js
-const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36,eiskueste:.34};
+ eiskueste:[['rentier',4,9,1.3,4],['wolf',2,4,1.2,1.5],['mammut',2,3,1.4,.6]],
+ wueste:[['pferd',3,6,1.5,3],['loewe',1,1,1,1]]};// Robben und Walrosse: robben.js
+// V15: Neue Arten bekommen einen eigenen Anteil der Zellen, die alten bleiben dort, wo sie waren. Anteil, dann wie oben
+const NEU={
+ wiese:[.36,['wildschwein',2,5,1.2,3],['auerochse',3,5,1.3,2],['wildesel',4,7,1.4,1.4]],
+ urwald:[.46,['wildschwein',3,6,1.2,4],['luchs',1,1,1,2.2],['auerochse',2,4,1.3,1.6]],
+ felsenmeer:[.44,['steinbock',3,6,1.2,3],['luchs',1,1,1,1.5],['vielfrass',1,1,1,1],['saebel',1,1,1,1.2]],
+ hochland:[.44,['saiga',7,12,1.5,2.4],['moschus',4,7,1.2,2],['steinbock',3,5,1.2,1.4],['vielfrass',1,1,1,.8],['saebel',1,1,1,.9]],
+ moor:[.34,['wildschwein',2,5,1.2,3],['auerochse',2,4,1.3,2],['vielfrass',1,1,1,.8]],
+ see:[.32,['auerochse',3,5,1.3,2],['wildschwein',2,5,1.2,2],['luchs',1,1,1,.8]],
+ steppe:[.44,['saiga',8,14,1.6,3.4],['hyaene',3,5,1.3,1.8],['wildesel',4,8,1.4,2],['saebel',1,1,1,1.3]],
+ schlucht:[.46,['steinbock',3,6,1.2,3],['hyaene',2,4,1.2,1.4],['luchs',1,1,1,1.2],['saebel',1,1,1,1.3]],
+ gebirge:[.52,['steinbock',4,8,1.2,4],['vielfrass',1,1,1,1.2],['luchs',1,1,1,1]],
+ eiskueste:[.40,['moschus',4,8,1.2,3],['vielfrass',1,1,1,1]],
+ wueste:[.84,['kamel',3,6,1.5,3],['gazelle',5,10,1.5,4],['strauss',3,6,1.4,2.6],['wildesel',3,6,1.4,1.6],['hyaene',2,4,1.2,1.5],['wfuchs',1,3,1,3.4],['saebel',1,1,1,.8]]};
+const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36,eiskueste:.34,wueste:.42};
 let C=null,an=false,da=new Map,bau=[],reihe=0;
 const w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
 // was in einer Zelle lebt: {k,x,z,art,n,s} oder null
 export function herdeIn(W,i,j){
  const x=(i+.18+.64*hz(i,j,302))*ZE,z=(j+.18+.64*hz(i,j,303))*ZE;if(Math.max(Math.abs(x),Math.abs(z))<TAL)return null;
  const g=GEGEND[W.gegend(x,z).g];if(hz(i,j,301)>DICHTE[g]||W.meer(x,z)>-45)return null;
- const L=REVIER[g];let r=hz(i,j,304)*L.reduce((s,q)=>s+q[4],0),q=L[0];for(const a of L){q=a;if((r-=a[4])<0)break}
+ const N=NEU[g],L=N&&hz(i,j,306)<N[0]?N.slice(1):REVIER[g];let r=hz(i,j,304)*L.reduce((s,q)=>s+q[4],0),q=L[0];for(const a of L){q=a;if((r-=a[4])<0)break}
  return{k:i+','+j,x,z,art:q[0],n:q[1]+Math.floor(hz(i,j,305)*(q[2]-q[1]+.999)),s:q[3]}}
 const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);
 function fort(e){const S=C.S;for(const w of lebend(e.h))C.Lb.raus(w);C.Lb.ohne(e.h);da.delete(e.q.k)}
@@ -38,6 +52,7 @@ export const wildnis={name:'wildnis',da:()=>da,
  selten(){const{S,J}=C;if(!an||S.gast)return;/* beim gemeinsamen Spiel reihum um jeden */const W=S.W,P=[J.p,...(S.gaeste||[]).map(g=>g.p)].filter(p=>!drinnen(p));if(!P.length)return;const p=P[reihe=(reihe+1)%P.length];
   for(const e of[...da.values()]){const m=e.h.mitte,L=e.h.L;if(bau.includes(e))continue;
    const tot=L.filter(w=>w.tot).length;if(tot!==e.tot){e.tot=tot;(w5().wild??={})[e.q.k]=[heute(),Math.max(0,e.n-tot-(e.minus||0))]}
+   if(e.q.art==='saebel'&&L.some(w=>!w.tot&&(w.d??99)<(w.alarm>.3||/schleichen|ducken|sprung/.test(w.zu)?46:30)))C.tipp('saebel15',C.t('v15.raub.saebel'));
    if(P.every(p=>Math.hypot(m.x-p.x,m.z-p.z)>WEG)&&!L.some(w=>w.verhalten))fort(e)}
   if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST*Math.min(2,P.length))return;
   const R=Math.ceil(DA[1]/ZE),ci=Math.floor(p.x/ZE),cj=Math.floor(p.z/ZE);let b=null,bd=1e9;

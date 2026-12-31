@@ -91,8 +91,8 @@ export const nahkampf={name:'nahkampf',
   if(fern){
    if(!mit)return n;
    S.ton.spiel('schild',.8);S.ton.spiel('treffer_holz',.7);J.kraft=Math.max(0,J.kraft-5);J.schuettel=Math.max(J.schuettel,.35);this.stoss=1;this.merk('deckung',von);if(art==='pfeil')this.steckt();return 0}
-  // Mammut, Nashorn, Wisent: dagegen haelt keine Deckung
-  if(WERTE[von.art]?.verhalten==='wehrhaft'){J.deckt=0;J.bruchT=J.t+.8;this.sag('zuGross','boese');return n*.85}
+  // Mammut, Nashorn, Wisent, der Saebelzahntiger im Sprung, der Griff des Krokodils: dagegen haelt keine Deckung
+  if(WERTE[von.art]?.verhalten==='wehrhaft'||WERTE[von.art]?.lauert&&/sprung|packen/.test(von.zu)){J.deckt=0;J.bruchT=J.t+.8;this.sag('zuGross','boese');return n*.85}
   if(J.t-J.deckAb<=J.fenster){this.parade(von,mit);return 0}
   const halt=Math.min(.92,W.halt+(mit?SCHILD:0)),ab=n*halt;J.kraft-=ab*(mit?.75:1.05)+3;this.stoss=1;
   S.ton.spiel('schild',.75,undefined,zf(.94,1.06));J.schuettel=Math.max(J.schuettel,.3);
@@ -217,8 +217,9 @@ export const nahkampf={name:'nahkampf',
  lage(S){
   let nah=false;this.wild=[];
   for(const h of S.kaempfer){if(h.partei==='clan'||h.tot||h.unten||geschont(h)||!h.kopf?.dabei)continue;const d=Math.hypot(h.p.x-J.p.x,h.p.z-J.p.z);if(d<4.5||d<8&&h.kopf.F===J){nah=true;break}}
-  for(const w of S.tiere){if(w.tot||w.zahm||w.feind||!/angriff|sprung|schlag|kreisen|drohen|aufrecht/.test(w.zu))continue;const d=Math.hypot(w.p.x-J.p.x,w.p.z-J.p.z),r=w.w.reich||2;if(d>16)continue;if(d<11)nah=true;
-   if(/angriff|sprung|schlag/.test(w.zu)){const in_=w.zu==='schlag'?Math.max(0,.34-w.zt):Math.max(0,(d-r)/Math.max(3,w.v));if(in_<1.4)this.wild.push({o:w,ab:J.t,bis:J.t+in_,gross:w.w.verhalten==='wehrhaft'})}}
+  for(const w of S.tiere){if(w.tot||w.zahm||w.feind||!/angriff|sprung|schlag|kreisen|drohen|aufrecht|ducken|packen/.test(w.zu)||w.w.flosser&&w.zu==='ducken'&&!w.ruf/* ein getauchtes Krokodil verraet sich erst durch sein Grollen */)continue;const d=Math.hypot(w.p.x-J.p.x,w.p.z-J.p.z),r=w.w.reich||2;if(d>16)continue;if(d<11)nah=true;
+   /* Saebelzahntiger: Ducken ist die Warnung, der Sprung selbst laesst sich nur noch ausweichen */if(w.w.lauert&&!w.w.flosser&&/ducken|sprung/.test(w.zu)){const in_=w.zu==='ducken'?Math.max(0,.62-w.zt)+.40:.40-w.zt;if(in_>-.1)this.wild.push({o:w,ab:J.t,bis:J.t+Math.max(0,in_),gross:true})}
+   else if(/angriff|sprung|schlag/.test(w.zu)){const in_=w.zu==='schlag'?Math.max(0,.34-w.zt):Math.max(0,(d-r)/Math.max(3,w.v));if(in_<1.4)this.wild.push({o:w,ab:J.t,bis:J.t+in_,gross:w.w.verhalten==='wehrhaft'})}}
   J.gefecht=nah&&!J.schw&&!J.reitet;
   if(J.gefecht&&C.jagd()?.d.frei){C.tipp('v8aus',tx('tippAus'),{gilt:()=>J.gefecht,eilt:true});if(J.nahw)C.tipp('v8wehr',tx('tippWehr'),{gilt:()=>J.gefecht,eilt:true})}},
  hoert:{verletzt(){if(J)J.holt=0},treffer(e){if(e.ich)wort?.classList.remove('an')}},

@@ -50,7 +50,7 @@ function kommt(s){
  S.Orte.lager[s]=baueSpielerlager(S,s,p,stufe(s));teil_('fremde')?.umzug?.(s);waechst(s)}
 function geht(s){
  const{S}=C,p=platz(s),q=da[s];if(!q)return;delete da[s];S.Orte.lager[s].weg();S.W.gross?.weg(s);delete p.spieler;p.tor=q.tor;if(q.ring===undefined)delete p.ring;else p.ring=q.ring;
- S.Orte.lager[s]=baueFremdlager(S,s);teil_('fremde')?.umzug?.(s);teil_('befestigung')?.nach();teil_('regeln')?.lager?.(true)}
+ S.Orte.lager[s]=baueFremdlager(S,s);teil_('fremde')?.umzug?.(s);teil_('befestigung')?.nach();teil_('freibau')?.nach();teil_('regeln')?.lager?.(true)}
 // Viertel, Ring und Palisade nach dem Stand
 function waechst(s){if(C.St.v5.gross?.[s])C.S.W.gross?.richte(s);if(C.St.v5.wall?.[s])teil_('befestigung')?.nach()}
 function gleiche(){

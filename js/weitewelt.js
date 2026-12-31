@@ -3,23 +3,23 @@
 import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2} from './kern.js';
 import {Welt,baumArt,bK,h32} from './welt.js';
 import {Land,Fenster,GEGEND,rau,hz} from './land.js';
-import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX} from './modus.js';
+import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX} from './modus.js';import {Wuestenland} from './wuestenland.js';
 const N=1024,KA=256,FERN=1024,MASCHE=5.6,FMASCHE=21,PLATZ=2300,RING=4,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const G=Object.fromEntries(GEGEND.map((k,i)=>[k,i]));
 const ms_=()=>performance.now();
 
 export class WeiteWelt extends Welt{
- constructor(K){super(K);this.weit=true;this.t.uWM={value:new T.Vector2};this.uTR={uTR:{value:new T.Vector4(0,0,0,0)}};this.kach=new Map;this.fern=new Map;this.fW=new Map;this.arbeit=null;this.beiKachel=[]}
+ constructor(K){super(K);this.weit=true;this.t.uWM={value:new T.Vector2};this.uTR={uTR:{value:new T.Vector4(0,0,0,0)}};this.kach=new Map;this.fern=new Map;this.fW=new Map;this.arbeit=null;this.beiKachel=[];this.wl=new Wuestenland(this);this.wuestig=0}
  // Bergbilder werden hier gerechnet, geladen wird nur die Felswand
- async berge(){const w=await bild('assets/wand.webp',Q.name==='niedrig'?512:0);this.bx={tBG:{value:null},tBM:{value:null},tWA:{value:tex2(w)}}}
- async nachDaten(){
+ async berge(){const w=await bild('assets/wand.webp',Q.name==='niedrig'?512:0);this.bx={tBG:{value:null},tWA:{value:tex2(w)}}}
+ async nachDaten(){await this.wl.vor();
   this.talH=this.H;this.talMI=this.MI;this.HA=null;this.MA=null;this.bA={n:0,x:[],y:[],z:[],t:[],s:[],r:[]};
   this.land=new Land({H:this.talH,MI:this.talMI},7);
   const F=this.FN=new Fenster(this.land,2,true),D=this.FF=new Fenster(this.land,8,false),[lx,lz]=this.lager;
   F.ziel(lx,lz,16);D.ziel(lx,lz,8);
   while(F.arbeit||D.arbeit){F.weiter(40);D.weiter(40);await new Promise(r=>setTimeout(r,0))}
   const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t},hoch=d=>rep(this.basis(d)),mk=d=>{const t=new T.DataTexture(d,N,N);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;return rep(t)};
-  this.t.tHI.value=hoch(F.H);this.t.tMI.value=mk(F.M);this.t.tHA.value=hoch(D.H);this.t.tMA.value=mk(D.M);this.bx.tBG.value=mk(D.BE);this.bx.tBM.value=mk(D.BM);
+  this.t.tHI.value=hoch(F.H);this.t.tMI.value=mk(F.M);this.t.tHA.value=hoch(D.H);this.t.tMA.value=mk(D.M);{const t=new T.DataArrayTexture(D.B2,N,N,2);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;this.bx.tBG.value=rep(t)}
   this.wasserStellen()}
  // Baeume des Tals stehen nur bis 900 m, dahinter waechst neuer Wald
  ohne(x,z){return Math.max(Math.abs(x),Math.abs(z))>=900}
@@ -48,7 +48,7 @@ export class WeiteWelt extends Welt{
  meer(x,z){return z<KUESTE.ab?-9999:this.land.ku.abstand(x,z)}
 
  // ---------- Kacheln: Baeume und Felsen ----------
- baeume(){super.baeume();
+ baeume(){super.baeume();this.wl.einrichten();
   // Vorrat fuer die Kacheln hinter den Baeumen des Tals
   const b=this.bI,n=b.n,S=(2*RING+1)**2+8,g=n+S*PLATZ;for(const k of'xyzsrm'){const a=new Float32Array(g);a.set(b[k]);b[k]=a}
   b.id=new Int32Array(g);for(let i=0;i<n;i++)b.id[i]=i;const t=new Float32Array(g);t.set(b.t);b.t=t;for(const k of['a','weg']){const a=new Uint8Array(g);a.set(b[k]);b[k]=a}
@@ -76,19 +76,21 @@ export class WeiteWelt extends Welt{
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;
   // Felsen
   const F=[];this.fHin=null;const wahl=q=>hz(I*7919+q,J*104729-q,s+77),fe=L.rechne(x0+KA/2,z0+KA/2).fels,A=Math.round(34+fe*210);
-  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||o.eis||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
+  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||o.eis||o.wu>.3||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
    const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)continue;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
   // umgestuerzte Staemme und Stuempfe im Wald
   for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
-  for(const f of F){const key=bK(Math.floor(f.x/16),Math.floor(f.z/16));let l=this.fW.get(key);if(!l)this.fW.set(key,l=[]);if(!e.zf.includes(key))e.zf.push(key);l.push(f)}
+  yield*this.wl.kachel(I,J,e,F);
+  for(const f of F){if(f.bild)continue;const key=bK(Math.floor(f.x/16),Math.floor(f.z/16));let l=this.fW.get(key);if(!l)this.fW.set(key,l=[]);if(!e.zf.includes(key))e.zf.push(key);l.push(f)}
   e.F=F;e.fertig=true;this.kC?.clear();this.neu=true;for(const f of this.beiKachel)f(e,true)}
+ stamm(x,z,R,f){super.stamm(x,z,R,f);this.wl.stamm(x,z,R,f)}
  // sehr ferner Wald: weniger, etwas groessere Baeume je 1024 m
  *fernKachel(I,J,e){const L=this.land,s=L.s,x0=I*FERN,z0=J*FERN,b={x:[],y:[],z:[],t:[],m:[],r:[],a:[],id:[],n:0};let k=0;
   for(let j=Math.ceil(z0/FMASCHE);j*FMASCHE<z0+FERN;j++)for(let i=Math.ceil(x0/FMASCHE);i*FMASCHE<x0+FERN;i++){if((++k&127)===0)yield;
    const x=(i+(hz(i,j,s+81)-.5)*.9)*FMASCHE,z=(j+(hz(i,j,s+82)-.5)*.9)*FMASCHE,o=L.rechne(x,z),w=o.wald,h=o.h;if(h<.5||hz(i,j,s+83)>w*w*.95)continue;
    const t=(hz(i,j,s+84)*3|0)+(hz(i,j,s+85)<.25?8:0),[a,m]=baumArt(t,x,z);b.x.push(x);b.y.push(h-.4);b.z.push(z);b.t.push(t);b.a.push(a);b.m.push(m*(1.0+.35*hz(i,j,s+86)));b.r.push(hz(i,j,s+87)*6.283);b.id.push(Math.imul(i,73856093)^Math.imul(j,19349663));b.n++}
   yield;e.netze=b.n?this.fernGruppen([[b,0]],this.fernMatW):[];e.fertig=true}
- weg(e){for(const M of e.netze||[]){this.K.D.remove(M);M.geometry.dispose()}
+ weg(e){this.wl.weg(e);for(const M of e.netze||[]){this.K.D.remove(M);M.geometry.dispose()}
   if(e.zb){for(const k of e.zb){const l=this.bZ.get(k)?.filter(o=>o<e.von||o>=e.von+PLATZ);if(l?.length){this.bZ.set(k,l)}else this.bZ.delete(k)}for(const k of e.zf)this.fW.delete(k);this.frei.push(e.von);for(const f of this.beiKachel)f(e,false)}}
  // Welche Kacheln braucht der Ort? Fertigt je Aufruf hoechstens ms Millisekunden lang, naechste zuerst. true: alles steht
  kachelArbeit(c,ms){
@@ -110,27 +112,29 @@ export class WeiteWelt extends Welt{
  // Rechteck, in dem der nahe Wald steht: dort laesst der ferne ihn aus
  rahmen(){const u=this.uTR.uTR.value,ci=this.kI,cj=this.kJ;u.set((ci-RING)*KA,(cj-RING)*KA,(ci+RING)*KA,(cj+RING)*KA)}
  felsListe(c){const L=[];if(Math.abs(c.x)<1700&&Math.abs(c.z)<1700)for(const f of this.fL)if(Math.abs(f.x-c.x)<800&&Math.abs(f.z-c.z)<800)L.push(f);
-  for(const e of this.kach.values())if(e.fertig)for(const f of e.F)if(Math.abs(f.x-c.x)<(f.r>1.4?800:330)&&Math.abs(f.z-c.z)<(f.r>1.4?800:330))L.push(f);return L}
+  for(const e of this.kach.values())if(e.fertig)for(const f of e.F)if(!f.stumm/* nur Hindernis, wuestenland.js */&&Math.abs(f.x-c.x)<(f.r>1.4?800:330)&&Math.abs(f.z-c.z)<(f.r>1.4?800:330))L.push(f);return L}
  wurzeln(c,f){const S=2048,a=Math.floor((c.x-3860)/S),b=Math.floor((c.x+3860)/S),d=Math.floor((c.z-3860)/S),e=Math.floor((c.z+3860)/S);for(let j=d;j<=e;j++)for(let i=a;i<=b;i++)f(i*S,j*S,S)}
 
  // ---------- Wasser ----------
  // Sichtpunkte: je 64 m ein Punkt, wo das ferne Raster unter dem Wasserspiegel liegt
- wasserStellen(){const D=this.FF,H=D.H,M=new Map;for(let j=D.cj-490;j<D.cj+490;j++)for(let i=D.ci-490;i<D.ci+490;i++)if(H[(j+512&1023)*N+(i+512&1023)]<(this.pegel||0)-.1){const k=bK(i>>3,j>>3);if(!M.has(k))M.set(k,new T.Vector3((i+.5)*8,0,(j+.5)*8))}this.wPw=[...M.values()];if(this.wP)this.wP=this.wPw}
+ wasserStellen(){const D=this.FF,H=D.H,M=new Map;for(let j=D.cj-490;j<D.cj+490;j++)for(let i=D.ci-490;i<D.ci+490;i++)if(H[(j+512&1023)*N+(i+512&1023)]<(this.pegel||0)-.1){const k=bK(i>>3,j>>3),e=M.get(k);if(!e)M.set(k,[i,i,j,j]);else{if(i<e[0])e[0]=i;if(i>e[1])e[1]=i;if(j>e[3])e[3]=j}}/* Mitte und halbe Groesse der Wasserflaeche im Feld: danach wird das Spiegelbild zugeschnitten (wasser.js) */this.wPw=[...M.values()].map(([a,b,c,d])=>{const v=new T.Vector3((a+b+1)*4,0,(c+d+1)*4);v.ex=(b-a+1)*4+9;v.ey=(d-c+1)*4+9;return v});if(this.wP)this.wP=this.wPw}
  // Wasser weit weg: gezeichnet ohne Spiegelbild, nur mit Himmel darin
  fernWasser(p,s){const K=this.K,u=this.uw.uFW;if(this.wP!==this.wPw)this.wP=this.wPw;u.value=0;if(K.wasserAn||K.innen||K.unter)return;
-  if(this.wP.some(q=>{s.center.copy(q);s.radius=48;return q.distanceToSquared(p)<1.4e7&&this.fr.intersectsSphere(s)})){K.wasserAn=true;u.value=1}}
+  if(this.wP.some(q=>{s.center.copy(q);s.radius=58;return q.distanceToSquared(p)<1.4e7&&this.fr.intersectsSphere(s)})){K.wasserAn=true;u.value=1}}
 
  // ---------- je Bild ----------
  // alles fuer einen neuen Ort sofort rechnen (Laden, Ortswechsel hinter der Blende)
  springe(x,z){const c={x,z},F=this.FN,D=this.FF;F.fertig();D.fertig();F.ziel(x,z,16);D.ziel(x,z,8);F.fertig();D.fertig();this.hochNah();this.hochFern(3);while(!this.kachelArbeit(c,1e9));this.neu=true}
- // dasselbe in kleinen Stuecken beim Betreten des Spiels: der Browser bleibt ansprechbar, die Musik laeuft weiter. Die Bildschleife ruht so lange (spiel.js)
- async springeWeich(x,z){const c={x,z},F=this.FN,D=this.FF,luft=()=>new Promise(r=>setTimeout(r,0));F.fertig();D.fertig();F.ziel(x,z,16);D.ziel(x,z,8);while(F.arbeit||D.arbeit){F.weiter(25);D.weiter(25);await luft()}
+ // dasselbe in kleinen Stuecken beim Betreten des Spiels: der Browser bleibt ansprechbar, die Musik laeuft weiter. Beim Betreten ruht die Bildschleife (spiel.js), auf Reisen laeuft sie weiter: dann darf schritt() das Gelaende nicht zum alten Ort zurueckziehen, sonst wird die Reise nie fertig
+ async springeWeich(x,z){const weich=this.weich={x,z,da:0};try{await this.springeWeich_(x,z)}finally{weich.da=performance.now()}}
+ async springeWeich_(x,z){const c={x,z},F=this.FN,D=this.FF,luft=()=>new Promise(r=>setTimeout(r,0));F.fertig();D.fertig();F.ziel(x,z,16);D.ziel(x,z,8);while(F.arbeit||D.arbeit){F.weiter(25);D.weiter(25);await luft()}
   this.hochNah();this.hochFern(3);await luft();while(!this.kachelArbeit(c,40))await luft();this.neu=true}
  hochNah(){this.t.tHI.value.needsUpdate=this.t.tMI.value.needsUpdate=true;this.neu=true;this.kC?.clear()}
  // die Bilder der Ferne nacheinander hochladen, damit kein Bild stockt
- hochFern(alle){const q=[this.t.tHA,this.t.tMA,this.bx.tBG,this.bx.tBM];if(alle){for(const t of q)t.value.needsUpdate=true;this.nochF=0;this.wasserStellen()}else{q[4-this.nochF].value.needsUpdate=true;if(--this.nochF===0)this.wasserStellen()}}
- schritt(dt,C){const c=C.position;if(Math.abs((this.pegel||0)-(this.pegelW||0))>.15||!this.pegel&&this.pegelW){this.pegelW=this.pegel||0;this.wasserStellen()}
-  if(!this.K.innen&&(Math.abs(c.x-HX)>200||Math.abs(c.z)>500)){
+ hochFern(alle){const q=[this.t.tHA,this.t.tMA,this.bx.tBG],b=this.bx.tBG.value;if(alle){b.clearLayerUpdates();for(const t of q)t.value.needsUpdate=true;this.nochF=0;this.wasserStellen()}else{const i=4-this.nochF;/* 2 und 3: die beiden Lagen der Bergbilder nacheinander */if(i>1)b.addLayerUpdate(i-2);q[Math.min(i,2)].value.needsUpdate=true;if(--this.nochF===0)this.wasserStellen()}}
+ schritt(dt,C){const c=C.position;this.wl.schritt(dt,c);if(Math.abs((this.pegel||0)-(this.pegelW||0))>.15||!this.pegel&&this.pegelW){this.pegelW=this.pegel||0;this.wasserStellen()}
+  /* bis das Auge am Ziel ist */const q=this.weich;if(q&&q.da&&(Math.hypot(c.x-q.x,c.z-q.z)<130||performance.now()-q.da>2500))this.weich=null;
+  if(!this.weich&&!this.K.innen&&(Math.abs(c.x-HX)>200||Math.abs(c.z)>500)){
    const F=this.FN,D=this.FF;this.t.uWM.value.set(c.x,c.z);
    if(Math.max(Math.abs(c.x-F.x),Math.abs(c.z-F.z))>130)this.springe(c.x,c.z);
    if(this.nochF)this.hochFern();

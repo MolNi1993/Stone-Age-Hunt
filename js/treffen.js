@@ -134,11 +134,12 @@ function stelleAlle(){if(!L)return;plane();koerper(true);for(const P of leute.M.
 
 // ---------- Gespraech ----------
 const neutral=P=>P.d.stamm==='fahrende',darf=(a,b)=>{const h=uhr();return h>=a&&h<b};
-function gruss(P){const st=stand(v5()),n=TP.streu(P.d.id,Math.floor(uhr()));
+function gruss(P){const kap=C.Kap?.gruss5(P);if(kap)return kap;const st=stand(v5()),n=TP.streu(P.d.id,Math.floor(uhr()));
  if(P.d.amt_==='gast')return st.da>1?reihe('gast.wieder',n):(st.da=2,tx('gast.gruss'));if(P.d.amt_==='spiel')return tx(darf(...KAMPF)&&tagNr()<3?'spiel.gruss':'spiel.zu');
  return P.d.stamm==='clan'?reihe('wir',n):FW.gruss(C.Fr,P)}
 function wahl(P,A){
  const Lb=C.Lb,st=stand(v5()),t=tagNr();
+ if(C.Kap?.wahl5(P,A))return;
  if(P.d.amt_==='gast'){if(streitOffen())A.push({t:`<b>${tx('streit.hoeren')}</b>`,f:hoere});A.push({t:tx('gast.was'),f:()=>Lb.anfang(tx('gast.plan'))});if(st.ehre||st.mit.length)A.push({t:tx('tafel'),f:()=>{Lb.schluss(1);C.blatt('treffen')}});if(darf(5.5,20))A.push({t:tx('heim'),f:()=>reise(false)});return}
  if(P.d.amt_==='spiel'){if(t<3&&!st.ehre&&darf(...KAMPF))for(const a of TP.KUENSTE)if(!st.mit.includes(a)){const g=bester(a);if(g)A.push({t:`${tx('spiel.'+a)} <small>${tx('gegen',C.name(g.d),da(g.d.stamm))}</small>`,f:()=>antreten(a)})}
   A.push({t:tx('tafel'),f:()=>{Lb.schluss(1);C.blatt('treffen')}});return}
@@ -251,13 +252,13 @@ async function reise(hin){
  }finally{S.K.lumNeu=true;C.sichern();Lb.G.sperren();await C.schwarz(false,900)}}
 const reiseZeit=()=>{const b=TP.bis(tag(v5())),h=uhr();return b===0&&h>=5.5&&h<17||b===-1&&h>=5&&h<14};
 
-export const treffen={name:'treffen',suchRang:RANG.reden,
+export const treffen={name:'treffen',suchRang:RANG.reden,schlichtbar5(){const e=stand(v5()).streit;return!!e&&!e.t&&tagNr()===1&&darf(...STREIT)},
  test:{TP,stand:()=>stand(v5()),da:()=>L,heim:()=>heim,leute:()=>leute,reise,fertig,raeume,plane,stelleAlle,besetze,zanke,hoere,schlichte,antreten,bester,ehre,abschluss,bann,fest,festPaare,vollziehe,werben,auf_,get R(){return R}},
  bereit(ctx){
   C=ctx;ctx.Tr=this;leute=new Fremdleute(ctx.S);
   leute.beiTreffer=(P,n,wer)=>{if(!neutral(P)&&P.d.stamm!=='clan')P.d.leben=Math.max(1,Math.round(P.huelle.leben));C.S.ton.spiel('schmerz_'+P.d.w,.7,P.p);if(wer===C.J)bann(P)};
   leute.beiTod=(P,wer)=>{P.stumm=1;const e=L?.D.find(e=>e.d.id===P.d.id);if(e)e.weg=1;if(wer===C.J)bann(P);if(neutral(P))return;if(P.d.orig)C.St.tod(P.d.orig,wer===C.J||wer?.d?'kampf':'tier',wer===C.J?'du':wer?.d?.id||wer?.art||null);else C.Fr.faellt(P,wer)}},
- auf(){an=true;planT=0;hoerT=8;if(rechnet())stand(v5())},
+ auf(){TP.setzeSchub(v5().treffSchub||0);an=true;planT=0;hoerT=8;if(rechnet())stand(v5())},
  ab(){if(C)laut(0);raeume();an=false},
  leere(){if(L){leute.leer();}raeume()},
  // laeuft es gerade hier? unterwegs.js und die Wildnis lassen den Platz dann in Ruhe
@@ -272,7 +273,7 @@ export const treffen={name:'treffen',suchRang:RANG.reden,
   if(d>FORT+20){laut(0);return}if((planT-=dt)<0){planT=2;plane()}koerper();if((lautT-=dt)<0){lautT=.8;laut(d)}if(jetzt())fest(dt);
   if(d<45&&(hoerT-=dt)<0){hoerT=5+Math.random()*7;const A=[...leute.M.values()].filter(P=>!P.t.weit);if(A.length>5){const P=A[Math.floor(Math.random()*A.length)],k=!istErwachsen(P.d);C.S.ton.spiel(k?'kind_lacht'+(Math.random()<.5?0:1):'gemurmel',k?.4:.28,P.p);if(wettkampf.test.stand()&&L.zu&&Math.random()<.5)C.S.ton.spiel('jubel',.35,P.p)}}},
  selten(){
-  if(!rechnet()){if(L||bau)raeume();return}
+  TP.setzeSchub(v5().treffSchub||0);if(!rechnet()){if(L||bau)raeume();return}
   const v=v5(),alt=v.treffen,t=tag(v);if(alt&&typeof alt==='object'&&!alt.aus&&alt.n<TP.jahr(t))abschluss(alt);
   const st=stand(v),b=TP.bis(t),h=uhr(),lauft=jetzt(),d=weit();if(S_().length<3)return;
   if(!st.aus&&b<=-TP.TAGE&&!lauft)abschluss(st);

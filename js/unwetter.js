@@ -41,7 +41,7 @@ export const unwetter={name:'unwetter',
   const w=U.uWind.value,st=u.sturm,wald=W.maske(J.p.x,J.p.z,0);
   // der Sturm schiebt; geduckt und im Wald weniger
   if(st>.35&&!J.reitet&&J.leben>0){const p=(st-.35)*2.1*(1-.75*J.hock)*(1-.55*wald)*(.8+.35*Math.sin(J.t*1.7)+.2*Math.sin(J.t*4.1));J.v.x+=w.x*p*(J.boden&&!J.schw?11:2)*dt;J.v.z+=w.y*p*(J.boden&&!J.schw?11:2)*dt}
-  if(st>.3){laubT+=dt*(st-.2)*46;const c=C.K.C.position;while(laubT>1){laubT--;if(u.schnee>.4)continue;const a=Math.random()*6.28,r=zf(3,17),v=4+7*st;S.P.neu({art:4,x:c.x+Math.cos(a)*r-w.x*7,y:c.y+zf(-1.2,3.5),z:c.z+Math.sin(a)*r-w.y*7,vx:w.x*v,vy:zf(-.4,.8),vz:w.y*v,g:.6,br:.25,w:1.3,tr:1.6,s0:zf(.012,.034),l:zf(1.4,2.6),c:Math.random()<.6?[.22,.17,.07]:[.12,.14,.05],dr:zf(3,11),ein:.1})}}
+  if(st>.3){laubT+=dt*(st-.2)*46;const c=C.K.C.position;while(laubT>1){laubT--;if(u.schnee>.4||W.wuestig>.5)continue;const a=Math.random()*6.28,r=zf(3,17),v=4+7*st;S.P.neu({art:4,x:c.x+Math.cos(a)*r-w.x*7,y:c.y+zf(-1.2,3.5),z:c.z+Math.sin(a)*r-w.y*7,vx:w.x*v,vy:zf(-.4,.8),vz:w.y*v,g:.6,br:.25,w:1.3,tr:1.6,s0:zf(.012,.034),l:zf(1.4,2.6),c:Math.random()<.6?[.22,.17,.07]:[.12,.14,.05],dr:zf(3,11),ein:.1})}}
   if(st>.8&&(baumT-=dt)<0){baumT=zf(16,42);this.baum()}
   this.frost(dt,u);this.flut(dt,u)},
  // Blitz irgendwo ringsum, selten ganz nah in einen Baum

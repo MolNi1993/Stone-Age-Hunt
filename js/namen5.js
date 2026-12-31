@@ -4,6 +4,7 @@ import {sprache} from './sprache.js';
 
 const SPALTE={hi:0,ja:1,zh:2};
 const LISTE=`
+Nemra नेम्रा ネムラ 内姆拉|Ilvar इल्वार イルヴァル 伊尔瓦|Tuvi तूवी トゥーヴィ 图薇|Orrek ओर्रेक オレク 奥雷克|Maro मैरो マーロ 马洛|Ibba इब्बा イッバ 伊芭
 Anuri अनूरी アヌリ 阿努丽|Belna बेल्ना ベルナ 贝尔娜|Cesa चेसा チェサ 切萨|Eyla एय्ला エイラ 艾依拉|Faru फ़ारू ファル 法露|Gisa गीज़ा ギーザ 吉萨|Hesa हेसा ヘーサ 赫萨|Ilani इलानी イラニ 伊拉妮|Kiru कीरू キル 琪露|Lenu लेनू レヌ 蕾努
 Nira नीरा ニラ 妮蕊|Odani ओदानी オダニ 奥达妮|Palu पालू パル 帕露|Sihu सीहू シフ 西胡|Teva तेवा テヴァ 特娃|Umari ऊमारी ウマリ 乌玛丽|Vari वारी ヴァリ 瓦莉|Wila वीला ヴィラ 维拉|Zelu त्सेलू ツェル 泽露|Amri आम्री アムリ 阿姆丽
 Birani बिरानी ビラニ 比拉妮|Denu देनू デヌ 德努|Eluni एलूनी エルニ 埃露妮|Haru हारू ハル 哈露|Imra इम्रा イムラ 伊姆拉|Kalu कालू カル 卡露|Lisu लीसू リス 丽苏|Melu मेलू メル 梅露|Niru नीरू ニル 妮露|Omi ओमी オミ 奥米

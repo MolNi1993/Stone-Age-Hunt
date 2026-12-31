@@ -286,4 +286,4 @@ void main(){if(uPass>.5)discard;vec3 n=normalize(vN),p=vP;float am=vA.y;
  // unter Wasser schluckt der Weg des Lichts erst das Rot, dann den Rest
  float tw=dt<uTeich.w+2.?max(0.,uTeich.y-p.y):0.;o*=exp(-tw*(1.+1./max(.25,V.y))*vec3(2.3,1.5,1.5));
  ${R.plan.schacht?`/* der Schacht zur Tiefe laeuft ins Schwarze aus, das Netz endet dort */o*=max(smoothstep(${(R.my+R.box[2]+.35).toFixed(3)},${(R.my+R.plan.knoten.v2[2]-.9).toFixed(3)},p.y),step(${(R.plan.schacht[2]+.8).toFixed(2)},distance(p.xz,vec2(${(R.mx+R.plan.schacht[0]).toFixed(3)},${(R.mz+R.plan.schacht[1]).toFixed(3)}))));`:''}
- gl_FragColor=vec4(nebel(o,p),1.);}`})}
+ o=nebel(o,p);{float w=ns*(1.-ka)*smoothstep(.2,.02,tw);glanz_=w*(.04+.96*pow(1.-sat(dot(nn,V)),5.))*ao*smoothstep(.3,.8,n.y);}gl_FragColor=vec4(o,SPIEGELT);}`})}

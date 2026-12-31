@@ -237,13 +237,13 @@ export class Figuren{
    if(takt_>1){t.rest=(t.rest||0)+dt;if((this.i+nr)%takt_){t.g.ruht=true;continue}h=t.rest}
    t.rest=0;
    t.animiere(h,W,t.o||{});t.g.updateMatrixWorld(true);t.nach?.(h,t);
-   if(S.kalt&&(t.dk??99)<45)this.frost(t,h);
+   if((S.kalt||S.Ei)&&(t.dk??99)<45)this.frost(t,h);
    if(t.w)this.halte(t,h)}}
  // In der Kaelte: sichtbarer Atem, und wer durch den Schnee geht, laesst Stapfen zurueck
  frost(t,h){
   const S=this.S,g=t.g,gr=g.scale.y||1;
-  if(t.v>.25&&!t.hoch&&!(t.sitzt>0)&&U.uSchnee.value>.28){t.sf=(t.sf||0)+t.v*h;if(t.sf>(t.v>2.4?1.05:.66)*gr){t.sf=0;t.sl=!t.sl;if(Math.hypot(g.position.x-S.J.p.x,g.position.z-S.J.p.z)<24)/* sonst verdraengen die Leute des Lagers die eigene Spur */S.stapfe(g.position.x,g.position.z,g.rotation.y,t.sl,gr)}}
-  if(t.dk>26||S.K.innen||(t.at=(t.at??Math.random()*3)-h)>0)return;t.at=(t.v>2.4?1.2:2.3)+Math.random()*1.5;
+  if(t.v>.25&&!t.hoch&&!(t.sitzt>0)&&(U.uSchnee.value>.28||S.Ei)){t.sf=(t.sf||0)+t.v*h;if(t.sf>(t.v>2.4?1.05:.66)*gr){t.sf=0;t.sl=!t.sl;if(Math.hypot(g.position.x-S.J.p.x,g.position.z-S.J.p.z)<24)/* sonst verdraengen die Leute des Lagers die eigene Spur */S.stapfe(g.position.x,g.position.z,g.rotation.y,t.sl,gr)}}
+  if(!S.kalt||t.dk>26||S.K.innen||(t.at=(t.at??Math.random()*3)-h)>0)return;t.at=(t.v>2.4?1.2:2.3)+Math.random()*1.5;
   const k=t.k0?.kopf,B=t.B?.kopf;if(!k||!B)return;const m=_a.copy(k.b).sub(k.a).multiplyScalar(.10);m.z+=.14;m.applyMatrix4(B.matrixWorld);
   const d=_b.set(0,-.12,1).transformDirection(B.matrixWorld),q=g.rotation.y;S.P.atem(m,d,.45*Math.min(1,gr),{x:Math.sin(q)*t.v,z:Math.cos(q)*t.v})}
  stufe(t,fk,viele){

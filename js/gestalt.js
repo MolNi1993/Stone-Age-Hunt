@@ -316,7 +316,7 @@ export const gestalt={name:'gestalt',
  pause(dt){
   if(document.body.dataset.blatt==='foto'){if(S.mit>0){/* jemand ist beigetreten, die Welt laeuft weiter */foto.ende();C.zeige('pause')}else foto.schritt(dt);return}foto.ende();
   if(document.body.dataset.blatt==='aussehen'){if(!this.vorschau)this.zeigVorschau()}else if(this.vorschau){this.schlussVorschau();return}
-  if(!this.vorschau)return;this.stelleVor(dt);const K=C.K;C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu=true;K.fernNeu=true}};
+  if(!this.vorschau)return;this.stelleVor(dt);const K=C.K;C.W.neu=true;C.W.schritt(.0001,K.C);K.lumNeu='hell'/* nur die Belichtung, nicht die Vorgeschichte der Kantenglaettung */;K.fernNeu=true}};
 const _eu=new T.Euler;
 
 // ---------- Fotomodus ----------
@@ -361,12 +361,12 @@ export const foto={an:false,k:{},st:[0,0,0],F:new Map,
  stelle(neu){
   const K=C.K,c=K.C,L=K.look;this.halt(this.p);c.position.copy(this.p);c.rotation.set(this.pit,this.yaw,0,'YXZ');if(Math.abs(c.fov-this.fov)>.01){c.fov=this.fov;c.updateProjectionMatrix()}c.updateMatrixWorld();
   if(neu||!this.letzt||this.letzt.distanceToSquared(this.p)>1){this.letzt=this.p.clone();if(neu)C.W.neu=true;K.fernNeu=true;for(const t of S.leute)if(t.g.visible&&t.g.position.distanceToSquared(this.p)<64)t.setzeLod(0)}
-  C.W.schritt(.0001,c);S.P.schritt(0,C.W);K.lumNeu=true;const fo=this.weite();L.fokus=neu||!this.b?fo:L.fokus+(fo-L.fokus)*.18;L.blende=BLENDE[this.b];L.saett=this.alt.saett*FARBE[this.f]},
+  C.W.schritt(.0001,c);S.P.schritt(0,C.W);K.lumNeu='hell';const fo=this.weite();L.fokus=neu||!this.b?fo:L.fokus+(fo-L.fokus)*.18;L.blende=BLENDE[this.b];L.saett=this.alt.saett*FARBE[this.f]},
  ende(){if(!this.an)return;this.an=false;if(this.fo)this.flamme(S._fV);this.fo=null;this.k={};this.st=[0,0,0];Object.assign(C.K.look,this.alt);if(this.url)setTimeout(URL.revokeObjectURL,3e4,this.url);this.url=null;
   J.wurzel.visible=true;gestalt.lage=-1;J.kamera(.0001,false);if(gestalt.t&&gestalt.w<.5)gestalt.zeig(gestalt.t,J.schw?0:2);C.W.neu=true;C.W.schritt(.0001,C.K.C);C.K.lumNeu=C.K.fernNeu=true},
  // volle Aufloesung, auch wenn das Spiel gerade kleiner rechnet; das Bild muss im selben Zug aus der Leinwand, danach ist sie leer
  knips(){
-  const K=C.K,D=K.dpr,c=document.querySelector('#c');K.dpr=Math.max(1,Math.min(devicePixelRatio||1,1.5));if(D!==K.dpr)K.groesse(innerWidth,innerHeight);this.stelle();C.K.look.fokus=this.weite();S.zeichne();S.ton.spiel('klick',.6);
+  const K=C.K,D=K.dpr,c=document.querySelector('#c');K.dpr=Math.max(1,Math.min(devicePixelRatio||1,1.5));if(D!==K.dpr)K.groesse(innerWidth,innerHeight);this.stelle();C.K.look.fokus=this.weite();/* zeitliche Glaettung braucht eine Reihe von Bildern */for(let i=Q.zeit?24:1;i--;)S.zeichne();S.ton.spiel('klick',.6);
   const n=`hunt-of-the-clans-${C.v5().tag??C.Lb.v.tag}-${++this.n}.png`;
   return new Promise(r=>c.toBlob(b=>{if(D!==K.dpr){K.dpr=D;K.groesse(innerWidth,innerHeight)}if(!b||!this.an){r(null);return}
    if(this.url)setTimeout(URL.revokeObjectURL,3e4,this.url);const u=this.url=URL.createObjectURL(b);Object.assign(document.createElement('a'),{href:u,download:n}).click();

@@ -1,11 +1,12 @@
 // Kleintiere: Voegel, Fische, Hasen, Lemminge. Alle Exemplare einer Art werden in einem Zug gezeichnet, bewegt wird im Eckenprogramm.
-import {T,U,Q,material,hole,entpacke} from './kern.js';import {lagen,fluss} from './welt.js';import {imSee,BECKEN,SEE} from './wasser.js';
+import {T,U,Q,material,hole,entpacke} from './kern.js';import {lagen,fluss} from './welt.js';import {imSee,BECKEN,SEE} from './wasser.js';import {GIFTIG,gifttier} from './gifttiere.js';
 const V=T.Vector3,zf=(a,b)=>a+Math.random()*(b-a),kl=T.MathUtils.clamp,dw=a=>Math.atan2(Math.sin(a),Math.cos(a)),aus=L=>L[Math.random()*L.length|0];
-// a: 0 Vierbeiner, 1 Vogel sitzend, 2 Vogel fliegend, 3 Fisch. pv: Drehpunkte (vorn y,z; hinten y,z), ho: Hals y,z; Ohr y,z
+// a: 0 Vierbeiner, 1 Vogel sitzend, 2 Vogel fliegend, 3 Fisch, 4 Schlange, 5 Skorpion. pv: Drehpunkte (vorn y,z; hinten y,z), ho: Hals y,z; Ohr y,z
 const MOD={hase_l:{a:0,pv:[.175,.128,.165,-.140],ho:[.235,.170,.330,.212]},hase_s:{a:0,pv:[.1,.08,.1,-.08],ho:[.24,.085,.345,.080]},lemming:{a:0,pv:[.017,.030,.017,-.030],ho:[.03,.03,0,0]},
  rabe_s:{a:1,pv:[.150,-.02,0,0],ho:[.198,.100,0,0]},huhn_s:{a:1,pv:[.072,-.01,0,0],ho:[.087,.072,0,0]},ente_s:{a:1,pv:[0,0,0,0],ho:[.022,.100,0,0]},ammer_s:{a:1,pv:[.032,-.004,0,0],ho:[.041,.030,0,0]},
  rabe_f:{a:2,pv:[.0286,.28,.012,0]},huhn_f:{a:2,pv:[.0264,.126,.012,0]},ente_f:{a:2,pv:[.0385,.21,.012,0]},ammer_f:{a:2,pv:[.0094,.066,.004,0]},kranich_f:{a:2,pv:[.030,.505,.03,0]},adler_f:{a:2,pv:[.0385,.475,.03,0]},
- forelle:{a:3,pv:[.42,0,0,0]},lachs:{a:3,pv:[.86,0,0,0]},hecht:{a:3,pv:[.82,0,0,0]},elritze:{a:3,pv:[.08,0,0,0]}};
+ forelle:{a:3,pv:[.42,0,0,0]},lachs:{a:3,pv:[.86,0,0,0]},hecht:{a:3,pv:[.82,0,0,0]},elritze:{a:3,pv:[.08,0,0,0]},
+ geier_s:{a:1,pv:[.305,-.02,0,0],ho:[.446,.124,0,0]},geier_f:{a:2,pv:[.045,.485,.036,0]},viper_l:{a:4,pv:[.60,0,0,0]},viper_r:{a:4,pv:[.60,1,0,0]},skorpion:{a:5,pv:[.0095,-.020,0,0]}};
 const VS=/*glsl*/`attribute vec4 w4,farbe,iP,iQ,iA;uniform vec4 uPv,uHo;uniform float uGr;varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;varying float vF;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void rx(inout vec3 p,inout vec3 n,vec2 o,float a){float c=cos(a),s=sin(a);vec2 q=p.yz-o;p.yz=o+vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
@@ -17,21 +18,41 @@ void main(){vec3 p=position.xyz*uGr,n=normal.xyz;vO=p;float ph=iA.x,A=iA.y;
 #elif ART==2
  {float s=w4.y>.5?1.:-1.,d=max(abs(p.x)-uPv.x,0.),f=step(.001,w4.x);float hoch=sin(ph),a1=A*hoch+iA.z,a2=A*.75*sin(ph-1.15)-iA.z*.35;float d1=min(d,uPv.y),d2=max(d-uPv.y,0.);float falt=1.-A*.32*max(0.,cos(ph));d2*=falt;
   float b=f*mix(a1,a1+a2,smoothstep(uPv.y*.7,uPv.y*1.3,d));vec2 q=vec2(d1*cos(a1)+d2*cos(a1+a2),d1*sin(a1)+d2*sin(a1+a2));float yy=p.y-uPv.z;p.x=mix(p.x,s*(uPv.x+q.x-yy*sin(b)),f);p.y=mix(p.y,uPv.z+q.y+yy*cos(b),f);p.z-=f*d2*(1.-falt)*1.6;float c=cos(b),t=sin(b);n=vec3(n.x*c-n.y*t*s,n.x*t*s+n.y*c,n.z);}
+#elif ART==4
+ // gestreckt: Seitenwinden, zwei Schlingen laufen nach hinten und heben sich dabei; zusammengerollt: Hals hebt sich (A) und stoesst vor (iA.z), die Windungen reiben (ph)
+ if(uPv.y<.5){float u=sat(.5-p.z/uPv.x),k=u*9.4-ph,e=smoothstep(0.,.22,u)*(1.-.35*smoothstep(.75,1.,u)),a=A*uPv.x*.105;p.x+=a*(e*sin(k)+(1.-e)*sin(-ph+1.2)*.25);p.z+=A*uPv.x*.10*(u-.5);p.y+=A*uPv.x*.030*max(0.,cos(k))*e;float st=-a*e*9.4*cos(k)/uPv.x;n=normalize(vec3(n.x,n.y,n.z-st*n.x));}
+ else{float w=w4.x;p.x+=(1.-w)*A*.0016*sin(ph+p.z*60.);p.y+=w*w*(A*.030+iA.z*.055);p.z+=w*w*iA.z*.30-w*A*.012*(1.-iA.z);}
+#elif ART==5
+ {float q=ph+w4.y*6.2832;p.z+=w4.x*A*.0075*sin(q);p.y+=w4.x*A*.0060*max(0.,cos(q));rx(p,n,uPv.xy,w4.z*(iA.z*.85+iA.w*.10-.06*sin(ph*.2)));p.y+=w4.w*iA.w*.010;p.x*=1.+w4.w*iA.w*.35;p.z+=w4.w*iA.w*.004;}
 #else
  {float u=.5-p.z/uPv.x,e=.10+.90*u*u,k=u*5.2-ph,a=A*uPv.x*(e*sin(k)+.0*u);p.x+=a+w4.x*A*uPv.x*.10*sin(k-.9);float st=A*(1.8*u*sin(k)+e*5.2*cos(k));n=normalize(vec3(n.x,n.y,n.z+st*n.x));if(w4.y>.5)p.y+=w4.x*.05*uPv.x*sin(ph*.8);}
 #endif
- vP=qr(iQ,p*iP.w)+iP.xyz;vN=qr(iQ,n);vC=farbe;vW=iA.w;vF=w4.x;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+ vP=qr(iQ,p*iP.w)+iP.xyz;vN=qr(iQ,n);vC=farbe;vW=iA.w;vF=w4.x;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+#if ART>3
+ /* das gezeichnete Gelaende weicht um einige Zentimeter von der Rechenhoehe ab: so kleine Tiere in der Tiefe ein Stueck vorziehen, sonst stecken sie im Sand */
+ {vec4 q=projectionMatrix*viewMatrix*vec4(vP+normalize(cameraPosition-vP)*min(.07,.3*distance(cameraPosition,vP)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}
+#endif
+}`;
 const FS=/*glsl*/`varying vec3 vP,vN,vO;varying vec4 vC;flat varying float vW;varying float vF;uniform float uGr;
 vec3 bump(vec3 n,float h){vec3 a=dFdx(vP),b=dFdy(vP);float x=dFdx(h),y=dFdy(h);vec3 r=cross(b,n),s=cross(n,a);float d=dot(a,r);return normalize(abs(d)*n-sign(d)*(x*r+y*s)+n*1e-12);}
 void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vP);if(dot(n,V)<0.)n=-n;vec3 c=vC.rgb*vC.rgb*.80;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86);float ao=vC.a,r=.8,al=1.;vec3 f0=vec3(.04);float L=distance(cameraPosition,vP),nah=sat(1.4-L/(uGr*26.));vec3 o=vO/uGr;
 #if ART==0
  float q=texture(uRausch,vec2(o.x*2.3+o.y*2.1,o.z*.42)).g*.6+texture(uRausch,vec2(o.x*6.1-o.y*5.3,o.z*1.1)).b*.4;c*=.62+.76*q;if(vW>.5){float l=dot(c,vec3(.33));c=mix(c,vec3(.80,.81,.84)*(.72+.4*q),smoothstep(.012,.05,l));}n=bump(n,q*uGr*.016*nah);r=.9;
+#elif ART==4
+ // gekielte Schuppen als Rautennetz
+ float sf=o.x*uGr*1150.,sg=o.z*uGr*1150.,sch=sin(sf+sg)*sin(sf-sg);nah=sat(1.6-L*.55);c*=.92+.22*sch*nah;n=bump(n,sch*.00035*nah);r=.62;f0=vec3(.035);
+#elif ART==5
+ nah=sat(1.6-L*.8);float q=texture(uRausch,o.xz*1.7).g;c*=.85+.3*q;n=bump(n,q*.0002*nah);r=.34;f0=vec3(.05);
 #elif ART==3
  // Flossen (vF: 0 am Koerper, nach aussen groesser): duenne Haut mit feinen Strahlen, ohne Schuppen; am Schwanz und an der Brust faechern sie auf
  if(vF>.004){float x=o.z<-.72?o.y/(-o.z-.65)*96.:abs(o.x)>.03?(abs(o.x)-.08)/(.55-o.z)*58.:(o.z+abs(o.y)*.55)*430.;float st=mix(.5+.5*sin(x),.5,smoothstep(1.1,2.8,fwidth(x))),d=smoothstep(.0,.5,vF);c*=mix(1.,.62+.62*st,.35+.65*d)*mix(1.,1.35,d);r=.5;f0=vec3(.03);al=mix(.97,.46+.22*st,d);}else{
  float sch=sin(o.z*190.+sin(o.y*95.)*1.6)*sin(o.y*150.);float g=sat(1.-abs(n.y)*1.1);float sl=texture(uRausch,o.zy*vec2(3.,5.)).r;c*=.9+.18*sch*nah;n=normalize(n+vec3(0.,1.,0.)*sch*.10*nah);r=.40;c*=.72;f0=mix(vec3(.04),vec3(.17,.17,.15)*(.5+1.*sl),g*.75);}
 #else
- float q=texture(uRausch,vec2(o.x*3.+o.y*2.6,o.z*.9)).g;float fe=abs(fract(o.z*13.+sin(o.x*38.+o.y*31.)*.35)-.5)*2.;c*=.80+.30*q+.12*fe*nah;if(vW>.5){float l=dot(c,vec3(.33));
+ float q=texture(uRausch,vec2(o.x*3.+o.y*2.6,o.z*.9)).g;float fe=abs(fract(o.z*13.+sin(o.x*38.+o.y*31.)*.35)-.5)*2.;
+ #ifdef GROSS
+ fe=mix(.5,texture(uRausch,vec2(o.x*2.+o.y*1.6,o.z*.55)).b,.8);
+ #endif
+ c*=.80+.30*q+.12*fe*nah;if(vW>.5){float l=dot(c,vec3(.33));
  #ifdef WEISS
   c=mix(c,vec3(.82,.83,.86)*(.75+.35*q),smoothstep(.012,.05,l));
  #else
@@ -47,6 +68,8 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3
 
  #if ART==2
  float sh=schatten(vP+uSonne*.16,n);/* duenne Fluegel wuerfen sonst im Raster der Schattenkarte Schatten auf sich selbst: Karomuster */
+ #elif ART>3
+ float sh=schatten(vP+uSonne*.09,n);
  #else
  float sh=schatten(vP,n);
  #endif
@@ -56,14 +79,17 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3
 #elif ART==3
  if(vF>.004){k+=c/PI*(uSonneF*sh*sat(-dot(n,uSonne))*.55+umgebung(-n)*.35);/* unter Wasser schimmert das Wasser selbst durch: echte Durchsicht zeigte dort das Ufer ohne Truebung */if(vP.y<-.02){k=mix(k,vec3(.0115,.0195,.0174)*(umgebung(vec3(0.,1.,0.))+uSonneF*max(uSonne.y,0.)),(1.-al)*.9);al=1.;}}
 #endif
- gl_FragColor=vec4(nebel(k,vP),al);}`;
+ gl_FragColor=vec4(nebel(k,vP),ART==3?al:4./* Marke fuer die zeitliche Kantenglaettung, kern.js */);}`;
 const E=new T.Euler,QQ=new T.Quaternion,a1=new V,a2=new V,a3=new V;
 // Treffergroesse, Beute, Name im Sprachpaket
-const WERT={hase:{r:.19,b:1},lemming:{r:.07,b:0},huhn:{r:.15,b:1},rabe:{r:.20,b:0},ente:{r:.20,b:1},ammer:{r:.07,b:0},forelle:{r:.15,b:1},lachs:{r:.24,b:2},hecht:{r:.22,b:2}};
+const WERT={hase:{r:.19,b:1},lemming:{r:.07,b:0},huhn:{r:.15,b:1},rabe:{r:.20,b:0},ente:{r:.20,b:1},ammer:{r:.07,b:0},forelle:{r:.15,b:1},lachs:{r:.24,b:2},hecht:{r:.22,b:2},geier:{r:.30,b:0},viper:{r:.11,b:1},skorpion:{r:.05,b:0}};
+// suchen Kadaver
+const AAS={rabe:1,geier:1};
 export class Kleintiere{
  constructor(S){this.S=S;this.G=[];this.mehr=[];this.m={};this.zt=0;this.krT=zf(12,40);this.menge=Q.klein??1;this.ref=new V}
- async lade(){const[j,b]=await Promise.all([hole('assets/klein.json','json'),entpacke('assets/klein.bin')]);let o=0;const nimm=(K,n)=>{const a=new K(b,o,n);o+=a.byteLength+3&~3;return a};
-  for(const n in j){const M=MOD[n],D={ART:M.a};if(/huhn/.test(n))D.WEISS=1;if(/rabe/.test(n))D.GLANZ=1;const mat=material({name:'klein_'+n,a2c:M.a===3/* duenne Flossen lassen Licht durch */,side:M.a===2||M.a===3||/_s/.test(n)?T.DoubleSide:T.FrontSide,defines:D,uniforms:{uGr:{value:j[n].s},uPv:{value:new T.Vector4(...M.pv)},uHo:{value:new T.Vector4(...M.ho||[0,0,0,0])}},v:VS,f:FS});
+ async lade(){for(const f of['klein','klein15'])await this.ladeSatz(f)}
+ async ladeSatz(f){const[j,b]=await Promise.all([hole(`assets/${f}.json`,'json'),entpacke(`assets/${f}.bin`)]);let o=0;const nimm=(K,n)=>{const a=new K(b,o,n);o+=a.byteLength+3&~3;return a};
+  for(const n in j){const M=MOD[n],D={ART:M.a};if(/huhn/.test(n))D.WEISS=1;if(/rabe/.test(n))D.GLANZ=1;if(/geier/.test(n))D.GROSS=1;const mat=material({name:'klein_'+n,a2c:M.a===3/* duenne Flossen lassen Licht durch */,side:T.DoubleSide/* die Dreiecke laufen andersherum als ihre Normalen; einseitig gezeichnet saehe man die Tiere von innen */,defines:D,uniforms:{uGr:{value:j[n].s},uPv:{value:new T.Vector4(...M.pv)},uHo:{value:new T.Vector4(...M.ho||[0,0,0,0])}},v:VS,f:FS});
    const max=n==='elritze'?150:n.startsWith('ammer')?48:26;this.m[n]={s:j[n].s,l:j[n].l.map(([nv,ni],l)=>{const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(nimm(Int16Array,nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(nimm(Int8Array,nv*4),4,true));g.setAttribute('farbe',new T.BufferAttribute(nimm(Uint8Array,nv*4),4,true));g.setAttribute('w4',new T.BufferAttribute(nimm(Uint8Array,nv*4),4,true));g.setIndex(new T.BufferAttribute(nimm(Uint16Array,ni),1));for(const k of['iP','iQ','iA']){const a=new T.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a)}g.instanceCount=0;const X=lagen(new T.Mesh(g,mat),...(l?[0,3]:[0,1,3]));X.frustumCulled=false;X.visible=false;this.S.K.S.add(X);return{X,g,max,n:0}})}}}
  // ein Exemplar zeichnen
  zeig(n,p,s,yaw,pit,rol,ph,A,ex=0,w=0){const m=this.m[n],d=p.distanceTo(this.S.K.C.position);let L=m.l[d<26*m.s*s+3?0:1];if(L.n>=L.max)L=m.l[1];if(L.n>=L.max)return;const i=L.n++*4,a=L.g.attributes;QQ.setFromEuler(E.set(pit,yaw,rol,'YXZ'));a.iP.array.set([p.x,p.y,p.z,s],i);a.iQ.array.set([QQ.x,QQ.y,QQ.z,QQ.w],i);a.iA.array.set([ph,A,ex,w],i)}
@@ -76,12 +102,16 @@ export class Kleintiere{
  wiese(x,z,h){const W=this.S.W;return h>.35&&h<120&&W.maske(x,z,0)<.4&&W.maske(x,z,1)<.4&&W.normale(x,z,a3).y>.86&&Math.hypot(x-W.lager[0],z-W.lager[1])>26}
  wasserort(min,max,tief=.7){const R=this.ref,W=this.S.W;if(W.weit){for(let i=0;i<60;i++){const a=Math.random()*6.283,q=min+(max-min)*Math.sqrt(Math.random()),x=R.x+Math.sin(a)*q,z=R.z+Math.cos(a)*q,h=W.hoehe(x,z);if(h<-tief&&!W.fremd(x,z))return new V(x,h,z)}return null}for(let i=0;i<26;i++){let x,z;if(Math.hypot(R.x-SEE[0],R.z-SEE[1])<260&&Math.random()<.65){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*150;x=SEE[0]+Math.cos(a)*q*1.2;z=SEE[1]+Math.sin(a)*q}else{z=R.z+zf(-max,max);if(Math.random()<.4){const b=BECKEN.reduce((a,b)=>Math.abs(b[0]-R.z)<Math.abs(a[0]-R.z)?b:a);z=b[0]+zf(-18,18)}x=fluss(z)+zf(-7,7)}const d=Math.hypot(x-R.x,z-R.z);if(d<min||d>max||Math.abs(z)>860||W.fremd(x,z))continue;const h=W.hoehe(x,z);if(h<-tief)return new V(x,h,z)}return null}
  fuelle(){const S=this.S,z=S.H.z||{},nacht=S.nacht||S.Uhr?.an&&(S.Uhr.w[1]>.5||S.Uhr.w[3]>.6),schnee=!!z.schnee,k=this.menge,n=a=>this.G.reduce((s,g)=>s+(g.art===a?1:0),0),nah=this.frisch?1:0;const f=(a,x)=>Math.max(x?1:0,Math.round(x*k));
-  const W=this.S.W,w=(x,zz,h)=>this.wiese(x,zz,h);let p;
-  if(n('huhn')<f('huhn',nacht?1:3)&&(p=this.suche(nah?16:36,85,w,1)))this.gruppe('huhn',p,3+Math.random()*5|0,3.2,{weiss:schnee?1:0});
+  const W=this.S.W,w=(x,zz,h)=>this.wiese(x,zz,h),wu=W.weit&&(W.wuestig||0)>.6;let p;
+  if(wu){const w_=(x,z,h)=>h>.3&&W.normale(x,z,a3).y>.9&&W.land.rechne(x,z).wu>.8;
+   if(!nacht&&n('geier')<1&&(p=this.suche(70,230,w_)))this.gruppe('geier',p,3+Math.random()*3|0,9);
+   if(n('viper')<1&&Math.random()<.03&&(p=this.suche(16,55,w_)))this.gruppe('viper',p,1,0);
+   if(n('skorpion')<(nacht?2:1)&&Math.random()<.05&&(p=this.suche(7,26,w_)))this.gruppe('skorpion',p,1,0)}
+  if(!wu&&n('huhn')<f('huhn',nacht?1:3)&&(p=this.suche(nah?16:36,85,w,1)))this.gruppe('huhn',p,3+Math.random()*5|0,3.2,{weiss:schnee?1:0});
   if(n('hase')<f('hase',nacht?2:4)&&(p=this.suche(nah?14:32,80,w,1)))this.gruppe('hase',p,Math.random()<.3?2:1,2.5,{weiss:schnee?1:0});
-  if(n('lemming')<f('lemming',schnee?0:2)&&(p=this.suche(nah?5:11,32,w,1)))this.gruppe('lemming',p,3+Math.random()*3|0,2.4);
+  if(!wu&&n('lemming')<f('lemming',schnee?0:2)&&(p=this.suche(nah?5:11,32,w,1)))this.gruppe('lemming',p,3+Math.random()*3|0,2.4);
   if(!nacht&&n('ammer')<f('ammer',3)&&(p=this.suche(nah?14:34,85,w,1)))this.gruppe('ammer',p,(schnee?16:11)*k+Math.random()*6|0,2.6);
-  if(!nacht&&n('rabe')<1&&(p=this.suche(20,90,(x,y,h)=>h>.3)))this.gruppe('rabe',p,3,6);
+  if(!nacht&&!wu&&n('rabe')<1&&(p=this.suche(20,90,(x,y,h)=>h>.3)))this.gruppe('rabe',p,3,6);
   if(!nacht&&!schnee&&n('adler')<1&&(p=this.suche(60,170,()=>true)))this.gruppe('adler',p,1,0);
   if(!schnee&&n('ente')<f('ente',nacht?1:2)&&(p=this.wasserort(nah?22:50,150,.55)))this.gruppe('ente',p,3+Math.random()*4|0,3.5);
   if(n('forelle')<f('forelle',3)&&(p=this.wasserort(nah?3:14,58,.9)))this.gruppe('forelle',p,(4+Math.random()*4)*(.5+.5*k)|0,1.5);
@@ -89,14 +119,14 @@ export class Kleintiere{
   if(n('lachs')<1&&(p=this.wasserort(nah?8:18,70,1.2)))this.gruppe('lachs',p,4+Math.random()*3|0,2.2);
   if(n('hecht')<1&&(p=this.wasserort(6,60,1.6)))this.gruppe('hecht',p,1,0);this.frisch=0}
  gruppe(art,p,n,r,o={}){const g={art,mitte:p.clone(),ziel:p.clone(),L:[],zu:'da',t:zf(2,9),...o},W=this.S.W;for(let i=0;i<Math.max(1,n);i++){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*r*Math.sqrt(n/4),x=p.x+Math.cos(a)*q,z=p.z+Math.sin(a)*q;const h=W.hoehe(x,z);g.L.push({p:new V(x,h,z),v:new V,yaw:Math.random()*6.283,o:new V(Math.cos(a)*q,0,Math.sin(a)*q),s:zf(.88,1.1),ph:Math.random()*6.28,t:zf(0,3),zu:'da',tu:0,A:0,ex:0,rol:0,pit:0,i,z:Math.random()})}
-  if(FISCH[art])for(const b of g.L){const h=W.hoehe(b.p.x,b.p.z);b.p.y=Math.min(-.25,Math.max(h+.2,h*zf(.35,.75)));b.o.y=zf(-.35,.35)}if(art==='ente')for(const b of g.L){b.p.y=0;b.z=b.i%2?1:0}if(art==='rabe')for(const b of g.L){b.zu='flug';b.p.y+=zf(14,24);b.v.set(5,0,0)}if(art==='adler'){g.mitte.y=Math.max(p.y,0)+zf(48,80);g.R=zf(26,42)}this.G.push(g);return g}
+  if(FISCH[art])for(const b of g.L){const h=W.hoehe(b.p.x,b.p.z);b.p.y=Math.min(-.25,Math.max(h+.2,h*zf(.35,.75)));b.o.y=zf(-.35,.35)}if(art==='ente')for(const b of g.L){b.p.y=0;b.z=b.i%2?1:0}if(AAS[art])for(const b of g.L){b.zu='flug';b.p.y+=art==='geier'?zf(40,64):zf(14,24);b.v.set(5,0,0)}if(art==='adler'){g.mitte.y=Math.max(p.y,0)+zf(48,80);g.R=zf(26,42)}this.G.push(g);return g}
  // im Herbst grosse Zuege nach Sueden, im Fruehling zurueck nach Norden, sonst kleine Trupps irgendwohin
  kraniche(){const R=this.ref,jz=this.S.Uhr?.an?U.uJz.value:0,zug=jz>.45?1:jz<-.35?-1:0,a=zug?zug*Math.PI/2+zf(-.3,.3):Math.random()*6.283,s=zug?zf(-35,35):zf(-60,60),dx=Math.cos(a),dz=Math.sin(a),n=zug?13+Math.random()*9|0:7+Math.random()*7|0;if(zug)this.krT=zf(48,95);const g={art:'kranich',zug,mitte:new V(R.x-dx*330-dz*s,Math.max(0,R.y)+zf(58,95),R.z-dz*330+dx*s),d:new V(dx,0,dz),L:[],t:0,rt:3};for(let i=0;i<n;i++){const k=Math.ceil(i/2),q=i%2?1:-1;g.L.push({k,q,ph:Math.random()*6.28,s:zf(.94,1.06),j:Math.random()*9})}this.G.push(g);return g}
  // ---------- Bewegung ----------
  schritt(dt){const S=this.S,W=S.W,C=S.K.C;if(!this.m.hase_l)return;const J=S.J;this.ref.copy(J.an?J.p:C.position);for(const n in this.m)for(const l of this.m[n].l)l.n=0;
   if((this.zt-=dt)<0||this.frisch){this.zt=.45;for(let i=this.G.length;i--;){const g=this.G[i],d=Math.hypot(g.mitte.x-this.ref.x,g.mitte.z-this.ref.z);if(!g.L.length||d>(MODWEIT[g.art]||150)&&!g.L.some(b=>b.zu==='tot'&&b.p.distanceTo(this.ref)<120))this.G.splice(i,1)}this.fuelle()}
   if(!S.nacht&&!S.H.z?.schnee&&!S.winter&&!(S.Uhr?.an&&S.Uhr.w[1]>.4)&&(this.krT-=dt)<0){this.krT=zf(70,150);this.kraniche()}
-  for(const g of this.G){g.t-=dt;this[g.art==='kranich'||g.art==='adler'?g.art:FISCH[g.art]?'schwarm':g.art==='ente'?'enten':g.art==='hase'||g.art==='lemming'?'nager':'voegel'](g,dt);g.schreck=null}
+  for(const g of this.G){g.t-=dt;if(GIFTIG[g.art]){gifttier(this,g,dt);g.schreck=null;continue}this[g.art==='kranich'||g.art==='adler'?g.art:FISCH[g.art]?'schwarm':g.art==='ente'?'enten':g.art==='hase'||g.art==='lemming'?'nager':'voegel'](g,dt);g.schreck=null}
   for(const f of this.mehr)f(dt);
   for(const n in this.m)for(const l of this.m[n].l){l.X.visible=l.n>0;l.g.instanceCount=l.n;if(l.n)for(const k of['iP','iQ','iA']){const a=l.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,l.n*4);a.needsUpdate=true}}}
  // Hase oder Huhn, das eine Falle fuehrt (mehr: Funktionen, die nach den Gruppen zeichnen): ein ruhiges Tier im Umkreis R aus seiner Gruppe loesen
@@ -107,24 +137,26 @@ export class Kleintiere{
  totSchritt(g,b,dt){const W=this.S.W,fi=!!FISCH[g.art],h=W.hoehe(b.p.x,b.p.z),nass=h<-.08;b.tt=(b.tt||0)+dt;const r=fi?.05:.06;/* aufgespiesst: der Fisch haengt am Speer und kommt mit */if(b.sp){const J=this.S.J,d=J.richtung(),a=J.auge(),k=1-Math.exp(-dt*9),w=1.55-.75*kl(b.tt/.9,0,1);b.p.x+=(a.x+d.x*w-b.p.x)*k;b.p.y+=(a.y+d.y*w-.22-b.p.y)*k;b.p.z+=(a.z+d.z*w-b.p.z)*k;b.rol+=(1.2+Math.sin(b.tt*22)*.35*Math.exp(-b.tt*2.5)-b.rol)*k;b.lag=1}else if(fi||nass&&b.p.y<.02){if(!fi&&!b.pl){b.pl=1;this.S.P.spritzer(b.p.x,0,b.p.z,.35);W.ring(b.p.x,b.p.z,1);this.S.ton.spiel('platsch_klein',.6,b.p)}const zi=-.03;b.v.multiplyScalar(Math.exp(-dt*2.5));b.p.addScaledVector(b.v,dt);b.p.y+=kl(zi-b.p.y,-.5,fi?.35:.8)*dt*1.6;b.rol+=((fi?2.7:1.35)-b.rol)*(1-Math.exp(-dt*1.4));b.pit*=Math.exp(-dt*3);b.lag=1}
   else if(!b.lag){b.v.y-=9.8*dt;b.p.addScaledVector(b.v,dt);b.rol+=b.wr*dt;b.pit+=b.wp*dt;if(b.p.y<h+r){b.p.y=h+r;if(b.v.y<-2.2){b.v.y*=-.18;b.v.x*=.4;b.v.z*=.4;b.wr*=.4;b.wp*=.3;this.S.ton.spiel('treffer_boden',.25,b.p)}else{b.lag=1;b.v.set(0,0,0)}}}
   else{const z=1.5*(b.wr<0?-1:1);b.rol=z+(dw(b.rol-z))*Math.exp(-dt*9);b.pit=dw(b.pit)*Math.exp(-dt*9);b.p.y=h+r*.8}
-  const n=g.art,w=b.w||0;if(fi)this.zeig(n,b.p,b.s,b.yaw,b.pit,b.rol,0,.02);else if(n==='hase')this.zeig('hase_l',b.p.clone().add(a1.set(0,b.lag?-.02:-.1,0)),b.s,b.yaw,b.pit,b.rol,1.2,.55,.3,w);else if(n==='lemming')this.zeig(n,b.p,b.s,b.yaw,b.pit,b.rol,0,0);else if(b.lag)this.zeig(n+'_s',a1.copy(b.p),b.s,b.yaw,b.pit,b.rol,1.5,.9,.7,w);else this.zeig(n+'_f',b.p,b.s,b.yaw,b.pit,b.rol,b.tt*9,.25,.75,w)}
+  const n=g.art,w=b.w||0;if(fi)this.zeig(n,b.p,b.s,b.yaw,b.pit,b.rol,0,.02);else if(n==='hase')this.zeig('hase_l',b.p.clone().add(a1.set(0,b.lag?-.02:-.1,0)),b.s,b.yaw,b.pit,b.rol,1.2,.55,.3,w);else if(n==='lemming')this.zeig(n,b.p,b.s,b.yaw,b.pit,b.rol,0,0);else if(n==='viper')this.zeig('viper_l',a1.copy(b.p).add(a2.set(0,b.lag?-.035:0,0)),b.s,b.yaw,b.pit,b.rol*1.9,1.1,.8,0);else if(n==='skorpion')this.zeig(n,a1.copy(b.p).add(a2.set(0,b.lag?-.03:0,0)),b.s*1.25,b.yaw,b.pit,b.rol*1.9,0,0,.5,0);else if(b.lag)this.zeig(n+'_s',a1.copy(b.p),b.s,b.yaw,b.pit,b.rol,1.5,.9,.7,w);else this.zeig(n+'_f',b.p,b.s,b.yaw,b.pit,b.rol,b.tt*9,.25,.75,w)}
  // ---- fliegen zu einem Ziel ----
  flieg(b,zx,zy,zz,dt,{v=10,wen=2.4,steig=5}={}){const dx=zx-b.p.x,dz=zz-b.p.z,y=Math.atan2(dx,dz),e=dw(y-b.yaw),k=kl(e,-wen*dt,wen*dt);b.yaw+=k;b.rol+=(kl(-e*1.1,-.85,.85)-b.rol)*(1-Math.exp(-dt*4));const vh=b.vh=(b.vh??2)+(v-(b.vh??2))*(1-Math.exp(-dt*2.2));b.v.x=Math.sin(b.yaw)*vh;b.v.z=Math.cos(b.yaw)*vh;const vy=kl((zy-b.p.y)*1.3,-steig*.8,steig);b.v.y+=(vy-b.v.y)*(1-Math.exp(-dt*3.2));b.p.addScaledVector(b.v,dt);const h=Math.max(0,this.S.W.hoehe(b.p.x,b.p.z))+.25;if(b.p.y<h){b.p.y=h;b.v.y=Math.max(b.v.y,1)}b.pit=-Math.atan2(b.v.y,vh)*.8;return Math.hypot(dx,dz)}
  schlag(b,dt,hz,A,gleit){const z=gleit?.05:A;b.A+=(z-b.A)*(1-Math.exp(-dt*7));b.ph+=dt*hz*6.283*(gleit?.35:1)}
  // ---- Huehner, Ammern, Raben ----
  voegel(g,dt){const S=this.S,W=S.W,art=g.art,E_=ART[art],gd=this.gefahr(g.mitte);let am=0;const m=a2.set(0,0,0);let n=0;for(const b of g.L)if(b.zu!=='tot'){m.add(b.p);n++;if(b.zu==='da')am++}if(n)g.mitte.copy(m).multiplyScalar(1/n);
   // Raben suchen Kadaver
-  let aas=null;if(art==='rabe'){aas=S.tiere.find(t=>t.tot&&(t.st?.zeit??9)>5&&t.p.distanceTo(g.mitte)<230)||S.knochen?.find(k=>k.distanceTo(g.mitte)<230)||null;if(aas?.p)aas=aas.p;if(aas!==g.aas){g.aas=aas;if(aas){g.ziel.copy(aas);g.t=0}}}
+  let aas=null;const gei=art==='geier';if(AAS[art]){aas=S.tiere.find(t=>t.tot&&(t.zt??9)>6&&t.p.distanceTo(g.mitte)<(gei?420:230))||S.knochen?.find(k=>k.distanceTo(g.mitte)<230)||null;if(aas?.p)aas=aas.p;if(aas!==g.aas){g.aas=aas;if(aas){g.ziel.copy(aas);g.t=0}}}
   const J=S.J,zuNah=(p,r)=>J.an&&!S.friedlich&&Math.hypot(p.x-J.p.x,p.z-J.p.z)<r;const flucht=am&&(gd<E_.scheu||g.schreck);
   if(flucht){const q=g.schreck||this.gq||this.ref;const w=Math.atan2(g.mitte.x-q.x,g.mitte.z-q.z);let z=null;for(let i=0;i<14&&!z;i++){const a=w+zf(-.9,.9),d=zf(...E_.weit),x=g.mitte.x+Math.sin(a)*d,zz=g.mitte.z+Math.cos(a)*d,h=W.hoehe(x,zz);if(h>.3&&W.maske(x,zz,0)<.5)z=new V(x,h,zz)}g.ziel=z||new V(g.mitte.x+Math.sin(w)*70,0,g.mitte.z+Math.cos(w)*70);for(const b of g.L)if(b.zu==='da'){b.zu='los';b.t=Math.random()*E_.streu}S.ton.spiel('flattern',art==='huhn'?1:.55,g.mitte,art==='ammer'?1.7:1);if(E_.ruf&&Math.random()<.8)S.ton.spiel(E_.ruf,.9,g.mitte);g.t=zf(14,30);g.flug=0}
-  else if(g.t<0){g.t=zf(...E_.takt);if(art==='rabe'){if(!aas){const p=this.suche(15,75,(x,z,h)=>h>.3);if(p)g.ziel.copy(p);g.landen=Math.random()<.5;for(const b of g.L)if(b.zu==='da'){b.zu='los';b.t=Math.random()*2}}if(Math.random()<.8)S.ton.spiel('rabe'+(Math.random()*2|0),.8,g.L[0]?.p||g.mitte)}else if(art==='ammer'&&am){const p=this.suche(10,65,(x,z,h)=>this.wiese(x,z,h),1);if(p){g.ziel.copy(p);for(const b of g.L)if(b.zu==='da'){b.zu='los';b.t=Math.random()*.7}S.ton.spiel('zwitschern'+(Math.random()*2|0),.6,g.mitte)}}else if(art==='huhn'&&!S.nacht&&Math.random()<.35)S.ton.spiel('huhn_ruf',.5,g.mitte)}
-  const landen=art!=='rabe'||(aas?!zuNah(aas,17):g.landen);
+  else if(g.t<0){g.t=zf(...E_.takt);if(AAS[art]){if(!aas){const p=this.suche(15,75,(x,z,h)=>h>.3);if(p)g.ziel.copy(p);g.landen=Math.random()<(gei?.25:.5);for(const b of g.L)if(b.zu==='da'){b.zu='los';b.t=Math.random()*2}}if(gei){if(am||aas)S.ton.spiel(am&&aas&&Math.random()<.35?'geier_droh':'geier_ruhe',.7,g.L[0]?.p||g.mitte)}else if(Math.random()<.8)S.ton.spiel('rabe'+(Math.random()*2|0),.8,g.L[0]?.p||g.mitte)}else if(art==='ammer'&&am){const p=this.suche(10,65,(x,z,h)=>this.wiese(x,z,h),1);if(p){g.ziel.copy(p);for(const b of g.L)if(b.zu==='da'){b.zu='los';b.t=Math.random()*.7}S.ton.spiel('zwitschern'+(Math.random()*2|0),.6,g.mitte)}}else if(art==='huhn'&&!S.nacht&&Math.random()<.35)S.ton.spiel('huhn_ruf',.5,g.mitte)}
+  const landen=!AAS[art]||(aas?!zuNah(aas,gei?24:17):g.landen);
   for(const b of g.L){b.w=g.weiss||0;if(b.zu==='tot'){this.totSchritt(g,b,dt);continue}b.t-=dt;const h=W.hoehe(b.p.x,b.p.z);
    if(b.zu==='los'&&b.t<0){b.zu='flug';b.vh=1.5;b.v.y=2.5;b.ft=0;b.p.y+=.05;const w=Math.atan2(g.ziel.x-b.p.x,g.ziel.z-b.p.z);b.yaw=w+zf(-.7,.7);if(S.P&&b.p.distanceTo(this.ref)<40&&art==='huhn'&&Math.random()<.5)this.feder(b.p,1,g.weiss?[.8,.8,.82]:[.5,.4,.28])}
-   if(b.zu==='flug'){b.ft=(b.ft||0)+dt;const ox=b.o.x*(art==='ammer'?.7:1.3)+Math.sin(b.ft*2.1+b.i)*E_.wirr,oz=b.o.z*(art==='ammer'?.7:1.3)+Math.cos(b.ft*1.7+b.i*2)*E_.wirr;let zx=g.ziel.x+ox,zz=g.ziel.z+oz,d=Math.hypot(zx-b.p.x,zz-b.p.z);let zy=Math.max(0,h)+E_.hoch*(.7+.5*b.z);if(!landen||art==='rabe'&&b.ft<4){const a=S.zeit*.33*(b.i%2?1:-1)+b.i*2.1,R=11+7*b.i;zx=g.ziel.x+Math.cos(a)*R;zz=g.ziel.z+Math.sin(a)*R;zy=Math.max(0,W.hoehe(g.ziel.x,g.ziel.z))+13+4*b.i;d=99}
-     if(d<E_.hoch*2.4)zy=Math.max(0,W.hoehe(zx,zz))+Math.max(.02,(d-.5)*.36);const D=this.flieg(b,zx,zy,zz,dt,{v:d<5?Math.max(2.2,d*1.4):E_.v,wen:d<9?5:E_.wen,steig:E_.steig});const gleit=art==='huhn'?b.ft>1.4&&Math.sin(b.ft*2.4+b.i)>-.1:art==='rabe'?Math.sin(b.ft*1.1+b.i*2)>.35:Math.sin(b.ft*9+b.i)>.55;this.schlag(b,dt,E_.hz,E_.A,gleit&&d>6);if(d<99&&D<.55&&b.p.y<Math.max(0,h)+.6||d<99&&D<.25){if(h>.02){b.zu='da';b.p.y=h;b.t=zf(.4,2);b.rol=b.pit=0;b.v.set(0,0,0);b.A=0}else{b.zu='los';b.t=0}}
+   if(b.zu==='flug'){b.ft=(b.ft||0)+dt;const ox=b.o.x*(art==='ammer'?.7:1.3)+Math.sin(b.ft*2.1+b.i)*E_.wirr,oz=b.o.z*(art==='ammer'?.7:1.3)+Math.cos(b.ft*1.7+b.i*2)*E_.wirr;let zx=g.ziel.x+ox,zz=g.ziel.z+oz,d=Math.hypot(zx-b.p.x,zz-b.p.z);let zy=Math.max(0,h)+E_.hoch*(.7+.5*b.z);if(!landen||AAS[art]&&b.ft<4){const a=S.zeit*(gei?.30:.33)*(b.i%2&&!gei?1:-1)+b.i*2.1,R=gei?26+8*b.i:11+7*b.i;zx=g.ziel.x+Math.cos(a)*R;zz=g.ziel.z+Math.sin(a)*R;zy=Math.max(0,W.hoehe(g.ziel.x,g.ziel.z))+(gei?(aas?26:46)+7*b.i:13+4*b.i);d=99}
+     if(d<E_.hoch*2.4)zy=Math.max(0,W.hoehe(zx,zz))+Math.max(.02,(d-.5)*.36);const D=this.flieg(b,zx,zy,zz,dt,{v:d<5?Math.max(2.2,d*1.4):E_.v,wen:d<9?5:E_.wen,steig:E_.steig});const gleit=art==='huhn'?b.ft>1.4&&Math.sin(b.ft*2.4+b.i)>-.1:gei?d>30||Math.sin(b.ft*.7+b.i*2)>-.2:art==='rabe'?Math.sin(b.ft*1.1+b.i*2)>.35:Math.sin(b.ft*9+b.i)>.55;this.schlag(b,dt,E_.hz,E_.A,gleit&&d>6);if(d<99&&D<.55&&b.p.y<Math.max(0,h)+.6||d<99&&D<.25){if(h>.02){b.zu='da';b.p.y=h;b.t=zf(.4,2);b.rol=b.pit=0;b.v.set(0,0,0);b.A=0}else{b.zu='los';b.t=0}}
      this.zeig(art+'_f',b.p,b.s,b.yaw,b.pit,b.rol,b.ph,b.A,b.gl=(b.gl||0)+((gleit?.12:.04)-(b.gl||0))*.1,b.w);continue}
    // am Boden: laufen, picken, sichern
+   // am Kadaver draengeln sie sich, stehen aber nicht ineinander
+   if(aas&&b.zu==='da'){const R=gei?.85:.38;for(const G of this.G)if(G.art===art)for(const o of G.L){if(o===b||o.zu!=='da')continue;const x=b.p.x-o.p.x,z=b.p.z-o.p.z,d=Math.hypot(x,z);if(d<R){const k=(R-d)*Math.min(1,dt*2.5)/(d||1);b.p.x+=(d?x:Math.sin(b.i))*k;b.p.z+=(d?z:Math.cos(b.i))*k}}}
    if(b.t<0&&b.zu==='da'){const r=Math.random();b.tu=gd<E_.scheu*1.7?2:r<.45?1:r<.8?3:0;if(S.nacht)b.tu=0;b.t=b.tu===3?zf(.5,2):b.tu===1?zf(.8,2.6):zf(.8,3);if(b.tu===3||b.tu===2){const q=b.tu===3?Math.atan2((aas?aas.x:g.ziel.x)+b.o.x*(aas?.25:1)-b.p.x,(aas?aas.z:g.ziel.z)+b.o.z*(aas?.25:1)-b.p.z):b.yaw;b.zy=q+zf(-.9,.9)}}
    let A=0,ex=0;if(b.tu===3){b.yaw+=dw((b.zy??b.yaw)-b.yaw)*(1-Math.exp(-dt*5));const v=E_.geh*(aas&&b.p.distanceTo(aas)<1.1?0:1),x=b.p.x+Math.sin(b.yaw)*v*dt,z=b.p.z+Math.cos(b.yaw)*v*dt,q=W.hoehe(x,z);if(q>.05){b.p.x=x;b.p.z=z}b.ph+=dt*E_.schr;A=v?.55:0;b.huepf=art==='huhn'?0:Math.abs(Math.sin(b.ph*.5))*.22*this.m[art+'_s'].s*(v?1:0)}else{b.huepf=0;if(b.tu===1)ex=Math.max(0,Math.sin((b.t*3.1+b.z)*3.1))*1.15;else if(b.tu===2)ex=-.22}
    b.ex+=(ex-b.ex)*(1-Math.exp(-dt*14));b.p.y=W.hoehe(b.p.x,b.p.z);a1.copy(b.p).y+=b.huepf||0;this.zeig(art+'_s',a1,b.s,b.yaw,0,0,b.ph,A,b.ex,b.w)}}
@@ -170,11 +202,11 @@ export class Kleintiere{
  // ---------- Jagd ----------
  // Strecke a->b gegen alle Kleintiere; gibt Gruppe und Tier zurueck
  treffe(a,b,extra=0){const D=a3.subVectors(b,a),l2=D.lengthSq()+1e-9;let best=null;for(const g of this.G){const W_=WERT[g.art];if(!W_||g.mitte.distanceToSquared(a)>3600)continue;for(const t of g.L){if(t.zu==='tot'||t.zu==='bau')continue;const r=W_.r*t.s+extra,py=t.p.y+(FISCH[g.art]||t.zu==='flug'?0:r*.75);const k=kl(((t.p.x-a.x)*D.x+(py-a.y)*D.y+(t.p.z-a.z)*D.z)/l2,0,1);const x=a.x+D.x*k-t.p.x,y=a.y+D.y*k-py,z=a.z+D.z*k-t.p.z;if(x*x+y*y+z*z<r*r&&(!best||k<best.k))best={k,g,t}}}return best}
- erlege({g,t},v){const S=this.S,P=S.P,p=t.p.clone();p.y+=.08;const fi=FISCH[g.art];t.zu='tot';t.tt=0;t.lag=0;t.v.multiplyScalar(.35).addScaledVector(v,fi?.05:.10);if(!fi)t.v.y+=1.2;t.wr=zf(4,8)*(Math.random()<.5?-1:1);t.wp=zf(-4,4);S.ton.spiel('treffer_fleisch',.55,p,1.35);if(S.blutAn!==false)P.blut(p,{x:v.x*.02,y:.3,z:v.z*.02},fi?.12:.22);const c=g.art==='rabe'?[.03,.03,.035]:g.weiss?[.82,.82,.85]:g.art==='ente'?[.42,.38,.34]:[.45,.35,.24];if(g.art==='hase')P.haare(p,{x:0,y:-1,z:0},c,14);else if(!fi&&g.art!=='lemming')this.feder(p,g.art==='ammer'?5:12,c);g.schreck=p;this.schreck(p,9)}
+ erlege({g,t},v){const S=this.S,P=S.P,p=t.p.clone();p.y+=.08;const fi=FISCH[g.art];t.zu='tot';t.tt=0;t.lag=0;t.v.multiplyScalar(.35).addScaledVector(v,fi?.05:.10);if(!fi)t.v.y+=1.2;t.st=0;t.wr=zf(4,8)*(Math.random()<.5?-1:1);t.wp=zf(-4,4);S.ton.spiel('treffer_fleisch',.55,p,1.35);if(S.blutAn!==false)P.blut(p,{x:v.x*.02,y:.3,z:v.z*.02},fi?.12:.22);const c=g.art==='rabe'?[.03,.03,.035]:g.weiss?[.82,.82,.85]:g.art==='ente'?[.42,.38,.34]:[.45,.35,.24];if(g.art==='hase')P.haare(p,{x:0,y:-1,z:0},c,14);else if(!fi&&g.art!=='lemming'&&!GIFTIG[g.art])this.feder(p,g.art==='ammer'?5:12,c);g.schreck=p;this.schreck(p,9)}
  // tote Beute in Reichweite aufheben: gibt {art,b} zurueck
  nimm(J){for(const g of this.G){const W_=WERT[g.art];if(!W_?.b)continue;for(let i=0;i<g.L.length;i++){const t=g.L[i];if(t.zu!=='tot'||t.tt<(t.sp?1.0:.5))continue;const d=Math.hypot(t.p.x-J.p.x,t.p.z-J.p.z);if(d<(J.reitet?.boot?2.9:1.6)&&Math.abs(t.p.y-(J.p.y+(J.schw?1.5:.3)))<1.7){g.L.splice(i,1);return{art:g.art,b:W_.b}}}}return null}
 }
-const MODWEIT={huhn:170,hase:140,lemming:55,ammer:150,rabe:260,adler:420,kranich:560,ente:230,forelle:85,elritze:70,lachs:100,hecht:90};
-const ART={huhn:{scheu:9.5,weit:[55,95],streu:.55,takt:[9,22],ruf:'huhn_ruf',wirr:1.2,hoch:5,v:15,wen:2.2,steig:5,hz:8.5,A:.85,geh:.32,schr:9},ammer:{scheu:8,weit:[28,60],streu:.35,takt:[7,18],ruf:'zwitschern0',wirr:1.6,hoch:5.5,v:10,wen:4.5,steig:5,hz:11,A:.85,geh:.5,schr:17},rabe:{scheu:14,weit:[30,60],streu:.7,takt:[9,24],ruf:'rabe1',wirr:2,hoch:12,v:9.5,wen:1.7,steig:3.6,hz:3.1,A:.62,geh:.55,schr:8}};
+const MODWEIT={huhn:170,hase:140,lemming:55,ammer:150,rabe:260,geier:520,viper:75,skorpion:34,adler:420,kranich:560,ente:230,forelle:85,elritze:70,lachs:100,hecht:90};
+const ART={huhn:{scheu:9.5,weit:[55,95],streu:.55,takt:[9,22],ruf:'huhn_ruf',wirr:1.2,hoch:5,v:15,wen:2.2,steig:5,hz:8.5,A:.85,geh:.32,schr:9},ammer:{scheu:8,weit:[28,60],streu:.35,takt:[7,18],ruf:'zwitschern0',wirr:1.6,hoch:5.5,v:10,wen:4.5,steig:5,hz:11,A:.85,geh:.5,schr:17},rabe:{scheu:14,weit:[30,60],streu:.7,takt:[9,24],ruf:'rabe1',wirr:2,hoch:12,v:9.5,wen:1.7,steig:3.6,hz:3.1,A:.62,geh:.55,schr:8},geier:{scheu:17,weit:[60,110],streu:1.6,takt:[14,34],ruf:'geier_alarm',wirr:3.5,hoch:26,v:11.5,wen:.95,steig:4.2,hz:1.9,A:.55,geh:.62,schr:6}};
 // v Reisetempo, r Fluchttempo, f Fluchtabstand, t Mindesttiefe, h Abstand zu Grund und Spiegel, k Schlagfolge
 const FISCH={forelle:{v:.55,r:3.6,f:2.6,t:.8,h:.22,k:9,y:[.45,.85]},elritze:{v:.32,r:2.2,f:1.8,t:.6,h:.10,k:16,y:[.25,.6]},lachs:{v:.75,r:4.4,f:3.0,t:1.2,h:.32,k:6,y:[.4,.8]},hecht:{v:.16,r:5,f:2.0,t:1.5,h:.30,k:6,y:[.6,.9]}};
