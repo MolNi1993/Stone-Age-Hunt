@@ -17,9 +17,25 @@ vec3 wuestenBoden(vec2 p,float sa,float le,float st,vec3 N,float L,vec4 r1,vec4 
  c=fs*w8+fk*w9+fg*w5+fl*w1;
 #ifdef RELIEF
  if(L<RW&&uWS>.5){float g=w8,l=8.,m=1.,t=.018;if(w9>g){g=w9;l=9.;t=.034;}if(w1>g){g=w1;l=1.;m=1.35;t=.038;}if(w5>g){g=w5;l=5.;m=.6;t=.060;}
-  if(g>.34){float e=smoothstep(.34,.6,g)*smoothstep(.5,1.,uWS);uv+=relief(l,uv*m,dx*m,dy*m,normalize(cameraPosition-vP),.42*m,t*e*smoothstep(RW,RW*.5,L))/m;reS=mix(1.,reS,e*smoothstep(RW,RW*.55,L));}}
+  if(g>.34){float e=smoothstep(.34,.6,g)*smoothstep(.5,1.,uWS);
+#ifdef SECHS
+   vec3 g_=sxG;vec2 a_=sxA;if(l==1.)sechsAus();
 #endif
- if(uWS>.002&&L<900.){sC=vec4(0.);sN=vec3(0.);sR=0.;if(w8>.02)lage(8.,w8,uv,dx,dy,mk);if(w9>.02)lage(9.,w9,uv,dx,dy,mk);if(w1>.02)lage(1.,w1,uv*1.35,dx*1.35,dy*1.35,mk*.4);if(w5>.02)lage(5.,w5,uv*.6,dx*.6,dy*.6,mk);
+   uv+=relief(l,uv*m,dx*m,dy*m,normalize(cameraPosition-vP),.42*m,t*e*smoothstep(RW,RW*.5,L))/m;reS=mix(1.,reS,e*smoothstep(RW,RW*.55,L));
+#ifdef SECHS
+   sxG=g_;sxA=a_;
+#endif
+  }}
+#endif
+ if(uWS>.002&&L<900.){sC=vec4(0.);sN=vec3(0.);sR=0.;if(w8>.02)lage(8.,w8,uv,dx,dy,mk);if(w9>.02)lage(9.,w9,uv,dx,dy,mk);if(w1>.02){
+#ifdef SECHS
+   vec3 g_=sxG;vec2 a_=sxA;sechsAus();
+#endif
+   lage(1.,w1,uv*1.35,dx*1.35,dy*1.35,mk*.4);
+#ifdef SECHS
+   sxG=g_;sxA=a_;
+#endif
+  }if(w5>.02)lage(5.,w5,uv*.6,dx*.6,dy*.6,mk);
   vec3 g=c;c=mix(g,mix(sC.rgb/sC.a*(.80+.4*r1.r),g,smoothstep(250.,900.,L)*.6),uWS);nt=mix(nt,sN/sC.a,uWS);ra=mix(ra,sR/sC.a,uWS);}
  if(w8>.02){/* feste Windrichtung: schwankt sie mit dem Ort, dreht sie die Rippeln fern vom Nullpunkt zu Wirbeln wie Fingerabdruecke. Der Versatz ist weich, damit sie nur schwingen */vec2 wi=vec2(.90,.436);vec2 rw=textureLod(uRausch,p*.0083,3.6).rg-.5;float lee=smoothstep(.40,.52,length(N.xz)/max(N.y,.2)),an=w8*(1.-lee);vec2 vz=vec2(rw.x*16.+(textureLod(uRausch,p*.043,3.).r-.5)*1.1+(r3.g-.5)*.05,0.);
   vec3 a=rippel(p,wi,.135,vz,an*smoothstep(34.,12.,L)),b=rippel(p,wi,1.9,vz+vec2(rw.y*9.,0.),an*smoothstep(260.,90.,L)*smoothstep(.35,.62,r2.b+.12));

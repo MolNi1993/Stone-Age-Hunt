@@ -77,7 +77,7 @@ export class Gewoelbe{
   for(const k in N){const[x,z,y,r,h]=N[k];
    x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r);y0=Math.min(y0,y);y1=Math.max(y1,y+h)}
   if(plan.unten!==undefined)y0=Math.min(y0,plan.unten+1.2);if(plan.schacht)y0=Math.min(y0,-3.6);
-  this.box=[x0-1.9,x1+1.9,y0-1.2,y1+1.9,z0-1.9,z1+1.9];
+  const s=this.saum=plan.saum??1.9;/* so weit neben den Gaengen kann der Fels noch ausgehoehlt sein */this.box=[x0-s,x1+s,y0-1.2,y1+s,z0-s,z1+s];
   const[a,b,,,c,d]=this.box;
   this.nx=Math.ceil((b-a)/RAS)+1;this.nz=Math.ceil((d-c)/RAS)+1;
   this.B=new Float32Array(this.nx*this.nz).fill(N[plan.aus][2]);this.D=new Float32Array(this.nx*this.nz).fill(-2);
@@ -92,7 +92,7 @@ export class Gewoelbe{
  // ---- Abstandsfeld (relativ zur Mitte): kleiner 0 ist Luft ----
  // sicher nur Fels, auf jeder Hoehe
  leer(x,z){
-  for(const e of this.E){const ex=x-e.x,ez=z-e.z,t=kl((ex*e.dx+ez*e.dz)/e.l2,0,1);if(Math.hypot(ex-e.dx*t,ez-e.dz*t)<e.r+e.dr*t+1.9)return false}
+  for(const e of this.E){const ex=x-e.x,ez=z-e.z,t=kl((ex*e.dx+ez*e.dz)/e.l2,0,1);if(Math.hypot(ex-e.dx*t,ez-e.dz*t)<e.r+e.dr*t+this.saum)return false}
   return true}
  grund(x,z){
   let s=0,w=0,m=9;
@@ -136,7 +136,7 @@ export class Gewoelbe{
    m-=s*(1.5*rausch(x*.33+9,y*.42,z*.33)+.62*rausch(x*.95,y*1.25+5,z*.95)+.16*Math.sin(y*3.1+x*.35+4*rausch(x*.2,y*.2,z*.2)))+.16*Math.min(1,s*2)*rausch(x*2.6,y*2.9,z*2.6)}
   m=smin(m,kern,.35);
   // Saeulen werden an Boden und Decke breiter, Bloecke liegen halb im Boden
-  for(const[sx,sz,sr]of this.plan.saeulen){const d=Math.hypot(x-sx,z-sz);if(d<2.2){const u=this.plan.lampen?y-this.unter(sx,sz):y+1.6,b=sr+.34*Math.exp(-Math.max(0,u)*1.6)+.10*Math.sin(u*2.3+sx)+.22*rausch(x*1.1,y*.9,z*1.1)+.5*sm(3.6,6.6,u);m=-smin(-m,d-b,.35)}}
+  for(const[sx,sz,sr]of this.plan.saeulen){const d=Math.hypot(x-sx,z-sz);if(d<2.2){const u=this.plan.lampen||this.plan.zu?y-this.unter(sx,sz):y+1.6,b=sr+.34*Math.exp(-Math.max(0,u)*1.6)+.10*Math.sin(u*2.3+sx)+.22*rausch(x*1.1,y*.9,z*1.1)+.5*sm(3.6,6.6,u);m=-smin(-m,d-b,.35)}}
   for(const[bx,bz,br,bh]of this.plan.brocken){const dx=x-bx,dz=z-bz;if(Math.abs(dx)<br+1&&Math.abs(dz)<br+1){const g=this.unter(bx,bz),d=(Math.sqrt((dx*dx+dz*dz)/(br*br)+((y-g)/bh)**2)-1)*Math.min(br,bh)+.30*rausch(x*1.3+bx,y*1.6,z*1.3);m=-smin(-m,d,.12)}}
   return m}
  // ruhige Wand an dieser Stelle, 0..1

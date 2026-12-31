@@ -59,6 +59,19 @@ Creative Commons Attribution:
 - “tiger roar”, videog, https://freesound.org/s/149190/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “1F+1M-GatorsBellowingCalusaNatureCenter.mp3”, Astronomica, https://freesound.org/s/272408/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
 - “01 Footsteps Sand.mp3”, Coral_Island_Studios, https://freesound.org/s/459449/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Disappointed_Crowd”, unchaz, https://freesound.org/s/150956/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Wooden log falling”, jorickhoofd, https://freesound.org/s/161592/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “20060329.digging.01.wav”, dobroide, https://freesound.org/s/17512/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Breaking wood”, jorickhoofd, https://freesound.org/s/178658/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Beads.wav”, HerbertBoland, https://freesound.org/s/28299/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Heavy Footsteps.wav”, yadronoff, https://freesound.org/s/320401/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Valve Turning- Water Rushing 2.wav”, GoodListener, https://freesound.org/s/322453/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Group of people - Cheering - Outside - 03.wav”, Sirderf, https://freesound.org/s/332301/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Group of people - Cheering - Outside - 09.wav”, Sirderf, https://freesound.org/s/332309/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Lintu, lentoonlähtö, siivet / Bird, takeoff, wings flapping, a big bird, capercaillie”, YleArkisto, https://freesound.org/s/388973/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Log Falling in Forest.wav”, kev_durr, https://freesound.org/s/396509/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Leak in Dam.wav”, JustinBW, https://freesound.org/s/70202/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Sizzle_Smolder_Extinguish.wav”, kMoon, https://freesound.org/s/90791/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
 
 Public domain or CC0 1.0 (public domain dedication):
 
@@ -87,3 +100,4 @@ Public domain or CC0 1.0 (public domain dedication):
 - Cave: banasz, https://freesound.org/s/583804/ (CC0)
 - Walrus and seal breath: Ben, https://www.inaturalist.org/observations/414909800 (CC0)
 - More animal voices, building and desert sounds: felix.blume, craigsmith, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
+- Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, craigsmith, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)

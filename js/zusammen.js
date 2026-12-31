@@ -62,6 +62,7 @@ function paket(b){
  // Was Gaeste melden, prueft der Gastgeber und reicht es weiter. o.id ist dann der wahre Absender
  if(wirt){o.id=von;if(o.k==='hallo'){L.get(von)?.bild(o.ich,o.ruest||{});gegen.an?gegen.hallo(L.get(von),o):welt(von)}else if(gegen.an&&gegen.post(o,L.get(von)))return;else if(o.k==='rudel')return gehetzt(C.S,o,L.get(von)?.H);else if(o.k==='treffer')return getroffen(C.S,o,L.get(von)?.H);else if(o.k==='zerlegt')return zerlegt(C.S,C.Lb,o.nr);else if(o.k==='fest')return gefesselt(C.S,o);else if(o.k==='leine')return geleint(C.S,o,L.get(von)?.H);else if(o.k==='treib')return getrieben(C.S,o,L.get(von)?.H);else if(o.k==='nimm')return genommen(C.S,C.Lb,o.nr);else if(o.k==='gib')return gegeben(C.S,o);else if(o.k==='stand'){nachziehen(wende(C.st,o.o,true));return}else if(o.k==='beet')return beet(o);else if(KAMPF[o.k])return void(spielt()&&KAMPF[o.k](o,L.get(von)?.H));else if(o.k==='bett')return bett(von,o);else if(o.k==='phieb')return void(o.an===id?phieb(o):L.has(o.an)&&sag(o,o.an));else if(o.k==='hoch'&&o.an!==id)return void(L.has(o.an)&&sag({k:'hoch',id:von},o.an));else if(!/^(bild|schuss|hoch|sagt|ruf|geher)$/.test(o.k))return;
   if(L.size>1)for(const x of L.keys())if(x!==von)sag(o.k==='hallo'?{...o,k:'bild'}:o,x)}
+ if(!wirt&&o.k==='runde')return zurRunde(o);
  if(!wirt&&gegen.post(o))return;
  if(o.k==='bild')L.get(o.id)?.bild(o.ich,o.ruest||{});
  else if(o.k==='phieb')phieb(o);
@@ -170,6 +171,8 @@ function ankunft(o){
  const s=o.st;s.v5.ich=GAST&&da?.st?.v5?.ich||ich();if(s.v5.weit)s.v5.weit.ort=ort&&[ort[0]+2.2,ort[1]+1.4,ort[2]];s.v4.tag=o.uhr.tag;s.v4.stunde=o.uhr.stunde;
  if(!merke(sessionStorage,SITZUNG,{st:s,ein:C.ein,modus:o.modus,frisch:1,...woher})){grund='netz';trenne();neu();return}
  const u=new URL(location.href);u.searchParams.set('gast','1');u.searchParams.set('modus',o.modus);location.replace(u.href)}
+// Der Gastgeber spielt gerade Runden (rundennetz.js): mit derselben Verbindung in eine Rundensitzung wechseln
+function zurRunde(o){C.sichern?.();C.reiche();try{sessionStorage.setItem('steinzeitjagd_runde',o.karte?o.art+'.'+o.karte:'.');sessionStorage.setItem('steinzeitjagd_runde_ich',JSON.stringify(ich()))}catch{grund='netz';trenne();neu();return}merke(sessionStorage,'steinzeitjagd_runde_netz',woher);const u=new URL(location.href);for(const k of['gast','sitz'])u.searchParams.delete(k);location.replace(u.href)}
 // mit eigenem Clan: Stand merken und die Seite an dessen Platz neu laden
 function zumSitz(st,S){if(!merke(sessionStorage,SITZUNG,{st,ein:C.ein,modus:'weit',sitz:S,...woher})){grund='netz';trenne();neu();return}const u=new URL(location.href);for(const[k,x]of[['gast','1'],['modus','weit'],['sitz',S]])u.searchParams.set(k,x);location.replace(u.href)}
 export function heim(){try{sessionStorage.removeItem(SITZUNG)}catch{/* gesperrt */}const u=new URL(location.href);u.searchParams.delete('gast');u.searchParams.delete('sitz');location.replace(u.href)}

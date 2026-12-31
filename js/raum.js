@@ -101,7 +101,7 @@ export class Raum extends Gewoelbe{
   G.add(this.steine=netz(...yield*this.zapfenNetz()));
   // lose Bloecke fuer den Steinschlag (tiefe.js), ohne Licht der Lampen
   if(this.lampen)this.fallsteine=[.11,.16,.13,.2,.09,.15].map((r,s)=>{const D=[[],[],[],[],[]];this.stein({x:0,y:-r*.35,z:0,l:r,r,art:3,s:s*3+1},...D);D[3].fill(0);const m=netz(...D);m.position.set(0,-99,0);m.visible=false;G.add(m);return m});
-  G.add(this.wasser());if(!this.lampen)G.add(this.blende());else this.gitter=null;/* 18 MB, nur zum Rechnen des Lichts */
+  G.add(this.wasser());if(!this.lampen&&!this.plan.zu)G.add(this.blende());else this.gitter=null;/* 18 MB, nur zum Rechnen des Lichts */
   this.W.K.S.add(G);this.fertig=true}
  // L: hn Werte je Punkt, aufgeteilt auf die Attribute
  lichter(g,L){const n=this.hn,z=L.length/n,A=new Float32Array(z*3),B=n>3?new Float32Array(z*4):null;for(let i=0;i<z;i++)for(let k=0;k<n;k++)if(k<3)A[i*3+k]=L[i*n+k];else B[i*4+k-3]=L[i*n+k];
@@ -241,7 +241,7 @@ void main(){if(uPass>.5)discard;vec3 p=vP;vec2 h=vec2(0.);
   U.uFeuerF.value.setRGB(11.6*HELLER,6.4*HELLER,2.9*HELLER);
   Object.assign(L,{belicht:.86,saett:.92,kontrast:1.05,min:.020,max:.6,anpass:.62});L.warm=[.93,1,1.12];S.H.z.look.saett=L.saett; // spiel.js setzt die Saettigung in jedem Bild aus S.H.z: drinnen gilt mittags wie nachts dieselbe
   S.nacht=false;S.kalt=true;S.dunkel=1;S.art=null;S.menge=0;
-  if(this.fertig){if(this.lampen){this.tagF.value.setRGB(0,0,0);return}this.tagF.value.setRGB(1.25*tag,1.55*tag,1.9*tag);this.tag.value.w=tag}}}
+  if(this.fertig){if(this.lampen||this.plan.zu){this.tagF.value.setRGB(0,0,0);return}this.tagF.value.setRGB(1.25*tag,1.55*tag,1.9*tag);this.tag.value.w=tag}}}
 
 // Licht auf Fels: Feuerstellen mit eingerechnetem Schatten, Fackel und lose Feuer ohne, Tageslicht vom Ausgang.
 // c Farbe, r Rauheit, glanz Naesse, ao Verschattung, sicht Anteil je Feuerstelle

@@ -20,7 +20,7 @@ export function loese(p){const q=p.sitz;p.sitz=null;if(!q||q.o.weg5)return;const
  if(q.leih){boot?o.weg():o.fort();return}
  if(boot){/* wer mitten in der Rolle aussteigt, laesst es aufrecht zurueck */o.rT5=0;o.dreh=0;o.v.multiplyScalar(.4);return}
  o.geritten=0;o.tu=o.tu0;o.nah(null,0);o.zu5='da';o.anker=[o.p.x,o.p.z];o.t5=6}
-function leihpferd(Z,r){const h=new Zahm(S,['pferd','rentier','mammut'][r.tier]||'pferd',Z.p.x,Z.p.z,r.h.yaw,{gr:kl(r.gr||1,.6,1.4)});h.kind=1;h.wasser=1;return h}
+function leihpferd(Z,r){const h=new Zahm(S,['pferd','rentier','mammut','wildesel'][r.tier]||'pferd',Z.p.x,Z.p.z,r.h.yaw,{gr:kl(r.gr||1,.6,1.4)});h.kind=1;h.wasser=1;return h}
 // ersetzt das Verhalten des Pferds, laeuft in Wesen.schritt: ein Schritt in Blickrichtung endet genau dort, wo es stehen soll
 function lenkt(dt){const f=this.fuehrung;if(!f)return;this.yaw=this.zy=f.yaw;this.v=this.vz=f.v;this.ziel=null;this.p.x=f.x-Math.sin(f.yaw)*f.v*dt;this.p.z=f.z-Math.cos(f.yaw)*f.v*dt}
 function reite(q,Z,r,dt,nah){

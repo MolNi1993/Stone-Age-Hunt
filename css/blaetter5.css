@@ -283,7 +283,7 @@ body:not([data-blatt=""]) #bl-tafel{display:none}
 #ziel li.kapitel{color:#ffd08a;font-weight:600}
 .kap-nr{color:var(--ocker);font-size:.9em;letter-spacing:.04em}
 .kap-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1.4em;margin:0 0 18px;padding:.75em 1.1em;background:#120b0796;border-radius:8px 14px 7px 16px/14px 8px 15px 7px}
-.kap-kopf p{margin:0;flex:1 1 18em;line-height:1.4}.kap-kopf>div{display:flex;flex-wrap:wrap;gap:.6em}
+.kap-kopf p{margin:0;flex:1 1 18em;line-height:1.4}.kap-kopf .kap-jagden{flex-basis:100%;opacity:.8}.kap-kopf>div{display:flex;flex-wrap:wrap;gap:.6em}
 .kap-haupt{border-color:var(--ocker);color:#ffd08a}
 .jk.hier{outline:2px solid var(--ocker);outline-offset:-2px}
 .kap-ende{max-width:46em;margin:0 auto;display:grid;gap:1em;font-size:1.06rem;line-height:1.5}.kap-ende h3{font-size:1.5rem;color:#ffd08a;margin:0}.kap-ende p{margin:0}

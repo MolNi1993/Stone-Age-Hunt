@@ -20,7 +20,7 @@ export function packe(d,o,j,jetzt,tot){
  const h=j.hieb,n=h?Math.max(0,HIEBE.findIndex(k=>k&&HIEB[k]===h.H)):0;d.setUint8(o+43,n);d.setUint8(o+44,h?kl(h.t,0,1)*255:0);if(sp){d.setUint8(o+43,ARTEN_L.indexOf(sp.art));d.setUint8(o+44,sp.k*255)}
  d.setUint8(o+45,j.schw?((j.zugP||0)%1)*255:0);d.setFloat32(o+46,j.gang||0);d.setFloat32(o+50,j.reitet?.h?.yaw??sp?.yaw??j.yaw);
  // worauf er sitzt (mitritt.js): 1 Reittier (dazu 4 Rentier, 8 Mammut), 2 Floss, 3 Einbaum, 3+4 Kajak
- const r=j.reitet,bt=r?.boot?r.b:null;d.setUint8(o+54,(!r?0:!bt?1|({rentier:4,mammut:8}[r.h.art]||0):bt.art==='floss'?2:bt.art==='kajak'?7:3)|(bt?.segel?16:0)|(j.rudert?32:0)|(r?.stake||r?.roll5?64:0)|(r?.angel?128:0));d.setUint16(o+55,!r?0:bt?bt.d?.id||0:nrVon(r.h.pferd?.name));
+ const r=j.reitet,bt=r?.boot?r.b:null;d.setUint8(o+54,(!r?0:!bt?1|({rentier:4,mammut:8,wildesel:12}[r.h.art]||0):bt.art==='floss'?2:bt.art==='kajak'?7:3)|(bt?.segel?16:0)|(j.rudert?32:0)|(r?.stake||r?.roll5?64:0)|(r?.angel?128:0));d.setUint16(o+55,!r?0:bt?bt.d?.id||0:nrVon(r.h.pferd?.name));
  d.setUint8(o+57,kl(r?.ph||0,0,1)*255);d.setUint8(o+58,((r?.s||1)>0?128:0)|kl(r?.rege||0,0,1)*127);d.setUint8(o+59,kl(bt?bt.auf:(r?.h.gr||0)/2,0,1)*255);
  return o+LANG}
 export function lies(d,o){

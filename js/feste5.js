@@ -8,6 +8,8 @@ import {istErwachsen,dienste,stufe} from './personen.js';
 import {elternVon,anlass} from './familie.js';
 import {RAENGE,tagVon} from './rang.js';
 import {schmuecke,schmuckTeil} from './schmuck.js';
+import {karte as neuKarte} from './freischalt.js';
+const neuesKleid=n=>{const s=neuKarte(n);return s?'<br>'+s:''};
 import {bildVon} from './aussehen.js';
 import {wetterArt} from './tag.js';
 
@@ -211,7 +213,7 @@ export const feste={
    [11,()=>{this.still(F);this.reiche(F,du,m,F.t)}],
    [15.6,()=>{this.funken(40);this.karte(X('bund.titel'),fuell(X('bund.karte'),w))}]]},
  takte_aufstieg(F){
-  const alt=this.rolle(F,'sprecher'),n=F.e.n,id=RAENGE[n].id,zeig=()=>{this.jubel(F,3.4);this.funken();this.ctx.S.ton.spiel('aufstieg',.7);this.karte(t('v5.rang.name.'+id),`${t('v5.rang.neu.'+id)}<br>${X('aufstieg.kinder',RAENGE[n].kinder)}`,5200)};
+  const alt=this.rolle(F,'sprecher'),n=F.e.n,id=RAENGE[n].id,zeig=()=>{this.jubel(F,3.4);this.funken();this.ctx.S.ton.spiel('aufstieg',.7);this.karte(t('v5.rang.name.'+id),`${t('v5.rang.neu.'+id)}<br>${X('aufstieg.kinder',RAENGE[n].kinder)}${neuesKleid(n)}`,5200)};
   if(!alt){F.dauer=9;F.takte=[[.6,()=>this.sag(F,null,X('aufstieg.allein'))],[3.6,zeig]];return}
   const m=this.ding(F,'rang',{n});
   F.takte=[
@@ -331,7 +333,7 @@ export const feste={
  // ganz gelaufen oder uebersprungen: erledigt
  ende(vorher){
   const F=this.F,e=F.e;
-  if(vorher&&e.art==='aufstieg'&&F.t<12.6){const id=RAENGE[e.n].id;this.ctx.S.ton.spiel('aufstieg',.7);this.karte(t('v5.rang.name.'+id),`${t('v5.rang.neu.'+id)}<br>${X('aufstieg.kinder',RAENGE[e.n].kinder)}`)}
+  if(vorher&&e.art==='aufstieg'&&F.t<12.6){const id=RAENGE[e.n].id;this.ctx.S.ton.spiel('aufstieg',.7);this.karte(t('v5.rang.name.'+id),`${t('v5.rang.neu.'+id)}<br>${X('aufstieg.kinder',RAENGE[e.n].kinder)}${neuesKleid(e.n)}`)}
   if(vorher&&e.art==='bund'&&F.t<15.6)this.karte(X('bund.titel'),fuell(X('bund.karte'),this.namen(F)));
   if(e.art==='fest')for(const R of F.L)anlass(this.v,R.P.d.id,'fest');
   this.streiche(e);

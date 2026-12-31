@@ -94,6 +94,10 @@ body[data-modus=touch] #waffen [data-nah].mit::after{right:.1em;bottom:.5em}
 .ic-z .ic-f[aria-pressed=true]{background:var(--f);border-color:#17110d;box-shadow:0 0 0 2.5px var(--ocker)}
 .ic-z .ic-t{display:inline-flex;align-items:center;gap:.5em}.ic-t i{width:1em;height:1em;border-radius:50%;background:var(--f);box-shadow:0 0 0 1.5px #17110d}
 .ic-z .ic-tafel .ic-f{width:1.9em;height:1.9em}
+/* noch nicht freigeschaltet: blass, ein Strich hindurch; antippen nennt den Rang */
+.ic-z button[data-zu]{opacity:.42;border-style:dashed;position:relative}
+.ic-z button[data-zu].ic-f{opacity:.5}
+.ic-z button[data-zu].ic-f::after{content:"";position:absolute;left:12%;right:12%;top:calc(50% - 1px);height:2px;background:#e9dcc0;box-shadow:0 0 0 1px #17110d;transform:rotate(-45deg)}
 .ic-s{flex-wrap:nowrap!important;align-items:center;gap:.8em!important}.ic-s input{flex:1;min-width:0;max-width:15em;accent-color:var(--ocker)}.ic-s output{min-width:6.5em}
 .ic-fuss{display:flex;gap:8px}
 .ic-fuss button:nth-child(2){margin-right:auto}

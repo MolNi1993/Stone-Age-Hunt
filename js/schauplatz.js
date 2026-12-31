@@ -73,6 +73,9 @@ const DING={
   f.platte((u,v)=>{const a=(u-.5)*PI,r=.66*v,x=Math.sin(a)*r;return v3(x,y(x,-.1)-.04+Math.cos(a)*r*1.15,-.12-.25*(1-v))},14,5,()=>[.003,.002,.0015],0);
   DING.knochen(f,R,(x,z)=>y(x-.35,z+1.05)+.01,0,1.05);const g={platte:(F,...r)=>f.platte((u,v)=>{const q=F(u,v);q.z+=.95;q.x+=.42;return q},...r)};DING.streifen(g,R,(x,z)=>y(x+.42,z+.95)+.01);
   return BROCKEN},
+ // kleine Feuerstelle: Aeste, die sich in der Mitte treffen, und ein Kranz kleiner Steine
+ holz(f,R,y){for(let i=0;i<7;i++){const a=i*.9+R()*.4,l=.34+R()*.16,x=Math.sin(a)*l,z=Math.cos(a)*l;f.rohr([v3(x,y(x,z)+.02,z),v3(x*.5,y(x*.5,z*.5)+.09,z*.5),v3(-x*.10,y(0,0)+.17+R()*.05,-z*.10)],[.034,.030,.018],i%3?[.085,.058,.038]:[.022,.018,.015],0,{seg:7,sub:3,rau:.07})}
+  return Array.from({length:9},(_,i)=>{const a=i*.698+R()*.2;return['fels'+(10+i%3),Math.sin(a)*.56,Math.cos(a)*.56,.13+R()*.05,R()*6,.03,.6]})},
  schale(f,R,y){const n=9;f.platte((u,v)=>{const a=u*2*PI,r=.05+v*.13;return v3(Math.cos(a)*r,y(0,0)+.02+v*v*.10,Math.sin(a)*r)},n*2,6,()=>[.46,.32,.20],1);f.rohr([v3(.25,y(0,0)+.02,.05),v3(.45,y(0,0)+.03,.16)],[.013,.010],F_.knochen,2,{seg:6,sub:3})},
  dung(f,R,y){for(let i=0;i<34;i++){const a=R()*6.28,r=Math.sqrt(R())*.24,x=Math.cos(a)*r,z=Math.sin(a)*r,g=.013+R()*.008,h=Math.max(0,.030-r*.13)*(i%3),b=R()*6.28,d=.7+R()*.5;f.rohr([v3(x-Math.cos(b)*g*1.5,y(x,z)+g*.8+h,z-Math.sin(b)*g*1.5),v3(x,y(x,z)+g*.95+h,z),v3(x+Math.cos(b)*g*1.5,y(x,z)+g*.8+h,z+Math.sin(b)*g*1.5)],[g*.35,g,g*.35],[.17*d,.12*d,.075*d],0,{seg:7,sub:3})}}};
 export class Funde{

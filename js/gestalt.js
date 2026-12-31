@@ -40,7 +40,7 @@ export const WAHL={
 const HAAR0={jaegerin:[.0424,.0230,.0144],heldin:[.0424,.0230,.0144],held:[.0299,.0161,.0103],jaeger:[.0356,.0202,.0134]};
 const VORGABE={gestalt:0,gross:2,statur:2,gesicht:0,haut:1,auge:0,haar:0,laenge:2,bart:3,mal:0,malfarbe:0,narbe:0,kopf:0,schnitt:1,weste:0,leder:0,pelz:0,muster:0,musterfarbe:1,kette:1,schmuck:0,tracht:0,hose:0,schuh:0};
 // Vorschlag einer Tracht als Nummern der Wahl; ohne Eintrag gilt die Vorgabe
-const TAFEL_AB={weste:6,leder:6,hose:1,schuh:1,pelz:4,musterfarbe:4},KLEID=['schnitt','weste','leder','hose','schuh','pelz','muster','musterfarbe','kopf','schmuck'];
+export const TAFEL_AB={weste:6,leder:6,hose:1,schuh:1,pelz:4,musterfarbe:4},KLEID=['schnitt','weste','leder','hose','schuh','pelz','muster','musterfarbe','kopf','schmuck'];
 const vorschlag=(i,k)=>{const x=VORSCHLAG[TRACHTEN[i]]?.[k];return x==null?VORGABE[k]:k in TAFEL_AB?x+TAFEL_AB[k]:k==='schmuck'?WAHL.schmuck.indexOf(x):x};
 // Tracht wechseln: was noch dem Vorschlag der alten entspricht, folgt der neuen; eigene Farben bleiben
 export function wechsle(a,i){for(const k of KLEID)if(a[k]===vorschlag(a.tracht,k))a[k]=vorschlag(i,k);a.tracht=i;return a}
@@ -53,7 +53,7 @@ export function ich(){const v=C.v5(),e=v.ich||{},a={...VORGABE,gestalt:v.leute?.
 export function bildIch(a){
  const m=a.gestalt===1,[d,ta,br]=WAHL.statur[a.statur],g=m?'mann':'frau',tr=TRACHTEN[a.tracht],eigen=EIGEN[tr]||[],K=eigen.includes('kette')?null:WAHL.kette[a.kette],Z=eigen.includes('schmuck')?null:WAHL.schmuck[a.schmuck],sicht=k=>WAHL[k][a[k]].map((x,i)=>Math.min(.75,x*GRUND[k][i])),au=WAHL.auge[a.auge],ha=WAHL.haar[a.haar],mo=m?a.kopf?'jaeger':'held':a.kopf?'heldin':'jaegerin',ba=m?WAHL.bart[a.bart]:-9;
  return{modell:mo,gr:WAHL.gross[a.gross],kopf:1,bein:1,breit:br,haut:g+WAHL.gesicht[a.gesicht],
-  ton:WAHL.haut[a.haut],haar:[...(ha?ha.map((x,i)=>x/HAAR0[mo][i]):[1,1,1]),-.3],leder:WAHL.leder[a.leder],weste:[...WAHL.weste[a.weste],tr==='winter'?1:tr==='sommer'?0:a.schnitt],hose:WAHL.hose[a.hose],schuh:WAHL.schuh[a.schuh],tracht:a.tracht,trachtTon:{weste:sicht('weste'),leder:sicht('leder'),pelz:sicht('pelz'),musterfarbe:sicht('musterfarbe')},pelz:WAHL.pelz[a.pelz],mus:a.muster,musF:WAHL.musterfarbe[a.musterfarbe],
+  ton:WAHL.haut[a.haut],haar:[...(ha?ha.map((x,i)=>x/HAAR0[mo][i]):[1,1,1]),-.3],leder:WAHL.leder[a.leder],weste:[...WAHL.weste[a.weste],tr==='winter'||tr==='eis'?1:tr==='sommer'?0:a.schnitt],hose:WAHL.hose[a.hose],schuh:WAHL.schuh[a.schuh],tracht:a.tracht,trachtTon:{weste:sicht('weste'),leder:sicht('leder'),pelz:sicht('pelz'),musterfarbe:sicht('musterfarbe')},pelz:WAHL.pelz[a.pelz],mus:a.muster,musF:WAHL.musterfarbe[a.musterfarbe],
   mal:WAHL.mal[a.mal],malF:WAHL.malfarbe[a.malfarbe],kraft:1,bart:ba!==null,kette:K==='zaehne',schmuck:[K&&K!=='zaehne'?K:null,Z].filter(Boolean),
   dick:[d,ta],auge:au&&[...au,1],schnitt:[WAHL.laenge[m?'m':'f'][a.laenge],ba??-9],narbe:WAHL.narbe[a.narbe]}}
 
@@ -115,7 +115,7 @@ export const gestalt={name:'gestalt',
  clan(){const w=C.v5().clanfarbe||null,s=JSON.stringify(w);if(this.clanS===s)return;this.clanS=s;clanFarben(S,clanBild(w))},
  selten(){this.clan()},
  // Haut, Leder und Pelz der Haende in der Ich-Ansicht
- haende(){const a=ich();faerbe({ton:WAHL.haut[a.haut],leder:TRACHTEN[a.tracht]==='winter'?WAHL.weste[a.weste].map((x,i)=>x*.62/GRUND.leder[i]):WAHL.leder[a.leder],pelz:WAHL.pelz[a.pelz]})},
+ haende(){const a=ich();faerbe({ton:WAHL.haut[a.haut],leder:/winter|wueste|eis/.test(TRACHTEN[a.tracht])?WAHL.weste[a.weste].map((x,i)=>x*(TRACHTEN[a.tracht]==='winter'?.62:.8)/GRUND.leder[i]):WAHL.leder[a.leder],pelz:WAHL.pelz[a.pelz]})},
 
  // ---------- Kamera ----------
  // darf jetzt ueber die Schulter geschaut werden? Im Wasser, im Gespraech und bei Handarbeit nicht

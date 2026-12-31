@@ -1,9 +1,9 @@
 // Landschaft: Gelaende, Wald, Felsen, Unterholz, Gras, Wasser
-import {DR,DRUCK,DRRAND} from './eindruck.js';import {welle,strom} from './see.js';import {EIS} from './eis.js';import {WSAND} from './wuestensand.js';import {T,U,Q,JAHR,material,entpacke,hole,bild,tex2,reihe,reihe4,VIERK,WIND,Blick,Sonne,gemeinsam} from './kern.js';
+import {DR,DRUCK,DRRAND} from './eindruck.js';import {SECHS} from './sechseck.js';import {welle,strom} from './see.js';import {EIS} from './eis.js';import {WSAND} from './wuestensand.js';import {T,U,Q,JAHR,material,entpacke,hole,bild,tex2,reihe,reihe4,VIERK,WIND,Blick,Sonne,gemeinsam} from './kern.js';
 export const lagen=(o,...l)=>{o.layers.disableAll();l.forEach(x=>o.layers.enable(x));return o};
 // Netze, deren Punkte schon in Weltkoordinaten stehen: nie eine Matrix rechnen
 const nichts=()=>{},fest=o=>{o.matrixAutoUpdate=false;o.matrixWorldNeedsUpdate=false;o.updateMatrixWorld=nichts;return o};
-const GEL=WEIT?/*glsl*/`uniform sampler2D tHI,tHA,tMI,tMA;uniform vec2 uWM;
+export const GEL=WEIT?/*glsl*/`uniform sampler2D tHI,tHA,tMI,tMA;uniform vec2 uWM;
 #define EM(p) max(abs((p).x-uWM.x),abs((p).y-uWM.y))
 float hoehe(vec2 p){float e=EM(p);if(e>915.)return texture(tHA,p/8192.+.5).r;float a=texture(tHI,p/2048.+.5).r;return e<890.?a:mix(a,texture(tHA,p/8192.+.5).r,smoothstep(890.,915.,e));}
 vec3 gelN(vec2 p){float d=EM(p)<900.?2.:8.;return normalize(vec3(hoehe(p-vec2(d,0.))-hoehe(p+vec2(d,0.)),2.*d,hoehe(p-vec2(0.,d))-hoehe(p+vec2(0.,d))));}
@@ -80,12 +80,15 @@ export class Welt{
  // ---------- Gelaende (Quadtree) ----------
  gelaende(){const n=32,p=[],ix=[];const s=n+3;for(let j=0;j<s;j++)for(let i=0;i<s;i++){const a=Math.max(0,Math.min(n,i-1)),b=Math.max(0,Math.min(n,j-1));p.push(a/n,(i===0||j===0||i===s-1||j===s-1)?1:0,b/n)}for(let j=0;j<s-1;j++)for(let i=0;i<s-1;i++){const a=j*s+i;ix.push(a,a+s,a+1,a+1,a+s,a+s+1)}
   const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);this.gK=new T.InstancedBufferAttribute(new Float32Array(600*3),3);this.gK.setUsage(T.DynamicDrawUsage);g.setAttribute('iK',this.gK);
-  this.gelM=material({name:'gelaende',uniforms:{...this.t,...this.x,...this.bx,...(this.xh||{}),...(this.gx??={uRing:{value:[new T.Vector4,new T.Vector4]},uRingT:{value:[new T.Vector4,new T.Vector4]},uWS:{value:0},uWW:{value:0}}),...(Q.druck?DR:{})},defines:{...(FEIN()?{FEIN:1,...(this.xh?{NAHB:1}:{})}:{}),...(Q.relief?{RELIEF:Q.relief}:{}),...(Q.druck?{DRUCK:Q.druck}:{})},v:GEL+`attribute vec3 iK;varying vec3 vP;void main(){vec2 q=iK.xy+position.xz*iK.z;${WEIT?'q=clamp(q,uWM-3860.,uWM+3860.);':''}float h=hoehe(q);vP=vec3(q.x,h-position.y*iK.z*.06,q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  this.gelM=material({name:'gelaende',uniforms:{...this.t,...this.x,...this.bx,...(this.xh||{}),...(this.gx??={uRing:{value:[new T.Vector4,new T.Vector4]},uRingT:{value:[new T.Vector4,new T.Vector4]},uWS:{value:0},uWW:{value:0}}),...(Q.druck?DR:{})},defines:{...(FEIN()?{FEIN:1,...(this.xh?{NAHB:1}:{})}:{}),...(Q.relief?{RELIEF:Q.relief}:{}),...(Q.druck?{DRUCK:Q.druck}:{})},v:GEL+`attribute vec3 iK;varying vec3 vP;void main(){/* +1 m: die Ecken liegen genau auf den Stuetzpunkten der Hoehenkarte, sonst glaettet das Netz spitze Kaemme weg */vec2 q=iK.xy+position.xz*iK.z+1.;${WEIT?'q=clamp(q,uWM-3860.,uWM+3860.);':''}float h=hoehe(q);vP=vec3(q.x,h-position.y*iK.z*.06,q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
   f:GEL+`precision highp sampler2DArray;varying vec3 vP;uniform sampler2DArray tBF,tBN;
 // Graeben um befestigte Plaetze: uRing Mitte, Halbmesser, halbe Breite; uRingT Richtung des Tors, Anfang und Ende des Bogens
 uniform vec4 uRing[2],uRingT[2];
 void aussparen(vec2 p){for(int i=0;i<2;i++)if(uRing[i].w>0.){vec2 q=p-uRing[i].xy;if(abs(length(q)-uRing[i].z)<uRing[i].w){float a=mod(atan(q.x,q.y)-uRingT[i].x+12.56637,6.283185);if(a>uRingT[i].y&&a<uRingT[i].z)discard;}}}
 vec4 sC;vec3 sN;float sR,nahB;
+#ifdef SECHS
+${SECHS}
+#endif
 #ifdef NAHB
 uniform sampler2D tHF,tHN;
 #endif
@@ -101,17 +104,30 @@ uniform sampler2D tHF,tHN;
 #define RS 5
 #endif
 float reS=1.;
-vec2 relief(float l,vec2 uv,vec2 dx,vec2 dy,vec3 V,float k,float t){/* flacher Blick: weniger tief, sonst reissen die Kanten aus */vec2 sc=V.xz/max(V.y,.40)*t*k*smoothstep(.04,.34,V.y);float h=1.,st=1./float(RN),a=1.,a0=1.;float lod=max(0.,log2(max(length(dx),length(dy))*float(textureSize(tBF,0).x))-.6);float j=ign(gl_FragCoord.xy);vec2 u=uv;h-=st*j*.6;u-=sc*st*j*.6;for(int i=0;i<RN;i++){a=textureLod(tBF,vec3(u,l),lod).a;if(a>=h)break;a0=a;u-=sc*st;h-=st;}
+vec2 relief(float l,vec2 uv,vec2 dx,vec2 dy,vec3 V,float k,float t){
+#ifdef SECHS
+ {vec3 s=sechsStark();uv+=s.xy;t*=s.z;}
+#endif
+ /* flacher Blick: weniger tief, sonst reissen die Kanten aus */vec2 sc=V.xz/max(V.y,.40)*t*k*smoothstep(.04,.34,V.y);float h=1.,st=1./float(RN),a=1.,a0=1.;float lod=max(0.,log2(max(length(dx),length(dy))*float(textureSize(tBF,0).x))-.6);float j=ign(gl_FragCoord.xy);vec2 u=uv;h-=st*j*.6;u-=sc*st*j*.6;for(int i=0;i<RN;i++){a=textureLod(tBF,vec3(u,l),lod).a;if(a>=h)break;a0=a;u-=sc*st;h-=st;}
  // zwischen den letzten beiden Schritten genau treffen
  if(a>=h){float v=h+st-a0,q=clamp((a-h)/max(a-h+v,1e-3),0.,1.);u+=sc*st*q;h+=st*q;}
  if(uSonne.y>.02){vec2 so=uSonne.xz/max(uSonne.y,.28)*t*k;float d=0.,re=1.-h;for(int i=1;i<=RS;i++){float f=(float(i)-.5*j)/float(RS);d=max(d,textureLod(tBF,vec3(u+so*re*f,l),lod+.3).a-h-re*f-.03);}reS=1.-sat(d*7.)*.85;}
  return u-uv;}
 #endif
-void lage(float l,float g,vec2 uv,vec2 dx,vec2 dy,float w){vec4 a=textureGrad(tBF,vec3(uv,l),dx,dy);vec2 u2=mat2(.8,-.6,.6,.8)*uv*.37+.31;vec4 b=textureGrad(tBF,vec3(u2,l),dx*.37,dy*.37);vec3 n=textureGrad(tBN,vec3(uv,l),dx,dy).rgb;
+void lage(float l,float g,vec2 uv,vec2 dx,vec2 dy,float w){vec2 u2=mat2(.8,-.6,.6,.8)*uv*.37+.31;vec4 a,b=textureGrad(tBF,vec3(u2,l),dx*.37,dy*.37);vec3 n;
+#ifdef SECHS
+ sechsLies(tBF,tBN,uv,l,dx,dy,a,n);
+#else
+ a=textureGrad(tBF,vec3(uv,l),dx,dy);n=textureGrad(tBN,vec3(uv,l),dx,dy).rgb;
+#endif
 #ifdef FEIN
  if(l==2.&&nahB>0.){
 #ifdef NAHB
+#ifdef SECHS
+  {vec4 a2;vec3 n2;sechsLies2(tHF,tHN,uv,dx,dy,a2,n2);a=mix(a,a2,nahB);n=mix(n,n2,nahB);}
+#else
   a=mix(a,textureGrad(tHF,uv,dx,dy),nahB);n=mix(n,textureGrad(tHN,uv,dx,dy).rgb,nahB);
+#endif
 #endif
   w*=1.-.45*nahB;}
 #endif
@@ -137,6 +153,9 @@ void main(){aussparen(vP.xz);if(uPass>.5){gl_FragColor=vec4(1.);return;}
  // Waldboden: Moosteppiche in den Senken und um Staemme, sonst Nadelstreu, dazwischen Laub
  {float q=smoothstep(.50,.62,r1.b*.5+r2.g*.42+r3.r*.16-.03);w[8]=w[1]*q*(1.-fern);float y=w[1]-w[8];if(y<.12&&w[8]>.3){w[8]+=y;y=0.;}w[9]=y*smoothstep(.30,.52,r2.a*.55+r1.g*.5+(r3.g-.5)*.4)*(1.-fern);w[1]=y-w[9];}
  nahB=smoothstep(16.,7.,L);
+#ifdef SECHS
+ sechs(uv,1.15);
+#endif
 #ifdef DRUCK
  // Eindruecke: im Schnee tief, im Sand halb so tief, in nasser Erde flach. Wo die Karte in der Naehe leer ist, kostet es einen Blick
  {float ra=drRand(p,L);if(ra>0.){vec2 g=textureLod(tDr,(p-uDr.xy)*uDr.z+.5,DLOD).rg;if(g.r+g.g>.003){drN=sat((uSchnee-.24)*3.2)${WEIT?'*(1.-wu);drN=max(drN,smoothstep(.35,.6,hoch)*inn)':''};
@@ -148,13 +167,25 @@ void main(){aussparen(vP.xz);if(uPass>.5){gl_FragColor=vec4(1.);return;}
 #endif
 w[7]=rest*smoothstep(.55,.75,r1.g+(r3.r-.5)*.2)*.8;rest-=w[7];w[0]=rest;${WEIT?'if(uWW>0.){/* Plaetze 1, 7, 8 und 9 tragen gerade Wuestenboden (wuestenland.js) */w[0]+=uWW*(w[1]+w[7]+w[8]+w[9]);w[1]*=1.-uWW;w[7]*=1.-uWW;w[8]*=1.-uWW;w[9]*=1.-uWW;}':''}
  sC=vec4(0.);sN=vec3(0.);sR=0.;bool se=abs(N.x)>abs(N.z);vec2 tq=se?vP.zy:vP.xy,tx=se?X.zy:X.xy,ty=se?Y.zy:Y.xy;
- if(w[0]>.02)lage(0.,w[0],uv,dx,dy,mk);if(w[1]>.02)lage(1.,w[1],uv,dx,dy,mk);if(w[2]>.02)lage(2.,w[2],uv,dx,dy,mk);if(w[3]>.02){lage(3.,w[3],tq*.22,tx*.18,ty*.18,mk);}if(w[4]>.02)lage(4.,w[4],uv,dx,dy,mk);if(w[6]>.02)lage(6.,w[6],uv,dx,dy,mk);if(w[7]>.02)lage(7.,w[7],uv,dx,dy,mk);if(w[8]>.02)lage(8.,w[8],uv,dx,dy,mk*.8);if(w[9]>.02)lage(9.,w[9],uv*2.,dx*2.,dy*2.,mk);
+ if(w[0]>.02)lage(0.,w[0],uv,dx,dy,mk);if(w[1]>.02)lage(1.,w[1],uv,dx,dy,mk);if(w[2]>.02)lage(2.,w[2],uv,dx,dy,mk);if(w[3]>.02){
+#ifdef SECHS
+  vec3 g_=sxG;vec2 a_=sxA,b_=sxB,c_=sxC;sechs(tq*.22,1.3);
+#endif
+  lage(3.,w[3],tq*.22,tx*.18,ty*.18,mk);
+#ifdef SECHS
+  sxG=g_;sxA=a_;sxB=b_;sxC=c_;
+#endif
+ }if(w[4]>.02)lage(4.,w[4],uv,dx,dy,mk);if(w[6]>.02)lage(6.,w[6],uv,dx,dy,mk);if(w[7]>.02)lage(7.,w[7],uv,dx,dy,mk);if(w[8]>.02)lage(8.,w[8],uv,dx,dy,mk*.8);if(w[9]>.02)lage(9.,w[9],uv*2.,dx*2.,dy*2.,mk);
  vec3 c=sC.rgb/sC.a,n=sN/sC.a;float r=sR/sC.a;
  float gr=sat((w[0]>0.?1.:0.)*(1.-wald)*(1.-pfad)*(1.-kies)*(1.-wF))${WEIT?'*(1.-wu)':''};
  c=mix(c,c*vec3(1.18,.98,.60),gr*.8);c=jahrGras(c,gr);c*=mix(.72,1.18,r1.r)*mix(.85,1.12,r2.r);c=mix(c,c*vec3(.72,.66,.56),wald*.45*(1.-w[8]-w[9]));c=mix(c,mix(c,dot(c,vec3(.33,.55,.12))*vec3(1.05,1.02,.42),.45)*vec3(1.10,1.07,1.05),w[8]);c=mix(c,c*vec3(1.08,1.22,1.28),w[9]);
  ${WEIT?`vec2 wg=vec2(0.);if(wu>.004){/* Duenen bleiben auch am Steilhang Sand, nur Tafelberge und Waende sind Fels */wF*=1.-wu*smoothstep(.45,.75,sa);float ra;vec3 nt;vec3 wc=wuestenBoden(p,sa,kies,wF,N0,L,r1,r2,r3,p*.42${Q.druck?'+drV':''},dx,dy,mk,ra,wg,nt);
   // Fels: warmer Sandstein mit liegenden Baendern
-  float bd=texture(uRausch,vec2((p.x+p.y)*.0013,vP.y*.031+r1.r*.12)).r;vec3 fc=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.55)*vec3(2.35,1.52,.90)*(.66+.68*bd);vec3 fn=n;if(wF>.02&&uWS>.002&&L<420.){sC=vec4(0.);sN=vec3(0.);sR=0.;lage(7.,1.,tq*.30,tx*.30,ty*.30,mk);float z=uWS*smoothstep(420.,140.,L);fc=mix(fc,sC.rgb/sC.a*(.62+.76*bd)*vec3(1.02,.96,.90),z);fn=mix(n,sN/sC.a,z);}wc=mix(wc,fc,wF);nt=mix(nt,fn,wF);wg*=1.-wF;${Q.druck?'wg*=1.-.9*sat(drD*2.5);':''}ra=mix(ra,r,wF);c=mix(c,wc,wu);r=mix(r,ra,wu);n=mix(n,nt,wu);wg*=wu;}`:''}
+  float bd=texture(uRausch,vec2((p.x+p.y)*.0013,vP.y*.031+r1.r*.12)).r;vec3 fc=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.55)*vec3(2.35,1.52,.90)*(.66+.68*bd);vec3 fn=n;if(wF>.02&&uWS>.002&&L<420.){sC=vec4(0.);sN=vec3(0.);sR=0.;
+#ifdef SECHS
+ sechs(tq*.30,1.2);
+#endif
+ lage(7.,1.,tq*.30,tx*.30,ty*.30,mk);float z=uWS*smoothstep(420.,140.,L);fc=mix(fc,sC.rgb/sC.a*(.62+.76*bd)*vec3(1.02,.96,.90),z);fn=mix(n,sN/sC.a,z);}wc=mix(wc,fc,wF);nt=mix(nt,fn,wF);wg*=1.-wF;${Q.druck?'wg*=1.-.9*sat(drD*2.5);':''}ra=mix(ra,r,wF);c=mix(c,wc,wu);r=mix(r,ra,wu);n=mix(n,nt,wu);wg*=wu;}`:''}
  // sk: wie fest der Schnee haelt. Fern ohne die kleinen Kacheln, am Fels in waagrechten Baendern
  float sk=.4;if(uSchnee>.01&&fern<1.)sk=texture(uRausch,p*.21).r*.5+texture(uRausch,p*.9).g*.3;
  // Fernes Gras: Farbe der Halme uebernehmen

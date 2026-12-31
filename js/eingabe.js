@@ -4,7 +4,7 @@
 // Ein.binde(G)      einmal beim Start; G ist der Zugang zum Spiel (spiel.js)
 // Ein.schritt(echt) je Bild, ganz vorn in schritt(), auch in Pause und Menue: Gamepad, Daumenstick, Zustandswechsel
 // sperren(), entsperren() Maus fangen und freigeben; mit Fingern geht es stattdessen ins Vollbild
-import {jagdtrupp} from './jagdtrupp.js';import {nahkampf} from './nahkampf.js';import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
+import {RUNDE} from './modus.js';import {jagdtrupp} from './jagdtrupp.js';import {nahkampf} from './nahkampf.js';import {V5} from './anschluss.js';import {istLage} from './anzeige.js';import {Z} from './zeichen.js';import {geschont} from './personen.js';
 import {t,satz,taste,tastenBild,knopfBild,nimmGeraet,padZeichen} from './sprache.js';
 
 const $=s=>document.querySelector(s),kl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -141,7 +141,7 @@ function tasteAn(e){
   else if(c==='KeyQ')J.instinkt=1;
   else if(c==='KeyE'){J.greif=1;if(!e.repeat&&jagd.d.frei)Lb.greife()}
   else if(c==='KeyH'&&!e.repeat)Lb.heile();
-  else if(c==='KeyT'&&!e.repeat){if(jagd.d.frei||jagdtrupp.leute.length)jagdtrupp.taste()}
+  else if(c==='KeyT'&&!e.repeat){if(!RUNDE&&jagd.d.frei||jagdtrupp.leute.length)jagdtrupp.taste()}
   else if(jagdtrupp.offen&&/^Digit[1-9]$/.test(c)){if(!e.repeat)jagdtrupp.nimm(+c[5]-1)}
   else if(jagdtrupp.offen&&c==='Enter')jagdtrupp.taste();
   else if(jagdtrupp.offen&&c==='Escape'&&!e.repeat)jagdtrupp.zu();
@@ -154,7 +154,7 @@ function tasteAn(e){
   else if((c==='Escape'||c==='KeyP')&&!e.repeat)G.pause();
   else if(c==='Enter'&&jagd.fertig)G.ende(true);
   else if(!e.repeat)code(c,true)}
- else if(zustand==='pause'&&G.zurueck==='welt'&&!e.repeat&&(c==='KeyK'&&b==='faehig'||c==='Tab'&&b==='sippe'||c==='KeyB'&&b==='staemme')){e.preventDefault();TU.fortsetzen()}
+ else if(zustand==='pause'&&G.zurueck==='welt'&&!e.repeat&&(c==='KeyK'&&b==='faehig'||c==='Tab'&&(b==='sippe'||b==='rundentafel')||c==='KeyB'&&b==='staemme')){e.preventDefault();TU.fortsetzen()}
  else if(c==='Escape'&&!e.repeat){if(zustand==='pause'&&b==='pause')TU.fortsetzen();else if(b&&!STEHT.includes(b))TU.schliesse();else if(zustand==='messung')TU.messab()}
  if((e.key?.toLowerCase()==='m'||c==='KeyM'&&!/^[a-z,;]$/i.test(e.key||''))&&!e.repeat)G.stumm()}
 // Rennen umschalten statt halten (Einstellungen): endet beim Stehenbleiben und beim Zielen, dort haelt die Taste den Atem an

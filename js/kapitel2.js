@@ -114,6 +114,8 @@ export function teil2(E){
    {id:'sturm',start(){z().t=0},ok:()=>z().t>=70,/* wer unterdessen woanders ist, etwa nach dem Laden, findet zurueck */ort:()=>{const q=k().letzt;return q&&nah({x:q[0],z:q[1]})>260?{x:q[0],z:q[1]}:null},schritt(dt){const q=z(),st=W().staub||0;if(J().p.x<-1900)q.t=(q.t||0)+dt;const t=q.t,H=modul('durst');stuermt=true;H?.setz5(H.durst5(),kl(t/14,0,1)*kl((70-t)/14,0,1)*.92);if(!q.r&&t>1){q.r=1;C_().meldung(X('sturmKommt'),'boese',6500)}},weg(){sturmAus()}},
    {id:'oase',bei:'maro',ort:()=>OASE},
    {id:'krokodil',start:kroko,ok:()=>!!z().tot,ort:()=>({x:TEICH[0],z:TEICH[1]}),selten(){if(nah({x:TEICH[0],z:TEICH[1]})<150&&!S().tiere.some(w=>w.art==='krokodil'&&!w.tot&&!w.weg&&hyp(w.p.x-TEICH[0],w.p.z-TEICH[1])<70)&&!z().tot)kroko()},hoert:{erlegt(e){if(e.art==='krokodil')z().tot=1}}},
+   {...E.jagd16('wasserloch',{bei:'ibba'}),ort:()=>OASE},
+   {...E.jagd16('gift',{bei:'ibba'}),ort:()=>OASE},
    {id:'teilen',bei:'maro',ort:()=>OASE,wahl:['beide','tausch','weiter'],tu(a){if(a==='tausch'){D().gib('stein',8);D().gib('fell',-Math.min(3,D().hab('fell')))}stimmung({beide:5,tausch:2,weiter:-3}[a])}},
    HEIM]];
  const mit=()=>S().Si.L.filter(P=>P.folge&&!P.d.tot).length,noetig=()=>Math.min(2,S().Si.L.filter(P=>taugt(P.d,v5())).length);
@@ -142,7 +144,7 @@ export function teil2(E){
  const zelte=[[2.05,7.7,1.9,2.3],[3.14,8.2,2.2,2.6],[-2.05,7.7,1.8,2.2]];
  function plaetze(){PL={eis:new Schauplatz(E.C,F,{id:'eis',...EIS,tor:Math.atan2(-EIS.x,-EIS.z),saat:71,zelte,farbe:[.94,.92,.88],gestell:1,leute:leute(['ilvar','fell0','boden'],['tuvi','naeh','naeh'],['aila','werk','schnitz'],['nuka','rund3','steh'],['orrek','fell2','boden',{da:()=>!!k()?.orrek}])}),
    oase:new Schauplatz(E.C,F,{id:'oase',...OASE,tor:Math.atan2(-OASE.x,-OASE.z),saat:83,zelte,farbe:[1.10,.90,.66],gestell:1,leute:leute(['maro','fell0','boden'],['ibba','naeh','naeh'],['arvo','werk','schnitz'],['tilu','rund2','steh'])})};
-  for(const x in PL){PL[x].gruss=P=>E.gruss(P)??E.gerede(x,P);PL[x].wahl=(P,A)=>{E.wahl(P,A);if(C_().Lb.fern()>300&&!A.some(o=>o.kap))A.push({t:`${X('nachHause')} <small>${E.C.t('v14.treffen.dauer',7)}</small>`,f:()=>zieh(null)})}}}
+  for(const x in PL){PL[x].gruss=P=>E.gruss(P)??E.gerede(x,P);PL[x].wahl=(P,A)=>{E.wahl(P,A);C_().J16?.biete(P,A);if(C_().Lb.fern()>300&&!A.some(o=>o.kap))A.push({t:`${X('nachHause')} <small>${E.C.t('v14.treffen.dauer',7)}</small>`,f:()=>zieh(null)})}}}
  const offen=x=>WEIT&&k()?.teil===2&&!k().aus&&k().n>={eis:11,oase:13}[x]&&!(S().mit>0)&&!S().gast;
  // gemeinsamer Zug: q null heisst heim
  function zieh(q){const c=C_(),[lx,lz]=W().lager,p=q&&Object.values(PL||{}).find(p=>p.x===q.q.x&&p.z===q.q.z),a=q?Math.atan2(-q.q.x,-q.q.z):0,[x,y]=q?q.r?[q.q.x+Math.sin(a)*q.r,q.q.z+Math.cos(a)*q.r]:S().platz(q.q.x,q.q.z,10):[lx,lz+11];

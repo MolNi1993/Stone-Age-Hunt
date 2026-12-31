@@ -5,7 +5,8 @@ import {T} from './kern.js';
 const V=T.Vector3,zf=(a,b)=>a+Math.random()*(b-a),kl=T.MathUtils.clamp,dw=a=>Math.atan2(Math.sin(a),Math.cos(a)),_a=new V;
 export const GIFTIG={viper:1,skorpion:1};
 let C=null;const tx=(k,...a)=>C.t('v15.gift.'+k,...a);
-function biss(S,art){const J=S.J,w=C.v5().wunden??={blut:0,bein:0,arm:0},n=art==='viper'?.75:.34,alt=w.gift||0;J.schaden(art==='viper'?7:4,'gift');if(J.leben<=0)return;
+// k: Faktor fuer Schaden und Gift (legenden3.js)
+export function biss(S,art,k=1){const J=S.J,w=C.v5().wunden??={blut:0,bein:0,arm:0},n=(art==='viper'?.75:.34)*k,alt=w.gift||0;J.schaden((art==='viper'?7:4)*k,'gift');if(J.leben<=0)return;
  // Beinschienen halten Zaehne und Stachel meist ab
  if(C.v5().ruest?.an?.glieder&&Math.random()<.6)return;w.gift=kl(alt+n,0,1);C.meldung(tx(art),'boese',5200);C.tipp('v15gift',tx('tipp'),{gilt:()=>(C.v5().wunden?.gift||0)>.1,eilt:true})}
 // Neigung des Bodens entlang der Blickrichtung
@@ -26,7 +27,7 @@ export function gifttier(K,g,dt){const S=K.S,W=S.W,J=S.J,vi=g.art==='viper';
     b.ph+=dt*34;b.p.y=W.hoehe(b.p.x,b.p.z);K.zeig('viper_r',b.p,b.s,b.yaw,-neigung(W,b,.12),0,b.ph,b.warn,b.ex);
     if(b.t<0&&(!nah||d>1.6)&&!(b.st>0)){b.zu='kriech';b.t=zf(6,14);b.zy=da&&d<8?zu+Math.PI+zf(-.6,.6):zf(-3,3);S.ton.spiel('viper_droh',.3,b.p,1.2)}continue}
    // Seitenwinden: der Leib liegt quer zum Weg
-   const v=da&&d<4?1.15:.42;if(b.t<0){b.zu='rolle';b.t=zf(30,80);b.warn=0;b.ex=0;b.st=0}if(da&&d<4)b.zy=zu+Math.PI;b.yaw+=kl(dw((b.zy??b.yaw)-.85-b.yaw),-2*dt,2*dt);geh(W,b,b.yaw+.85,v,dt);b.ph+=dt*v*15;b.p.y=W.hoehe(b.p.x,b.p.z);
+   const v=da&&d<4?1.15:.42;if(b.t<0){b.zu='rolle';b.t=zf(30,80);/* graebt sich ein */if(d<30)S.ton.spiel('sand_graben',.7,b.p);b.warn=0;b.ex=0;b.st=0}if(da&&d<4)b.zy=zu+Math.PI;b.yaw+=kl(dw((b.zy??b.yaw)-.85-b.yaw),-2*dt,2*dt);geh(W,b,b.yaw+.85,v,dt);b.ph+=dt*v*15;b.p.y=W.hoehe(b.p.x,b.p.z);
    if((b.sp=(b.sp||0)+v*dt)>.20){b.sp=0;S.Sp.neu(10,b.p.x,b.p.z,b.yaw,.20*b.s)}
    K.zeig('viper_l',b.p,b.s,b.yaw,-neigung(W,b,.2),0,b.ph,1,0);continue}
   // Skorpion: trippelt ruckweise, hebt Scheren und Schwanz, wenn jemand davorsteht

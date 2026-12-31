@@ -6,7 +6,7 @@
 import {WEIT,drinnen,wechsle} from './modus.js';import {dienste,istErwachsen,leute,neuePerson,namen,rolle} from './personen.js';
 import {STAEMME,TAL} from './staemme.js';import {Fremdleute,Heim} from './fremdleute.js';import {gemeint} from './sippe.js';import {kennen} from './familie.js';
 import {setzeWinter,setzeKampagne} from './unwetterplan.js';import {weites,zieheUm,tauscheWeit} from './speicher.js';import {RAENGE} from './rang.js';import {V5} from './anschluss.js';
-import {t,fuell} from './sprache.js';import * as R from './wall.js';import {prolog} from './prolog.js';import {teil2,FREMD} from './kapitel2.js';import {naechste as naechster} from './schauplatz.js';
+import {t,fuell} from './sprache.js';import * as R from './wall.js';import {prolog} from './prolog.js';import {teil2,FREMD} from './kapitel2.js';import {naechste as naechster} from './schauplatz.js';import * as J16 from './jagden16.js';
 const hyp=Math.hypot,X=(k,...a)=>t('v10.kap.'+k,...a),NACHBARN=STAEMME.filter(s=>s!=='clan');
 let C=null,an=false,leute_=null,leute2=null,sp=null,direkt=false,ruheT=0,H=null;
 const st=()=>C.st,v5=()=>C.v5(),K=()=>C.st.kapitel,D=()=>C.Lb.D;
@@ -26,6 +26,8 @@ const hecke=()=>v5().wall?.clan;
 // amt: mit wem zu reden ist. kosten: was dafuer noetig ist. jagd: grosse Jagd, mit: so viele kommen mit. szene: am Feuer. ok(): erfuellt.
 // zahl(): [ist,soll]. wahl: Antworten. tu(antwort): was daraus folgt. start(): beim Betreten. wenn(): sonst faellt der Schritt weg. b(): zweite Fassung
 const HEIM={id:'heim',szene:1},HUNGER=1.5;// so viel mehr isst der Clan im harten Winter
+// eine Jagd auf die neuen Tiere, die zum Kapitel gehoert (jagden16.js): erst das Gespraech, dann laeuft sie dort; wer sie schon hinter sich hat, ueberspringt sie
+const jagd16=(id,wer={amt:'jagd'})=>({id:'wild_'+id,wild:id,...wer,wenn:()=>!J16.erledigt(id),ok:()=>J16.erledigt(id)});
 const KAPITEL=[
  [{id:'ankunft',amt:'aelteste'},
   {id:'alle',zahl:()=>{const L=D().sippe.filter(d=>d.id!=='du'&&d.alter>=3),n=D().fremd('du').filter(d=>d.id!=='du').length;return[L.length-n,L.length]},ok:()=>D().fremd('du').every(d=>d.id==='du')},
@@ -34,25 +36,31 @@ const KAPITEL=[
   {id:'jagd',amt:'jagd',jagd:'rentier'},HEIM],
  [{id:'stein',amt:'steinschlag',kosten:{stein:4},b:()=>!!C.st.kauf.spitzen,tu:()=>C.st.kauf.spitzen?D().gib('brand',6):kauf('spitzen')},
   {id:'kraut',amt:'heilkunde',kosten:{kraut:5},tu:()=>D().gib('salbe',2)},
+  jagd16('grat'),
   {id:'jagd',amt:'jagd',jagd:'hirsch',mit:1},HEIM],
  [{id:'spuren',amt:'jagd'},
   {id:'harz',amt:'feuer',kosten:{harz:3}},
   {id:'nacht',ok:()=>dunkel()&&C.Lb.fern()<30},
   {id:'kommen',szene:1,direkt:1},
   {id:'jagd',amt:'jagd',jagd:'wolf'},
-  {id:'zaun',amt:'steinschlag',kosten:{knochen:3,stein:3},b:()=>{const w=hecke();return!!w&&!!(R.grund(w,'hecke'))},tu:zaun},HEIM],
+  {id:'zaun',amt:'steinschlag',kosten:{knochen:3,stein:3},b:()=>{const w=hecke();return!!w&&!!(R.grund(w,'hecke'))},tu:zaun},
+  jagd16('dieb'),HEIM],
  [{id:'rauch',amt:'aelteste',wenn:()=>stehen().length>0},
   {id:'nachbar',wenn:()=>stehen().length>0,ok:()=>{const s=stehen().find(s=>weit(lagerVon(s),70));if(s)K().z.war=s;return!!s},ort:()=>stehen().map(lagerVon).filter(Boolean).sort((a,b)=>nah(a)-nah(b))[0]},
   {id:'wahl',amt:'aelteste',wenn:()=>stehen().length>0,wahl:['schenken','tauschen','staerke'],tu:a=>{for(const s of stehen())C.St.aendere('clan',s,{schenken:14,tauschen:8,staerke:-10}[a]);if(a==='schenken')D().gib('fleisch',-Math.min(4,D().hab('fleisch')))}},
+  jagd16('dickicht'),
   {id:'jagd',amt:'jagd',jagd:'wisent'},HEIM],
- [{id:'spur',amt:'jagd',start:()=>{const n=block();K().winter=[n+1,n+7]}},
+ [jagd16('staub'),
+  {id:'spur',amt:'jagd',start:()=>{const n=block();K().winter=[n+1,n+7]}},
   {id:'packen',ok:()=>D().kann(PACK)},
   {id:'hoehle',wer:'runi',jagd:'loewe',ort:()=>C.S.Orte.portal?.aussen,bereit:()=>D().kann(PACK)||K().verl,vorher:()=>{if(!K().verl)D().zahle(PACK)},nach:beitritt},HEIM],
  [{id:'rat',amt:'aelteste'},
   {id:'speere',amt:'steinschlag',kosten:{knochen:4,harz:3},b:()=>!!C.st.kauf.speere,tu:()=>C.st.kauf.speere?D().gib('brand',6):kauf('speere')},
+  jagd16('ring'),
   {id:'jagd',amt:'jagd',jagd:'mammut',mit:2},HEIM],
  [{id:'bote',amt:'aelteste',b:()=>!rivale(),wahl:['frieden','bund','krieg'],start:()=>{rivale()},tu:a=>{if(a==='krieg')hoechstens(rivale(),-45)}},
   {id:'antwort',wenn:()=>/frieden|bund/.test(K().wahl[7])&&!!rivale(),ok:()=>weit(lagerVon(rivale()),32),ort:()=>lagerVon(rivale()),ende:()=>{for(const s of stehen())if(s!==rivale())C.St.aendere('clan',s,10);mindestens(rivale(),K().wahl[7]==='bund'?48:28)}},
+  jagd16('nebel'),
   {id:'jagd',amt:'jagd',jagd:'nashorn',mit:2},HEIM],
  [{id:'winter',amt:'aelteste',start:()=>{const k=K();k.winter=[block()+1,1e6];k.tag8=C.S.Uhr.tag;k.tote8=tote();v5().winterHunger=HUNGER},wahl:['gleich','kinder','halb'],tu:a=>{if(a==='halb'){v5().winterHunger=.95;stimmung(-4)}if(a==='kinder')stimmung(3)}},
   {id:'krank',amt:'heilkunde',kosten:{kraut:5}},
@@ -62,7 +70,7 @@ const KAPITEL=[
   {id:'jagd',amt:'jagd',jagd:'baer',mit:1},
   {...HEIM,start:()=>{const k=K();k.winter=[0,block()+1];delete v5().winterHunger;setzeWinter(null)}}]];
 export const JAGDID=KAPITEL.map(L=>L.find(s=>s.jagd).jagd);
-const Z2=teil2({get C(){return C},K,D,v5,X,stimmung,stehen,fuell:x=>fuell(x,worte()),weiter:()=>weiter(),springe:id=>springe(id),jetzt:()=>an?jetzt():null,namen:()=>namenVon(),datensatz:x=>datensatz(x),
+const Z2=teil2({get C(){return C},jagd16,K,D,v5,X,stimmung,stehen,fuell:x=>fuell(x,worte()),weiter:()=>weiter(),springe:id=>springe(id),jetzt:()=>an?jetzt():null,namen:()=>namenVon(),datensatz:x=>datensatz(x),
  gruss:P=>{const s=faellig(P);return s?beginneRede(s,P):undefined},wahl:(P,A)=>{const s=faellig(P);if(!s)return;if(sp?.s!==s||sp.P!==P)beginneRede(s,P);A.push(...antworten().map(o=>({...o,kap:1})))},
  gerede:(x,P)=>{const L=X('gerede.'+x);return L[(C.S.Uhr.tag+P.d.id.length*3+P.d.alter)%L.length]}});
 KAPITEL.push(...Z2.LISTEN);
@@ -106,9 +114,9 @@ function worte(){const N=namenVon(),s=stehen(),r=K().n===7&&K().rivale,o={runi:C
 function beitritt(){const k=K(),v=v5(),N=namenVon();for(const x in FORT){if(k[x]&&v.leute[k[x]])continue;const F=FORT[x],d=neuePerson(v,{name:N[x],w:F.w,alter:F.alter,modell:F.modell,amt:x==='runi'?'jagd':'sammeln',kraft:.62,mut:.7,seit:C.S.Uhr.tag});d.zu=55;kennen(v,d.id);C.Lb.v.geredet[d.id]=1;k[x]=d.id}}
 
 // ---------- Gespraech ----------
-const rede=s=>{const r=X('rede.'+K().n+'.'+s.id);return s.amter?r[sp?.s===s&&sp.teil||s.amter[0]]:r},offen=s=>s.amter.filter(a=>!(K().z.L||[]).includes(a)&&wer(a));
+const rede=s=>{if(s.wild)return{seiten:t('jagd16.'+s.wild+'.auftrag'),ja:t('jagd16.ja')};const r=X('rede.'+K().n+'.'+s.id);return s.amter?r[sp?.s===s&&sp.teil||s.amter[0]]:r},offen=s=>s.amter.filter(a=>!(K().z.L||[]).includes(a)&&wer(a));
 // ist mit P jetzt etwas zu besprechen?
-function faellig(P){const s=jetzt();if(!s||s.szene)return null;if(s.amter)return offen(s).some(a=>wer(a)===P)?s:null;
+function faellig(P){const s=jetzt();if(!s||s.szene||s.wild&&J16.laeuft(s.wild))return null;if(s.amter)return offen(s).some(a=>wer(a)===P)?s:null;
  const id=s.wer?'k_'+s.wer:s.bei==='tr_gast'?s.bei:s.bei?'k_'+s.bei:null;if(id?P.d.id!==id:!s.amt&&!s.person||partner(s)!==P)return null;return s.kosten&&!D().kann(s.kosten)||s.kann&&!s.kann()?null:s}
 const seiten=s=>{const r=rede(s),L=K().verl&&r.nochmal?[r.nochmal]:s.b?.()&&r.seitenB?r.seitenB:r.seiten;return fuell(L,worte())};
 const beginneRede=(s,P)=>{sp={s,i:0,P};if(s.amter)sp.teil=offen(s).find(a=>wer(a)===P);sp.L=seiten(s);return sp.L[0]};
@@ -120,13 +128,14 @@ function antworten(){const{s,i,L}=sp,r=rede(s),{Lb}=C;
  if(s.zug)return[{t:`${X('ziehen')} <small>${C.t('v14.treffen.dauer',s.zug.h)}</small>`,f:()=>Z2.zieh(s.zug)},{t:X('selbst'),f:()=>Lb.schluss()}];
  if(s.auf)return[{t:X('wirGehen'),f:()=>{Lb.schluss(1);C.blatt('aufbruch')}},zu];
  if(s.amter)return[{t:r.ja||X('gut'),f:()=>{const a=sp.teil;hoerte(s,a);Lb.schluss()}}];
+ if(s.wild)return[{t:r.ja,f:()=>{Lb.schluss(1);J16.beginne(s.wild)}},zu];
  if(s.wahl&&!s.b?.())return s.wahl.map(a=>({t:r[a],f:()=>{K().wahl[K().n]=a;const T_=fuell(r[a+'A'],worte());s.tu?.(a);weiter();Lb.seite(T_,[{t:X('gut'),f:()=>Lb.schluss()}])}}));
  return[{t:r.ja||X('gut'),f:()=>{if(s.kosten&&!D().zahle(s.kosten)){Lb.schluss();return}C.S.ton.spiel('fund',.5);s.tu?.();Lb.schluss();weiter()}}]}
 function hoerte(s,a){const q=K().z;(q.L??=[]).push(a);C.S.ton.spiel('fund',.4);C.Lb.G.ziel?.();C.sichern();if(!offen(s).length)weiter()}
 function aufbruch(s){s.vorher?.();C.sichern();C.jage(s.jagd,{mit:s.mit||0})}
 // niemand vom Clan lebt mehr: Der Spieler entscheidet am Feuer selbst
 const verlassen=()=>!C.S.Si.L.some(P=>istErwachsen(P.d)&&!P.d.tot);
-function allein(s){if(s.kosten&&!D().kann(s.kosten))return;if(s.jagd){aufbruch(s);return}if(s.zug){Z2.zieh(s.zug);return}if(s.auf){C.blatt('aufbruch');return}if(s.kosten)D().zahle(s.kosten);if(s.wahl&&!s.b?.()){K().wahl[K().n]=s.wahl[0];s.tu?.(s.wahl[0])}else s.tu?.();C.karte(nameK(K().n),X('allein'));weiter()}
+function allein(s){if(s.kosten&&!D().kann(s.kosten))return;if(s.wild){if(!J16.laeuft(s.wild))J16.beginne(s.wild);return}if(s.jagd){aufbruch(s);return}if(s.zug){Z2.zieh(s.zug);return}if(s.auf){C.blatt('aufbruch');return}if(s.kosten)D().zahle(s.kosten);if(s.wahl&&!s.b?.()){K().wahl[K().n]=s.wahl[0];s.tu?.(s.wahl[0])}else s.tu?.();C.karte(nameK(K().n),X('allein'));weiter()}
 
 // ---------- Hoehle ----------
 function hoehle(dt){const s=jetzt(),da=s?.wer&&C.S.Orte.innen;leute_.schritt(dt);
@@ -148,15 +157,17 @@ export function drehbuch(F,n){const k=K();if(!k)return[];const[kap,id]=n.split('
 const kn=(a,text,haupt)=>`<button class="knopf${haupt?' kap-haupt':''}" data-kap="${a}">${text}</button>`;
 const gespielt=()=>!!C.st.offen||Object.keys(C.st.best).length>0||C.Lb.v.tag>1||!!C.Lb.v.geredet.oruna;
 const nameK=n=>n>8?X('titelB')[Math.min(n,13)-9]:t('jagd.'+JAGDID[n-1]).titel,einstieg=()=>Math.min(C.st.offen||0,7)+1;
+// die Jagden des Jagdmeisters, die schon geschafft sind, klein darunter
+const getan=()=>{const w=J16.stand(K()),L=w?Object.keys(w.tot):[];return L.length?`<p class="klein kap-jagden">${t('jagd16.getan',L.map(id=>t('jagd16.'+id+'.titel')).join(' · '))}</p>`:''};
 export function kopf(){if(!C||C.S.mit>0||C.S.gast||WEIT&&K()?.teil!==2)return'';const k=K(),B=X('blatt'),w=weites();let x='',b=[];
- if(WEIT){if(fertig(k))x=t('v10.kap.blatt.fertig',X('ende.'+(k.ende2||'weg')));else if(k.aus){x=t('v10.kap.blatt.ruht',k.n);b=[kn('an',B.an,1)]}else{x=t('v10.kap.blatt.laeuft',k.n,nameK(k.n));b=[kn('jetzt',B.jetzt,1),kn('aus',B.aus)]}return`<div class="kap-kopf"><p>${x}</p><div>${b.join('')}</div></div>`}
+ if(WEIT){if(fertig(k))x=t('v10.kap.blatt.fertig',X('ende.'+(k.ende2||'weg')));else if(k.aus){x=t('v10.kap.blatt.ruht',k.n);b=[kn('an',B.an,1)]}else{x=t('v10.kap.blatt.laeuft',k.n,nameK(k.n));b=[kn('jetzt',B.jetzt,1),kn('aus',B.aus)]}return`<div class="kap-kopf"><p>${x}</p><div>${b.join('')}</div>${getan()}</div>`}
  if(!k){x=B.neu;const n=einstieg();b=[kn('neu',t('v10.kap.blatt.ab',n),1),...n>1?[kn('vorn',B.vorn)]:[]];if(n===1)b=[kn('vorn',X('neu'),1)]}
  else if(fertig(k)){x=t('v10.kap.blatt.fertig1',X('ende.'+(k.ende||'allein')));b=[kn('teil2',B.teil2,1),kn('aufbruch',X('aufbruch.knopf')),kn('vorn',B.nochmal)]}
  else if(k.aus){x=t('v10.kap.blatt.ruht',k.n);b=[kn('an',B.an,1)]}
  else{x=t('v10.kap.blatt.laeuft',k.n,nameK(k.n));b=[kn('jetzt',B.jetzt,1),kn('aus',B.aus)]}
  b.push(prolog.knopf());
  if(w.davor)b.push(kn('tausch',X('aufbruch.tausch')+` <small>${t('v10.kap.aufbruch.tauschT',w.davor.tag,w.davor.leute)}</small>`));
- return`<div class="kap-kopf"><p>${x}</p><div>${b.join('')}</div></div>`}
+ return`<div class="kap-kopf"><p>${x}</p><div>${b.join('')}</div>${getan()}</div>`}
 // die Karte der laufenden Jagd fuehrt ins Tal
 export const karteFuer=i=>aktiv()&&K().n===i+1&&!C.st.best[JAGDID[i]];
 const blaetter={
@@ -169,7 +180,7 @@ const blaetter={
 // Der Clan zieht um: eine Abschrift des Stands wird der neue Stand im Weiten Land, das Tal bleibt, wie es ist
 // Mitten im zweiten Teil zieht die Geschichte mit und beginnt dort mit Kapitel 11
 const mitGeschichte=k=>k?.teil===2&&k.n===10&&k.s==='aufbruch';
-export function abschrift(){const s=structuredClone(C.st),v=s.v5,k=s.kapitel;delete s.kapitel;if(mitGeschichte(k))s.kapitel={...k,n:11,s:null,z:{},neu:1,winter:null,letzt:null};v.talGeeint=v.geeint||null;v.geeint=null;v.zuege=[];v.kaempfe=[];v.feste=[];v.alarm=null;delete v.winterHunger;delete v.leib;v.umzug=1;return s}
+export function abschrift(){const s=structuredClone(C.st),v=s.v5,k=s.kapitel;delete s.kapitel;if(mitGeschichte(k))s.kapitel={...k,n:11,s:null,z:{},neu:1,winter:null,letzt:null,...k.wild?{wild:{jetzt:null,s:0,z:{},O:{},tot:{...k.wild.tot}}}:{}};v.talGeeint=v.geeint||null;v.geeint=null;v.zuege=[];v.kaempfe=[];v.feste=[];v.alarm=null;delete v.winterHunger;delete v.leib;v.umzug=1;return s}
 const gefahr=()=>{const v=v5();return!!v.alarm||v.kaempfe.some(k=>k.a==='clan'||k.b==='clan')||v.zuege.some(z=>z.spieler||z.ziel==='clan'&&z.zu!=='heim')};
 function ziehUm(){if(gefahr()){C.meldung(X('aufbruch.jetztNicht'),'boese',5000);return}C.Lb.sichern();C.sichere();if(!zieheUm(abschrift(),C.ein)){C.meldung(X('aufbruch.voll'),'boese',9000);return}wechsle('weit')}
 
@@ -199,10 +210,10 @@ export const kapitel={name:'kapitel',suchRang:19,aktiv,kopf,karteFuer,drehbuch,a
  suche(p){if(!an)return null;if(leute2?.M.size){const P=naechster(leute2,C.J);if(P)return{art:'reden',rang:20,wer:P,wert:gemeint(C.J,P,2.6),text:C.t('tun.reden',C.name(P.d)),tu:()=>C.Lb.sprich(P)}}
   const q=Z2.suche(p);if(q)return q;if(!aktiv())return null;const s=jetzt();if(!s)return null;
   if(s.wer&&leute_.M.size){const P=leute_.naechste(C.J);if(P)return{art:'reden',rang:20,wer:P,wert:gemeint(C.J,P,2.6),text:C.t('tun.reden',C.name(P.d)),tu:()=>C.Lb.sprich(P)}}
-  if((s.amt||s.person||s.jagd&&!s.wer)&&!drinnen(p)&&C.Lb.fern()<3.4&&verlassen()&&(!s.kosten||D().kann(s.kosten)))return{art:'reden',rang:19,text:s.jagd?X('aufbrechen'):zielText(s),tu:()=>allein(s)};
+  if((s.amt||s.person||s.jagd&&!s.wer)&&!(s.wild&&J16.laeuft(s.wild))&&!drinnen(p)&&C.Lb.fern()<3.4&&verlassen()&&(!s.kosten||D().kann(s.kosten)))return{art:'reden',rang:19,text:s.jagd?X('aufbrechen'):zielText(s),tu:()=>allein(s)};
   return null},
- ziele(){const s=an&&jetzt();return s?[{text:zielText(s),kapitel:1,art:'kapitel'}]:[]},
- marken(){const s=an&&jetzt();if(!s)return[];let q=null;if(s.amter)return offen(s).map(wer).filter(P=>P&&!P.t.weit).map(P=>({x:P.t.g.position.x,z:P.t.g.position.z,zeichen:'ziel',farbe:'#ffb84d',text:''}));
+ ziele(){const s=an&&jetzt();return s&&!(s.wild&&J16.laeuft(s.wild))?[{text:zielText(s),kapitel:1,art:'kapitel'}]:[]},
+ marken(){const s=an&&jetzt();if(!s||s.wild&&J16.laeuft(s.wild)/* die Jagd zeigt selbst, wohin */)return[];let q=null;if(s.amter)return offen(s).map(wer).filter(P=>P&&!P.t.weit).map(P=>({x:P.t.g.position.x,z:P.t.g.position.z,zeichen:'ziel',farbe:'#ffb84d',text:''}));
   if(s.ort)q=s.ort();else if((s.amt||s.person)&&(!s.kosten||D().kann(s.kosten))){const P=partner(s);q=P&&!P.t.weit?P.t.g.position:null}else if(s.szene)q={x:C.W.lager[0],z:C.W.lager[1]};return q?[{x:q.x,z:q.z,zeichen:'ziel',farbe:'#ffb84d',text:s.ort?String(Math.round(nah(q))):''}]:[]},
  blatt:blaetter,
  klick(b){const a=b.dataset.kap;if(!a)return false;const k=K();C.S.ton.spiel('klick',.5);
@@ -225,7 +236,8 @@ export const kapitel={name:'kapitel',suchRang:19,aktiv,kopf,karteFuer,drehbuch,a
   vorrat(m){const s=an&&jetzt();if(s?.n){const k=K();k.z.n=Math.min(s.n,(k.z.n||0)+m);C.Lb.G.ziel?.()}},
   szene(e){if(e.art!=='kapitel')return;const s=jetzt();if(!s||e.n!==K().n+':'+s.id)return;const d=s.direkt;weiter();direkt=!!d}}};
 const ZAHLT=(a,n)=>`<b>${a}/${n}</b>`;
-function zielText(s){const k=K(),w=worte(),id=s.zielt?.()||s.id,z=fuell(X('ziel.'+k.n+'.'+id),w);
+function zielText(s){if(s.wild){const P=s.bei?null:wer(s.amt);return s.bei?t('jagd16.hin',C.name({name:namenVon()[s.bei]}),t('jagd16.'+s.wild+'.titel')):P?t('jagd16.hin',C.name(P.d),t('jagd16.'+s.wild+'.titel')):X('allein')}
+ const k=K(),w=worte(),id=s.zielt?.()||s.id,z=fuell(X('ziel.'+k.n+'.'+id),w);
  if(s.wer&&!s.bereit())return fuell(X('ziel.5.packen'),w);
  if(s.n)return`${z} ${ZAHLT(Math.floor(k.z.n||0),s.n)}`;
  if(s.amter)return`${z} ${ZAHLT((k.z.L||[]).length,s.amter.length)}`;

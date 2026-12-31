@@ -3,11 +3,12 @@
 //  Schreiben scheitert   eine Meldung und ein Satz im Pausenblatt, bis es wieder geht
 //  zweites Fenster       wer zuerst schreibt, fuehrt den Stand; das andere haelt an und schreibt nichts mehr
 import {t} from './sprache.js';
-import {WEIT} from './modus.js';
+import {WEIT,RUNDE} from './modus.js';
 // jeder Modus hat seinen eigenen Stand; die Einstellungen reisen beim Wechsel mit (EIN)
 const TAL='steinzeitjagd',KEY=WEIT?'steinzeitjagd_weit':TAL,EIN='steinzeitjagd_ein',FRUEH=KEY+'_morgen',KAPUTT=KEY+'_kaputt';
 // Gast beim gemeinsamen Spiel (zusammen.js): der Stand kommt vom Gastgeber und lebt nur in dieser Sitzung; der eigene bleibt unberuehrt
-const GAST=typeof location!=='undefined'&&new URLSearchParams(location.search).has('gast');
+// In einer Runde (runden.js) gibt es gar keinen Stand: Er beginnt leer, und geschrieben werden nur die Einstellungen
+const GAST=!!RUNDE||typeof location!=='undefined'&&new URLSearchParams(location.search).has('gast');
 // Text aus fremder Hand (eingelesener Stand, Mitspieler) landet spaeter in Blaettern: Zeichen, mit denen dort Befehle begaennen, kommen gar nicht erst herein
 const BOESE_=/[<>"]/;export const rein=(k,x)=>BOESE_.test(k)?undefined:typeof x==='string'&&BOESE_.test(x)?x.replace(/[<>]/g,'').replace(/"/g,'\u201d'):x;
 const objekt=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -19,12 +20,13 @@ const heil=o=>{const s=o?.st;if(!o)return false;if(s===undefined)return true;if(
 const schreib=(k,x)=>{try{localStorage.setItem(k,x);return true}catch{return false}},weg=k=>{try{localStorage.removeItem(k)}catch{/* gesperrt */}};
 
 const sitzung=()=>{try{const o=JSON.parse(sessionStorage.getItem('steinzeitjagd_gast'));return heil(o)?o:null}catch{return null}};
-const haupt=GAST?sitzung():lies(KEY),frueh=GAST?null:lies(FRUEH);
+const haupt=RUNDE?null:GAST?sitzung():lies(KEY),frueh=GAST?null:lies(FRUEH);
 let kaputt='';// '': alles gut, 'morgen': die Sicherung ist eingesprungen, 'rest': es gab keine, gerettet ist, was noch lesbar war
 if(haupt!==null&&!heil(haupt)){kaputt=heil(frueh)?'morgen':'rest';schreib(KAPUTT,roh(KEY))}
 export const stand=(kaputt==='morgen'?frueh:haupt)||{};
+if(RUNDE){const e=lies(EIN)||lies(KEY)?.ein||lies(TAL)?.ein;if(objekt(e))stand.ein=e;try{const i=JSON.parse(sessionStorage.getItem('steinzeitjagd_runde_ich'));if(objekt(i))stand.ich=i}catch{/* gesperrt */}}
 if(!GAST){const e=lies(EIN)||(WEIT&&haupt===null?lies(TAL)?.ein:null);if(objekt(e))stand.ein=e}
-export const reiche=ein=>GAST||schreib(EIN,JSON.stringify(ein));
+export const reiche=ein=>GAST&&!RUNDE||schreib(EIN,JSON.stringify(ein));
 
 // ---- Umzug der Kampagne ins Weite Land (kapitel.js). Der Clan, der dort schon lebt, wird unter eigenem Schluessel aufgehoben ----
 const W_='steinzeitjagd_weit',DAVOR=W_+'_davor';
@@ -85,6 +87,7 @@ export const ablage={
  // true, wenn der Stand sicher liegt
  sichere(o){
   if(this.anderswo)return false;
+  if(RUNDE)return reiche(o.ein);
   if(GAST)return true;
   const x=JSON.stringify(o);let ok=schreib(KEY,x);
   // der Platz reicht nicht: erst den beschaedigten alten Stand, dann die Sicherung vom Morgen opfern

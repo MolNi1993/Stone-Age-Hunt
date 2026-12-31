@@ -27,9 +27,22 @@ export const NENNUNG=[
  ['Spotted hyena whoop (W1CDR0000381 BD12), David Watts, British Library','https://commons.wikimedia.org/wiki/File:Spotted_Hyaena_(Crocuta_crocuta)_(W1CDR0000381_BD12).ogg',BY4],
  ['“tiger roar”, videog',F+'149190/',BY4],
  ['“1F+1M-GatorsBellowingCalusaNatureCenter.mp3”, Astronomica',F+'272408/',['CC BY 3.0',BY+'3.0/']],
- ['“01 Footsteps Sand.mp3”, Coral_Island_Studios',F+'459449/',BY4]];
+ ['“01 Footsteps Sand.mp3”, Coral_Island_Studios',F+'459449/',BY4],
+ ['“Disappointed_Crowd”, unchaz',F+'150956/',BY4],
+ ['“Wooden log falling”, jorickhoofd',F+'161592/',BY4],
+ ['“20060329.digging.01.wav”, dobroide',F+'17512/',BY4],
+ ['“Breaking wood”, jorickhoofd',F+'178658/',BY4],
+ ['“Beads.wav”, HerbertBoland',F+'28299/',BY4],
+ ['“Heavy Footsteps.wav”, yadronoff',F+'320401/',BY4],
+ ['“Valve Turning- Water Rushing 2.wav”, GoodListener',F+'322453/',BY4],
+ ['“Group of people - Cheering - Outside - 03.wav”, Sirderf',F+'332301/',BY4],
+ ['“Group of people - Cheering - Outside - 09.wav”, Sirderf',F+'332309/',BY4],
+ ['“Lintu, lentoonlähtö, siivet / Bird, takeoff, wings flapping, a big bird, capercaillie”, YleArkisto',F+'388973/',BY4],
+ ['“Log Falling in Forest.wav”, kev_durr',F+'396509/',BY4],
+ ['“Leak in Dam.wav”, JustinBW',F+'70202/',BY4],
+ ['“Sizzle_Smolder_Extinguish.wav”, kMoon',F+'90791/',['CC BY 3.0',BY+'3.0/']]];
 // gemeinfrei oder CC0: freiwillig genannt
-export const FREI_=['National Park Service','Joseph Sardin (bigsoundbank.com)','Denis Chardonnet','GJ55GB','Nivatius','celldroid','joelcarrsound','WelvynZPorterSamples','Volonda','MrFossy','kentspublicdomain','ShangusBurger','jayfrosting','Globofonia','ProductionNow','D.jones','Anthony Fischbach (U.S. Geological Survey)','schaarsen','RavenWolfProds','Sauron974','saturdaysoundguy','Danjocross','kyles','j1987','banasz','Ben (iNaturalist)','felix.blume','craigsmith','schots','Pól','breiti','JarredGibb','Kinoton','stinky_ox','Vrymaa','flumpytripod','ali.g','TheKingOfGeeks360','Chase Harris','swords','Bartosz Czołczyński','Anne Parsons','Anne Parker'];
+export const FREI_=['National Park Service','Joseph Sardin (bigsoundbank.com)','Denis Chardonnet','GJ55GB','Nivatius','celldroid','joelcarrsound','WelvynZPorterSamples','Volonda','MrFossy','kentspublicdomain','ShangusBurger','jayfrosting','Globofonia','ProductionNow','D.jones','Anthony Fischbach (U.S. Geological Survey)','schaarsen','RavenWolfProds','Sauron974','saturdaysoundguy','Danjocross','kyles','j1987','banasz','Ben (iNaturalist)','felix.blume','craigsmith','schots','Pól','breiti','JarredGibb','Kinoton','stinky_ox','Vrymaa','flumpytripod','ali.g','TheKingOfGeeks360','Chase Harris','swords','Bartosz Czołczyński','Anne Parsons','Anne Parker','BonnyOrbit','cabled_mess','CheatinSloth','Ekrcoaster','Fission9','guyburns','hnhnh','HowardV','jtnewlin13','lolamadeus','mrrap4food','Nox_Sound','odilonmarcenaro','ozymandias37','roemergruft','salilnair','samararaine','savataivanov','SoundsLikeYukon','spookymodem','Tom_Kaszuba'];
 const link=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
 export const dank={name:'dank',bereit(ctx){C=ctx},blatt:{dank(el){const T=k=>C.t('v15.dank.'+k);
  el.innerHTML=`<div class="st-blatt dank"><p>${T('text')}</p><section><h3>${T('klaenge')}</h3><ul>${NENNUNG.map(([n,u,[l,lu]])=>`<li>${n}. ${link(u,u.replace('https://',''))}, ${link(lu,l)}. ${T('bearbeitet')}</li>`).join('')}</ul><p>${T('frei')} ${FREI_.join(', ')}.</p></section><section><h3>${T('bilder')}</h3><p>Poly Haven (polyhaven.com), MakeHuman (makehumancommunity.org): CC0 1.0. ${T('bearbeitet')}</p></section><section><h3>${T('programm')}</h3><p>three.js, © 2010–2026 three.js authors, MIT (vendor/three-LICENSE.txt).</p></section></div>`;return T('titel')}}};

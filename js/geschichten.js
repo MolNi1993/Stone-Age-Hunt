@@ -1,7 +1,7 @@
 // Geschichten am Feuer: Wer abends im Lager erzaehlt (Taetigkeit 'erzaehl' oder die aelteste Person), kennt zehn alte Geschichten.
 // Jede verraet nebenbei etwas ueber das Spiel. Zuerst kommt, was der Clan selbst erlebt hat: ein legendaeres Tier, jemand, der gestorben ist.
 // Stand v5.geschichten={n:{Kennung:Tag},tag:Tag der letzten}. Je Abend eine; sind alle bekannt, beginnt es mit der laengsten her von vorn, ohne Lohn.
-import {IDS} from './legenden.js';import {WERTE} from './arten.js';import {istErwachsen} from './personen.js';import {tag} from './segen.js';import {Z} from './zeichen.js';import {kundeText} from './staemme.js';
+import {IDS,nameVon} from './legenden.js';import {WERTE} from './arten.js';import {istErwachsen} from './personen.js';import {tag} from './segen.js';import {Z} from './zeichen.js';import {kundeText} from './staemme.js';
 export const ALT=['feuer','rabe','wolf','schwestern','haende','winter','mammut','floss','baer','leise'];
 const AB=18.4,BIS=22,EP=12,TRAUER=8;// so viele Tage lang erzaehlt man von jemandem, der eben erst gestorben ist
 let C=null,an=false;
@@ -13,7 +13,7 @@ export function naechste(v){
  for(const d of Object.values(v.leute))if(d.tot&&d.id!=='du'&&d.stamm==='clan'&&t-(d.tot.tag??-99)<=TRAUER)L.push([d.tot.tag,'tot_'+d.id]);L.sort((a,b)=>b[0]-a[0]);
  const A=[...L.map(x=>x[1]),...IDS.filter(k=>tot[k]).map(k=>'tat_'+k),...ALT];return A.find(k=>!(k in s.n))||[...ALT].sort((a,b)=>s.n[a]-s.n[b])[0]}
 export const bekannt=v=>ALT.filter(k=>k in stand(v).n).length;
-function text(k){const[a,b]=k.split(/_(.*)/s),L=tx('g')[a],o={du:C.name('du')};if(a==='tat')o.tier=C.t('v12.legenden.name.'+b);if(a==='tot')o.name=C.name(b);return L.map(x=>C.fuell(x,o))}
+function text(k){const[a,b]=k.split(/_(.*)/s),L=tx('g')[a],o={du:C.name('du')};if(a==='tat')o.tier=nameVon(b,C);if(a==='tot')o.name=C.name(b);return L.map(x=>C.fuell(x,o))}
 const abend=()=>{const h=C.S.Uhr.stunde;return h>=AB&&h<BIS},geht=()=>an&&abend()&&!C.S.gast&&!C.S.mitglied;
 const erzaehlt=P=>!P.fremd&&P.d?.stamm==='clan'&&P.d.id!=='du'&&!P.d.tot&&istErwachsen(P.d)&&!P.folge&&(P.tat==='erzaehl'||P.d.amt==='aelteste');
 function beginne(k){
@@ -46,7 +46,7 @@ function schuss(e){if(!e.ich||!e.g||!wild(e.w?.art)||e.w.partei==='clan'||!schre
 function jagdBlatt(c){const j=c.j,L=Object.entries(j?.z||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);if(!L.length&&!j?.b)return'';
  return`<section class="ch-jagd"><h3>${tc('jagd')}</h3>${L.length?`<p class="ch-zahlen">${L.map(([a,n])=>`<span>${tier(a)} <b>${C.zahl(n)}</b></span>`).join('')}</p>`:''}${j.b?`<p>${tc('weit',j.b.m,tier(j.b.art))}</p>`:''}</section>`}
 function zeile(v,e){const k=e.k.slice(1),w=e.w||[];if(e.k[0]!=='!'){const L=e.wer?{...v,leute:new Proxy(v.leute,{get:(o,i)=>o[i]||(e.wer[i]?{id:i,name:e.wer[i],fremdName:1}:undefined)})}:v;let s_='';const s=kundeText({...e,tag:e.t},C.t,L,d=>d.fremdName?d.name:C.name(d)),wir=C.t('v5.staemme.name.clan');/* bei uns muss nicht dabeistehen, dass es bei uns war */for(const[a,b]of['()','（）'])s.includes(a+wir+b)&&(s_=s.replace(a+wir+b,''));return(s_||s).replace(/\s+([.。।])/g,'$1')}
- return tc(k,k==='legende'?C.t('v12.legenden.name.'+w[0]):k==='stufe'?C.t('v9.gross.stufe')[w[0]]:k==='erst'?tier(w[0]):k==='schlichtung'?C.t('v5.staemme.name.'+w[0]):k==='rat'?C.fuell(C.t('v14.rat.fall.'+w[0]+'.titel'),{a:w[1]||''}):w[0]??'',k==='schlichtung'?C.t('v5.staemme.name.'+w[1]):'')}
+ return tc(k,k==='legende'?nameVon(w[0],C):k==='stufe'?C.t('v9.gross.stufe')[w[0]]:k==='erst'?tier(w[0]):k==='schlichtung'?C.t('v5.staemme.name.'+w[0]):k==='rat'?C.fuell(C.t('v14.rat.fall.'+w[0]+'.titel'),{a:w[1]||''}):w[0]??'',k==='schlichtung'?C.t('v5.staemme.name.'+w[1]):'')}
 function blatt(el){
  const v=v5(),c=schreibt()?chronik(v):Array.isArray(v.chronik?.L)?v.chronik:{L:[]},T_=new Map;c.z??={};for(const e of c.L)if(T_.has(e.t))T_.get(e.t).push(e);else T_.set(e.t,[e]);
  const zahlen=[['tage',tag(v)],...['kind','tot','kampf','winter','legende'].filter(k=>c.z[k]).map(k=>[k,c.z[k]])];

@@ -6,6 +6,7 @@ export class Orte{
   this.portal=bauePortal(S);this.graeber=new Graeber(S);this.raum=null;this.bau=null;
   // die Tiefe unter der Hoehle (tiefe.js): eigener Raum, gebaut erst, wenn man oben ist. unten: die Kamera ist dort
   this.tiefe=null;this.bauT=null;this.unten=false;this.beiTiefe=[];this.einrichtenT=[];
+  this.plan=undefined;
   // selbst: durch den Eingang gehen genuegt. darf(an): kann das Betreten oder Verlassen verhindern. beiWechsel: Funktionen (an)
   this.selbst=true;this.darf=null;this.beiWechsel=[];this.einrichten=[];this.gang=null}
  // Stellt ein Grab auf, siehe grab.js
@@ -16,7 +17,7 @@ export class Orte{
  get hier(){return this.unten?this.tiefe:this.raum}
  // Standort im Tal, fuer Kompass und Entfernungen: drinnen zaehlt der Eingang
  ort(){return this.innen?this.portal.aussen:this.S.J.p}
- bereite(){if(!this.raum){this.raum=this.S.W.raum=new Raum(this.S.W);this.bau=this.baue(this.raum)}return this.raum}
+ bereite(){if(!this.raum){this.raum=this.S.W.raum=new Raum(this.S.W,this.plan);/* plan: in einer Runde ein anderer Grundriss (runden.js) */this.bau=this.baue(this.raum)}return this.raum}
  fertig(){const r=this.bereite();this.eilig=true;while(this.bau)this.weiter();this.eilig=false;return r}
  bereiteT(){if(!this.tiefe){this.bereite();this.tiefe=this.S.W.tiefe=new Raum(this.S.W,TIEFE);this.bauT=this.baueT(this.tiefe)}return this.tiefe}
  fertigT(){this.fertig();const r=this.bereiteT();this.eilig=true;while(this.bauT)this.weiterT();this.eilig=false;return r}

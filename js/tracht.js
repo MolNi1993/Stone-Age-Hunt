@@ -1,17 +1,21 @@
-// Trachten (V13): sechs Gewaender neben der gewohnten Jaegertracht. Fell, Stoff und Flecken macht der Shader (tier.js, uTracht);
+// Trachten (V13, zwei weitere seit V16): Gewaender neben der gewohnten Jaegertracht. Fell, Stoff und Flecken macht der Shader (tier.js, uTracht);
 // hier stehen die gemeinsame Farbtafel, die Vorschlaege je Tracht und die festen Teile an den Knochen: Rippenpanzer, Geweih, Federkragen, Hauer, Laub.
 // Trachten aendern nur das Aussehen, keine Werte.
 import {T} from './kern.js';
 import {ARTEN} from './tier.js';
-import {Form,v3,zufall,teil} from './form.js';
+import {Form,v3,zufall,teil} from './form.js';import {NEUFARBEN} from './frei.js';
 import {SCHMUCKFARBE as F,perle,zahn,kralle,muschel,federForm,amKopf,kuppe,kappenmass,KAPPE,vermiss} from './schmuck.js';
 const V=T.Vector3,PI=Math.PI,mi=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-export const TRACHTEN=['jaeger','winter','sommer','tarnung','knochen','schamane','haeuptling'];
+export const TRACHTEN=['jaeger','winter','sommer','tarnung','knochen','schamane','haeuptling','wueste','eis'];
+// welcher Stoff im Schattierer (tier.js, uTracht) dazu gehoert: Wueste glattes Leder wie die Ruestung, Eis Fell wie der Wintermantel
+export const STOFF=[0,1,2,3,4,5,6,4,1];
 
 // ---------- Farben: eine Tafel fuer jedes Teil (linear) ----------
 // Nur Toene, die sich mit Pflanzen, Erden, Russ und Kreide faerben lassen: gedeckt, nichts Leuchtendes
 export const TAFEL=[[.020,.018,.018],[.060,.056,.054],[.150,.142,.132],[.320,.300,.270],[.620,.570,.470],[.400,.310,.195],[.300,.170,.058],[.420,.270,.075],[.330,.135,.042],[.210,.072,.030],[.190,.032,.020],[.095,.020,.020],
- [.300,.140,.115],[.120,.028,.045],[.070,.038,.070],[.190,.150,.190],[.022,.028,.048],[.040,.070,.125],[.125,.175,.215],[.050,.115,.105],[.022,.045,.026],[.070,.078,.028],[.125,.150,.055],[.100,.053,.028]];
+ [.300,.140,.115],[.120,.028,.045],[.070,.038,.070],[.190,.150,.190],[.022,.028,.048],[.040,.070,.125],[.125,.175,.215],[.050,.115,.105],[.022,.045,.026],[.070,.078,.028],[.125,.150,.055],[.100,.053,.028],
+ // V16: Heu, Flechte, Torf, Rost, Schiefer, Birke, Schlehe, Bernstein
+ ...NEUFARBEN];
 // Grundton des Stoffs im Modell: durch ihn wird geteilt, damit die Tafelfarbe herauskommt
 export const GRUND={weste:[.62,.62,.62],leder:[.17,.135,.11],hose:[.17,.135,.11],schuh:[.17,.135,.11],pelz:[.46,.40,.32],musterfarbe:[1,1,1]};
 export const tafel=k=>TAFEL.map(c=>c.map((x,i)=>x/GRUND[k][i]));
@@ -22,9 +26,11 @@ export const VORSCHLAG={
  tarnung:{schnitt:0,weste:21,leder:5,hose:21,schuh:23,pelz:5,musterfarbe:20,kopf:1},
  knochen:{schnitt:0,weste:1,leder:1,hose:0,schuh:23,pelz:2,musterfarbe:10},
  schamane:{schnitt:0,weste:16,leder:23,hose:23,schuh:0,pelz:3,musterfarbe:6,muster:5},
- haeuptling:{schnitt:0,weste:11,leder:5,hose:23,schuh:0,pelz:1,musterfarbe:7,muster:4}};
+ haeuptling:{schnitt:0,weste:11,leder:5,hose:23,schuh:0,pelz:1,musterfarbe:7,muster:4},
+ wueste:{schnitt:0,weste:5,leder:5,hose:23,schuh:26,pelz:5,musterfarbe:27},
+ eis:{schnitt:1,weste:29,leder:26,hose:26,schuh:26,pelz:4,musterfarbe:28,kopf:1}};
 // was die Tracht selbst mitbringt, steht nicht zur Wahl
-export const EIGEN={knochen:['schmuck','kette'],schamane:['schmuck','kette'],haeuptling:['schmuck','kette']};
+export const EIGEN={knochen:['schmuck','kette'],schamane:['schmuck','kette'],haeuptling:['schmuck','kette'],wueste:['schmuck','kette'],eis:['schmuck','kette']};
 
 // ---------- Vermessung: Huellen um Rumpf, Arme und Beine ----------
 const merk={};
@@ -158,7 +164,52 @@ const TEILE={
   ['becken',(f,K,t)=>{const o=K.rumpf(1.003,0,.024),r=.036;for(const g of[-1,1])f.platte((u,v)=>{const a=u*2*PI*g,q=v*r;return o.clone().add(v3(Math.sin(a)*q,Math.cos(a)*q,g*(.006-.004*v*v)))},36,7,(u,v)=>v<.30?BERN:dunkler(KN,(v>.90||v>.34&&v<.42||v>.60&&v<.66||v>.70&&v<.86&&Math.cos(u*2*PI*16)>.3)?.24:1),2);
    ring(f,q=>K.rumpf(1.003,.22+q*(2*PI-.44),.013),.0100,dunkler(t.weste,.7),2,{n:44,offen:1,flach:.5,seg:8});
    for(const g of[-1,1])for(let i=0;i<2;i++){const a=g*(.42+i*.16),p=K.rumpf(.990,a,.016),n=v3(Math.sin(a),0,Math.cos(a));streifen(f,p,v3(n.x*.10,-1,n.z*.16).normalize(),n,.17-.03*i,.020,i?t.musterfarbe:t.weste,'bern')}}],
-  ...arme(0,(f,an,t)=>{for(const[q,c,r]of[[.66,KN,.0062],[.71,BERN,.0042],[.76,KN,.0062]])ring(f,x=>an(q,x*2*PI,.006),r,c,2,{n:30,seg:9})})]};
+  ...arme(0,(f,an,t)=>{for(const[q,c,r]of[[.66,KN,.0062],[.71,BERN,.0042],[.76,KN,.0062]])ring(f,x=>an(q,x*2*PI,.006),r,c,2,{n:30,seg:9})})],
+ wueste:[
+  ['kopf',(f,K,t)=>{const M=K.M,[h0,h1]=kappenmass(M,1.668,1.735),R=zufall(81),C=t.weste,falte=(u,v)=>.0035*Math.sin(u*2*PI*5+v*9)+.0020*Math.sin(u*2*PI*11-v*14);
+   // gewickeltes Tuch: Kappe, darum vier schraege Lagen, hinten ein Tuch ueber den Nacken
+   f.platte((u,v)=>kuppe(M,u*2*PI,v,h0+.010,h1,.021+falte(u,v)),52,14,(u,v)=>dunkler(C,.82+.22*Math.sin(u*2*PI*5+v*9)),1);
+   for(let i=0;i<4;i++){const q=i*1.7+.4,hub=.013*(i%2?1:-1);f.rohr(reihe(44,x=>{const a=x*2*PI;return amKopf(M,a,h0+.006+i*.013+hub*Math.cos(a+q),.0245-.0018*i)}),reihe(44,x=>.0125+.0030*Math.sin(x*2*PI*3+q)),dunkler(i===2?t.musterfarbe:C,.94-.07*(i%2)),1,{seg:9,sub:1,flach:.55,deckel:0})}
+   f.platte((u,v)=>{const a=1.30+u*(2*PI-2.60),o=amKopf(M,a,h0+.004,.020),r=.030*Math.sin(Math.min(1,v*2.4)*PI/2)+.018*v+.014*Math.sin(v*2.2)*(.6+.4*Math.sin(u*2*PI*4.5));return o.add(v3(Math.sin(a)*r,-.165*v*(1-.22*Math.pow(Math.abs(u-.5)*2,2)),Math.cos(a)*r))},56,14,(u,v)=>v>.95?dunkler(t.musterfarbe,.9):dunkler(C,.80+.20*Math.sin(u*2*PI*4.5)+.05*Math.sin(v*70)),1);
+   // Zipfel an der Seite
+   {const o=amKopf(M,1.75,h0+.012,.024),n=v3(1,0,-.15).normalize(),d=v3(.10,-1,-.05).normalize(),s=v3().crossVectors(d,n).normalize();f.platte((u,v)=>o.clone().addScaledVector(d,v*.19).addScaledVector(s,(u-.5)*(.026+.022*v)).addScaledVector(n,.007*Math.sin(v*4)+.004*Math.cos(u*9)),6,10,(u,v)=>v>.82&&v<.90?t.musterfarbe:dunkler(C,.86+.12*Math.sin(u*14)),1);
+    for(let i=0;i<7;i++)f.rohr([0,.5,1].map(q=>o.clone().addScaledVector(d,.188+q*.026).addScaledVector(s,(i/6-.5)*.044).addScaledVector(n,.004+.003*R())),.0014,C,2,{seg:5,sub:2})}}],
+  ['brust',(f,K,t)=>{const R=zufall(83),C=t.pelz,seite=h=>ss(.62,.92,Math.abs(Math.sin(h)));
+   // Schulterumhang aus grobem Tuch: vorn und hinten lang, ueber den Armen kurz
+   const P=(u,v)=>{const h=u*2*PI,e0=.93+.05*seite(h),e1=mi(-.52,.16,seite(h)),w=.5+.5*Math.cos(u*2*PI*13);return K.schulter(h,mi(e0,e1,v),.024+.008*v+.011*w*ss(.25,1,v))};
+   f.platte(P,104,18,(u,v)=>{const w=.5+.5*Math.cos(u*2*PI*13);if(v>.955)return dunkler(t.leder,.75);if(v>.80&&v<.86||v>.89&&v<.915)return dunkler(t.musterfarbe,.80+.22*w);return dunkler(C,.68+.30*w+.05*Math.sin(v*190))},1);
+   for(let i=0;i<72;i++){const u=(i+.5)/72,o=P(u,1),n=o.clone().sub(K.mitte).normalize();f.rohr([o,o.clone().add(v3(n.x*.004,-.016,n.z*.004)),o.clone().add(v3(n.x*.007+(R()-.5)*.004,-.034,n.z*.007))],[.0021,.0019,.0008],dunkler(C,.85),2,{seg:5,sub:2})}
+   // Halstuch in zwei losen Lagen, gegen den Sand hochziehbar
+   for(const[e,r,ab,c]of[[.90,.0190,.030,t.weste],[1.02,.0160,.026,dunkler(t.weste,.88)]])f.rohr(reihe(44,q=>{const h=q*2*PI;return K.schulter(h,e-.05*Math.cos(h)+.06*seite(h),ab).add(v3(0,.004*Math.sin(h*3+e*9),0))}),reihe(44,q=>r*(1+.14*Math.sin(q*2*PI*4+e*20))),c,1,{seg:10,sub:1,flach:.72,deckel:0})}],
+  ['becken',(f,K,t)=>{const L=dunkler(t.leder,.62);
+   ring(f,q=>K.rumpf(1.000,q*2*PI,.012),.0125,L,2,{n:48,flach:.42,seg:8});ring(f,q=>K.rumpf(.972+.006*Math.sin(q*2*PI),q*2*PI,.013),.0060,t.musterfarbe,2,{n:48,flach:.6});
+   // kleiner Wasserschlauch an der rechten Huefte, Beutel links
+   {const o=K.rumpf(.985,-1.35,.030),q=(x,y,z)=>o.clone().add(v3(x,y,z)),c=misch(t.leder,[.36,.22,.12],.5);f.rohr([q(0,.004,0),q(-.002,-.022,0),q(-.006,-.050,0),q(-.012,-.105,.002),q(-.010,-.160,.002),q(-.002,-.195,0),q(0,-.202,0)],[.0100,.0110,.0220,.0440,.0480,.0260,.0050],c,1,{seg:14,sub:4,flach:.72,rau:.04});f.wickel(q(0,-.004,0),q(-.002,-.020,0),.0125,4,.0018,F.sehne);knochen(f,[q(0,.004,0),q(0,.012,0),q(0,.020,0),q(0,.028,0)],.0066,KN)}
+   {const o=K.rumpf(.985,1.20,.022),q=(x,y,z)=>o.clone().add(v3(x,y,z));f.rohr([q(0,.004,0),q(.004,-.018,0),q(.008,-.050,.002),q(.006,-.082,.002),q(0,-.092,0)],[.0120,.0230,.0330,.0270,.0060],dunkler(t.leder,.9),2,{seg:12,sub:4,flach:.62,rau:.05});perle(f,q(.006,-.020,.020),v3(0,1,0),.0062,F.bein)}}],
+  // Unterarme und Schienbeine mit Tuchstreifen umwickelt
+  ...arme(0,(f,an,t)=>f.rohr(reihe(120,q=>an(.13+q*.60,q*2*PI*8,.0040+.0010*Math.sin(q*60))),.0165,dunkler(t.weste,.90),1,{seg:9,sub:1,flach:.20})),
+  ...beine((f,an,t)=>{f.rohr(reihe(140,q=>an(.24+q*.62,q*2*PI*9,.0045+.0012*Math.sin(q*55))),.0230,dunkler(t.weste,.84),1,{seg:9,sub:1,flach:.18});ring(f,x=>an(.27,x*2*PI,.0120),.0036,t.musterfarbe,2,{n:30})})],
+ eis:[
+  ['kopf',(f,K,t)=>{const M=K.M,R=zufall(91);
+   // Fellkranz um die Kapuzenoeffnung: dichte, nach aussen geneigte Haare in drei Lagen
+   const ho=M.auge-.006,rand=w=>{const a=1.20*Math.cos(w),h=ho+.122*Math.sin(w);return amKopf(M,a,h,.020+.006*Math.abs(Math.cos(w)))},mitte=v3(0,ho,.055),hell=t.pelz.map(x=>Math.min(1,x*1.55));
+   f.rohr(reihe(64,q=>rand(q*2*PI)),reihe(64,q=>.0150+.0020*Math.sin(q*2*PI*17)),dunkler(t.pelz,1.05),1,{seg:10,sub:1,deckel:0});
+   for(const[n,l,k,c]of[[330,.034,.20,.80],[360,.032,.55,.95],[300,.026,1.0,1.08]])for(let i=0;i<n;i++){const w=(i+R())/n*2*PI,o=rand(w),aus=o.clone().sub(mitte);aus.z=0;aus.normalize();const d=aus.clone().multiplyScalar(1-k*.55).add(v3((R()-.5)*.35,(R()-.5)*.35-.10,.35+k*.75)).normalize(),q=v3(-aus.y,aus.x,0).cross(d).normalize();halm(f,o,d,q,l*(.70+.6*R()),.0085+.003*R(),dunkler(hell,c*(.82+.30*R())))}
+   // Schneebrille aus Knochen mit schmalen Schlitzen, an einer Sehne
+   const h=M.auge+.002;for(const g of[0,1])f.platte((u,v)=>{const x=(u-.5)*2,a=x*.98,b=.0175*(1-.45*Math.pow(Math.abs(x),3))*(1-.32*Math.exp(-x*x*60));return amKopf(M,a,h+(v-.5)*2*b*(g?-1:1),.0095+(g?-.004:.0035*Math.sin(v*PI)))},44,9,(u,v)=>{const x=Math.abs(u-.5)*2;return Math.abs(v-.5)<.075&&x>.16&&x<.74?[.006,.005,.005]:dunkler(KN,(.86+.18*Math.sin(u*60+v*9))*(v<.06||v>.94?.7:1))},2);
+   for(const g of[-1,1])f.rohr(reihe(6,q=>amKopf(M,g*(.96+q*.30),h+.004*q,.010)),.0024,F.sehne,4,{seg:5,sub:1})}],
+  ['brust',(f,K,t)=>{const R=zufall(93);
+   // Pelzkragen, darunter Riemen ueber Kreuz und ein Anhaenger aus zwei Walrosszaehnen
+   const hell=t.pelz.map(x=>Math.min(1,x*1.5));for(const[e,n,l,ab,c]of[[.60,300,.040,.016,.82],[.78,300,.038,.024,.95],[.95,240,.030,.030,1.06]])for(let i=0;i<n;i++){const h=(i+R())/n*2*PI,s=Math.abs(Math.sin(h))>.7?.10:0,o=K.schulter(h,e+s,ab),u=K.schulter(h+(R()-.5)*.14,e+s-.30,ab+.020),m=o.clone().sub(K.mitte).normalize(),d=u.sub(o).addScaledVector(m,.020).normalize(),q=m.addScaledVector(d,-m.dot(d)).normalize();halm(f,o,d,q,l*(s?.62:1)*(.7+.6*R()),.0095+.003*R(),dunkler(hell,c*(.82+.30*R())))}
+   for(const g of[-1,1])f.rohr(reihe(14,q=>K.rumpf(1.375-q*.35,g*(.78-1.56*q),.036)),.0095,dunkler(t.leder,.60),2,{seg:8,sub:2,flach:.35});
+   const o=K.rumpf(1.215,0,.046);perle(f,o.clone().add(v3(0,.012,.002)),v3(0,1,0),.0100,BERN,.9);for(const g of[-1,1]){const q=(x,y,z)=>o.clone().add(v3(g*x,y,z));f.rohr([q(.010,.006,0),q(.016,-.018,.006),q(.020,-.048,.010),q(.017,-.078,.008),q(.011,-.098,.002)],[.0072,.0080,.0070,.0046,.0008],KN,2,{seg:10,sub:4,flach:.75});f.wickel(q(.010,.002,0),q(.013,-.010,.003),.0086,3,.0014,t.musterfarbe)}}],
+  ['becken',(f,K,t)=>{const R=zufall(95);
+   ring(f,q=>K.rumpf(1.000,q*2*PI,.020),.0150,dunkler(t.leder,.62),2,{n:48,flach:.42,seg:8});knochen(f,reihe(3,q=>K.rumpf(1.000,(q-.5)*.24,.034)),.0070,KN);
+   for(let i=0;i<230;i++){const a=(i+R())/230*2*PI,o=K.rumpf(.735,a,.006),n=v3(Math.sin(a),0,Math.cos(a)),d=v3(n.x*.30+(R()-.5)*.25,-1,n.z*.30+(R()-.5)*.25).normalize();halm(f,o,d,n,.030+.022*R(),.0060,dunkler(t.pelz,.70+.45*R()))}}],
+  // Pelzstulpen ueber den Handgelenken, Fell und Schnuerung an den Stiefeln
+  ...arme(0,(f,an,t,s)=>{const R=zufall(97+s);for(const[u0,l,c]of[[.70,.032,.85],[.77,.030,1.1]])for(let i=0;i<130;i++){const a=(i+R())/130*2*PI,o=an(u0+.03*R(),a,.004),n=o.clone().sub(an(u0+.02,a,-.02)).normalize(),z=an(u0+.16,a,.010).sub(o).normalize(),d=z.addScaledVector(n,.45).normalize();halm(f,o,d,n,l*(.70+.5*R()),.0092,dunkler(t.pelz,c*(.80+.35*R())))}ring(f,x=>an(.685,x*2*PI,.0075),.0050,t.musterfarbe,2,{n:28,flach:.6})}),
+  ...beine((f,an,t,s)=>{const R=zufall(99+s);for(const[u0,l,c]of[[.10,.036,.85],[.16,.032,1.1]])for(let i=0;i<150;i++){const a=(i+R())/150*2*PI,o=an(u0+.03*R(),a,.005),n=o.clone().sub(an(u0+.02,a,-.02)).normalize(),z=an(u0+.16,a,.012).sub(o).normalize(),d=z.addScaledVector(n,.40).normalize();halm(f,o,d,n,l*(.70+.5*R()),.0100,dunkler(t.pelz,c*(.80+.35*R())))}
+   for(const g of[-1,1])f.rohr(reihe(60,q=>an(.30+q*.56,g*q*2*PI*2.5,.0060)),.0040,dunkler(t.musterfarbe,.9),2,{seg:6,sub:1,flach:.5})})]};
 
 // ---------- Anlegen ----------
 const fertig=new Map;
@@ -169,7 +220,7 @@ function geo(modell,name,i,ton,schl){let g=fertig.get(schl);if(g){fertig.delete(
  if(fertig.size>120){const k=fertig.keys().next().value,x=fertig.get(k);fertig.delete(k);x.dispose()}return g}
 // Leute im Lager legen den Federkragen in der Ferne ab, nur der Kopfschmuck bleibt am Umriss erkennbar
 const sicht=t=>{const k=t.bild?.knapp;for(const m of t.trachtT||[])m.visible=t.l<(k&&m.userData.ort!=='kopf'?2:3)&&!m.userData.unter};
-// b.tracht 0-6, b.trachtTon {weste,leder,pelz,musterfarbe}; knapp: nur Kopf und Brust (Leute im Lager, spart Auftraege)
+// b.tracht 0-8, b.trachtTon {weste,leder,pelz,musterfarbe}; knapp: nur Kopf und Brust (Leute im Lager, spart Auftraege)
 export function trachtTeile(t,b,mat,knapp=false){
  for(const m of t.trachtT||[])m.parent?.remove(m);t.trachtT=[];
  const name=TRACHTEN[b.tracht||0],L=TEILE[name];if(!L||b.modell==='kind')return;

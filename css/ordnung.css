@@ -151,3 +151,17 @@ body:not([data-modus=touch])[data-lage~=frist] #meldung{top:230px;max-width:80vw
 body:not([data-modus=touch]):has(.fa-tafel:not([hidden])) #meldung{top:290px}}
 /* sehr niedriges Fenster: eine lange Aufforderung (wem beim Verbinden etwas fehlt) bricht um, statt ueber den Balken und dem Bogen zu liegen. Die Balken enden bei 30px + 30vw */
 @media(max-height:400px){body:not([data-modus=touch]) #tu{max-width:calc(40vw - 76px)}}
+/* Runden (runden.js): Witterung, Laerm und Aufmerksamkeit der Tiere spielen dort keine Rolle */
+body.runde #sinne{display:none}
+.runden fieldset legend:empty{display:none}
+.runden fieldset label span{white-space:nowrap}
+.rundentafeln{display:flex;flex-wrap:wrap;gap:1.2em 2.4em}
+.rundentafel{border-collapse:collapse;min-width:17em;font-variant-numeric:tabular-nums}
+.rundentafel thead th{color:var(--m,inherit);text-align:left;font-weight:600}
+.rundentafel thead td{color:var(--asche);font-size:.8em}
+.rundentafel :is(th,td){padding:.22em .7em .22em 0;font-weight:400}
+.rundentafel td{text-align:right}.rundentafel th{text-align:left}
+.rundentafel tr.ich :is(th,td){color:#ffd08a}
+#karte1 .rundentafeln{justify-content:center;font-size:.86em;margin-top:.5em;padding:.8em 1.6em 1em;background:radial-gradient(closest-side,rgba(20,14,9,.78) 62%,rgba(20,14,9,0));}
+.runden fieldset{display:block}.runden legend{float:none;width:auto;margin:0 0 .5em}
+.runden .knopf[data-runde=los]{border-color:var(--ocker);color:#ffd08a}

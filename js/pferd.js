@@ -1,7 +1,7 @@
 // Weites Land: Wildpferde und Rentiere mit Futter anlocken, zureiten, rufen und reiten; ein verwaistes Mammutkalb grossziehen (V13).
 // Zahme Tiere stehen in st.v5.weit.pferde [{name,gr,p:[x,z],art?}], ohne art ein Pferd. Mammut: waise 1 (steht noch allein draussen, trau: wie oft
 // gefuettert), danach kalb {w: Wuchs 0..1, satt: Tag der letzten Fuetterung}, erwachsen ohne beides. J.reitet ist gesetzt, solange der Spieler im Sattel sitzt.
-import {T,U} from './kern.js';import {Zahm} from './ki.js';import {Form,v3,teil} from './form.js';import {gerippe} from './gerippe.js';import {drinnen} from './modus.js';
+import {T,U} from './kern.js';import {Zahm} from './ki.js';import {Form,v3,teil} from './form.js';import {gerippe} from './gerippe.js';import {drinnen} from './modus.js';import {V5} from './anschluss.js';import {NEUE,faerbe} from './legenden2.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,PI=Math.PI,zf=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
 const dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 const FUTTER=['korn','wurzel','beere','kraut'],MEHR=3,WURF=34;
@@ -10,12 +10,15 @@ const FUTTER=['korn','wurzel','beere','kraut'],MEHR=3,WURF=34;
 export const TIER={
  pferd:{wild:1,hoechst:3,zu:8.5,trab:5.4,schritt:1.3,hetz:.92,schnee:.70,last:.35,platz:1.05,nah:2.7,atem:3.4},
  rentier:{wild:1,hoechst:3,zu:5.5,trab:4.4,schritt:1.2,hetz:.90,schnee:1,last:.15,platz:.95,nah:2.4,atem:3.0},
+ // Der Unzaehmbare (legenden2.js): nur dieser eine, bockt laenger und haerter, wird dafuer kaum muede
+ wildesel:{wild:w=>w.legende==='unzahm'&&!C.S.gast&&!C.S.mitglied,hoechst:1,zu:13.5,hart:1.22,trab:5.6,schritt:1.35,hetz:1,schnee:.78,last:.25,platz:1,nah:2.6,atem:1.3},
  mammut:{hoechst:1,trab:2.7,schritt:1.2,hetz:.90,schnee:.96,last:1,platz:2.3,nah:4.6,atem:4.5,stark:1}};
-const KALB={gr:.34,gross:.80,tage:6,trau:2},artVon=h=>TIER[h.art]?h.art:'pferd',je=h=>TIER[artVon(h)],zu13=(k,...a)=>C.t('v13.tier.'+k,...a),zuArt=(h,k,...a)=>h.art==='pferd'?tx(k,...a):zu13(h.art+'.'+k,...a);
+const KALB={gr:.34,gross:.80,tage:6,trau:2},artVon=h=>TIER[h.art]?h.art:'pferd',je=h=>TIER[artVon(h)],zu13=(k,...a)=>C.t('v13.tier.'+k,...a),zuArt=(h,k,...a)=>h.art==='pferd'?tx(k,...a):h.art==='wildesel'?C.t('v16.esel.'+k,...a):zu13(h.art+'.'+k,...a);
+const zahmbar=w=>{const q=TIER[w.art]?.wild;return q===1||!!q&&!!q(w)};
 const anzahl=art=>w5().pferde.filter(d=>(d.art||'pferd')===art).length,reitbar=h=>!h.pferd?.waise&&!h.pferd?.kalb;
 // Sattelpunkt: Hoehe ueber den Fuessen und wie weit hinter der Mitte (mitritt.js rechnet ebenso). Beim Mammut [Knochen, Stelle, hoch, vor] in den Achsen des
 // Brustknochens, sattel nennt dazu die Verschiebung zur Seite und legt die Lage des Brustkorbs in h.sitz5 ab (gestalt.js neigt die Figur mit). Man sitzt in der Mulde zwischen Widerrist und Schaedel, das Gesaess auf dem Fell (gemessen mit v14/werk/ritt14.js PROFIL)
-const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],mammut:['brust',.5,.88,-.23,1]};
+const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],wildesel:['lende',.52,.21,.20],mammut:['brust',.5,.88,-.23,1]};
 export function sattel(h){const[k,t,o,z,fest]=SITZ[artVon(h)];h.T.g.updateMatrixWorld();h.T.punkt(k,_s,t);
  if(fest){const M=h.T.B[k].matrixWorld,Q=h.sitz5??={q:new T.Quaternion,u:new V,f:new V,r:new V};Q.u.set(0,1,0).transformDirection(M);Q.f.set(0,0,1).transformDirection(M);Q.r.crossVectors(Q.u,Q.f).normalize();Q.q.setFromRotationMatrix(_m.makeBasis(Q.r,Q.u,Q.f));_s.addScaledVector(Q.u,o*h.gr).addScaledVector(Q.f,z*h.gr);
   const x=_s.x-h.p.x,q=_s.z-h.p.z,s=Math.sin(h.yaw),c=Math.cos(h.yaw);return[_s.y-h.p.y,-x*s-q*c,x*c-q*s]}
@@ -31,7 +34,7 @@ function haufen(art,x,z){const f=new Form,W=C.W,c=FARBE[art];for(let i=0;i<22;i+
 function futterWeg(){if(futter){C.K.S.remove(futter.m);futter=null}}
 const essen=()=>FUTTER.find(a=>C.D.hab(a)>0);
 // das Wildpferd, das man meint: vor einem, nicht auf der Flucht
-function meint(){let b=null,bs=1e9;for(const w of C.S.tiere){if(!TIER[w.art]?.wild||w.jung||w.tot||w.weg||w.zu==='flucht')continue;const d=hyp(w.p.x-C.J.p.x,w.p.z-C.J.p.z);if(d<WURF&&vorMir(w.p.x,w.p.z,WURF,.42+1/d)&&d-(w.trau||0)*4<bs){b=w;bs=d-(w.trau||0)*4}}return b}
+function meint(){let b=null,bs=1e9;for(const w of C.S.tiere){if(!zahmbar(w)||w.jung||w.tot||w.weg||w.zu==='flucht')continue;const d=hyp(w.p.x-C.J.p.x,w.p.z-C.J.p.z);if(d<WURF&&vorMir(w.p.x,w.p.z,WURF,.42+1/d)&&d-(w.trau||0)*4<bs){b=w;bs=d-(w.trau||0)*4}}return b}
 function wirf(w,art){const J=C.J,d=hyp(w.p.x-J.p.x,w.p.z-J.p.z),t=(w.trau||0),k=Math.min([.42,.6,.78][t]??.8,(d-1.7)/d),x=w.p.x+(J.p.x-w.p.x)*k,z=w.p.z+(J.p.z-w.p.z)*k;
  C.D.gib(art,-1);C.Lb.G?.ziel?.();futterWeg();futter=haufen(art,x,z);C.S.ton.spiel('pfluecken0',.6);lock={w,t:55,ph:'hin',f:0};w.lockt=lockt;w.verhalten='lockt';w.alarm=0;w.setz('grasen')}
 // Verhalten des angelockten Pferds, laeuft in Wesen.schritt
@@ -41,7 +44,7 @@ function lockt(dt,d){const o=this.o,J=C.J,l=lock;o.fressen=0;o.blick=null;if(!l|
  else{this.vz=0;this.ziel=null;o.blick=this.blickzu(J.p);this.zy=Math.atan2(J.p.x-this.p.x,J.p.z-this.p.z)}}
 function schreck(sag){const l=lock;lock=null;futterWeg();if(!l)return;const w=l.w;w.verhalten=null;if(w.tot)return;if(sag){w.trau=Math.max(0,(w.trau||0)-1);w.alarm=1.6;w.setz('flucht');w.herde.panik=1.5;C.meldung(zuArt(w,'erschrickt'),'boese')}}
 // ---------- Zahme Pferde ----------
-function stelle(d,x,z,yaw){const h=new Zahm(C.S,TIER[d.art]?d.art:'pferd',x,z,yaw??Math.random()*6.28,{gr:d.gr});if(d.waise||d.kalb){h.jung=1;d.gr=kalbGr(d);h.gr=d.gr;h.T.kalb(d.gr)}h.kind=1;h.wasser=1;h.pferd=d;h.zu5='da';h.anker=[x,z];h.t5=zf(2,6);h.tu=tu;L.push(h);return h}
+function stelle(d,x,z,yaw){const h=new Zahm(C.S,TIER[d.art]?d.art:'pferd',x,z,yaw??Math.random()*6.28,{gr:d.gr});if(d.waise||d.kalb){h.jung=1;d.gr=kalbGr(d);h.gr=d.gr;h.T.kalb(d.gr)}h.kind=1;h.wasser=1;h.pferd=d;if(NEUE[d.legende])faerbe(h,NEUE[d.legende]);h.zu5='da';h.anker=[x,z];h.t5=zf(2,6);h.tu=tu;L.push(h);return h}
 // zu mehreren (S.mit): h.mitR ist gesetzt, solange ein Mitspieler darauf sitzt (mitritt.js), und jeder hat sein eigenes zuletzt gerittenes
 let meins='';
 const deins=()=>C.S.mit>0&&L.find(h=>!h.mitR&&reitbar(h)&&h.pferd?.name===meins)||w5().pferde.reduce((b,d)=>b||L.find(h=>!h.mitR&&h.pferd===d&&reitbar(h)),null)||L.find(h=>!h.mitR&&reitbar(h));
@@ -123,7 +126,7 @@ class Ritt{
   for(const q of S.tiere){if(q.tot||!q.w.raub||hyp(q.p.x-x,q.p.z-z)>r||S.zeit-(q.stampfT??-9)<1.6)continue;q.stampfT=S.zeit;q.treffer('Brust',70*w,_s.set(Math.sin(h.yaw),0,Math.cos(h.yaw)).clone(),J)}
   C.W.wall?.druecke?.(h,w)}
  // Das Wildpferd bockt: gegen die Neigung halten. true, wenn es vorbei ist
- zureiten(dt,x){const J=C.J,g=[.62,.92,1.2][C.ein.grad??1],h=this.h;if((this.st-=dt)<0){this.st=zf(.8,1.5);this.bv+=(Math.random()<.5?-1:1)*zf(.55,1)*g;this.want=h.yaw+zf(-1.5,1.5);this.wv=zf(3.5,10);h.T.zuck=.7;J.schuettel=Math.max(J.schuettel,.75);C.S.ton.tier(h.art,Math.random()<.4?'alarm':'ruhe',h.p)}
+ zureiten(dt,x){const J=C.J,g=[.62,.92,1.2][C.ein.grad??1]*(this.je.hart||1),h=this.h;if((this.st-=dt)<0){this.st=zf(.8,1.5);this.bv+=(Math.random()<.5?-1:1)*zf(.55,1)*g;this.want=h.yaw+zf(-1.5,1.5);this.wv=zf(3.5,10);h.T.zuck=.7;J.schuettel=Math.max(J.schuettel,.75);C.S.ton.tier(h.art,Math.random()<.4?'alarm':'ruhe',h.p)}
   this.wv??=4;this.bv+=(this.b*1.1*g-x*2.4-this.bv*1.5)*dt;this.b+=this.bv*dt;J.roll=this.b*.42;const e=document.querySelector('#pferdhalt');if(e){e.hidden=false;e.style.setProperty('--b',kl(this.b,-1,1));e.style.setProperty('--f',Math.min(1,this.t/this.je.zu))}
   if(Math.abs(this.b)>1){abwurf();return true}
   if(this.t>this.je.zu){this.wild=false;J.roll=0;haltAus();gezaehmt(h);this.want=h.yaw}return false}}
@@ -133,13 +136,13 @@ function platzNeben(h){const W=C.W,m=je(h).platz/1.05;for(let[a,r]of[[1.57,1.05]
 function absitzen(){const J=C.J,r=J.reitet;if(!r)return;const h=r.h,pit=J.pit,yaw=J.yaw;J.reitet=null;haltAus();h.geritten=0;h.nah(null,0);h.zu5='da';h.anker=[h.p.x,h.p.z];h.t5=zf(4,8);J.roll=0;const[x,z]=platzNeben(h);J.setze(x,z,yaw);J.pit=pit;J.kraft=Math.max(J.kraft,60);if(h.pferd&&!C.S.gast)h.pferd.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)]}
 function abwurf(){const J=C.J,r=J.reitet,h=r.h,s=Math.sign(r.b)||1,S=C.S,yaw=h.yaw,p=h.p.clone(),gr=h.gr;absitzen();J.v.set(Math.cos(yaw)*-s*2.4,3.2,Math.sin(yaw)*s*2.4);J.boden=false;J.p.y+=.5;J.schaden(6,'sturz');C.meldung(tx('abgeworfen'),'boese');
  // es ist wieder wild, kennt den Spieler aber
- const i=L.indexOf(h);if(i>=0)L.splice(i,1);h.fort();if(S.mitTier){S.mitTier.gib(h.art,p,gr);return}const H=S.herde(h.art,1,p.x,p.z),w=H.L[0];w.p.copy(p);w.yaw=w.zy=yaw;w.gr=gr;w.T.g.scale.setScalar(gr);w.trau=MEHR-1;w.alarm=1.6;w.setz('flucht')}
-function gezaehmt(h){const P=w5().pferde,N=zuArt(h,'namen'),frei=N.filter(n=>!P.some(p=>p.name===n)),d=h.pferd;d.name=(frei.length?frei:N)[Math.floor(Math.random()*(frei.length||N.length))];meins=d.name;d.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)];h.wild=0;C.S.mit>0?P.push(d):P.unshift(d);C.S.ton.spiel('erfolg',.8);C.karte(zuArt(h,'deins',d.name),C.satz(zuArt(h,'deinsText')),7000);if(h.art==='pferd'&&anzahl('pferd')===1)C.merke?.('pferd',d.name);C.D.ep(40);C.Lb.sichern();C.sichern()}
-function spring(w){const S=C.S,gr=w.gr,x=w.p.x,z=w.p.z,yaw=w.yaw;lock=null;futterWeg();w.verhalten=null;const h0=w.herde,i=h0.L.indexOf(w);S.mitTier?.nimm(w);C.Lb.raus(w);if(i>=0)h0.L.splice(i,1);const h=stelle({name:'',gr:+gr.toFixed(3),p:[x,z],...w.art==='pferd'?{}:{art:w.art}},x,z,yaw);h.wild=1;aufsitzen(h,true);C.meldung(C.satz(tx('halten')),'gut')}
+ const i=L.indexOf(h);if(i>=0)L.splice(i,1);h.fort();if(h.pferd?.legende){V5.ruf('abgeworfen',{legende:h.pferd.legende,p,yaw});return}if(S.mitTier){S.mitTier.gib(h.art,p,gr);return}const H=S.herde(h.art,1,p.x,p.z),w=H.L[0];w.p.copy(p);w.yaw=w.zy=yaw;w.gr=gr;w.T.g.scale.setScalar(gr);w.trau=MEHR-1;w.alarm=1.6;w.setz('flucht')}
+function gezaehmt(h){const P=w5().pferde,N=zuArt(h,'namen'),frei=N.filter(n=>!P.some(p=>p.name===n)),d=h.pferd;d.name=(frei.length?frei:N)[Math.floor(Math.random()*(frei.length||N.length))];meins=d.name;d.p=[+h.p.x.toFixed(1),+h.p.z.toFixed(1)];h.wild=0;C.S.mit>0?P.push(d):P.unshift(d);C.S.ton.spiel('erfolg',.8);C.karte(zuArt(h,'deins',d.name),C.satz(zuArt(h,'deinsText')),7000);if(h.art==='pferd'&&anzahl('pferd')===1)C.merke?.('pferd',d.name);C.D.ep(40);C.Lb.sichern();C.sichern();V5.ruf('gezaehmt',h)}
+function spring(w){const S=C.S,gr=w.gr,x=w.p.x,z=w.p.z,yaw=w.yaw;lock=null;futterWeg();w.verhalten=null;const h0=w.herde,i=h0.L.indexOf(w);S.mitTier?.nimm(w);C.Lb.raus(w);if(i>=0)h0.L.splice(i,1);const h=stelle({name:'',gr:+gr.toFixed(3),p:[x,z],...w.art==='pferd'?{}:{art:w.art},...w.legende?{legende:w.legende}:{}},x,z,yaw);h.wild=1;V5.ruf('bestiegen',h);aufsitzen(h,true);C.meldung(C.satz(tx('halten')),'gut')}
 
 // Wer geduckt, langsam und gegen den Wind kommt, beunruhigt Wildpferde nur halb so schnell. Nach einem Schuss gilt das nicht
 function schleiche(){const J=C.J,ok=!J.reitet&&J.hock>.5&&J.tempo<2.2&&!J.ziel&&J.t-(J.letzt??-99)>12,w=U.uWind.value,l=hyp(w.x,w.y)||1;
- for(const h of C.S.tiere){if(!TIER[h.art]?.wild||h.tot)continue;const a=h.a7??h.alarm;if(ok&&h.alarm>a&&h.d<120&&h.d>5){const wind=((h.p.x-J.p.x)*w.x+(h.p.z-J.p.z)*w.y)/(l*(h.d||1));if(wind<.35)h.alarm=a+(h.alarm-a)*.35}h.a7=h.alarm}}
+ for(const h of C.S.tiere){if(!TIER[h.art]?.wild||!zahmbar(h)||h.tot)continue;const a=h.a7??h.alarm;if(ok&&h.alarm>a&&h.d<120&&h.d>5){const wind=((h.p.x-J.p.x)*w.x+(h.p.z-J.p.z)*w.y)/(l*(h.d||1));if(wind<.35)h.alarm=a+(h.alarm-a)*.35}h.a7=h.alarm}}
 export const pferd={name:'pferd',suchRang:27,
  alle:()=>L,ruf5:()=>ruf(),lock:()=>lock,spring5:w=>spring(w),aufsitzen5:h=>aufsitzen(h,false),absitzen5:()=>absitzen(),deins,
  bereit(ctx){C=ctx;/* wer Beute zerlegt und ein Reittier dabei hat, bringt mehr heim (spiel.js zerlege) */C.S.traglast=p=>{let b=0,wer=null;for(const h of L){const l=je(h).last;if(l>b&&reitbar(h)&&!h.wild&&!h.mitR&&hyp(h.p.x-p.x,h.p.z-p.z)<45){b=l;wer=h.pferd.name}}return b?{k:b,wer}:null};const e=document.createElement('div');e.id='pferdhalt';e.hidden=true;e.innerHTML='<i></i><b></b>';document.querySelector('#hud').append(e)},

@@ -8,7 +8,7 @@ const WEICH={Bauch:1.15,Herz:1.05,Brust:1,Hals:.8,Keule:.85,'Rücken':.6,Kopf:.3
 // Schaden am Spieler je Hoehe des Treffers (Anteil von Fuss bis Scheitel)
 const STELLE=[[.86,'Kopf',1.7],[.78,'Hals',1.5],[.50,'Brust',1],[.40,'Bauch',.9],[0,'Bein',.5]];
 const LEISE=/gift|durst|steinschlag|brand|blitz|kaelte|baum|treibholz|sturz|luft|pfeil|speer|keule|axt|faust|falle/;
-const hA=new V,hB=new V,hC=new V,hD=new V,hQ=new T.Quaternion,hP=new T.Quaternion,hM=new T.Matrix4,VORN=new V(0,0,-1);
+const hA=new V,hB=new V,hC=new V,hD=new V,hQ=new T.Quaternion,hP=new T.Quaternion,hM=new T.Matrix4,VORN=new V(0,0,-1),NG=new V;
 export class Geschosse{
  constructor(K,W,P){this.K=K;this.W=W;this.P=P;this.L=[];this.mat=werkstoff(W);this.pf=pfeilForm().geo();this.sp=speerForm().geo();this.st={pfeil:stumpfForm('pfeil').geo(),speer:stumpfForm('speer').geo()};this.beiTreffer=null;this.beiBoden=null}
  neu(typ,pos,vel,o={}){const m=teil(typ==='pfeil'?this.pf:this.sp,this.mat,0,1);this.K.S.add(m);m.g=m;m.kasten=typ==='pfeil'?[0,0,0,.07,.07,.5]:[0,0,0,.09,.09,1.1];m.flug=1;this.K.koerper.add(m);const g={typ,m,p:pos.clone(),v:vel.clone(),lang:typ==='pfeil'?.80:1.12,frei:1,t:0,schaden:o.schaden??1,q:new T.Quaternion,...o};m.position.copy(pos);this.richte(g);this.L.push(g);if(this.L.length>70){const J=this.S?.J,f=x=>x.von!==J&&!x.frei;/* zuerst fremde Geschosse, nie eins des Spielers wegen anderer */this.weg(this.L.find(x=>f(x)&&!x.halt)||this.L.find(f)||this.L.find(x=>x.von!==J&&x!==g)||this.L.find(x=>!x.frei&&!x.halt)||this.L[0])}return g}
@@ -88,7 +88,7 @@ export class Jaeger{
  // womit man decken und parieren kann
  get nahw(){return this.waffe!=='bogen'&&this.waffe!=='bola'}
  // leer: die Waffe ist weggelegt (wolf.js), dann holt dieselbe Taste sie wieder hervor
- nimm(w){if(this.geist||w===this.waffe&&!this.wneu&&!this.leer||this.zug>0&&this.ziel)return;this.wneu=w;this.zug=0;this.wurf=0;this.ziel=0;this.holt=0;this.ausholen=0;this.hieb=null}
+ nimm(w){if(this.geist||this.nur&&!this.nur.includes(w)||w===this.waffe&&!this.wneu&&!this.leer||this.zug>0&&this.ziel)return;this.wneu=w;this.zug=0;this.wurf=0;this.ziel=0;this.holt=0;this.ausholen=0;this.hieb=null}
  // Sehnenspitze wie im Shader
  spitze(k){const L=.795;let y=0,z=0;for(let i=0;i<6;i++){const t=L*(i+.5)/6,w=k*t*(.55+.75*t);y+=Math.cos(w)*L/6;z+=Math.sin(w)*L/6}return[y,z]}
  // --- Steuerung ---
@@ -137,7 +137,7 @@ export class Jaeger{
  arme(dt,rege){this.regeS=(this.regeS||0)+((rege?1:0)-(this.regeS||0))*(1-Math.exp(-dt*3));const r=this.regeS,ph=this.zugP%1;const H=ZUG;let i=0;while(i<H.length-2&&ph>=H[i+1][0])i++;const a=H[i],b=H[i+1],t=(ph-a[0])/(b[0]-a[0]),q=t*t*(3-2*t);const w=j=>mi(a[j],b[j],q);const W2=ph*Math.PI*2,ru=[.34+.07*Math.sin(W2),-.37+.02*Math.cos(W2),-.44+.03*Math.sin(W2+1),-8,-30+14*Math.sin(W2+.6),92+20*Math.cos(W2)];const z=j=>mi(ru[j-1],w(j),r);const ox=-this.wackel.x*1.4,oy=this.wackel.y*1.2-(this.an?0:.5);
   for(const[h,g]of[[this.hWR,1],[this.hWL,-1]]){h.o.position.set(g*z(1)+ox,z(2)+oy,z(3));h.o.rotation.set(z(4)*DEG,-g*z(5)*-1*DEG*1,g*z(6)*DEG,'YXZ');h.ellbogen(this.gW,g>0?ELL.zugR:ELL.zugL,1.4)}
   if(this.waffe==='speer'){this.hWL.o.position.x-=.05}}
- grund(){const W=this.W,h=W.hw(this.p.x,this.p.z);if(drinnen(this.p))return W.raumAn(this.p.x,this.p.z)?.nass(this.p.x,this.p.z)>.03?'wasser':'kies';if(W.schollen?.steht())return'schnee';const ku=W.kueste?.(this.p.x,this.p.z);if(ku&&(ku.eis||ku.hoch>.5))return'schnee';if(h<.02)return'wasser';if(U.uSchnee.value>.4)return'schnee';if(W.maske(this.p.x,this.p.z,2)>.5)return'kies';if(this.p.x<-1500&&W.weit){const o=W.land.rechne(this.p.x,this.p.z);if(o.wu>.5)return o.sand>.45?'sand':'kies'}if(W.maske(this.p.x,this.p.z,0)>.5)return'laub';return'gras'}
+ grund(){const W=this.W,h=W.hw(this.p.x,this.p.z);if(this.turm||W.wall?.bohlen?.(this.p.x,this.p.z))return'holz';if(drinnen(this.p))return W.raumAn(this.p.x,this.p.z)?.nass(this.p.x,this.p.z)>.03?'wasser':'kies';if(W.schollen?.steht())return'eis';const ku=W.kueste?.(this.p.x,this.p.z);if(ku?.eis)return'eis';if(ku&&ku.hoch>.5)return'schnee';if(h<.02)return'wasser';if(U.uSchnee.value>.4)return'schnee';/* blanker Fels: Steilhang und die Felsen im Weiten Land */const steil=1-W.normale(this.p.x,this.p.z,NG).y,o=W.weit?W.land.rechne(this.p.x,this.p.z):null;if(o?.eis)return'eis';if(o?.wu>.5&&o.sand>.45)return'sand';if(steil>.16&&W.maske(this.p.x,this.p.z,0)<.5||o?.fels>.6&&steil>.05)return'fels';if(W.maske(this.p.x,this.p.z,2)>.5||o?.wu>.5)return'kies';if(W.maske(this.p.x,this.p.z,0)>.5)return'laub';return'gras'}
  // --- Waffen ---
  druck(an){// linke Maustaste
   if(this.geist||this.wneu||this.leben<=0||this.steigt)return;if(this.traegt){/* wer zuschlagen will, laesst fallen, was er traegt */if(an)this.traegt.ab?.();return}if(this.schw){if(an){if(this.mun.speer<1)this.beiLeer?.('speer');else if(this.waffe==='speer')this.stich();else{this.nimm('speer');this.beiLeer?.('nass')}}return}if(this.waffe==='bogen'){if(an&&this.lade<=0&&this.mun.pfeil>0){this.ziel=1;this.ton?.spiel('spannen',.5)}else if(!an&&this.ziel){if(this.zug>.25)this.schiess();this.ziel=0}else if(an&&!this.mun.pfeil)this.beiLeer?.('pfeil')}

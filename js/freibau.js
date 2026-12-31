@@ -4,7 +4,7 @@
 // naechste Teil und hoert nach dem letzten auf. Stand: v5.frei[Kennung]={a,x,z,w,h,q,p}, p: wem es gehoert ('clan'; ein Gast dreht das, siehe mitsicht.js).
 // Wie das Holz am Lagerring haelt es Pfeile auf, sperrt Wege und muss eingeschlagen werden, wenn es jemanden rundum einschliesst. Dafuer erweitert
 // dieses Teil die Abfragen in W.wall (befestigung.js), sodass Kaempfer, Pfeile und Wege nichts davon wissen muessen.
-import {T} from './kern.js';import {drinnen} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {Z} from './zeichen.js';
+import {T} from './kern.js';import {drinnen,RUNDE} from './modus.js';import {darf,RAENGE,RECHTE} from './rang.js';import {istErwachsen,leute} from './personen.js';import {Z} from './zeichen.js';
 import * as F from './freiplan.js';import * as GR from './gross.js';import {ORTE} from './staemme.js';import {WALL,ZEICHEN} from './befestigung.js';import {Freiform,einzel,stelleEinzel,ring,saat,Umriss} from './freiform.js';import {BUEHNE,sprossenFuss,turmOrt,leiterOrt} from './wallform.js';
 const hyp=Math.hypot,PI=Math.PI,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),WEG=-9999,_v=new T.Vector3,_n=new T.Vector3;
 const FELD=130,SICHT=620,HELFEN=140,HOLZ={speer:6,keule:10,axt:15},HAND=.34,FLICK=.25,GILT={pfahl:'palisade',mauer:'mauer',tor:'tor',turm:'turm',hecke:'hecke',spiesse:'spiesse'};
@@ -60,15 +60,15 @@ function erweitere(A){
  A.baustelle=nr=>{const b=baustelle(nr);if(b||!O.size)return b;const s=[...O.values()].find(s=>s.q.q!==undefined&&mein(s.q)&&C.Si.wege?.in(s.q.x,s.q.z));if(!s||C.v5().alarm)return null;const q=s.q,e=F.lage(q,C.W.lager[0],C.W.lager[1])[1]<0?-1:1,[x,z]=F.am(q,(nr-1)*.95,e*(q.a==='turm'?2.1:.85));return{x,z,yaw:q.w+(e>0?PI:0),k:'f'+s.id+'_'+nr,riegel:.80,tat:q.a==='mauer'?'leg':q.a==='hecke'?'hecke':nr===2?'binden':q.a==='tor'||q.a==='turm'?'hammer':'ramm'}}}
 function triff(s,n,wa,x,z){
  const{S,W}=C,q=s.q,stein=q.a==='mauer',p=new T.Vector3(x,W.boden(x,z)+zf(.9,1.5),z);S.ton.spiel(stein?'treffer_stein':'treffer_holz',.95,p,zf(.62,.85));if(stein)S.P.staub(p.x,p.y,p.z,.5);else S.P.spaene(p,9);
- if(F.hieb(q,n,wa)){S.ton.spiel('sturz_gross',.9,p);if(!stein)S.P.spaene(p,30);S.P.staub(x,p.y-.9,z,stein?2:1.2);if(mein(q)&&hyp(C.J.p.x-x,C.J.p.z-z)<160)C.meldung(tx('bruch',art(q.a)),'boese');gleich()}else zeige()}
+ if(F.hieb(q,n,wa)){S.ton.spiel(stein?'sturz_gross':'palisade_bricht',stein?.9:1.1,p);if(!stein)S.P.spaene(p,30);S.P.staub(x,p.y-.9,z,stein?2:1.2);if(mein(q)&&hyp(C.J.p.x-x,C.J.p.z-z)<160)C.meldung(tx('bruch',art(q.a)),'boese');gleich()}else zeige()}
 
 // ---------- Tor ----------
 function tor(s,dt){
  const q=s.q;if(!F.steht(q)){s.auf=s.soll=0;s.offen=false;return}const{S,J}=C,nah=p=>hyp(p.x-q.x,p.z-q.z);
- if((s.tT=(s.tT||0)-dt)<0){s.tT=.12;const da=J.an&&J.leben>0&&!J.turm?nah(J.p):99,ich=mein(q),gegner=k=>!k.tot&&k.partei!==(q.p||'clan')&&(!ich||C.St.feind('clan',k.partei));
+ if((s.tT=(s.tT||0)-dt)<0){s.tT=.12;const da=J.an&&J.leben>0&&!J.turm?nah(J.p):99,ich=mein(q),alle=!!RUNDE,/* in einer Runde geht jedes Tor fuer jeden auf */gegner=k=>!k.tot&&k.partei!==(q.p||'clan')&&(!ich||C.St.feind('clan',k.partei));
   s.feind=S.kaempfer.some(k=>gegner(k)&&nah(k.p)<8);
   if(s.feind){if(da>3.8)s.hand=0;s.soll=s.hand?1:0}
-  else{s.hand=0;const p=q.p||'clan';if(ich&&da<3.2+hyp(J.v.x,J.v.z)*.3||S.leute.some(t=>!t.weit&&t.lieg==null&&(t.P||t.huelle?.partei===p||t.d?.stamm===p)&&(nah(t.g.position)<1.3||t.v>.2&&nah(t.g.position)<2.6))||ich&&S.gefolge.some(g=>!g.tot&&nah(g.p)<(g.v>.2?2.6+g.v*.3:1.5)))s.zuT=1.3;s.soll=s.zuT>0?1:0}}
+  else{s.hand=0;const p=q.p||'clan';if(ich&&da<3.2+hyp(J.v.x,J.v.z)*.3||S.leute.some(t=>!t.weit&&t.lieg==null&&(alle&&t.richt||t.P||t.huelle?.partei===p||t.d?.stamm===p)&&(nah(t.g.position)<1.3||t.v>.2&&nah(t.g.position)<2.6))||ich&&S.gefolge.some(g=>!g.tot&&nah(g.p)<(g.v>.2?2.6+g.v*.3:1.5)))s.zuT=1.3;s.soll=s.zuT>0?1:0}}
  s.zuT-=dt;const alt=s.auf;s.auf=kl(alt+Math.sign(s.soll-alt)*dt*1.5,0,1);if(Math.abs(s.auf-s.soll)<dt*1.5)s.auf=s.soll;
  if(s.soll!==s.sollAlt){if(s.sollAlt!==undefined)S.ton.spiel('schaben',.55,_v.set(q.x,C.W.boden(q.x,q.z)+1,q.z),.55);s.sollAlt=s.soll}
  if(alt!==s.auf&&s.f){s.f.auf=s.auf;s.f.stelle()}

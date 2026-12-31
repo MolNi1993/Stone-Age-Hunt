@@ -3,7 +3,7 @@
 import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2} from './kern.js';
 import {Welt,baumArt,bK,h32} from './welt.js';
 import {Land,Fenster,GEGEND,rau,hz} from './land.js';
-import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX} from './modus.js';import {Wuestenland} from './wuestenland.js';
+import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX,RUNDE} from './modus.js';import {karten} from './karten.js';import {kartenStuecke} from './kartenbau.js';import {Wuestenland} from './wuestenland.js';
 const N=1024,KA=256,FERN=1024,MASCHE=5.6,FMASCHE=21,PLATZ=2300,RING=4,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const G=Object.fromEntries(GEGEND.map((k,i)=>[k,i]));
 const ms_=()=>performance.now();
@@ -14,7 +14,7 @@ export class WeiteWelt extends Welt{
  async berge(){const w=await bild('assets/wand.webp',Q.name==='niedrig'?512:0);this.bx={tBG:{value:null},tWA:{value:tex2(w)}}}
  async nachDaten(){await this.wl.vor();
   this.talH=this.H;this.talMI=this.MI;this.HA=null;this.MA=null;this.bA={n:0,x:[],y:[],z:[],t:[],s:[],r:[]};
-  this.land=new Land({H:this.talH,MI:this.talMI},7);
+  this.land=new Land({H:this.talH,MI:this.talMI},7);if(RUNDE)this.land.ka=karten(rau,this.land.s);
   const F=this.FN=new Fenster(this.land,2,true),D=this.FF=new Fenster(this.land,8,false),[lx,lz]=this.lager;
   F.ziel(lx,lz,16);D.ziel(lx,lz,8);
   while(F.arbeit||D.arbeit){F.weiter(40);D.weiter(40);await new Promise(r=>setTimeout(r,0))}
@@ -39,7 +39,7 @@ export class WeiteWelt extends Welt{
   for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return{p,laenge:l}}
  // Die Welt hat keinen Rand
  drin(x,z){const R=this.raumAn(x,z);return R?R.wand(x,z)>.3:true}
- halte(p,rand=RAND,r=.35){const R=this.raumAn(p.x,p.z);return R?R.schieb(p,r):p}
+ halte(p,rand=RAND,r=.35){this.grenze?.(p);/* Rand der Karte in einer Runde: runden.js */const R=this.raumAn(p.x,p.z);return R?R.schieb(p,r):p}
  // Art der Gegend, siehe land.js GEGEND
  gegend(x,z){return this.land.gegend(x,z)}
  // Eis oder Schnee der Kueste an einem Ort, sonst null
@@ -76,11 +76,11 @@ export class WeiteWelt extends Welt{
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;
   // Felsen
   const F=[];this.fHin=null;const wahl=q=>hz(I*7919+q,J*104729-q,s+77),fe=L.rechne(x0+KA/2,z0+KA/2).fels,A=Math.round(34+fe*210);
-  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||h<-2.5||o.eis||o.wu>.3||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
+  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||L.ka?.innen(x,z,8)||h<-2.5||o.eis||o.wu>.3||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
    const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)continue;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
   // umgestuerzte Staemme und Stuempfe im Wald
-  for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
-  yield*this.wl.kachel(I,J,e,F);
+  for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.ka?.innen(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
+  yield*this.wl.kachel(I,J,e,F);if(L.ka)kartenStuecke(this,x0,z0,x1,z1,F);
   for(const f of F){if(f.bild)continue;const key=bK(Math.floor(f.x/16),Math.floor(f.z/16));let l=this.fW.get(key);if(!l)this.fW.set(key,l=[]);if(!e.zf.includes(key))e.zf.push(key);l.push(f)}
   e.F=F;e.fertig=true;this.kC?.clear();this.neu=true;for(const f of this.beiKachel)f(e,true)}
  stamm(x,z,R,f){super.stamm(x,z,R,f);this.wl.stamm(x,z,R,f)}

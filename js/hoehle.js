@@ -16,6 +16,23 @@ const SCHLAF=.6;                                 // Erholung gegenueber dem Zelt
 const HALL={ende:.25,tor:.3,g1:.35,g2:.45,g3:.6,h1:.95,h2:1,n1:.85,k1:.5,k2:.6,s1:.25,s2:.25,v1:.5,v2:.55};
 const _p=new V,_r=new V;
 
+// Das Auge haelt Abstand vom Fels, auch beim Springen und unter Ueberhaengen
+export function kopfFrei(S,R){
+ const{J,K}=S,C=K.C.position,zu=C.y+.22-R.decke(J.p.x,J.p.z);
+  if(zu>0&&!J.boden){C.y-=zu;J.p.y=Math.max(R.boden(J.p.x,J.p.z),J.p.y-zu);J.v.y=Math.min(0,J.v.y)}
+  for(let i=0;i<3;i++){
+   const x=C.x-R.mx,y=C.y-R.my,z=C.z-R.mz,f=R.fels(x,y,z);if(f<-.2)return;
+   const gx=R.fels(x+.04,y,z)-f,gy=R.fels(x,y+.04,z)-f,gz=R.fels(x,y,z+.04)-f,l=Math.hypot(gx,gy,gz)||1,w=(f+.21)/l;
+   C.x-=gx*w;C.y-=gy*w;C.z-=gz*w}}
+// Pfeile und Speere bleiben am Fels haengen
+export function amFels(S,R){
+  for(const g of S.Ge.L){
+   if(!g.frei||!drinnen(g.p))continue;
+   const f=k=>R.fels(g.p.x+g.d.x*k-R.mx,g.p.y+g.d.y*k-R.my,g.p.z+g.d.z*k-R.mz);
+   if(f(g.lang)<0)continue;
+   let k=g.lang;while(k>-2.2&&f(k)>=0)k-=.06;
+   const p=g.p.clone().addScaledVector(g.d,k);g.frei=0;S.Ge.lege(g,p.clone().addScaledVector(g.d,-.25));R.schieb(g.p,.1);g.m.position.copy(g.p);S.Ge.beiBoden?.(g,p,'stein')}}
+
 export const hoehle={name:'hoehle',suchRang:55,
 
  bereit(ctx){
@@ -109,14 +126,7 @@ export const hoehle={name:'hoehle',suchRang:55,
  // faellt genug Licht auf diese Stelle?
  licht(p){return this.S.fackel&&this.S.J.p.distanceTo(p)<8||this.brennt(p.x,p.z,11)},
 
- // Das Auge haelt Abstand vom Fels, auch beim Springen und unter Ueberhaengen
- kopf(){
-  const{J,K}=this.S,R=this.R,C=K.C.position,zu=C.y+.22-R.decke(J.p.x,J.p.z);
-  if(zu>0&&!J.boden){C.y-=zu;J.p.y=Math.max(R.boden(J.p.x,J.p.z),J.p.y-zu);J.v.y=Math.min(0,J.v.y)}
-  for(let i=0;i<3;i++){
-   const x=C.x-R.mx,y=C.y-R.my,z=C.z-R.mz,f=R.fels(x,y,z);if(f<-.2)return;
-   const gx=R.fels(x+.04,y,z)-f,gy=R.fels(x,y+.04,z)-f,gz=R.fels(x,y,z+.04)-f,l=Math.hypot(gx,gy,gz)||1,w=(f+.21)/l;
-   C.x-=gx*w;C.y-=gy*w;C.z-=gz*w}},
+ kopf(){kopfFrei(this.S,this.R)},
 
  // ---- Tropfen, Ringe, Hall ----
  tropfen(dt){
@@ -139,15 +149,7 @@ export const hoehle={name:'hoehle',suchRang:55,
    return false});
   // ab und zu loest sich weit hinten ein Stein
   if((this.eT-=dt)<0){this.eT=zf(35,95);const a=zf(0,6.28);S.ton.spiel('steinecho',.35,new V(C.x+Math.cos(a)*22,C.y,C.z+Math.sin(a)*22),zf(.85,1.1))}},
- // Pfeile und Speere bleiben am Fels haengen
- waende(){
-  const{S,R}=this;
-  for(const g of S.Ge.L){
-   if(!g.frei||!drinnen(g.p))continue;
-   const f=k=>R.fels(g.p.x+g.d.x*k-R.mx,g.p.y+g.d.y*k-R.my,g.p.z+g.d.z*k-R.mz);
-   if(f(g.lang)<0)continue;
-   let k=g.lang;while(k>-2.2&&f(k)>=0)k-=.06;
-   const p=g.p.clone().addScaledVector(g.d,k);g.frei=0;S.Ge.lege(g,p.clone().addScaledVector(g.d,-.25));R.schieb(g.p,.1);g.m.position.copy(g.p);S.Ge.beiBoden?.(g,p,'stein')}},
+ waende(){amFels(this.S,this.R)},
  // Ringe, wo jemand durch den Teich geht
  spuren(dt){
   if((this.sT-=dt)>0)return;this.sT=.33;

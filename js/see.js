@@ -3,9 +3,10 @@
 import {WEIT} from './modus.js';import {fluss} from './plaetze.js';
 const PI2=Math.PI*2,kl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // je Welle: Richtung (Grad, wie Wind: sin x, cos z), Laenge (m), Anteil. Feste Richtungen: dreht der Wind, wachsen andere, nichts springt
-const ART=[[0,9.6,1],[47,6.1,.60],[88,8.3,.90],[133,5.2,.60],[181,9.1,1],[224,5.8,.60],[271,7.7,.90],[316,5.5,.60]];
+const ART=[[0,9.6,1],[47,6.1,.60],[88,8.3,.90],[133,5.2,.60],[181,9.1,1],[224,5.8,.60],[271,7.7,.90],[316,5.5,.60],[22,13.1,.95],[112,12.2,.95],[203,12.7,.95],[293,11.8,.95],[68,7.1,.70],[157,6.7,.70],[248,7.4,.70],[338,6.9,.70]];
 const K=ART.map(([g,l])=>{const k=PI2/l,a=g/360*PI2;return{x:Math.sin(a),z:Math.cos(a),k,w:Math.sqrt(9.81*k)}});
-export const NW=ART.length;
+// acht Wellenzuege waren das Mass; sind es mehr, heben sie sich oefter auf und das Meer wuerde flacher
+export const NW=ART.length,VIELE=Math.sqrt(NW/8);
 // je Welle vier Zahlen fuer den Shader: kx, kz, Phase, Hoehe (m)
 export const WEL=new Float32Array(NW*4);
 export const see={stark:.5,summe:0};
@@ -13,7 +14,7 @@ const ph=ART.map((_,i)=>i*1.7);
 // einmal je Bild. wx, wz: wohin der Wind weht; z: seine Staerke (.5 ruhig, ab 1.7 Sturm)
 export function wellen(dt,wx,wz,z){
  see.stark+=(z-see.stark)*(1-Math.exp(-dt/7));
- const l=Math.hypot(wx,wz)||1,A=.035+.13*Math.pow(Math.max(0,see.stark),2.4);let S=0;const g=[];
+ const l=Math.hypot(wx,wz)||1,A=(.035+.13*Math.pow(Math.max(0,see.stark),2.4))*VIELE;let S=0;const g=[];
  for(let i=0;i<NW;i++){const c=(K[i].x*wx+K[i].z*wz)/l;g[i]=ART[i][2]*(c>0?Math.pow(c,1.3):0)+.03;S+=g[i]}
  for(let i=0;i<NW;i++){const q=K[i];ph[i]=(ph[i]-q.w*dt)%PI2;WEL[i*4]=q.x*q.k;WEL[i*4+1]=q.z*q.k;WEL[i*4+2]=ph[i];WEL[i*4+3]=A*g[i]/S}
  see.summe=A}

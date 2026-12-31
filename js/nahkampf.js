@@ -60,7 +60,7 @@ export const nahkampf={name:'nahkampf',
  bola(){if(!hat('bola'))this.fehlt();else J.nimm('bola')},
  fehlt(){if(J.t-(this.fT??-9)<4)return;this.fT=J.t;C.meldung(tx('fehlt'))},
  // Reihenfolge beim Blaettern mit Mausrad und Gamepad
- get liste(){return['bogen','speer','fackel',...this.habe,...hat('bola')?['bola']:[]]},
+ get liste(){const L=['bogen','speer','fackel',...this.habe,...hat('bola')?['bola']:[]];return J.nur?L.filter(w=>J.nur.includes(w)):L},
  get schild(){return hat('schild')&&(J.waffe==='keule'||J.waffe==='axt')},
  zeig(){
   const s=J.schw,w=J.waffe,an=J.an&&!s;for(const k in this.g)this.g[k].visible=an&&w===k;

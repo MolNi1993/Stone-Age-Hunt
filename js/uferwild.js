@@ -19,7 +19,7 @@ export class Uferwild extends Flosser{
   this.tz=0;this.kopf5=0;this.klT=Math.max(0,(this.klT||0)-dt);this.T.klatsch=this.klT>0?Math.sin(this.klT/.35*PI):0;
   if(this.zu!=='flucht'&&(this.alarm>=.95||this.wund&&this.alarm>.4&&d<40)){this.setz('flucht');this.fzT=0;this.gewarnt=0;this.herde.alarm(this);if(!biber)this.S.ton?.tier(this.art,'alarm',p)}
   if(this.zu==='flucht'){
-   if(!im){Z.set(O.w[0],0,O.w[1]);this.vz=w.v[2];if(this.zt>14&&this.alarm<.3)this.setz('schauen');return}
+   if(!im){/* steht es schon am Ziel und ist noch nicht nass, geht es weiter hinaus */const l=hyp(O.w[0]-p.x,O.w[1]-p.z),k=l<1.6||this.zt>7?14:0;Z.set(O.w[0]+Math.sin(O.a)*k,0,O.w[1]+Math.cos(O.a)*k);this.vz=w.v[2];if(this.zt>14&&this.alarm<.3)this.setz('schauen');return}
    if(biber&&!this.gewarnt&&this.zt>.25){this.gewarnt=1;if(Math.random()<.8)this.klatsch()}
    if((this.fzT=(this.fzT||0)-dt)<0){this.fzT=zf(1.2,2.4);auf(ab+zf(-.7,.7))}else auf(this.zr??ab);
    this.vz=w.schwimm[2];this.tz=this.zt<(biber?9:7)||d<16&&this.zt<20?1.1:0;if(this.zt>20&&d>22&&this.alarm<.5||this.zt>50)this.setz('wandern');return}
@@ -71,6 +71,9 @@ function ortIn(i,j){const k=i+','+j;if(orte.has(k))return orte.get(k);let o=null
 const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);
 export function setze(o,n=o.n){const S=C.S,h=new Herde(S,o.art,0,o.x,o.z);h.ort=new V(o.x,0,o.z);S.herden.push(h);
  for(let i=0;i<n;i++){const b=Math.random()<.45,q=b?[o.w[0]+zf(-1.5,1.5),o.w[1]+zf(-1.5,1.5)]:[o.x-Math.sin(o.a)*zf(0,2.5)+zf(-1.5,1.5),o.z-Math.cos(o.a)*zf(0,2.5)+zf(-1.5,1.5)];S.tiere.push(new Uferwild(S,o.art,q[0],q[1],zf(0,6.28),h,o))}return h}
+// Uferstelle fuer eine Legende: eine der bekannten Stellen im Abstand von..bis um x,z, zufaellig; naechste=1: die, die am naechsten liegt
+export function stelleBei(x,z,von,bis,naechste){const L=[],R=Math.ceil(bis/ZE),ci=Math.floor(x/ZE),cj=Math.floor(z/ZE);for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const o=ortIn(i,j);if(!o)continue;const d=hyp(o.x-x,o.z-z);if(d>=von&&d<=bis)L.push([d,o])}
+ if(!L.length)return null;return naechste?L.reduce((a,b)=>b[0]<a[0]?b:a)[1]:L[Math.floor(Math.random()*L.length)][1]}
 export const uferwild={name:'uferwild',da5:()=>da,ortIn,setze,
  bereit(ctx){C=ctx},auf(){an=true;da=new Map;orte=new Map},ab(){an=false;da=new Map},leere(){da=new Map;orte=new Map},
  selten(){const S=C.S,J=C.J;if(!an||S.gast||!W().weit)return;

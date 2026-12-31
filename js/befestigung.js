@@ -132,7 +132,7 @@ function pforte(s,dt){
 function bricht(s,i,feuer){
  const{S,W}=C,[x,z]=R.punkt(s.p,R.winkel(s.p,i),s.p.r),q=new T.Vector3(x,W.boden(x,z)+1,z);
  if(i===0){s.offen=false;delete s.w.auf}if(s.w.u)delete s.w.u[i];
- const stein=i&&s.w.m[i];S.ton.spiel('sturz_gross',.9,q);S.ton.spiel(stein?'treffer_stein':'treffer_holz',1,q,.6);if(!stein)S.P.spaene(q,34);S.P.staub(x,q.y-.9,z,stein?2:1.2);aus(s.fl[i]);delete s.fl[i];
+ const stein=i&&s.w.m[i];S.ton.spiel(stein?'sturz_gross':'palisade_bricht',stein?.9:1.1,q);S.ton.spiel(stein?'treffer_stein':'treffer_holz',1,q,.6);if(!stein)S.P.spaene(q,34);S.P.staub(x,q.y-.9,z,stein?2:1.2);aus(s.fl[i]);delete s.fl[i];
  if(s.plan?.i===i)s.plan=null;richte(s,true);
  const d=hyp(C.J.p.x-x,C.J.p.z-z);if(eigen(s.id)&&d<160)C.meldung(tx(i===0?'bruch.tor':feuer?'bruch.feuer':stein?'bruch.mauer':'bruch.wand'),'boese');
  else if(ki(s.id)&&d<90&&(C.St.feind('clan',s.basis)||kampfUm(s.id)))C.meldung(C.t('v13.sturm.bresche.'+(i===0?'tor':stein?'mauer':'wand')),'gut')}
@@ -211,6 +211,8 @@ const API={
   if(R.hieb(s.w,b.i,n,o.t.wa))bricht(s,b.i);else s.f?.zeige(s.w)},
  // jemand legt Feuer
  zuende(b){const i=b.i||(Math.random()<.5?1:b.s.p.n-1);if(!R.zuende(b.s.w,i))return false;if(eigen(b.s.id))C.meldung(tx('brennt'),'boese');return true},
+ // stehen hier die Bohlen eines Wehrgangs? (Klang der Schritte)
+ bohlen(x,z){for(const s of O)if(Math.abs(R.abstand(s.p,x,z)-s.p.r)<3.2&&R.gang(s.w,R.abschnitt(s.p,x,z))&&R.erdHoehe(s.p,s.w,x,z)>R.GANG.hoch-.25)return true;return false},
  // Punkt innen hinter der bedrohten Stelle, n: der wievielte
  hinter(s,n,vorn){const{p}=s;if(vorn){const a=R.winkel(p,s.druck)+(n?.65:-.65)/p.r,[x,z]=R.punkt(p,a,p.r-1.05);return{x,z,yaw:a}}
   const a=R.winkel(p,s.druck)+((n%2?1:-1)*((n+1)>>1)*1.5)/(p.r-3.4),[x,z]=R.punkt(p,a,p.r-3.4-(n>4?1.4:0));return{x,z,yaw:R.winkel(p,s.druck)}},
@@ -227,6 +229,14 @@ const API={
    h.druckT=S.zeit;const[u,v]=R.punkt(p,a,p.r),stein=i&&w.m[i],q=new T.Vector3(u,W.boden(u,v)+1.2,v);h.v*=.25;J.schuettel=Math.max(J.schuettel||0,.6);s.druck=i;if(!i)s.stoss=2;
    S.ton.spiel('sturz_gross',.8,q,.9);S.ton.spiel(stein?'treffer_stein':'treffer_holz',1,q,.5);if(stein)S.P.staub(u,q.y,v,1.5);else S.P.spaene(q,20);
    laut(s);if(R.hieb(w,i,i?RAMM_M*k*zf(.85,1.15):RAMME*1.25*k,'axt'))bricht(s,i);else s.f?.zeige(w);return}},
+ // Ein wildes Tier rennt gegen irgendeinen Ring, auch gegen den eigenen (legenden2.js). true: es hat getroffen
+ rennt(h,k=1){
+  const{S,W}=C,g=h.gr||1,x=h.p.x+Math.sin(h.yaw)*1.5*g,z=h.p.z+Math.cos(h.yaw)*1.5*g;
+  for(const s of O){const{p,w}=s;if(Math.abs(R.abstand(p,x,z)-p.r)>1.15)continue;const i=R.abschnitt(p,x,z);if(i===0?!R.torZu(w,s.offen):!R.steht(w,i))continue;
+   const a=R.richtung(p,x,z),[u,v]=R.punkt(p,a,p.r),stein=i&&w.m[i],q=new T.Vector3(u,W.boden(u,v)+1,v);h.v*=.3;s.druck=i;if(!i)s.stoss=2;
+   S.ton.spiel('sturz_gross',.7,q,1.05);S.ton.spiel(stein?'treffer_stein':'treffer_holz',1,q,.6);if(stein)S.P.staub(u,q.y,v,1.2);else S.P.spaene(q,16);
+   if(R.hieb(w,i,(i?RAMM_M:RAMME)*k*zf(.85,1.15),'axt'))bricht(s,i);else s.f?.zeige(w);return true}
+  return false},
  // Die Verteidiger machen das Tor fuer t Sekunden selbst auf und kommen heraus (gefecht.js)
  ausfall(s,t){s.ausfall=C.S.zeit+t;if(hyp(C.J.p.x-s.p.x,C.J.p.z-s.p.z)<110)C.meldung(C.t('v13.sturm.ausfall'),'boese')},
  // Ist das Lager ringsum zu? {s,drin}: drin, wenn p im Ring steht (trupp.js, fremdnah.js)

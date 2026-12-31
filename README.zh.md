@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>直接在浏览器中运行的写实冰河时代生存狩猎游戏</b><br>
-  十三章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 高墙、塔楼与攻城 · 信仰与祝福 · 严酷寒冬 · 传说中的野兽 · 沙漠、冰海岸与深邃洞穴 · 家庭 · 骏马、驯鹿、猛犸象与狼 · 十种语言
+  十三章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 高墙、塔楼与攻城 · 信仰与祝福 · 严酷寒冬 · 二十五种传说中的野兽 · 六座竞技场的对战 · 沙漠、冰海岸与深邃洞穴 · 家庭 · 骏马、驯鹿、猛犸象与狼 · 十种语言
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 15.0" src="https://img.shields.io/badge/Version-15.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 16.0" src="https://img.shields.io/badge/Version-16.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -37,41 +37,43 @@
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
-  <img src="docs/screenshots/02-ice-people.jpg" width="49%" alt="第十一章：一名女猎人走进冰上部族的营地">
-  <img src="docs/screenshots/03-desert.jpg" width="49%" alt="女猎人在低斜的阳光下走过沙丘的脊线">
-  <img src="docs/screenshots/04-rock-arch.jpg" width="49%" alt="沙漠中巨大的天然石拱">
-  <img src="docs/screenshots/05-oasis.jpg" width="49%" alt="绿洲中的棕榈树和平静的水面">
-  <img src="docs/screenshots/06-sandstorm.jpg" width="49%" alt="沙暴中，人们顶着风弯腰前行">
-  <img src="docs/screenshots/07-crocodile.jpg" width="49%" alt="鳄鱼从绿洲的水中猛然窜出">
-  <img src="docs/screenshots/08-sabre-tooth.jpg" width="49%" alt="剑齿虎从高草丛中跃出">
-  <img src="docs/screenshots/09-camels.jpg" width="49%" alt="清晨，骆驼和瞪羚在绿洲饮水">
-  <img src="docs/screenshots/10-ostriches.jpg" width="49%" alt="鸵鸟奔过干燥的平原">
-  <img src="docs/screenshots/11-hyenas.jpg" width="49%" alt="黄昏时分，洞鬣狗沿着沙丘的脊线小跑">
-  <img src="docs/screenshots/12-caravan.jpg" width="49%" alt="氏族在夕阳前沿着沙丘的脊线前行">
-  <img src="docs/screenshots/13-sharing-water.jpg" width="49%" alt="在绿洲，女猎人把水囊递给另一个氏族的男子">
-  <img src="docs/screenshots/14-free-camp.jpg" width="49%" alt="俯瞰一座小营地：正面是石墙，两侧是木桩，还有两座瞭望塔">
-  <img src="docs/screenshots/15-free-wall.jpg" width="49%" alt="一段木桩墙正在逐段建起">
-  <img src="docs/screenshots/16-walls.jpg" width="49%" alt="石墙后的大营地，有壕沟、门楼和高高的瞭望塔">
-  <img src="docs/screenshots/17-kayak.jpg" width="49%" alt="一名女猎人划着皮艇沿冰缘前行">
-  <img src="docs/screenshots/18-seals.jpg" width="49%" alt="冰面上的两头环斑海豹抬起头">
-  <img src="docs/screenshots/19-walrus.jpg" width="49%" alt="一头长牙海象矗立在冰面上">
-  <img src="docs/screenshots/20-deep-cave.jpg" width="49%" alt="手持火把的女猎人站在巨大的钟乳石大厅中">
-  <img src="docs/screenshots/21-council.jpg" width="49%" alt="傍晚，族人围坐在火边议事">
-  <img src="docs/screenshots/22-gathering.jpg" width="49%" alt="集会地点上十二个氏族的帐篷、旗帜和人群">
-  <img src="docs/screenshots/23-great-fire.jpg" width="49%" alt="盛大集会之夜：人们围着大篝火坐成一大圈">
-  <img src="docs/screenshots/24-mammoth-ride.jpg" width="49%" alt="她骑着长大的猛犸象穿越草原">
-  <img src="docs/screenshots/25-siege-breach.jpg" width="49%" alt="猛犸象载着骑手冲破木栅栏">
-  <img src="docs/screenshots/26-siege-ladder.jpg" width="49%" alt="一名战士沿着攻城梯爬上木桩墙">
-  <img src="docs/screenshots/27-bone-armour.jpg" width="49%" alt="身穿骨甲、手持石斧的战士">
-  <img src="docs/screenshots/28-shaman.jpg" width="49%" alt="夜晚火边头戴鹿角的萨满">
-  <img src="docs/screenshots/29-raven-flight.jpg" width="49%" alt="渡鸦之翼：渡鸦掠过营地上空，活着的动物在它眼中发光">
-  <img src="docs/screenshots/30-northern-lights.jpg" width="49%" alt="夜晚帐篷上空的极光">
-  <img src="docs/screenshots/31-winter-camp.jpg" width="49%" alt="雪中的营地，帐篷后面是挂满霜雪的树林和白色群山">
-  <img src="docs/screenshots/32-twelve-clans.jpg" width="49%" alt="来自十二个氏族的十二个人在高处围着篝火站成一圈">
-  <img src="docs/screenshots/33-together.jpg" width="49%" alt="四名玩家头顶显示名字，并肩走过高高的草丛">
-  <img src="docs/screenshots/34-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
-  <img src="docs/screenshots/35-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
-  <img src="docs/screenshots/36-graphics-settings.jpg" width="49%" alt="展开“高级”后的画质设置，从分辨率到每秒帧数">
+  <img src="docs/screenshots/02-story-fire.jpg" width="49%" alt="一位老妇人在火堆旁讲故事">
+  <img src="docs/screenshots/03-black-aurochs.jpg" width="49%" alt="一头黑色的原牛撞破木栅栏">
+  <img src="docs/screenshots/04-ashen-cat.jpg" width="49%" alt="一只灰色的剑齿虎在雪地上腾空跃起">
+  <img src="docs/screenshots/05-ibex-ridge.jpg" width="49%" alt="晨光逆照中，一只长着长角的羱羊站在长满草的山脊上">
+  <img src="docs/screenshots/06-night-pack.jpg" width="49%" alt="夜里，鬣狗围着举火把的人打转">
+  <img src="docs/screenshots/07-camel-storm.jpg" width="49%" alt="一头巨大的骆驼走过沙暴">
+  <img src="docs/screenshots/08-moon-fox.jpg" width="49%" alt="夜晚，一只浅色的沙漠狐站在沙丘上">
+  <img src="docs/screenshots/09-crocodile-log.jpg" width="49%" alt="一条深色的鳄鱼像树干一样躺在岸边">
+  <img src="docs/screenshots/10-red-gate.jpg" width="49%" alt="两队人在红色的沙漠峡谷中相向奔跑">
+  <img src="docs/screenshots/11-the-hall.jpg" width="49%" alt="地下大厅里，两名战士在火堆旁对峙">
+  <img src="docs/screenshots/12-white-bay.jpg" width="49%" alt="冰墙旁的女弓箭手瞄准雪脊上的三名战士">
+  <img src="docs/screenshots/13-totem-run.jpg" width="49%" alt="一名女战士带着夺来的图腾跑出木栅栏院落">
+  <img src="docs/screenshots/14-stone-circle.jpg" width="49%" alt="两队人在石阵中围着火堆战斗">
+  <img src="docs/screenshots/15-surf.jpg" width="49%" alt="暴风浪拍打海岸">
+  <img src="docs/screenshots/16-ice-people.jpg" width="49%" alt="第十一章：一名女猎人走进冰上部族的营地">
+  <img src="docs/screenshots/17-desert.jpg" width="49%" alt="女猎人在低斜的阳光下走过沙丘的脊线">
+  <img src="docs/screenshots/18-oasis.jpg" width="49%" alt="绿洲中的棕榈树和平静的水面">
+  <img src="docs/screenshots/19-sandstorm.jpg" width="49%" alt="沙暴中，人们顶着风弯腰前行">
+  <img src="docs/screenshots/20-camels.jpg" width="49%" alt="清晨，骆驼和瞪羚在绿洲饮水">
+  <img src="docs/screenshots/21-caravan.jpg" width="49%" alt="氏族在夕阳前沿着沙丘的脊线前行">
+  <img src="docs/screenshots/22-free-camp.jpg" width="49%" alt="俯瞰一座小营地：正面是石墙，两侧是木桩，还有两座瞭望塔">
+  <img src="docs/screenshots/23-walls.jpg" width="49%" alt="石墙后的大营地，有壕沟、门楼和高高的瞭望塔">
+  <img src="docs/screenshots/24-kayak.jpg" width="49%" alt="一名女猎人划着皮艇沿冰缘前行">
+  <img src="docs/screenshots/25-seals.jpg" width="49%" alt="冰面上的两头环斑海豹抬起头">
+  <img src="docs/screenshots/26-deep-cave.jpg" width="49%" alt="手持火把的女猎人站在巨大的钟乳石大厅中">
+  <img src="docs/screenshots/27-gathering.jpg" width="49%" alt="集会地点上十二个氏族的帐篷、旗帜和人群">
+  <img src="docs/screenshots/28-great-fire.jpg" width="49%" alt="盛大集会之夜：人们围着大篝火坐成一大圈">
+  <img src="docs/screenshots/29-mammoth-ride.jpg" width="49%" alt="她骑着长大的猛犸象穿越草原">
+  <img src="docs/screenshots/30-siege-breach.jpg" width="49%" alt="猛犸象载着骑手冲破木栅栏">
+  <img src="docs/screenshots/31-bone-armour.jpg" width="49%" alt="身穿骨甲、手持石斧的战士">
+  <img src="docs/screenshots/32-raven-flight.jpg" width="49%" alt="渡鸦之翼：渡鸦掠过营地上空，活着的动物在它眼中发光">
+  <img src="docs/screenshots/33-northern-lights.jpg" width="49%" alt="夜晚帐篷上空的极光">
+  <img src="docs/screenshots/34-twelve-clans.jpg" width="49%" alt="来自十二个氏族的十二个人在高处围着篝火站成一圈">
+  <img src="docs/screenshots/35-together.jpg" width="49%" alt="四名玩家头顶显示名字，并肩走过高高的草丛">
+  <img src="docs/screenshots/36-great-camp.jpg" width="49%" alt="清晨，一名女子望着大营地，八处火堆升起炊烟">
+  <img src="docs/screenshots/37-family.jpg" width="49%" alt="伴侣和女儿守在营地里婴儿的摇篮旁">
+  <img src="docs/screenshots/38-graphics-settings.jpg" width="49%" alt="展开“高级”后的画质设置，从分辨率到每秒帧数">
 </p>
 
 图片展示的是最高画质下的游戏画面，其中几张不带界面，有许多张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
@@ -82,15 +84,16 @@
 - **辽阔大地上的十二个氏族：** 猞猁、狐狸、鹰、鹤、河狸、野牛、狼和山羊部落加入进来，与水獭、渡鸦、熊部落和你自己的氏族为邻。最多四个氏族结成同盟，他们互相求援、一同出征，也会反目和背叛，而你都可以参与其中
 - **一起玩：** 最多四名玩家同在一个氏族。你们在同一个世界里打猎、建造、划船、保卫营地。这需要下载版，因为其中一名玩家的电脑要运行一个小型服务器
 - **氏族对氏族：** 在辽阔大地上，每名玩家都可以带领自己的氏族。你们可以交换物品、结盟或交战，其余氏族由电脑控制
+- **六座竞技场的对战：** 不带自己氏族的短时战斗，最多八名战士。各自为战、团队对战、守住火堆或夺取图腾，场地有红色的沙漠峡谷、河流两岸、海岸冰面、石阵、两座木栅栏院落之间，以及地下的石柱大厅。所有人实力相同。你可以独自对战机器人，也可以下载游戏后和朋友一起玩。你的存档不会受到影响
 - **信仰与祝福：** 献祭、宴会、体面的坟墓和大型狩猎会让祖先和动物之灵高兴。作为回报，他们每天赐予一项祝福，共有六种。借助渡鸦之翼，你可以在大地上空滑翔 30 秒，从高处看清敌友，而你的身体则毫无防备地跪在原地。这种信仰是为游戏虚构的
-- **传说中的野兽：** 猎人和外族人会讲起五只独一无二的动物，其中有白色的猛犸象和只剩一只眼睛的老狮子。向他们打听，追踪三处足迹，然后直面它。每一只都会带来永久的好处，你还可以把它画在洞穴的岩壁上
+- **传说中的野兽：** 猎人和外族人会讲起二十五只独一无二的动物，其中有白色的猛犸象、能撞破木栅栏的黑色原牛，以及会连跳两次的剑齿虎。向他们打听，追踪三处足迹，然后直面它。它们可以带来永久的好处，其中两只不必杀死：一只可以驯服，另一只会带你找到埋在沙里的东西
 - **四季与冬天：** 故事结束或关闭之后，秋天落叶松会变成金色，游戏中每 14 天会有两天大雪，春天大地又披上新绿，开满野花。夏天蝴蝶在草地上飞舞，夜里有萤火虫闪烁。秋天鹤群排成长队飞向南方，采集收获更多，大角鹿会抵角相斗；春天庄稼长得更快，幼崽和小马驹跟着母亲奔跑。冬天田地休耕，人人吃得更多，饥饿的狼会在夜里偷走存粮。靴子留下足迹，呼出的气化作白雾，孩子们会用雪堆出一头猛犸象，还会打雪仗。第二天晚上，大家围着火堆庆祝最长的一夜
 - **处处有故事的大地：** 天空中会出现极光、流星、日食和彩虹，成群的驯鹿会迁徙经过，路上还会遇到伤者、废弃的营地和猛犸象骨架，夏天有野蜂，只有拿着火把才能取到蜂蜜，秋天林中有蘑菇
 - **比试、故事与编年史：** 用弓、长矛或赛跑与族人和友好的部落一较高下。傍晚，最年长的人会在火堆旁讲述古老的故事，编年史则逐日记下氏族经历的一切，还附有狩猎簿：每种动物和你最远的一箭
 - **从无名之辈到族长：** 共有七级地位。打猎、为营地增加存粮、完成任务和救人都会为你赢得声望，每次晋升都有相应的考验，新的地位由氏族傍晚在火堆旁宣布。每一级都会给你新的权利：设陷阱和交换、带队出征、给族人分工、讲和、结盟
 - **百人营地：** 主营地分五级扩建，从 16 人增加到 100 人；定居点分四级，从 6 人增加到 50 人。每升一级，都会增加带有自己火堆的新帐篷群和更多田地，木栅栏也随之加长，你可以看着族人动手建造。在大营地里，由你决定多少人打猎、采集、建造和守卫
 - **流动商人：** 带着驮犬的 Mirka、牵着驮马的 Torvin、赶着马车的 Salja 和划独木舟的 Ostro 不属于任何部落，总在路上。你会在途中遇见他们，他们会在你的营地过夜，交换物品，带来各部落的消息，每人还带着一件稀有物品。如果你袭击其中一人，消息很快就会传开
-- **自己的外貌：** 体形、身材、身高、肤色、头发、胡须、眼睛、面部彩绘、伤疤，以及七套服装，从冬季大衣、狩猎伪装到骨甲、萨满和首领。每个部位都有 24 种自然色可选，全部免费，随时可以更改，整个氏族也能穿上你的颜色。在越肩视角中可以看到自己
+- **自己的外貌：** 体形、身材、身高、肤色、头发、胡须、眼睛、面部彩绘、伤疤，以及九套服装，从冬季大衣、狩猎伪装到骨甲、萨满和首领。每个部位最多有 32 种自然色可选。服装、颜色、花纹和饰品会随着你的等级逐步解锁，整个氏族也能穿上你的颜色。在越肩视角中可以看到自己
 - **两种模式，存档各自独立：** “山谷”是原来的地图，故事就发生在这里。“辽阔大地”的面积是它的四倍，有原始森林、沼泽、湖泊、草原、峡谷和高山，边界之外的土地无穷无尽
 - **延续几代人的家庭：** 与另一位成年人渐渐亲近，在火边庆祝你们的结合，生儿育女，或收养孤儿，其他部落的孤儿也可以。同性伴侣同样会收养孩子。孩子会长大、承担工作，并组建自己的家庭。家谱会显示谁与谁是一家人
 - **死亡无法挽回：** 战斗、猛兽、饥饿、疾病和衰老都可能永远带走族人。倒地的人在短时间内可以用药膏或蓍草救回。逝者安葬在营地边的石堆下，他们的工作由别人接替。孩子从不会遭到攻击，你自己则只会昏倒，然后被抬回营地
@@ -108,6 +111,7 @@
 - **火边议事：** 氏族里的每个人都有自己的性格和看法。每隔几天，傍晚的篝火旁就会讨论一桩纠纷或一项提议。你听取大家的声音并作出决定，人们会记在心里：有人与你更亲近，有人心怀怨气，甚至离开
 - **西部的沙漠：** 沙丘、砾石平原、干谷、平顶山和天然石拱。炎热让人口渴，只有绿洲才有水。在火堆旁缝制一个水囊，尽量待在阴凉处；当地平线泛黄、沙暴来袭时，躲到岩石后面
 - **新增二十种动物：** 剑齿虎埋伏在高草丛中，鳄鱼潜伏在绿洲的水里。沙漠里生活着骆驼、瞪羚、鸵鸟、洞鬣狗、沙漠狐、兀鹫、角蝰和蝎子。在森林、河流和山地，你还会遇到野猪、原牛、猞猁、河狸、水獭、羱羊、麝牛、赛加羚羊、貂熊和野驴
+- **针对新动物的狩猎：** 故事中和狩猎首领那里新增十三场狩猎，每一场都有自己的任务。逆风攀登追踪羱羊，看守一排套索，在浓雾中等待原牛，骑马驱赶鸵鸟，或者守住猎物不让鬣狗抢走，直到天亮
 - **逐段修建防御工事：** 围墙的每一段都可以单独修建，用木头或石头。也可以把木桩墙、干砌石墙、大门、瞭望塔、荆棘篱和尖桩放在任何你想放的地方，两端会自动对接。一次建好整圈的方式依然保留
 - **风暴、洪水与野火：** 雷雨、飓风、暴风雪和洪水来临前都有预兆。闪电和火焰箭会点燃干草，风让火势蔓延，雨会把火浇灭
 - **伤势与护甲：** 大型动物比小型动物耐打得多。流血以及手臂和腿上的伤会拖累你，直到得到处理或自行愈合。用毛皮、皮革或骨头制成的护甲可以保护头部、胸背和四肢
@@ -125,7 +129,7 @@
 - **小动物：** 野兔、雷鸟、旅鼠、野鸭、鹤、渡鸦、一只鹰、鳟鱼、鲑鱼和狗鱼
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
-- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，以及映出四周景物的水洼和冰面
+- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，映出四周景物的水洼和冰面，雾气与光束，随距离逐渐变柔的影子，拍打海岸的浪花，以及随动作摆动的头发和皮毛
 - **轻松上手：** 简短的序章会教你行走、狩猎和分割猎物，可以跳过，也可以重玩。辽阔大地会为你建议最初的目标
 - **拍照模式与舒适选项：** 暂停游戏，自由移动镜头，选择对焦和色调，然后保存照片。你还可以把奔跑改为按一下切换，关闭镜头晃动，并在三种文字大小中选择
 - **可以保留的存档：** 每个模式有四个存档位，每个存档都能保存为文件或文本，并在另一台电脑上重新载入
@@ -255,7 +259,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 14 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 15 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 

@@ -2,7 +2,7 @@
 // Gebaut wird weiter mit S.mensch(...); kleide(t,bild,S) zieht die Figur danach an.
 import {mische} from './welpenform.js';import {T} from './kern.js';
 import {ARTEN,hautBild} from './tier.js';
-import {schmuecke} from './schmuck.js';import {trachtTeile,GRUND} from './tracht.js';
+import {schmuecke} from './schmuck.js';import {trachtTeile,GRUND,STOFF} from './tracht.js';
 
 // Hauttoene (linear, Faktor auf die Hautkarte): hell, mittel, dunkel
 export const TOENE=[[1.10,1.07,1.05],[.84,.75,.67],[.58,.46,.38]];
@@ -146,7 +146,7 @@ export function kleide(t,b,S){
   setze(u,'uMalK',new T.Vector3(...[0,1,2].map(i=>b.mal&&b.mal[1]===i?b.kraft:0)));setze(u,'uMalF',new T.Color(...b.malF));
   const n=m.material.name;
   // Trachten (V13): Fell, Stoff und Flecken im Shader; die Haut selbst bleibt, wie sie ist
-  if(n!=='mensch')setze(u,'uTracht',b.tracht||0);setze(u,'uHose',new T.Color(...b.hose||KEINE));setze(u,'uSchuh',new T.Color(...b.schuh||KEINE));
+  if(n!=='mensch')setze(u,'uTracht',STOFF[b.tracht||0]||0);setze(u,'uHose',new T.Color(...b.hose||KEINE));setze(u,'uSchuh',new T.Color(...b.schuh||KEINE));
   if(b.pelz&&(n==='haar'||n==='schale'||n==='haut'))setze(u,'uTonP',new T.Color(...b.pelz));
   if(b.modell==='aelteste'&&b.pelz?.[0]>.9)setze(u,'uTonP',new T.Color(...RAHM));
   // nur die eigene Figur (gestalt.js): Statur, Augenfarbe, Haar- und Bartlaenge, Narben

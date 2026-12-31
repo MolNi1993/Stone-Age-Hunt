@@ -27,7 +27,7 @@ const KU={x:0,z:0,g:G.eiskueste,i:0,j:9999,q:.5};// die Kueste ist ein Streifen,
 const WU={x:0,z:0,g:G.wueste,i:9999,j:0,q:.5};
 export class Land{
  // tal: {H, MI} Hoehen und Masken des Tals (1024 x 1024, 2 m), schon geebnet
- constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.kahlB={};this.kahlZ=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0,spur:9,eis:0,wu:0,sand:0};this.ku=kueste(rau,hz,this.s);this.wu=wueste(rau,hz,this.s)}
+ constructor(tal=null,saat=7){this.tal=tal;if(tal)this.rand=this.randHoehen();this.s=saat|0;this.w=new Float64Array(AG);this.zell=new Map;this.kahlB={};this.kahlZ=new Map;this.o={h:0,wald:0,kies:0,hoch:0,pfad:0,ao:1,fels:0,feucht:0,spur:9,eis:0,wu:0,sand:0};this.ku=kueste(rau,hz,this.s);this.wu=wueste(rau,hz,this.s);this.ka=null/* Karten der Runden (karten.js), setzt weitewelt.js */}
  // Kahle Erde draussen (weitewelt.js kahl): je Name Kreise [x,z,r], dazu Zellen zu 16 m
  setzeKahl(name,L){if(L.length)this.kahlB[name]=L;else delete this.kahlB[name];const Z=this.kahlZ=new Map;
   for(const q of Object.values(this.kahlB).flat()){const a=q[2]+2.6;for(let i=Math.floor((q[0]-a)/16);i<=Math.floor((q[0]+a)/16);i++)for(let j=Math.floor((q[1]-a)/16);j<=Math.floor((q[1]+a)/16);j++){const k=i*65536+j;let l=Z.get(k);if(!l)Z.set(k,l=[]);l.push(q)}}}
@@ -92,7 +92,7 @@ export class Land{
   // Der Fluss bleibt am Talrand schiffbar
   if(T&&e>840&&e<1260&&fd<13){const y=-1.25+(fd/10)**2*1.5;if(y<h)h=mi(h,y,sm(840,880,e)*sm(1260,1200,e))}
   // Trampelpfade zwischen den Lagern; wo sie durch tiefes Wasser fuehren, liegt eine Furt wie im Tal
-  const sp=T&&e>860&&e<1810&&!this.ohnePfade?spur(x,z):9;if(sp<7&&h<-.40)h=mi(h,-.42+klein*.05,sm(6.5,2.6,sp));
+  let sp=T&&e>860&&e<1810&&!this.ohnePfade?spur(x,z):9;if(sp<7&&h<-.40)h=mi(h,-.42+klein*.05,sm(6.5,2.6,sp));
   // Lager der Staemme draussen: eben, am Rand weich auslaufend. Wo Wasser ist, bleibt es (Ufer der Biber)
   let lager=null,ld=0;if(T&&e>900&&e<1800)for(const p of FERNLAGER){const u=x-p.x,v=z-p.z;if(u>48||u<-48||v>48||v<-48)continue;ld=Math.hypot(u,v);lager=p;if(h>.2||ld<18){const k=1-sm(p.r0,p.r1,ld);h=mi(h,p.h+klein*.05,k);fels*=1-k;feucht*=1-k*.6}}
   // Ufer: Kies am Wasser, kein Wald im Nassen und ueber der Baumgrenze
@@ -106,6 +106,11 @@ export class Land{
   if(ku&&ku.k>0){if(ku.eis&&h>.05){o.eis=1;hoch=1;kies=1;fels=0}else if(ku.d>0){hoch=0}else{hoch=Math.max(hoch*(1-ku.k),ku.schnee*sm(.5,1.6,h));if(hoch>.4)kies=Math.min(kies,.45)}}
   // Wueste: kies ist dort Lehm, dazu Sand und Trockenheit in den freien Kanaelen der Masken (Fenster)
   if(wu&&wu.wu>0){hoch=0;o.wu=wu.wu;o.sand=wu.sand*wu.wu;kies=mi(kies,wu.nass<2.2?kies:wu.lehm,wu.wu)}
+  // Karten der Runden (V16): ihre Form gilt innen allein und laeuft am Rand ins Land aus
+  const ka=this.ka?.bei(x,z);if(ka&&ka.k>0){const k=ka.k;h=mi(h,ka.h,k);wald=mi(wald,ka.wald,k);fels=mi(fels,ka.fels,k);feucht=mi(feucht,ka.feucht,k);pfad*=1-k;ao=mi(ao,1,k);if(k>.5)sp=9;
+   if(ka.schnee){if(k>.5){if(ka.eis>.5&&h>.05&&ka.h<1.75){o.eis=1;hoch=1;kies=1;fels=0}else{o.eis=0;hoch=h>.05?1:0;kies=1/* auf den Wehen waechst nichts */}}}
+   else if(ka.wu){o.wu=mi(o.wu,1,k);o.sand=mi(o.sand,ka.sand,k);kies=mi(kies,ka.lehm,k);hoch*=1-k}
+   else{hoch*=1-k;kies=mi(kies,Math.max(ka.kies*.8,sm(1.05,.35,h+f*.15)),k);pfad=Math.max(pfad,ka.lehm*.9*k,this.kahlZ.size?this.kahl(x,z):0)}}
   o.h=h;o.wald=kl(wald,0,1);o.kies=kies;o.hoch=hoch;o.pfad=pfad;o.ao=ao;o.fels=fels;o.feucht=feucht;o.spur=lager&&ld<27?0:sp;return o}
  talWert(x,z,o){const{H,MI}=this.tal,u=x/2+511.5,v=z/2+511.5,i=kl(u|0,0,1022),j=kl(v|0,0,1022),a=u-i,b=v-j,k=j*N+i;
   o.h=(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+N]*(1-a)+H[k+N+1]*a)*b;const q=(Math.round(v)*N+Math.round(u))*4;

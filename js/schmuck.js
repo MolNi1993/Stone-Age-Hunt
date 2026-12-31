@@ -32,7 +32,9 @@ export function vermiss(modell){
    const h=Math.floor((y-H0)/.012);oben=Math.max(oben,y);if(h<0||h>=NH)return;
    const a=Math.floor((Math.atan2(x,z-zk)/(2*PI)+1)*NA)%NA;B[h*NA+a].push(Math.hypot(x,z-zk))})}
  const R=B.map(l=>{if(l.length<4)return 0;l.sort((a,b)=>a-b);return l[Math.floor(l.length*.85)]});
- return mass[modell]={vorn,R,NA,NH,H0,zk,oben,kopfA:new V(...k0[2]),brustA:new V(...A.K[kn.indexOf('brust')][2])}}
+ // Hoehe der Augen: der glaenzende Teil der harten Stuecke
+ let auge=0,ka=0;{const g=A.teile.hart?.find(g=>g),c=g?.attributes.farbe,q=g?.attributes.position;for(let i=0;i<(c?.count||0);i++){const w=c.getW(i);if(w>.9&&w<.93){auge+=q.getY(i)*A.s;ka++}}}
+ return mass[modell]={vorn,R,NA,NH,H0,zk,oben,auge:ka?auge/ka:1.64,kopfA:new V(...k0[2]),brustA:new V(...A.K[kn.indexOf('brust')][2])}}
 // Tiefe der Brustflaeche an (x,y); r: Umkreis, ueber den die Schnur gespannt liegt
 function vornZ(M,x,y,r=2){let z=-9;const k=Math.round(x/Z+NX/2),j=Math.round((y-Y0)/Z);for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const c=k+a,d=j+b;if(c>=0&&c<NX&&d>=0&&d<NY)z=Math.max(z,M.vorn[d*NX+c]-(a*a+b*b)*.0004)}return z<-1?.09:z}
 function kopfR(M,a,y){const q=((a/(2*PI)+2)%1)*M.NA,h=Math.max(0,Math.min(M.NH-1.001,(y-M.H0)/.012-.5)),i=Math.floor(q),j=Math.floor(h),f=q-i,g=h-j,w=(i,j)=>M.R[Math.min(M.NH-1,j)*M.NA+i%M.NA]||.085;return(w(i,j)*(1-f)+w(i+1,j)*f)*(1-g)+(w(i,j+1)*(1-f)+w(i+1,j+1)*f)*g}

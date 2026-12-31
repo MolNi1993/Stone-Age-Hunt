@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Ein realistisches Überlebens- und Jagdspiel in der Eiszeit, direkt im Browser</b><br>
-  Eine Geschichte in dreizehn Kapiteln · Zwölf Clans · Zusammen oder gegeneinander spielen · Ein Clan mit hundert Leuten · Mauern, Türme und Belagerungen · Glaube und Segen · Harte Winter · Legendäre Tiere · Wüste, Eisküste und tiefe Höhlen · Familie · Pferde, Rentiere, Mammut und Wolf · Zehn Sprachen
+  Eine Geschichte in dreizehn Kapiteln · Zwölf Clans · Zusammen oder gegeneinander spielen · Ein Clan mit hundert Leuten · Mauern, Türme und Belagerungen · Glaube und Segen · Harte Winter · Fünfundzwanzig legendäre Tiere · Runden in sechs Arenen · Wüste, Eisküste und tiefe Höhlen · Familie · Pferde, Rentiere, Mammut und Wolf · Zehn Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 15.0" src="https://img.shields.io/badge/Version-15.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 16.0" src="https://img.shields.io/badge/Version-16.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -37,41 +37,43 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
-  <img src="docs/screenshots/02-ice-people.jpg" width="49%" alt="Im elften Kapitel kommt eine Jägerin ins Lager beim Volk vom Eis">
-  <img src="docs/screenshots/03-desert.jpg" width="49%" alt="Eine Jägerin geht im tiefen Sonnenlicht über einen Dünenkamm">
-  <img src="docs/screenshots/04-rock-arch.jpg" width="49%" alt="Ein riesiger Felsbogen in der Wüste">
-  <img src="docs/screenshots/05-oasis.jpg" width="49%" alt="Palmen und stilles Wasser an einer Oase">
-  <img src="docs/screenshots/06-sandstorm.jpg" width="49%" alt="Leute stemmen sich im Sandsturm gegen den Wind">
-  <img src="docs/screenshots/07-crocodile.jpg" width="49%" alt="Ein Krokodil schießt aus dem Wasser der Oase">
-  <img src="docs/screenshots/08-sabre-tooth.jpg" width="49%" alt="Ein Säbelzahntiger springt aus dem hohen Gras">
-  <img src="docs/screenshots/09-camels.jpg" width="49%" alt="Kamele und Gazellen trinken morgens an der Oase">
-  <img src="docs/screenshots/10-ostriches.jpg" width="49%" alt="Strauße rennen über die trockene Ebene">
-  <img src="docs/screenshots/11-hyenas.jpg" width="49%" alt="Höhlenhyänen traben in der Dämmerung über einen Dünenkamm">
-  <img src="docs/screenshots/12-caravan.jpg" width="49%" alt="Der Clan zieht vor der Abendsonne über einen Dünenkamm">
-  <img src="docs/screenshots/13-sharing-water.jpg" width="49%" alt="An der Oase reicht eine Jägerin einem Mann aus einem anderen Clan einen Wasserschlauch">
-  <img src="docs/screenshots/14-free-camp.jpg" width="49%" alt="Ein kleines Lager von oben, vorn Stein, an den Seiten Pfähle, dazu zwei Wachtürme">
-  <img src="docs/screenshots/15-free-wall.jpg" width="49%" alt="Eine Pfahlwand entsteht Stück für Stück">
-  <img src="docs/screenshots/16-walls.jpg" width="49%" alt="Ein großes Lager hinter einer Steinmauer mit Graben, Torhaus und hohem Ausguck">
-  <img src="docs/screenshots/17-kayak.jpg" width="49%" alt="Eine Jägerin paddelt im Kajak an der Eiskante entlang">
-  <img src="docs/screenshots/18-seals.jpg" width="49%" alt="Zwei Ringelrobben auf dem Eis heben die Köpfe">
-  <img src="docs/screenshots/19-walrus.jpg" width="49%" alt="Ein Walrossbulle mit langen Stoßzähnen ragt über dem Eis auf">
-  <img src="docs/screenshots/20-deep-cave.jpg" width="49%" alt="Eine Jägerin mit Fackel in einer riesigen Tropfsteinhalle">
-  <img src="docs/screenshots/21-council.jpg" width="49%" alt="Am Abend sitzt der Clan ums Feuer und hält Rat">
-  <img src="docs/screenshots/22-gathering.jpg" width="49%" alt="Zelte, Banner und Leute aller zwölf Clans auf dem Treffplatz">
-  <img src="docs/screenshots/23-great-fire.jpg" width="49%" alt="Nacht beim Großen Treffen: ein weiter Kreis von Menschen um das große Feuer">
-  <img src="docs/screenshots/24-mammoth-ride.jpg" width="49%" alt="Sie reitet auf dem ausgewachsenen Mammut über die Steppe">
-  <img src="docs/screenshots/25-siege-breach.jpg" width="49%" alt="Ein Mammut mit seiner Reiterin bricht durch eine Palisade">
-  <img src="docs/screenshots/26-siege-ladder.jpg" width="49%" alt="Ein Krieger klettert an einer Sturmleiter eine Palisade hinauf">
-  <img src="docs/screenshots/27-bone-armour.jpg" width="49%" alt="Ein Krieger in Knochenrüstung mit Steinaxt">
-  <img src="docs/screenshots/28-shaman.jpg" width="49%" alt="Ein Schamane mit Geweih nachts am Feuer">
-  <img src="docs/screenshots/29-raven-flight.jpg" width="49%" alt="Rabenflug: Der Rabe gleitet über das Lager, ein lebendes Tier leuchtet in seinem Blick">
-  <img src="docs/screenshots/30-northern-lights.jpg" width="49%" alt="Nordlicht über den nächtlichen Zelten">
-  <img src="docs/screenshots/31-winter-camp.jpg" width="49%" alt="Das Lager im Schnee, dahinter bereifter Wald und weiße Berge">
-  <img src="docs/screenshots/32-twelve-clans.jpg" width="49%" alt="Zwölf Leute aus zwölf Clans stehen hoch über dem Land im Kreis um ein Feuer">
-  <img src="docs/screenshots/33-together.jpg" width="49%" alt="Vier Spieler mit ihren Namen über den Köpfen gehen nebeneinander durch hohes Gras">
-  <img src="docs/screenshots/34-great-camp.jpg" width="49%" alt="Eine Frau blickt morgens über das große Lager, aus acht Feuern steigt Rauch auf">
-  <img src="docs/screenshots/35-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
-  <img src="docs/screenshots/36-graphics-settings.jpg" width="49%" alt="Die Grafikeinstellungen mit geöffnetem Bereich „Erweitert“, von der Auflösung bis zu den Bildern pro Sekunde">
+  <img src="docs/screenshots/02-story-fire.jpg" width="49%" alt="Eine alte Frau erzählt am Feuer Geschichten">
+  <img src="docs/screenshots/03-black-aurochs.jpg" width="49%" alt="Ein schwarzer Auerochse durchbricht eine Palisade">
+  <img src="docs/screenshots/04-ashen-cat.jpg" width="49%" alt="Eine graue Säbelzahnkatze mitten im Sprung über den Schnee">
+  <img src="docs/screenshots/05-ibex-ridge.jpg" width="49%" alt="Ein Steinbock mit sehr langen Hörnern auf einem grasigen Grat im Gegenlicht des Morgens">
+  <img src="docs/screenshots/06-night-pack.jpg" width="49%" alt="Hyänen umkreisen nachts eine Person mit einer Fackel">
+  <img src="docs/screenshots/07-camel-storm.jpg" width="49%" alt="Ein gewaltiges Kamel geht durch einen Sandsturm">
+  <img src="docs/screenshots/08-moon-fox.jpg" width="49%" alt="Ein heller Wüstenfuchs steht nachts auf einer Düne">
+  <img src="docs/screenshots/09-crocodile-log.jpg" width="49%" alt="Ein dunkles Krokodil liegt wie ein Baumstamm am Ufer">
+  <img src="docs/screenshots/10-red-gate.jpg" width="49%" alt="Zwei Gruppen laufen in einer roten Wüstenschlucht aufeinander zu">
+  <img src="docs/screenshots/11-the-hall.jpg" width="49%" alt="Zwei Kämpfende stehen sich an einem Feuer in einer unterirdischen Halle gegenüber">
+  <img src="docs/screenshots/12-white-bay.jpg" width="49%" alt="Eine Bogenschützin neben einer Eiswand zielt auf drei Kämpfer auf einem Schneekamm">
+  <img src="docs/screenshots/13-totem-run.jpg" width="49%" alt="Eine Kämpferin läuft mit dem geraubten Totem aus einem Palisadenhof">
+  <img src="docs/screenshots/14-stone-circle.jpg" width="49%" alt="Zwei Gruppen kämpfen im Steinkreis um ein Feuer">
+  <img src="docs/screenshots/15-surf.jpg" width="49%" alt="Sturmwellen brechen am Ufer">
+  <img src="docs/screenshots/16-ice-people.jpg" width="49%" alt="Im elften Kapitel kommt eine Jägerin ins Lager beim Volk vom Eis">
+  <img src="docs/screenshots/17-desert.jpg" width="49%" alt="Eine Jägerin geht im tiefen Sonnenlicht über einen Dünenkamm">
+  <img src="docs/screenshots/18-oasis.jpg" width="49%" alt="Palmen und stilles Wasser an einer Oase">
+  <img src="docs/screenshots/19-sandstorm.jpg" width="49%" alt="Leute stemmen sich im Sandsturm gegen den Wind">
+  <img src="docs/screenshots/20-camels.jpg" width="49%" alt="Kamele und Gazellen trinken morgens an der Oase">
+  <img src="docs/screenshots/21-caravan.jpg" width="49%" alt="Der Clan zieht vor der Abendsonne über einen Dünenkamm">
+  <img src="docs/screenshots/22-free-camp.jpg" width="49%" alt="Ein kleines Lager von oben, vorn Stein, an den Seiten Pfähle, dazu zwei Wachtürme">
+  <img src="docs/screenshots/23-walls.jpg" width="49%" alt="Ein großes Lager hinter einer Steinmauer mit Graben, Torhaus und hohem Ausguck">
+  <img src="docs/screenshots/24-kayak.jpg" width="49%" alt="Eine Jägerin paddelt im Kajak an der Eiskante entlang">
+  <img src="docs/screenshots/25-seals.jpg" width="49%" alt="Zwei Ringelrobben auf dem Eis heben die Köpfe">
+  <img src="docs/screenshots/26-deep-cave.jpg" width="49%" alt="Eine Jägerin mit Fackel in einer riesigen Tropfsteinhalle">
+  <img src="docs/screenshots/27-gathering.jpg" width="49%" alt="Zelte, Banner und Leute aller zwölf Clans auf dem Treffplatz">
+  <img src="docs/screenshots/28-great-fire.jpg" width="49%" alt="Nacht beim Großen Treffen: ein weiter Kreis von Menschen um das große Feuer">
+  <img src="docs/screenshots/29-mammoth-ride.jpg" width="49%" alt="Sie reitet auf dem ausgewachsenen Mammut über die Steppe">
+  <img src="docs/screenshots/30-siege-breach.jpg" width="49%" alt="Ein Mammut mit seiner Reiterin bricht durch eine Palisade">
+  <img src="docs/screenshots/31-bone-armour.jpg" width="49%" alt="Ein Krieger in Knochenrüstung mit Steinaxt">
+  <img src="docs/screenshots/32-raven-flight.jpg" width="49%" alt="Rabenflug: Der Rabe gleitet über das Lager, ein lebendes Tier leuchtet in seinem Blick">
+  <img src="docs/screenshots/33-northern-lights.jpg" width="49%" alt="Nordlicht über den nächtlichen Zelten">
+  <img src="docs/screenshots/34-twelve-clans.jpg" width="49%" alt="Zwölf Leute aus zwölf Clans stehen hoch über dem Land im Kreis um ein Feuer">
+  <img src="docs/screenshots/35-together.jpg" width="49%" alt="Vier Spieler mit ihren Namen über den Köpfen gehen nebeneinander durch hohes Gras">
+  <img src="docs/screenshots/36-great-camp.jpg" width="49%" alt="Eine Frau blickt morgens über das große Lager, aus acht Feuern steigt Rauch auf">
+  <img src="docs/screenshots/37-family.jpg" width="49%" alt="Partnerin und Tochter an der Wiege des Säuglings im Lager">
+  <img src="docs/screenshots/38-graphics-settings.jpg" width="49%" alt="Die Grafikeinstellungen mit geöffnetem Bereich „Erweitert“, von der Auflösung bis zu den Bildern pro Sekunde">
 </p>
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Viele sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
@@ -82,15 +84,16 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Zwölf Clans im Weiten Land:** Luchse, Füchse, Adler, Kraniche, Biber, Wisente, Wölfe und Steinböcke kommen zu Ottern, Raben, Bären und deinem eigenen Clan dazu. Bis zu vier schließen ein Bündnis, rufen einander zu Hilfe, ziehen gemeinsam los, zerstreiten sich und verraten einander, und bei allem kannst du mitmachen
 - **Zusammen spielen:** bis zu vier Spieler in einem Clan. Ihr jagt, baut, paddelt und verteidigt das Lager in derselben Welt. Dafür braucht es den Download, weil auf dem Rechner eines Spielers ein kleiner Server läuft
 - **Clan gegen Clan:** Im Weiten Land kann jeder Spieler einen eigenen Clan führen. Tauscht, verbündet euch oder zieht gegeneinander in den Krieg, die übrigen Clans spielt der Computer
+- **Runden in sechs Arenen:** kurze Kämpfe ohne deinen Clan, mit bis zu acht Kämpfern. Jeder gegen jeden, Mannschaftskampf, Feuerstelle halten oder Totem rauben, in einer roten Wüstenschlucht, an zwei Flussufern, auf dem Eis der Küste, im Steinkreis, zwischen zwei Palisadenhöfen oder in einer Säulenhalle unter der Erde. Alle sind gleich stark. Du spielst allein gegen Bots oder mit dem Download zusammen mit Freunden. Dein Spielstand bleibt unberührt
 - **Glaube und Segen:** Opfer, Feste, würdige Gräber und große Jagden stimmen die Ahnen und die Geister der Tiere gnädig. Dafür gewähren sie einen Segen am Tag, sechs gibt es. Beim Rabenflug gleitest du 30 Sekunden lang über das Land und siehst Freund und Feind von oben, während dein Körper wehrlos am Boden kniet. Dieser Glaube ist für das Spiel erfunden
-- **Legendäre Tiere:** Jäger und Fremde erzählen von fünf Tieren, die es nur einmal gibt, darunter ein weißes Mammut und ein alter Löwe mit nur einem Auge. Frag nach ihnen, folge drei Spuren und stell dich dem Tier. Jedes bringt einen dauerhaften Vorteil, und du darfst es an die Wand der Höhle malen
+- **Legendäre Tiere:** Jäger und Fremde erzählen von fünfundzwanzig Tieren, die es nur einmal gibt, darunter ein weißes Mammut, ein schwarzer Auerochse, der Palisaden durchbricht, und eine Säbelzahnkatze, die zweimal hintereinander springt. Frag nach ihnen, folge drei Spuren und stell dich dem Tier. Sie können dir einen dauerhaften Vorteil bringen, und zwei der Tiere müssen nicht sterben: Eines lässt sich zähmen, das andere führt dich zu etwas, das im Sand vergraben liegt
 - **Jahreszeiten und Winter:** Ist die Geschichte vorbei oder abgeschaltet, färben sich die Lärchen im Herbst golden, alle 14 Spieltage kommen zwei Tage Schnee, und im Frühling ist das Land frisch grün und voller Blumen. Im Sommer tanzen Falter über die Wiesen, und nachts leuchten Glühwürmchen. Im Herbst ziehen Kraniche in langen Keilen nach Süden, Sammeln bringt mehr, und Riesenhirsche ringen Geweih an Geweih, im Frühling wächst die Saat schneller, und Kälber und Fohlen laufen neben ihren Müttern her. Im Winter ruhen die Felder, alle essen mehr, und nachts holen hungrige Wölfe den Vorrat. Stiefel hinterlassen Spuren, der Atem wird zu Nebel, und die Kinder bauen ein Mammut aus Schnee und werfen Schneebälle. Am zweiten Abend feiern alle am Feuer die längste Nacht
 - **Ein Land voller Begebenheiten:** Am Himmel zeigen sich Nordlicht, Sternschnuppen, eine Sonnenfinsternis und Regenbögen, eine große Rentierherde zieht durch, und unterwegs triffst du auf Verletzte, verlassene Lager und Mammutknochen, im Sommer auf Wildbienen, die nur mit der Fackel Honig hergeben, und im Herbst auf Pilze im Wald
 - **Kräftemessen, Geschichten und Chronik:** Miss dich mit Bogen, Speer oder im Wettlauf mit deinen Leuten und mit befreundeten Stämmen. Abends erzählt die älteste Person am Feuer alte Geschichten, und die Chronik hält Tag für Tag fest, was dein Clan erlebt, samt Jagdbuch mit jeder Tierart und deinem weitesten Schuss
 - **Vom Niemand zum Clanführer:** sieben Ränge. Jagd, Essen für den Vorrat, Aufträge und gerettete Leben bringen dir Ansehen, jeder Aufstieg hat eine eigene Probe, und die Sippe verkündet deinen neuen Rang abends am Feuer. Jeder Rang gibt dir neue Rechte: Fallen und Tausch, Kriegszüge, Aufgaben zuteilen, Frieden, Bündnisse
 - **Ein Lager für hundert:** Dein Hauptlager wächst in fünf Stufen von 16 auf 100 Leute, eine Siedlung in vier Stufen von 6 auf 50. Mit jeder Stufe kommen neue Zeltgruppen mit eigenem Feuer, weitere Felder und eine längere Palisade dazu, und du siehst deinen Leuten beim Bauen zu. In einem großen Lager legst du fest, wie viele jagen, sammeln, bauen und Wache halten
 - **Fahrende Händler:** Mirka mit ihren Packhunden, Torvin mit seinem Packpferd, Salja mit ihrem Karren und Ostro im Einbaum gehören zu keinem Stamm und sind immer unterwegs. Du triffst sie auf dem Weg, sie bleiben über Nacht in deinem Lager, tauschen, bringen Neuigkeiten von den Stämmen, und jeder hat ein seltenes Stück dabei. Greifst du einen von ihnen an, spricht sich das herum
-- **Dein eigenes Aussehen:** Gestalt, Statur, Größe, Haut, Haar, Bart, Augen, Bemalung, Narben und sieben Trachten, vom Wintermantel über Jagdtarnung und Knochenrüstung bis zu Schamane und Häuptling. Jedes Teil gibt es in 24 Naturfarben, kostenlos und so oft du willst, und der ganze Clan kann deine Farben tragen. Im Blick über die Schulter siehst du dich selbst
+- **Dein eigenes Aussehen:** Gestalt, Statur, Größe, Haut, Haar, Bart, Augen, Bemalung, Narben und neun Trachten, vom Wintermantel über Jagdtarnung und Knochenrüstung bis zu Schamane und Häuptling. Jedes Teil gibt es in bis zu 32 Naturfarben. Trachten, Farben, Muster und Schmuck kommen nach und nach mit deinem Rang dazu, und der ganze Clan kann deine Farben tragen. Im Blick über die Schulter siehst du dich selbst
 - **Zwei Modi mit eigenen Spielständen:** „Das Tal“ ist die ursprüngliche Karte mit der Geschichte. „Weites Land“ ist viermal so groß, mit Urwald, Moor, Seen, Steppe, Schluchten und Hochgebirge, und hinter dem Rand geht das Land endlos weiter
 - **Familie über Generationen:** Komm einem anderen Erwachsenen näher, feiert euren Bund am Feuer, bekommt Kinder oder nehmt Waisen auf, auch aus anderen Stämmen. Paare gleichen Geschlechts adoptieren ebenfalls. Kinder wachsen heran, übernehmen Aufgaben und gründen eigene Familien. Ein Stammbaum zeigt, wer zusammengehört
 - **Der Tod ist endgültig:** Kampf, Raubtiere, Hunger, Krankheit und Alter können dir Menschen für immer nehmen. Wer zu Boden geht, kann noch kurze Zeit mit Salbe oder Heilkraut gerettet werden. Die Toten werden am Rand des Lagers unter Steinen begraben, und andere übernehmen ihre Aufgaben. Kinder werden nie angegriffen, und du selbst wirst nur ohnmächtig und nach Hause getragen
@@ -108,6 +111,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Der Rat am Feuer:** In deinem Clan hat jeder ein eigenes Wesen und eine eigene Meinung. Alle paar Tage kommt abends am Feuer ein Streit oder ein Vorschlag zur Sprache. Du hörst die Stimmen und entscheidest, und die Leute merken es sich: Manche stehen dir danach näher, andere grollen oder gehen
 - **Eine Wüste im Westen:** Dünen, Geröllebenen, Trockentäler, Tafelberge und Felsbögen. Die Hitze macht durstig, und Wasser gibt es nur an den Oasen. Näh dir am Feuer einen Wasserschlauch, bleib im Schatten und such Schutz hinter einem Felsen, wenn der Horizont gelb wird und ein Sandsturm aufzieht
 - **Zwanzig weitere Tierarten:** Der Säbelzahntiger lauert im hohen Gras, das Krokodil im Wasser der Oase. In der Wüste leben Kamele, Gazellen, Strauße, Höhlenhyänen, Wüstenfüchse, Geier, Hornvipern und Skorpione. In Wäldern, Flüssen und Bergen triffst du jetzt auf Wildschweine, Auerochsen, Luchse, Biber, Otter, Steinböcke, Moschusochsen, Saigas, Vielfraße und Wildesel
+- **Jagden auf die neuen Tiere:** dreizehn weitere Jagden in der Geschichte und beim Jagdmeister, jede mit einer eigenen Aufgabe. Klettere gegen den Wind einem Steinbock nach, bewach eine Reihe Schlingen, wart im dichten Nebel auf einen Auerochsen, treib Strauße zu Pferd oder verteidige deine Beute bis zum Morgen gegen Hyänen
 - **Befestigungen Stück für Stück:** Bau jeden Abschnitt deines Rings einzeln, aus Holz oder Stein. Oder stell Pfahlwände, Trockenmauern, Tore, Wachtürme, Dornenhecken und Spieße hin, wo du willst. Die Enden schließen von selbst aneinander an. Alles auf einmal bauen geht weiterhin
 - **Unwetter, Flut und Buschfeuer:** Gewitter, Orkan, Schneesturm und Flut kündigen sich rechtzeitig an. Blitze und Brandpfeile setzen trockenes Gras in Brand, der Wind treibt das Feuer weiter, und Regen löscht es
 - **Verletzungen und Rüstung:** Große Tiere halten viel mehr aus als kleine. Blutungen und Wunden an Armen und Beinen behindern dich, bis sie versorgt oder verheilt sind. Rüstung aus Fell, Leder oder Knochen schützt Kopf, Brust und Rücken sowie Arme und Beine
@@ -125,7 +129,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Kleintiere:** Hasen, Schneehühner, Lemminge, Enten, Kraniche, Raben, ein Adler, Forellen, Lachse und Hechte
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
-- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand sowie Pfützen und Eis, in denen sich die Umgebung spiegelt
+- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, sowie Haare und Fell, die bei jeder Bewegung mitschwingen
 - **Ein sanfter Einstieg:** Ein kurzer Prolog zeigt dir Laufen, Jagen und Zerlegen. Du kannst ihn überspringen oder wiederholen. Im Weiten Land gibt es Vorschläge für erste Ziele
 - **Fotomodus und Bedienhilfen:** Halte das Spiel an, bewege die Kamera frei, wähle Schärfe und Farben und speichere das Bild. Außerdem kannst du Rennen umschalten statt halten, das Schwanken der Kamera abschalten und aus drei Schriftgrößen wählen
 - **Spielstände zum Aufheben:** vier Plätze für jeden Modus, und jeder Stand lässt sich als Datei oder als Text sichern und auf einem anderen Rechner wieder laden
@@ -255,7 +259,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 14 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 15 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 

@@ -82,7 +82,7 @@ export const unwetter={name:'unwetter',
    const ex=J.p.x-l.x,ez=J.p.z-l.z,la=ex*Math.sin(l.r)+ez*Math.cos(l.r),q=Math.abs(ex*Math.cos(l.r)-ez*Math.sin(l.r));l.zu=(l.zu||0)-dt;if(J.schw&&!J.unter&&Math.abs(la)<2.4*l.s&&q<.65&&l.zu<0&&J.leben>0){l.zu=3;J.v.z+=v*1.6;J.schaden(13,'treibholz');S.ton.spiel('treffer_holz',.9,J.p,.7)}});holz.instanceMatrix.needsUpdate=true},
  // Ankuendigung, Beginn und Ende, je einmal
  selten(){const{S,J}=C,u=S.Uhr;if(!an||u.fest&&!V5.teile.find(x=>x.name==='feste')?.trocken)return;this.winter(u);schneetier(u);if(u.fest)return;/* an einem Festabend haelt feste5.js nur den Himmel an, der Winter geht weiter */const p=naechstes(u.zeit,u.zwang),g=w5();if(p){const t=u.zeit-p.ab;if(g.ab!==p.ab){if(t>-1.3){g.ab=p.ab;g.n=0}}
-   if(g.ab===p.ab){if(g.n===0&&t<0){g.n=1;C.meldung(tx('naht.'+p.art),'boese',7000)}else if(g.n<2&&t>(p.art==='flut'?2.7:.2)){g.n=2;g.art=p.art;if(!drinnen(J.p))C.karte(tx('titel.'+p.art),tx('text.'+p.art),8000)}}}
+   if(g.ab===p.ab){if(g.n===0&&t<0){g.n=1;C.meldung(tx('naht.'+p.art),'boese',7000)}else if(g.n<2&&t>(p.art==='flut'?2.7:.2)){g.n=2;g.art=p.art;if(p.art==='flut'&&!drinnen(J.p)){const z=J.p.z-55,x=fluss(z);if(Math.abs(J.p.x-x)<230)S.ton.spiel('damm_bricht',1.2,{x,y:1,z})}if(!drinnen(J.p))C.karte(tx('titel.'+p.art),tx('text.'+p.art),8000)}}}
   if(g.n===2&&g.art&&u.zeit>=g.ab+({gewitter:3.6,sturm:6,orkan:4.6,schneesturm:6,flut:15}[g.art]||6)-.3){C.meldung(tx('vorbei.'+g.art),'gut');delete g.art;g.n=3}},
  zeit(h,sprung){if(sprung)kalt=100},
  // Der wiederkehrende Winter (unwetterplan.js jahreswinter). Stand v5.wetter.win={nr,s,vor,tot}: s 1 angekuendigt, 2 mittendrin. Im gemeinsamen Clan rechnet nur der Gastgeber
