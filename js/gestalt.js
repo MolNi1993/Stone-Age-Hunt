@@ -103,7 +103,7 @@ export const gestalt={name:'gestalt',
  auf(){this.haende();this.clan()},
  leere(){this.fort()},
  ab(){this.fort()},
- neu(a=ich()){
+ neu(a=ich()){if(S)S.eigeneTracht??=()=>TRACHTEN[ich().tracht];
   const b=bildIch(a),t=S.mensch(J.p.x,J.p.z,J.yaw+PI,null,b.modell,{gr:b.gr});S.leute.splice(S.leute.indexOf(t),1);
   kleide(t,b,S);t.hand={L:null,R:null};t.posenTempo=16;t.handT=14;t.v=0;t.hocke=0;this.ruest(t);return t},
  baue(){this.fort();const t=this.t=this.neu();this.wurf_=0;t.lagen=null;this.lage=-1;return t},

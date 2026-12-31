@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 18.0" src="https://img.shields.io/badge/Version-18.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la version 17 est une mise à jour graphique sans bande-annonce propre. La [bande-annonce de la version 16](../../releases/tag/v16.0) montre tout ce que vous pouvez faire dans le jeu.
+**Vidéo :** une [vidéo comparative](../../releases/latest) d’une minute montre les mêmes scènes dans la version 17 et la version 18. La [bande-annonce de la version 16](../../releases/tag/v16.0) montre tout ce que vous pouvez faire dans le jeu.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
@@ -78,20 +78,24 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Beaucoup sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
 
-## Version 16 et version 17
+## Version 17 et version 18
 
 Les mêmes lieux à la même heure, au niveau graphique le plus élevé et avec les textures 4K. Rien n’a été retouché.
 
-| Version 16 | Version 17 |
+| Version 17 | Version 18 |
 |---|---|
-| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="L’oasis, Version 16"><br>L’oasis | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="L’oasis, Version 17"><br>L’oasis |
-| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Le camp le matin, Version 16"><br>Le camp le matin | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Le camp le matin, Version 17"><br>Le camp le matin |
-| <img src="docs/compare/forest-v16.jpg" width="100%" alt="La forêt l’après-midi, Version 16"><br>La forêt l’après-midi | <img src="docs/compare/forest-v17.jpg" width="100%" alt="La forêt l’après-midi, Version 17"><br>La forêt l’après-midi |
-| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Le camp à 67 % de résolution, Version 16"><br>Le camp à 67 % de résolution | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Le camp à 67 % de résolution, Version 17"><br>Le camp à 67 % de résolution |
-| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Détail agrandi : sol du désert, Version 16"><br>Détail agrandi : sol du désert | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Détail agrandi : sol du désert, Version 17"><br>Détail agrandi : sol du désert |
-| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Détail agrandi : ligature de l’arc, Version 16"><br>Détail agrandi : ligature de l’arc | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Détail agrandi : ligature de l’arc, Version 17"><br>Détail agrandi : ligature de l’arc |
-| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Détail agrandi : herbe de l’oasis, Version 16"><br>Détail agrandi : herbe de l’oasis | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Détail agrandi : herbe de l’oasis, Version 17"><br>Détail agrandi : herbe de l’oasis |
-| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Détail agrandi : montagnes à 67 % de résolution, Version 16"><br>Détail agrandi : montagnes à 67 % de résolution | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Détail agrandi : montagnes à 67 % de résolution, Version 17"><br>Détail agrandi : montagnes à 67 % de résolution |
+| <img src="docs/compare/face-v17.jpg" width="100%" alt="Un visage de près, Version 17"><br>Un visage de près | <img src="docs/compare/face-v18.jpg" width="100%" alt="Un visage de près, Version 18"><br>Un visage de près |
+| <img src="docs/compare/eyes-v17.jpg" width="100%" alt="Des yeux de près, Version 17"><br>Des yeux de près | <img src="docs/compare/eyes-v18.jpg" width="100%" alt="Des yeux de près, Version 18"><br>Des yeux de près |
+| <img src="docs/compare/hair-sun-v17.jpg" width="100%" alt="Des cheveux au soleil du soir, Version 17"><br>Des cheveux au soleil du soir | <img src="docs/compare/hair-sun-v18.jpg" width="100%" alt="Des cheveux au soleil du soir, Version 18"><br>Des cheveux au soleil du soir |
+| <img src="docs/compare/fire-circle-v17.jpg" width="100%" alt="Autour du feu, Version 17"><br>Autour du feu | <img src="docs/compare/fire-circle-v18.jpg" width="100%" alt="Autour du feu, Version 18"><br>Autour du feu |
+| <img src="docs/compare/horse-sun-v17.jpg" width="100%" alt="Un cheval sous un soleil bas, Version 17"><br>Un cheval sous un soleil bas | <img src="docs/compare/horse-sun-v18.jpg" width="100%" alt="Un cheval sous un soleil bas, Version 18"><br>Un cheval sous un soleil bas |
+| <img src="docs/compare/lion-sun-v17.jpg" width="100%" alt="Un lion sous un soleil bas, Version 17"><br>Un lion sous un soleil bas | <img src="docs/compare/lion-sun-v18.jpg" width="100%" alt="Un lion sous un soleil bas, Version 18"><br>Un lion sous un soleil bas |
+| <img src="docs/compare/cloak-storm-v17.jpg" width="100%" alt="Une cape dans la tempête, Version 17"><br>Une cape dans la tempête | <img src="docs/compare/cloak-storm-v18.jpg" width="100%" alt="Une cape dans la tempête, Version 18"><br>Une cape dans la tempête |
+| <img src="docs/compare/rain-v17.jpg" width="100%" alt="Sous la pluie, Version 17"><br>Sous la pluie | <img src="docs/compare/rain-v18.jpg" width="100%" alt="Sous la pluie, Version 18"><br>Sous la pluie |
+| <img src="docs/compare/snow-v17.jpg" width="100%" alt="Dans la neige, Version 17"><br>Dans la neige | <img src="docs/compare/snow-v18.jpg" width="100%" alt="Dans la neige, Version 18"><br>Dans la neige |
+| <img src="docs/compare/mud-v17.jpg" width="100%" alt="Après un galop le long de la rivière, Version 17"><br>Après un galop le long de la rivière | <img src="docs/compare/mud-v18.jpg" width="100%" alt="Après un galop le long de la rivière, Version 18"><br>Après un galop le long de la rivière |
+| <img src="docs/compare/fight-v17.jpg" width="100%" alt="En plein combat, Version 17"><br>En plein combat | <img src="docs/compare/fight-v18.jpg" width="100%" alt="En plein combat, Version 18"><br>En plein combat |
+| <img src="docs/compare/mourning-v17.jpg" width="100%" alt="Le deuil, Version 17"><br>Le deuil | <img src="docs/compare/mourning-v18.jpg" width="100%" alt="Le deuil, Version 18"><br>Le deuil |
 
 ## Contenu du jeu
 
@@ -144,7 +148,7 @@ Les mêmes lieux à la même heure, au niveau graphique le plus élevé et avec 
 - **Petite faune :** lièvres, lagopèdes, lemmings, canards, grues, corbeaux, un aigle, truites, saumons et brochets
 - **Nage et plongée** dans le lac et les bassins profonds de la rivière, avec pêche à la lance et réserve d’air limitée
 - **Atelier :** échangez viande, peaux et os contre un meilleur équipement
-- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement, lumière douce renvoyée par le sable et la roche, contours lissés jusqu’à 8 fois et textures nettes même au loin. Presque chaque effet a son propre réglage
+- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement, lumière douce renvoyée par le sable et la roche, contours lissés jusqu’à 8 fois et textures nettes même au loin. La peau, les yeux et les cheveux prennent la lumière, les visages montrent des émotions, les capes bougent comme du tissu, et la pluie, la boue, la poussière et la neige restent sur les gens et les animaux. Presque chaque effet a son propre réglage
 - **Un début en douceur :** un court prologue vous apprend à marcher, à chasser et à dépecer. Vous pouvez le passer ou le rejouer. Les Grandes Terres proposent de premiers objectifs
 - **Mode photo et confort :** mettez en pause, déplacez librement la caméra, choisissez la netteté et les couleurs, puis enregistrez l’image. Vous pouvez aussi courir sans maintenir la touche, désactiver le balancement de la caméra et choisir parmi trois tailles de texte
 - **Des sauvegardes à conserver :** quatre emplacements par mode, et chaque partie peut être enregistrée sous forme de fichier ou de texte, puis rechargée sur un autre ordinateur
@@ -274,7 +278,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 16 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 17 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

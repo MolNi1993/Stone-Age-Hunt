@@ -467,12 +467,12 @@ function kindDienst(P,T,h){
 const tempoMax=()=>[6.7,9.8,11.2][art3(H.alt)];
 function begleite(dt,h,w){
  const J=C.J,S=C.S,L=h.leib,z=L.z,p=h.p,st=art3(h.alt),d=h.d=hyp(J.p.x-p.x,J.p.z-p.z);
- h.T.g.visible=true;A.muede=Math.max(0,(A.muede||0)-dt);A.froh=Math.max(0,(A.froh||0)-dt);if(h.v>5)A.muede=Math.min(14,A.muede+dt*2.2);
+ h.T.g.visible=true;h.T.selbst=1;/* schuettelt sich hier, nicht in schmutz.js */A.muede=Math.max(0,(A.muede||0)-dt);A.froh=Math.max(0,(A.froh||0)-dt);if(h.v>5)A.muede=Math.min(14,A.muede+dt*2.2);
  if(A.sagName>0&&(A.sagName-=dt)<=0){A.sagName=0;C.blatt('wolfname')}
  // im Wasser und danach: ein paar Schritte vom Ufer, dann schuettelt er sich
  if(h.nass){A.nass=.55;z.schwimm=1}
- else if(A.nass>0&&C.W.hw(p.x,p.z)>-.05){A.nass-=dt;if(A.nass<=0)A.schuettel=1.5}
- if(A.schuettel>0){A.schuettel-=dt;h.vz=0;z.schuettel=A.schuettel>.3?1:0;if((A.sp=(A.sp||0)-dt)<0&&A.schuettel>.35){A.sp=.11;S.P.spritzer(p.x+zf(-.2,.2),p.y+.45*h.gr,p.z+zf(-.2,.2),.16*h.gr);if(!A.spT){A.spT=1;ton('flattern',.35,p,.8);if(d<2.1&&C.K.tropfen!==undefined)C.K.tropfen=Math.max(C.K.tropfen,.55)}}if(A.schuettel<=0)A.spT=0;return}
+ else if(A.nass>0&&C.W.hw(p.x,p.z)>-.05){A.nass-=dt;if(A.nass<=0){A.schuettel=1.5;/* Naesse im Fell: schmutz.js */const m=h.T.sm;if(m){m.sch=1.25;m.war=0}}}
+ if(A.schuettel>0){A.schuettel-=dt;h.vz=0;z.schuettel=A.schuettel>.3?1:0;if((A.sp=(A.sp||0)-dt)<0&&A.schuettel>.35){A.sp=.11;S.P.spritzer(p.x+zf(-.2,.2),p.y+.45*h.gr,p.z+zf(-.2,.2),.16*h.gr);if(!A.spT){A.spT=1;ton('schuetteln_klein',.6,p);if(d<2.1&&C.K.tropfen!==undefined)C.K.tropfen=Math.max(C.K.tropfen,.55)}}if(A.schuettel<=0)A.spT=0;return}
  if(A.froh>0){L.wedelZ=.8;L.ruteZ=.4}
  if(A.streich)return streichelt(dt,h);
  if(A.geht)return gehtJagen(dt,h);

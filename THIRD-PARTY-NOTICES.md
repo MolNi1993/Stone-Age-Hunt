@@ -158,9 +158,13 @@ Public domain or CC0 1.0 (public domain dedication):
 - Wood hits: j1987, https://freesound.org/s/79391/ (CC0)
 - Cave: banasz, https://freesound.org/s/583804/ (CC0)
 - Walrus and seal breath: Ben, https://www.inaturalist.org/observations/414909800 (CC0)
-- More animal voices, building and desert sounds: felix.blume, craigsmith, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
-- Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, craigsmith, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
+- More animal voices, building and desert sounds: felix.blume, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
+- Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
 - Sahara frog (iNaturalist sound 1357759), Valentin Moser, https://www.inaturalist.org/observations/275660184, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - Trumpeter finch (iNaturalist sound 147907), Tero Linjama, https://www.inaturalist.org/observations/64544980, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - House bunting (iNaturalist sound 1597190), Tero Linjama, https://www.inaturalist.org/observations/304664203, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - Sahara frog (iNaturalist sound 2219639), Alex Rebelo, https://www.inaturalist.org/observations/412852564, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “gasp.wav”, drotzruhn, https://freesound.org/s/405203/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “laughter.wav”, drotzruhn, https://freesound.org/s/405209/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “004 - Dog Shaking.wav”, Trashcan_Studios, https://freesound.org/s/580214/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “ANMLDog_Mutt, Head Shake, Slobber_Nicholas Judy_TDC”, designerschoice, https://freesound.org/s/803722/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

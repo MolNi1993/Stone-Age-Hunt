@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 18.0" src="https://img.shields.io/badge/Version-18.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Version 17 ist eine Grafikversion ohne eigenen Trailer. Der [Trailer zu Version 16](../../releases/tag/v16.0) zeigt, was du im Spiel alles tun kannst.
+**Video:** Ein [Vergleichsvideo](../../releases/latest) von gut einer Minute zeigt dieselben Szenen in Version 17 und Version 18. Der [Trailer zu Version 16](../../releases/tag/v16.0) zeigt, was du im Spiel alles tun kannst.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
@@ -78,20 +78,24 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Viele sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
 
-## Version 16 und Version 17
+## Version 17 und Version 18
 
 Dieselben Orte zur selben Tageszeit, in der höchsten Grafikstufe und mit den 4K-Texturen. Nichts ist nachbearbeitet.
 
-| Version 16 | Version 17 |
+| Version 17 | Version 18 |
 |---|---|
-| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="Oase, Version 16"><br>Oase | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="Oase, Version 17"><br>Oase |
-| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Lager am Morgen, Version 16"><br>Lager am Morgen | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Lager am Morgen, Version 17"><br>Lager am Morgen |
-| <img src="docs/compare/forest-v16.jpg" width="100%" alt="Wald am Nachmittag, Version 16"><br>Wald am Nachmittag | <img src="docs/compare/forest-v17.jpg" width="100%" alt="Wald am Nachmittag, Version 17"><br>Wald am Nachmittag |
-| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Lager bei 67 % Auflösung, Version 16"><br>Lager bei 67 % Auflösung | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Lager bei 67 % Auflösung, Version 17"><br>Lager bei 67 % Auflösung |
-| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wüstenboden, Version 16"><br>Vergrößerter Ausschnitt: Wüstenboden | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wüstenboden, Version 17"><br>Vergrößerter Ausschnitt: Wüstenboden |
-| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wicklung am Bogen, Version 16"><br>Vergrößerter Ausschnitt: Wicklung am Bogen | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wicklung am Bogen, Version 17"><br>Vergrößerter Ausschnitt: Wicklung am Bogen |
-| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Gras an der Oase, Version 16"><br>Vergrößerter Ausschnitt: Gras an der Oase | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Gras an der Oase, Version 17"><br>Vergrößerter Ausschnitt: Gras an der Oase |
-| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Berge bei 67 % Auflösung, Version 16"><br>Vergrößerter Ausschnitt: Berge bei 67 % Auflösung | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Berge bei 67 % Auflösung, Version 17"><br>Vergrößerter Ausschnitt: Berge bei 67 % Auflösung |
+| <img src="docs/compare/face-v17.jpg" width="100%" alt="Ein Gesicht aus der Nähe, Version 17"><br>Ein Gesicht aus der Nähe | <img src="docs/compare/face-v18.jpg" width="100%" alt="Ein Gesicht aus der Nähe, Version 18"><br>Ein Gesicht aus der Nähe |
+| <img src="docs/compare/eyes-v17.jpg" width="100%" alt="Augen aus der Nähe, Version 17"><br>Augen aus der Nähe | <img src="docs/compare/eyes-v18.jpg" width="100%" alt="Augen aus der Nähe, Version 18"><br>Augen aus der Nähe |
+| <img src="docs/compare/hair-sun-v17.jpg" width="100%" alt="Haare in der Abendsonne, Version 17"><br>Haare in der Abendsonne | <img src="docs/compare/hair-sun-v18.jpg" width="100%" alt="Haare in der Abendsonne, Version 18"><br>Haare in der Abendsonne |
+| <img src="docs/compare/fire-circle-v17.jpg" width="100%" alt="Am Feuer, Version 17"><br>Am Feuer | <img src="docs/compare/fire-circle-v18.jpg" width="100%" alt="Am Feuer, Version 18"><br>Am Feuer |
+| <img src="docs/compare/horse-sun-v17.jpg" width="100%" alt="Pferd in tiefer Sonne, Version 17"><br>Pferd in tiefer Sonne | <img src="docs/compare/horse-sun-v18.jpg" width="100%" alt="Pferd in tiefer Sonne, Version 18"><br>Pferd in tiefer Sonne |
+| <img src="docs/compare/lion-sun-v17.jpg" width="100%" alt="Löwe in tiefer Sonne, Version 17"><br>Löwe in tiefer Sonne | <img src="docs/compare/lion-sun-v18.jpg" width="100%" alt="Löwe in tiefer Sonne, Version 18"><br>Löwe in tiefer Sonne |
+| <img src="docs/compare/cloak-storm-v17.jpg" width="100%" alt="Ein Umhang im Sturm, Version 17"><br>Ein Umhang im Sturm | <img src="docs/compare/cloak-storm-v18.jpg" width="100%" alt="Ein Umhang im Sturm, Version 18"><br>Ein Umhang im Sturm |
+| <img src="docs/compare/rain-v17.jpg" width="100%" alt="Im Regen, Version 17"><br>Im Regen | <img src="docs/compare/rain-v18.jpg" width="100%" alt="Im Regen, Version 18"><br>Im Regen |
+| <img src="docs/compare/snow-v17.jpg" width="100%" alt="Im Schnee, Version 17"><br>Im Schnee | <img src="docs/compare/snow-v18.jpg" width="100%" alt="Im Schnee, Version 18"><br>Im Schnee |
+| <img src="docs/compare/mud-v17.jpg" width="100%" alt="Nach dem Galopp am Fluss, Version 17"><br>Nach dem Galopp am Fluss | <img src="docs/compare/mud-v18.jpg" width="100%" alt="Nach dem Galopp am Fluss, Version 18"><br>Nach dem Galopp am Fluss |
+| <img src="docs/compare/fight-v17.jpg" width="100%" alt="Im Kampf, Version 17"><br>Im Kampf | <img src="docs/compare/fight-v18.jpg" width="100%" alt="Im Kampf, Version 18"><br>Im Kampf |
+| <img src="docs/compare/mourning-v17.jpg" width="100%" alt="Trauer, Version 17"><br>Trauer | <img src="docs/compare/mourning-v18.jpg" width="100%" alt="Trauer, Version 18"><br>Trauer |
 
 ## Das steckt im Spiel
 
@@ -144,7 +148,7 @@ Dieselben Orte zur selben Tageszeit, in der höchsten Grafikstufe und mit den 4K
 - **Kleintiere:** Hasen, Schneehühner, Lemminge, Enten, Kraniche, Raben, ein Adler, Forellen, Lachse und Hechte
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
-- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, Haare und Fell, die bei jeder Bewegung mitschwingen, weiches Licht, das Sand und Fels zurückwerfen, bis zu achtfach geglättete Kanten und Texturen, die auch in der Ferne scharf bleiben. Fast jeder Effekt hat einen eigenen Regler
+- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, Haare und Fell, die bei jeder Bewegung mitschwingen, weiches Licht, das Sand und Fels zurückwerfen, bis zu achtfach geglättete Kanten und Texturen, die auch in der Ferne scharf bleiben. Haut, Augen und Haare fangen das Licht ein, Gesichter zeigen Gefühle, Umhänge bewegen sich wie Stoff, und Regen, Schlamm, Staub und Schnee bleiben an Menschen und Tieren. Fast jeder Effekt hat einen eigenen Regler
 - **Ein sanfter Einstieg:** Ein kurzer Prolog zeigt dir Laufen, Jagen und Zerlegen. Du kannst ihn überspringen oder wiederholen. Im Weiten Land gibt es Vorschläge für erste Ziele
 - **Fotomodus und Bedienhilfen:** Halte das Spiel an, bewege die Kamera frei, wähle Schärfe und Farben und speichere das Bild. Außerdem kannst du Rennen umschalten statt halten, das Schwanken der Kamera abschalten und aus drei Schriftgrößen wählen
 - **Spielstände zum Aufheben:** vier Plätze für jeden Modus, und jeder Stand lässt sich als Datei oder als Text sichern und auf einem anderen Rechner wieder laden
@@ -274,7 +278,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 16 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 17 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 

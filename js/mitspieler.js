@@ -57,7 +57,9 @@ export class Mitspieler{
   if(d>420){this.F?.weg();this.F=null;this.leuchte(dt,d);return}
   // Stiefelspur in Schnee, Sand und nasser Erde, in der Naehe des eigenen Spielers (V17)
   if(Z.boden&&Z.tempo>.4&&!Z.reitet&&!Z.schw&&!Z.sprosse&&(this.sfW=(this.sfW||0)+Z.tempo*dt)>(Z.tempo>3.6?1.1:.72)){this.sfW=0;const E=this.S.J.p;if(Math.hypot(E.x-Z.p.x,E.z-Z.p.z)<24&&Z.p.y-this.S.W.hoehe(Z.p.x,Z.p.z)<.2)this.S.stapfe?.(Z.p.x,Z.p.z,Z.yaw+PI,this.sfS=!this.sfS)}
-  (this.F??=zweite(Z,this.ich,this.ruest)).schritt(dt,Z);this.leuchte(dt,d)}
+  (this.F??=zweite(Z,this.ich,this.ruest)).schritt(dt,Z);
+  /* Naesse und Schmutz laufen auch in der Ferne mit, damit jeder ihn gleich sieht (schmutz.js) */const kt=this.F.t;if(kt){kt.immer=1;if(!kt.sm&&this.sm5)kt.sm=this.sm5;this.sm5=kt.sm||this.sm5}
+  this.leuchte(dt,d)}
  // Licht und Flamme seiner Fackel, wie die eigene in buehne.js; den Platz im Licht vergibt lager.js
  leuchte(dt,d){
   const g=this.F?.g,an=!!g?.fak.visible&&d<160;if(!an&&!this.licht)return;const W=this.S.W,l=this.licht??=(q=>((W.fackeln??=[]).push(q),q))({x:0,y:-99,z:0,k:.55,an:false,fackel:1});l.an=an;if(!an){this.fV=null;return}

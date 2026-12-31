@@ -31,7 +31,19 @@ export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bo
 #else
 #define MO modelMatrix
 #endif
+#ifdef TUCH
+// Stoffnetz (tuch.js): tu Stelle im Netz, position Abstand davon entlang Netzrichtung, quer und Flaeche, roh Ruhelage
+attribute vec2 tu;attribute vec3 roh;uniform sampler2D tTuch;uniform vec3 uTu;
+void tuch(inout vec3 p,inout vec3 n){vec2 i=floor(tu);i.y=min(i.y,uTu.y-2.);if(uTu.z<.5)i.x=min(i.x,uTu.x-2.);vec2 t=tu-i,a=1.-t,t2=t*t,t3=t2*t;
+ vec4 wx=vec4(a.x*a.x*a.x,3.*t3.x-6.*t2.x+4.,-3.*t3.x+3.*t2.x+3.*t.x+1.,t3.x)/6.,wy=vec4(a.y*a.y*a.y,3.*t3.y-6.*t2.y+4.,-3.*t3.y+3.*t2.y+3.*t.y+1.,t3.y)/6.;
+ vec4 dx=vec4(-a.x*a.x,3.*t2.x-4.*t.x,-3.*t2.x+2.*t.x+1.,t2.x)*.5,dy=vec4(-a.y*a.y,3.*t2.y-4.*t.y,-3.*t2.y+2.*t.y+1.,t2.y)*.5;vec3 S=vec3(0.),A=S,B=S;
+ for(int k=0;k<4;k++)for(int j=0;j<4;j++){vec2 q=i+vec2(float(j)-1.,float(k)-1.);q.y=clamp(q.y,0.,uTu.y-1.);q.x=uTu.z>.5?mod(q.x+uTu.x,uTu.x):clamp(q.x,0.,uTu.x-1.);vec3 c=texelFetch(tTuch,ivec2(q+.5),0).xyz;S+=c*wx[j]*wy[k];A+=c*dx[j]*wy[k];B+=c*wx[j]*dy[k];}
+ vec3 N=normalize(cross(A,B));A=normalize(A);B=cross(N,A);p=S+A*p.x+B*p.y+N*p.z;n=normalize(A*n.x+B*n.y+N*n.z);}
+#endif
 void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
+#ifdef TUCH
+ vL=roh;if(tu.x>-.5)tuch(p,n);
+#endif
 #if defined(USE_INSTANCING)&&!defined(EINZELN)
  {float z=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);vU.y+=z*3.;vC.rgb*=.80+.40*fract(z*7.31);}
 #endif

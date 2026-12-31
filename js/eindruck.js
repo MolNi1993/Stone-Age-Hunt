@@ -51,16 +51,17 @@ void main(){vec2 v=vec2(q.x,-q.y);vec4 n2=texture(uRausch,q*.9+vS*3.);float d=9.
  if(vT>7.5&&vT<8.5)a*=.80+.20*smoothstep(.10,.45,abs(v.y+.02));
  a*=vK;r*=vK*(gross?.45:.8);if(a+r<.004)discard;gl_FragColor=vec4(a,r,0.,1.);}`;
 const _n=new T.Vector3,_f=new T.Vector3;
+// gibt der Boden hier auch ohne Schneedecke nach? Sand der Wueste, Schnee am Eismeer, vom Regen aufgeweichte Erde. Gilt auf jeder Stufe, auch ohne Fussabdruecke (Klang, Schmutz)
+export function weicherBoden(S,x,z){const W=S.W;if(S.K.innen||drinnen({x,z}))return false;
+  if(W.weit){const ku=W.kueste?.(x,z);if(ku)return ku.hoch>.5&&ku.eis<.4;if(x<WUESTE.ab){const o=W.land.rechne(x,z);if(o.wu>.5)return o.sand>.35}}
+  return U.uNass.value>.35&&W.hoehe(x,z)>.06&&W.maske(x,z,2)<.4&&W.normale(x,z,_n).y>.82}
 export class Eindruck{
  // Sp Faehrten, Sf Stiefel im Schnee, Sb Stiefel und Mulden in Sand, Schlamm und Schnee
  constructor(S){this.S=S;this.K=S.K;this.W=S.W;this.Q=[S.Sp,S.Sf,S.Sb];const n=Q.druck>1?2048:1024;
   this.rt=new T.WebGLRenderTarget(n,n,{format:T.RGFormat,type:T.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,anisotropy:Q.aniso});schaerf(this.rt.texture);DR.tDr.value=this.rt.texture;
   this.Z=new T.Scene;this.Z.matrixAutoUpdate=false;this.C=new T.Camera;this.u=this.Q.map((q,i)=>{const u={uDr:DR.uDr,uRausch:U.uRausch,uAlle:{value:i===2?1:0}},m=new T.ShaderMaterial({uniforms:u,vertexShader:V_,fragmentShader:F_,depthTest:false,depthWrite:false,side:T.DoubleSide,transparent:true,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor});m.name='eindruck';const M=new T.Mesh(q.g,m);M.frustumCulled=false;this.Z.add(M);return u});
   S.Sb.M.visible=false;S.Sp.weich=(x,z)=>this.weich(x,z);this.st='';this.t=0;this.K.vorBild.push(()=>this.male())}
- // gibt der Boden hier auch ohne Schneedecke nach? Sand der Wueste, Schnee am Eismeer, vom Regen aufgeweichte Erde
- weich(x,z){const W=this.W;if(this.K.innen||drinnen({x,z}))return false;
-  if(W.weit){const ku=W.kueste?.(x,z);if(ku)return ku.hoch>.5&&ku.eis<.4;if(x<WUESTE.ab){const o=W.land.rechne(x,z);if(o.wu>.5)return o.sand>.35}}
-  return U.uNass.value>.35&&W.hoehe(x,z)>.06&&W.maske(x,z,2)<.4&&W.normale(x,z,_n).y>.82}
+ weich(x,z){return weicherBoden(this.S,x,z)}
  // Mulde, wo ein Koerper liegen bleibt; r halbe Laenge
  mulde(x,z,yaw,r){const s=U.uSchnee.value>.3;if((s||this.weich(x,z))&&!drinnen({x,z}))this.S.Sb.neu(11,x,z,yaw,r,s?'schnee':'boden')}
  schritt(dt){if((this.t+=dt)<.3)return;this.t=0;const{S}=this,s=U.uSchnee.value,B=S.Sb;

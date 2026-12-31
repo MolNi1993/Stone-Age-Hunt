@@ -1,5 +1,5 @@
 // Kern: Renderer, gemeinsame Shader-Bausteine, Schatten, Nachbearbeitung
-import * as T from 'three';import {Bildschluss,abtastungen,schaerfe} from './bildschluss.js';import {Umlicht} from './umlicht.js';
+import * as T from 'three';import {Bildschluss,abtastungen,schaerfe} from './bildschluss.js';import {Umlicht} from './umlicht.js';import {Hautbild} from './hauttiefe.js';
 export {T};
 // Unsichtbare Hautnetze (andere Feinheitsstufen) brauchen keine Matrizen: bei hundert Leuten sind das ueber zweitausend Umkehrungen je Bild
 {const P=T.SkinnedMesh.prototype,alt=P.updateMatrixWorld;P.updateMatrixWorld=function(f){if(this.visible)alt.call(this,f)}}
@@ -16,21 +16,21 @@ export function knochen(L){for(let i=0,n=L.length;i<n;i++){const b=L[i],o=b.posi
 export function hautzug(sk){const B=sk.bones,I=sk.boneInverses,Z=sk.boneMatrices;for(let i=0,n=B.length,o=0;i<n;i++,o+=16){const P=B[i].matrixWorld.elements,m=I[i].elements,p0=P[0],p1=P[1],p2=P[2],p4=P[4],p5=P[5],p6=P[6],p8=P[8],p9=P[9],p10=P[10];
   for(let k=0;k<16;k+=4){const a=m[k],b=m[k+1],c=m[k+2],d=k===12?1:0;Z[o+k]=p0*a+p4*b+p8*c+P[12]*d;Z[o+k+1]=p1*a+p5*b+p9*c+P[13]*d;Z[o+k+2]=p2*a+p6*b+p10*c+P[14]*d;Z[o+k+3]=d}}if(sk.boneTexture)sk.boneTexture.needsUpdate=true}
 export const STUFEN={
- niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9],leuteZahl:[0,2,4],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:0,aniso:4,glatt:1,hoch:1,cas:.5,tiefe:0,schein:1,korn:1,dunkel:1},
- mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13],leuteZahl:[1,2,5],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:1,aniso:8,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
- hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:2,kon:1,gi:1,leute:[2.6,6,16],leuteZahl:[2,4,6],relief:1,druck:1,ssr:1,wolken:1,sonden:1,dunst:1,unsch:1,welle:1,sechs:1,schwung:1,aniso:16,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
- ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:2,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:3,kon:1,gi:2,leute:[3.6,8.5,22],leuteZahl:[3,6,9],relief:2,druck:2,ssr:2,wolken:2,sonden:2,dunst:2,unsch:2,welle:1,sechs:1,schwung:1,aniso:16,glatt:2,hoch:1,cas:.25,tiefe:1,schein:1,korn:1,dunkel:1}};
+ niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9],leuteZahl:[0,2,4],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:0,haut:0,regung:0,stoff:0,schmutz:0,aniso:4,glatt:1,hoch:1,cas:.5,tiefe:0,schein:1,korn:1,dunkel:1},
+ mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13],leuteZahl:[1,2,5],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:1,haut:1,regung:1,stoff:0,schmutz:1,aniso:8,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
+ hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:2,kon:1,gi:1,leute:[2.6,6,16],leuteZahl:[2,4,6],relief:1,druck:1,ssr:1,wolken:1,sonden:1,dunst:1,unsch:1,welle:1,sechs:1,schwung:1,haut:2,regung:1,stoff:1,schmutz:2,aniso:16,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
+ ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:2,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:3,kon:1,gi:2,leute:[3.6,8.5,22],leuteZahl:[3,6,9],relief:2,druck:2,ssr:2,wolken:2,sonden:2,dunst:2,unsch:2,welle:1,sechs:1,schwung:1,haut:2,regung:2,stoff:2,schmutz:2,aniso:16,glatt:2,hoch:1,cas:.25,tiefe:1,schein:1,korn:1,dunkel:1}};
 // msaa 2, 4, 8: Abtastungen je Bildpunkt; 1 und .5: zeitliche Kantenglaettung, Guete und Tempo (Q.zeit)
 const zeitVon=m=>m===1?1:m===.5?2:0;
 export const Q={...STUFEN.hoch,name:'hoch',zeit:zeitVon(STUFEN.hoch.msaa)};
 // Einzelne Regler (Einstellungen, „Erweitert“): jeder nimmt fuer seinen Bereich die Werte einer der vier Stufen. SOFORT: wirkt ohne Neuladen
-export const REGLER={schatten:['sch','far','fs','weich'],gras:['gras'],weite:['baum0','baum1','busch','klein'],/* im Wasser, dazu (ssr) auf Eis, Pfuetzen und nassem Fels aus dem fertigen Bild */spiegel:['spiegel','ssr',/* Wellenspektrum (spektrum.js) */'welle'],/* Verdeckung und Kontaktschatten, Widerschein (umlicht.js) */umgeb:['ao','kon'],gi:['gi'],/* Himmel und Widerschein in Zelten, Waeldern und Schluchten (sonden.js) */sonden:['sonden'],fell:['fell'],leute:['leute','leuteZahl',/* Haare, Fell und Saum schwingen nach (schwung.js) */'schwung'],/* Tiefe im Boden: 0 flach, 1 mit Schatten bis 13 m, 2 feiner und bis 22 m (welt.js) */relief:['relief',/* ohne sichtbare Wiederholung (sechseck.js) */'sechs'],/* Spuren druecken sich ein: 0 flache Aufkleber, 1 und 2 grob und fein (eindruck.js) */spuren:['druck'],/* 0 Fotohimmel, 1 und 2 raeumliche Wolken (wolken.js) */wolken:['wolken'],/* Dunst im Raum: 0 nur Strahlen im Bild, 1 und 2 Gitter grob und fein (dunst.js) */dunst:['dunst','strahl'],/* Bewegungsunschaerfe: 0 aus, 1 leicht, 2 wie im Film */unschaerfe:['unsch']};
+export const REGLER={schatten:['sch','far','fs','weich'],gras:['gras'],weite:['baum0','baum1','busch','klein'],/* im Wasser, dazu (ssr) auf Eis, Pfuetzen und nassem Fels aus dem fertigen Bild */spiegel:['spiegel','ssr',/* Wellenspektrum (spektrum.js) */'welle'],/* Verdeckung und Kontaktschatten, Widerschein (umlicht.js) */umgeb:['ao','kon'],gi:['gi'],/* Himmel und Widerschein in Zelten, Waeldern und Schluchten (sonden.js) */sonden:['sonden'],fell:['fell'],leute:['leute','leuteZahl',/* Haare, Fell und Saum schwingen nach (schwung.js) */'schwung'],/* Tiefe im Boden: 0 flach, 1 mit Schatten bis 13 m, 2 feiner und bis 22 m (welt.js) */relief:['relief',/* ohne sichtbare Wiederholung (sechseck.js) */'sechs'],/* Spuren druecken sich ein: 0 flache Aufkleber, 1 und 2 grob und fein (eindruck.js) */spuren:['druck'],/* 0 Fotohimmel, 1 und 2 raeumliche Wolken (wolken.js) */wolken:['wolken'],/* Dunst im Raum: 0 nur Strahlen im Bild, 1 und 2 Gitter grob und fein (dunst.js) */dunst:['dunst','strahl'],/* Bewegungsunschaerfe: 0 aus, 1 leicht, 2 wie im Film */unschaerfe:['unsch'],/* Haut mit Tiefe: 0 einfach, 1 weich, 2 dazu Feuerschein durch Finger und Ohren (hauttiefe.js) */haut:['haut'],/* Gesichter mit Regung: 0 aus, 1 nah, 2 auch entfernt (regung.js) */regung:['regung'],/* Umhaenge: 0 Federn, 1 Stoffnetz fuer nahe Personen, 2 fuer alle nahen (tuch.js) */stoff:['stoff'],/* Schmutz und Naesse: 0 aus, 1 einfach, 2 mit Straehnen (schmutz.js) */schmutz:['schmutz']};
 // das Spiegelbild im Wasser reicht um diesen Faktor ueber den Blick hinaus (wasser.js)
 export const RAND=1.15;
 // Regler mit eigenen Zahlen statt einer Stufe. aniso: Texturschaerfe, glatt: Nachglaetten, hoch: Hochrechnen, cas: Nachschaerfen (bildschluss.js), tiefe: Tiefenunschaerfe
 // beim Zielen, schein, korn, dunkel: Lichtschein, Filmkorn, Randabdunklung als Faktor. Alle wirken sofort
 export const ZAHLEN={aniso:[2,4,8,16],glatt:[0,1,2],hoch:[0,1],cas:[0,.25,.5,1],tiefe:[0,1,2],schein:[0,.5,1,1.6],korn:[0,1,2.5],dunkel:[0,.5,1]};
-export const SOFORT=new Set(['px','msaa','zeit','spiegel','umgeb','gi','sonden','leute','wolken','dunst','unschaerfe']);
+export const SOFORT=new Set(['px','msaa','zeit','spiegel','umgeb','gi','sonden','leute','wolken','dunst','unschaerfe','haut','regung','stoff','schmutz']);
 // bis V16 gab es einen Regler fuer alles Licht. Wer ihn verstellt hatte, behaelt das auf den drei neuen
 export function umstellen(e){if(e?.licht){for(const k of['umgeb','gi','sonden'])e[k]??=e.licht;delete e.licht}return e}
 // Werte einer Stufe mit den eigenen Abweichungen {px:Zahl, msaa:Zahl, <regler>:Stufe}
@@ -48,7 +48,7 @@ export const U={ // gemeinsame Uniforms
  // Pegel ueber dem gewoehnlichen Wasserspiegel, Tauwetter 0..1, Pfuetzen 0..1, Regen 0..1; Brandkarte (4 m je Feld, wiederholt sich nach 1024 m) und ihre Mitte
  uPegel:{value:0},uTau:{value:0},uPfu:{value:0},uRegen:{value:0},tBR:{value:null},uBM:{value:new T.Vector2},
  // mit zeitlicher Kantenglaettung: Texturen eine Spur schaerfer lesen (das gerechnete Bild ist kleiner), Rauschmuster je Bild anders; sonst beide 0
- uMip:{value:0},uBildNr:{value:0},
+ uMip:{value:0},/* Haut: 1 mit Tiefe, 1 mit Feuerschein (hauttiefe.js) */uHaut:{value:new T.Vector2},uBildNr:{value:0},
  uFeuer:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},uFeuerF:{value:new T.Color(1,.42,.12)},uTiefe:{value:0},
  uFS:matrizen(4),uFA:{value:new T.Vector2}};// Schatten vom Feuer (drei Seiten) und von der Fackel in der Hand, dazu ihre Staerke
 // Gemeinsame Werte aendern sich nur zwischen den Durchgaengen. Jedes Programm bekommt sie darum je Durchgang einmal, nicht bei jedem Netz neu:
@@ -355,7 +355,7 @@ void main(){float e=hell*.235/pow(clamp(texture2D(tL,vec2(.5)).r,mn,mx),anp);vec
  // bewegte Koerper: liegt die Stelle im Kasten eines Tiers, gilt dessen Bewegung, wenn sie besser passt als die ruhende Landschaft
  float zu=1.;bool fig=false,nah_=false;
  for(int i=0;i<10;i++){if(i>=figN)break;if(all(lessThan(abs(r-figW[i].xy),figW[i].zw)))nah_=true;if(any(greaterThan(abs(r-figR[i].xy),figR[i].zw)))continue;vec4 l=figI[i]*vec4(vec3(q,d)*2.-1.,1.);l/=l.w;if(max(abs(l.x),max(abs(l.y),abs(l.z)))>1.)continue;vec4 f=figV[i]*l;if(f.w<=0.)continue;vec2 w2=f.xy/f.w*.5+.5-r;vec3 g=m2+.01,a=abs(rein(texture2D(tV,u+w2).rgb,e)-s)/g,b2=abs(rein(texture2D(tV,u+weg).rgb,e)-s)/g;if(dot(a,vec3(1.))<dot(b2,vec3(1.))+.35||figS[i]>.5){weg=w2;fig=true;if(figS[i]>.5)zu=.12;}break;}
- if(marke>1.5)zu=.12;// kleintiere.js
+ if(marke>3.2)zu=.12;// kleintiere.js
  // eben noch vom Koerper verdeckt: das alte Bild zeigt dort ihn, nicht diese Stelle
  if(nah_&&!fig){ivec2 h=ivec2((u+weg)*gr);float t=9e9;for(int k=0;k<5;k++)t=min(t,texelFetch(tD,clamp(h+(k==0?ivec2(0):k==1?ivec2(1,0):k==2?ivec2(-1,0):k==3?ivec2(0,1):ivec2(0,-1)),ivec2(0),R),0).r);if(t<v.w*z*.96-.12)zu=.08;}
  vec2 p=u+weg;
@@ -395,7 +395,7 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
  c=agx(c);float g=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c,0.),vec3(1.24*kontrast))*1.10;c=g+(c-g)*1.26*saett;c*=farbt;{float a=max(c.r,max(c.g,c.b)),s=(a-min(c.r,min(c.g,c.b)))/max(a,1e-3);c=mix(c,klarfarbe(c),.85*smoothstep(.42,.20,s));}c=raus(c);
  float k=hash1(gl_FragCoord.xy+fract(saat*.917)*911.)+hash1(gl_FragCoord.yx+fract(saat*.533)*577.)-1.;c+=k*korn*(1.-.6*g);c=mix(c,vec3(.30,.015,.01)*(1.2-g*.6),rand*smoothstep(.10,.42,r2+puls*.03));c*=1.-schwarz;
  gl_FragColor=vec4(c,1.);}`,{t:v(null),tB:v(null),tL:v(null),px:v(new T.Vector2),...Object.fromEntries(Object.keys(L).filter(k=>typeof L[k]==='number').map(k=>[k,v(L[k])])),mn:v(.1),mx:v(3),warm:v(new T.Vector3(1,1,1)),farbt:v(new T.Vector3(1,1,1)),saat:v(0),uZeit:U.uZeit});
-  this.mKopie=this.fsq(`uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,k);}`,{t:v(null),k:v(1)},{transparent:true});this.mKopieA=this.fsq(`uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}`,{t:v(null)},{blending:T.NoBlending});this.schluss=new Bildschluss(this,Q);this.um=new Umlicht(this);this.abtast=abtastungen(this.R)}
+  this.mKopie=this.fsq(`uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,k);}`,{t:v(null),k:v(1)},{transparent:true});this.mKopieA=this.fsq(`uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}`,{t:v(null)},{blending:T.NoBlending});this.schluss=new Bildschluss(this,Q);this.um=new Umlicht(this);this.ht=new Hautbild(this);this.abtast=abtastungen(this.R)}
  // Texturschaerfe im laufenden Spiel umstellen
  texturen(n){Q.aniso=n;schaerfe(this.R,TEXTUREN,n)}
  // so viele Abtastungen, wie die Karte bei diesem Bildformat hergibt
@@ -457,12 +457,12 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
   const m=this.mVel.uniforms,film=Q.unsch>1;m.tT.value=tT;m.zurueck.value.multiplyMatrices(alt,c.matrixWorld).multiply(c.projectionMatrixInverse);m.nah.value=c.near;m.fern.value=c.far;m.zeit.value=Math.min(1,(film?.0125:.0065)/Math.max(this.dt||.0167,.004));m.kam.value=film?.85:.5;m.gr.value.set(this.W,this.H);this.voll(this.mVel,this.bv);
   const n=this.mMax.uniforms;n.t.value=this.bv.texture;n.nb.value=0;this.voll(this.mMax,this.bm);n.t.value=this.bm.texture;n.nb.value=1;this.voll(this.mMax,this.bn);
   const b=this.mBew.uniforms;b.t.value=q.texture;b.tV.value=this.bv.texture;b.tN.value=this.bn.texture;b.gr.value.set(this.AW,this.AH);b.nS.value=film?16:10;this.voll(this.mBew,this.bw);return this.bw}
- bildRechnen(ziel=null){takt.n++;const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();const hart=this.lumNeu===true;
+ bildRechnen(ziel=null){takt.n++;U.uHaut.value.set(Q.haut?1:0,Q.haut>1?1:0);const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();const hart=this.lumNeu===true;
   for(const f of this.vorBild)f();if(!this.innen)this.lies();if(this.innen){U.uSchatten.value=U.uFern.value=this.leer.depthTexture;this.fernNeu=this.warInnen=true;U.uFA.value.set(0,0)}else this.schatten();this.Son?.schritt();this.spiegelBild?.();
   // Kamera um einen Bruchteil eines Bildpunkts versetzen; alles davor (Auswahl, Spiegelbild) sieht sie noch gerade
   const zE=c.projectionMatrix.elements,z8=zE[8],z9=zE[9],ruck=Q.zeit?RUCK[takt.n%16]:null;let zPV=null,vd=null,ws=null;this.geradeP=(this.gP??=new T.Matrix4).copy(c.projectionMatrix);if(ruck){U.uBildNr.value=takt.n%64;zPV=(this.zM??=[new T.Matrix4,new T.Matrix4])[takt.n&1].multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);zE[8]-=2*ruck[0]/this.W;zE[9]-=2*ruck[1]/this.H;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
   R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear();R.render(this.S,c);
-  this.nachOpak?.(this.rt,this.rt3);let q=this.wasserAn?this.rt3:this.rt;const tT=this.rt.depthTexture;const px2=new T.Vector2(2/this.W,2/this.H);
+  this.nachOpak?.(this.rt,this.rt3);let q=this.wasserAn?this.rt3:this.rt;const tT=this.rt.depthTexture;q=this.ht.rechne(q,tT);const px2=new T.Vector2(2/this.W,2/this.H);
   const amb=Math.max(this.innen?.12:.05,this.himmelLicht()*1.4);
   if((Q.ao||Q.gi)&&!this.unter){this.um.beginn(takt.n,hart);const sf=U.uSonneF.value,sy=T.MathUtils.smoothstep(U.uSonne.value.y,.02,.12);
    if(Q.ao)vd=this.um.verdeckt(tT,Q.kon&&!this.innen?.85*sy*sf.g/(sf.g+1.2*this.himmelLicht()):0);if(Q.gi)ws=this.um.schein(tT,q,this.innen?.9:Math.max(1.8,sf.r*.5),amb)}

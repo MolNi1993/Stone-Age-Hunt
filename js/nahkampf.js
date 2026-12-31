@@ -73,7 +73,7 @@ export const nahkampf={name:'nahkampf',
   if(vz<-.3&&Math.abs(vx)<.45)return false;
   let l=Math.hypot(vx,vz);if(l<.2){vx=0;vz=1;l=1}vx/=l;vz/=l;
   const s=Math.sin(J.yaw),c=Math.cos(J.yaw);
-  J.ausR=[vx*c+vz*s,-vx*s+vz*c];J.ausQ=vx;J.aus=AUS.dauer;J.ausT=J.t;ausB=J.t;J.taste.hock=0;J.ziel=0;J.holt=0;J.kraft=Math.max(0,J.kraft-AUS.kraft);
+  J.ausR=[vx*c+vz*s,-vx*s+vz*c];J.ausQ=vx;J.aus=AUS.dauer;C.S.La?.tuch(.5);J.ausT=J.t;ausB=J.t;J.taste.hock=0;J.ziel=0;J.holt=0;J.kraft=Math.max(0,J.kraft-AUS.kraft);
   C.S.ton.spiel('sprung',.5);C.S.ton.spiel('schwung',.28,undefined,1.25);if(J.grund()!=='wasser')J.P.staub(J.p.x,J.p.y,J.p.z,.55);J.lande=.35;return true},
  // Tempo des Spielers beim Ausweichen (jaeger.js), null: laeuft normal
  schub(){if(!(J.aus>0)){if(this.vorT>0&&J.boden){const o=this.vorZ,x=o.p.x-J.p.x,z=o.p.z-J.p.z,d=Math.hypot(x,z);if(d>1.45&&!o.tot){const k=Math.min(4.6,(d-1.35)/Math.max(.05,this.vorT))/d;return[x*k,z*k]}}return null}const k=AUS.tempo*ss(J.aus,0,AUS.dauer*.55);return[J.ausR[0]*k,J.ausR[1]*k]},

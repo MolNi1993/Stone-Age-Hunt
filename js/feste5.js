@@ -1,6 +1,6 @@
 // Szenen im Lager: Bund am Feuer, Aufstieg, Erwachsenwerden, Fest, Bestattung. Geplantes steht in v5.feste und bleibt dort,
 // bis es ganz gelaufen oder uebersprungen ist: Wer mittendrin geht, stirbt oder neu laedt, bekommt die Szene spaeter noch einmal
-import {T} from './kern.js';
+import {redet as mundAuf,stimme} from './regung.js';import {T} from './kern.js';
 import {V5} from './anschluss.js';
 import {t,fuell,satz} from './sprache.js';
 import {ORT,TAT,gleite} from './sippe.js';
@@ -259,6 +259,7 @@ export const feste={
   const o=R.ort?ORT[R.ort]:null,sitzt=R.tat!=='steh';
   P.h=o?.h||.5;
   TAT[R.tat](P,pose,H,dt);
+  if(F.wort===R)mundAuf(t,.4);if(grab&&!((R.gt=(R.gt||0)-dt)>0)){R.gt=1;stimme(t,'traurig',1.5)}
   t.sitzH=R.tat==='sitz'?o.h:P.sitz;
   const h=sitzt?(t.sitzH||.5)-.95:0,redet=F.wort===R;
   // Blick: wer spricht, sonst auf den Grund des Abends

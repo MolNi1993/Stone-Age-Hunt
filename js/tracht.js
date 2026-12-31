@@ -94,6 +94,8 @@ const TEILE={
    for(const[e0,n,l,ab]of[[.30,190,.20,.006],[.58,170,.19,.014],[.86,140,.17,.022]]){ring(f,q=>{const h=q*2*PI;return K.schulter(h,e0+(Math.abs(Math.sin(h))>.7?.10:0),ab+.002)},.0036,dunkler(t.leder,.6),2,{n:44});
     for(let i=0;i<n;i++){const h=(i+R())/n*2*PI,e=e0+(Math.abs(Math.sin(h))>.7?.10:0),o=K.schulter(h,e,ab),u=K.schulter(h+(R()-.5)*.10,e-.55,ab+.012),m=o.clone().sub(K.mitte).normalize(),d=u.sub(o).normalize(),q=m.addScaledVector(d,-m.dot(d)).normalize();halm(f,o,d,q,l*(.75+.5*R()),.0085+.004*R(),dunkler([t.pelz,t.pelz,t.weste,t.leder][R()*4|0],.65+.6*R()))}}
    for(let i=0;i<54;i++){const h=R()*2*PI,e=.05+.85*R(),o=K.schulter(h,e,.026),n=o.clone().sub(K.mitte).normalize(),d=v3(n.x*.25+(R()-.5)*.8,-.9+.5*R(),n.z*.25+(R()-.5)*.8);d.addScaledVector(n,-d.dot(n)*.75).normalize();if(e>.80&&Math.abs(Math.cos(h))>.3)continue;blatt(f,o,d,n,.036+.026*R(),.0090+.005*R(),dunkler(L[R()*4|0],.75+.5*R()))}
+   // Stoffnetz (tuch.js): Gras ist steifer als Tuch und laesst den Wind durch
+   const seite=h=>ss(.62,.92,Math.abs(Math.sin(h)));f.tuch={von:0,nu:26,nv:7,ring:1,ab:.012,steif:.30,luft:.34,P:(u,v)=>{const h=u*2*PI;return K.schulter(h,mi(.90+.08*seite(h),mi(-.50,-.26,seite(h)),v),.012+.004*v)}};
   }],
   ['becken',(f,K,t)=>{const R=zufall(53);for(let i=0;i<150;i++){const a=(i+R())/150*2*PI,o=K.rumpf(.972,a,.004),u=K.rumpf(.80,a+(R()-.5)*.10,.012),n=v3(Math.sin(a),0,Math.cos(a)),d=u.sub(o).normalize();halm(f,o,d,n,.13+.08*R(),.0085+.004*R(),dunkler([t.pelz,t.pelz,t.weste,t.leder][R()*4|0],.65+.6*R()))}}],
   ['kopf',(f,K,t)=>{const M=K.M,R=zufall(43),L=[t.musterfarbe,t.weste,t.pelz],[h0,h1]=kappenmass(M,1.665,1.735);
@@ -152,6 +154,7 @@ const TEILE={
    const E=h=>.50+.10*Math.pow(Math.abs(Math.sin(h)),2);
    ring(f,q=>{const h=(q-.5)*2.5;return K.schulter(h,E(h)+.10,.044)},.0034,F.sehne,4,{offen:1});
    for(let i=0;i<11;i++){const h=(i-5)*.215,o=K.schulter(h,E(h)+.09,.044),u=K.schulter(h,E(h)-.22,.050),n=o.clone().sub(K.mitte).normalize(),d=u.sub(o).normalize();n.addScaledVector(d,-n.dot(d)).normalize();zahn(f,o,d,n,.066-.0035*Math.abs(i-5),.0205-.0008*Math.abs(i-5));if(i<10){const g=h+.1075,p=K.schulter(g,E(g)+.095,.047);perle(f,p,v3(1,0,0),.0082,BERN,1.1)}}
+   f.tuch={von:f.z,nu:15,nv:13,ab:.012,steif:.10,luft:.62,P:(u,v)=>{const a=PI+(u-.5)*mi(1.95,2.2,v),y=1.335-v*.445,r=rad(a,Math.max(1.0,y))+.014+.012*v+.0065*ss(.05,.7,v);return v3(Math.sin(a)*r,y,Math.cos(a)*r)}};
    f.platte((u,v)=>{return tuch(u,v)},64,26,(u,v)=>{const r=Math.abs(u-.5)*2;if(v>.97||r>.97)return dunkler(t.pelz,.9);if(v>.74&&v<.96)return dunkler(t.weste,.62+.3*falte(u));return dunkler(t.musterfarbe,.50+.34*falte(u)+.06*Math.sin(v*260))},1);
    for(const v of[.74,.96])f.rohr(reihe(64,u=>tuch(.01+u*.98,v).add(v3(0,0,-.002))),.0030,t.pelz,1,{seg:5,sub:1});
    f.rohr(reihe(34,u=>tuch(.015+u*.97,.79+.12*(Math.round(u*34)%2)).add(v3(0,0,-.003))),.0032,t.pelz,1,{seg:5,sub:1});
@@ -177,9 +180,10 @@ const TEILE={
   ['brust',(f,K,t)=>{const R=zufall(83),C=t.pelz,seite=h=>ss(.62,.92,Math.abs(Math.sin(h)));
    // Schulterumhang aus grobem Tuch: vorn und hinten lang, ueber den Armen kurz
    const P=(u,v)=>{const h=u*2*PI,e0=.93+.05*seite(h),e1=mi(-.52,.16,seite(h)),w=.5+.5*Math.cos(u*2*PI*13);return K.schulter(h,mi(e0,e1,v),.024+.008*v+.011*w*ss(.25,1,v))};
+   f.tuch={von:f.z,nu:26,nv:8,ring:1,ab:.018,steif:.12,luft:.50,P:(u,v)=>{const h=u*2*PI;return K.schulter(h,mi(.93+.05*seite(h),mi(-.52,.16,seite(h)),v),.024+.008*v+.0055*ss(.25,1,v))}};
    f.platte(P,104,18,(u,v)=>{const w=.5+.5*Math.cos(u*2*PI*13);if(v>.955)return dunkler(t.leder,.75);if(v>.80&&v<.86||v>.89&&v<.915)return dunkler(t.musterfarbe,.80+.22*w);return dunkler(C,.68+.30*w+.05*Math.sin(v*190))},1);
    for(let i=0;i<72;i++){const u=(i+.5)/72,o=P(u,1),n=o.clone().sub(K.mitte).normalize();f.rohr([o,o.clone().add(v3(n.x*.004,-.016,n.z*.004)),o.clone().add(v3(n.x*.007+(R()-.5)*.004,-.034,n.z*.007))],[.0021,.0019,.0008],dunkler(C,.85),2,{seg:5,sub:2})}
-   // Halstuch in zwei losen Lagen, gegen den Sand hochziehbar
+   f.tuch.bis=f.z;// Halstuch in zwei losen Lagen, gegen den Sand hochziehbar
    for(const[e,r,ab,c]of[[.90,.0190,.030,t.weste],[1.02,.0160,.026,dunkler(t.weste,.88)]])f.rohr(reihe(44,q=>{const h=q*2*PI;return K.schulter(h,e-.05*Math.cos(h)+.06*seite(h),ab).add(v3(0,.004*Math.sin(h*3+e*9),0))}),reihe(44,q=>r*(1+.14*Math.sin(q*2*PI*4+e*20))),c,1,{seg:10,sub:1,flach:.72,deckel:0})}],
   ['becken',(f,K,t)=>{const L=dunkler(t.leder,.62);
    ring(f,q=>K.rumpf(1.000,q*2*PI,.012),.0125,L,2,{n:48,flach:.42,seg:8});ring(f,q=>K.rumpf(.972+.006*Math.sin(q*2*PI),q*2*PI,.013),.0060,t.musterfarbe,2,{n:48,flach:.6});
@@ -215,7 +219,7 @@ const TEILE={
 const fertig=new Map;
 const ORTB={vAL:'vAL',vAR:'vAR',vBL:'vBL',vBR:'vBR',hBL:'hBL',hBR:'hBR',brust:'brust',becken:'becken',kopf:'kopf'};
 function geo(modell,name,i,ton,schl){let g=fertig.get(schl);if(g){fertig.delete(schl);fertig.set(schl,g);return g}
- const K=koerper(modell),[ort,bau]=TEILE[name][i],f=new Form;bau(f,K,ton);g=f.geo();const a=K.K[ort];g.translate(-a.x,-a.y,-a.z);fertig.set(schl,g);
+ const K=koerper(modell),[ort,bau]=TEILE[name][i],f=new Form;bau(f,K,ton);g=f.geo();const a=K.K[ort];g.translate(-a.x,-a.y,-a.z);/* Stoff (tuch.js) */if(f.tuch)g.userData.tuch={bis:f.z,...f.tuch,K,a};fertig.set(schl,g);
  // Vorrat begrenzen: beim Durchprobieren der Farben entstehen viele. Was noch getragen wird, laedt three.js von selbst neu
  if(fertig.size>120){const k=fertig.keys().next().value,x=fertig.get(k);fertig.delete(k);x.dispose()}return g}
 // Leute im Lager legen den Federkragen in der Ferne ab, nur der Kopfschmuck bleibt am Umriss erkennbar

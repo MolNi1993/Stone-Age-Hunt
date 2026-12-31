@@ -1,7 +1,7 @@
 // Leben im Lager: das freie Tal mit Sippe, Garten, Feuer, Gespraechen, Schlaf und Auftraegen
 import {EIGEN} from './plaetze.js';import {taugt} from './jagdtrupp.js';import {nameIn} from './namen5.js';
 import {T,U} from './kern.js';import {WERTE} from './arten.js';import {t,satz,zahl,fuell} from './sprache.js';import {Z} from './zeichen.js';import {Dorf,REZEPT,AUF,PFLANZEN,SACHEN,GEMACHT} from './dorf.js';import {AESTE,EP,brauche,lage,lerne} from './koennen.js';import {ANBAU} from './garten.js';import {fluss} from './welt.js';
-import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,istDu,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
+import {redet,stimme} from './regung.js';import {trauert} from './familie.js';import {V5,RANG} from './anschluss.js';import {ruestung} from './ruestung.js';import {gemeint} from './sippe.js';import {zielZeilen,ordneZiele} from './anzeige.js';import {imSatz,STAEMME} from './staemme.js';import {SECHS,istErwachsen,istDu,rolle,dienste,kannMit,nachfolge,leute} from './personen.js';
 const $=s=>document.querySelector(s),V=T.Vector3,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),PI=Math.PI,dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 // Wer oder was den Jaeger zu Boden brachte: durch=[Art des Schadens, Stamm]. Darunter steht, was daraus wird
 export const gefallen=durch=>{const[a,s]=durch||[],k='v5.anzeige.tod.'+a,x=STAEMME.includes(s)?imSatz(t,'v5.anzeige.tod.stamm',s):TOD.includes(a)?t(k):'';return(x?`<b>${x}</b><br>`:'')+t('verloren')};
@@ -28,7 +28,7 @@ const RANGE={mammut:RANG.fund,reden:RANG.reden,wild:RANG.wild,wasser:RANG.wasser
 const abend=(h=0)=>h>=19.9||h<5.4;
 export class Leben{
  // G: Zugriff auf das Spiel {S,st,melde,blatt,schwarz,klick,sichere,sperren,entsperren,ausruesten,weiter,wach,karte,ziel}
- constructor(G){this.G=G;this.S=G.S;this.an=false;this.rede=null;this.akt=null;this.H=[];this.D=new Dorf(G.S,G.st,(w,...a)=>this.ruf(w,...a));
+ constructor(G){this.G=G;this.S=G.S;G.S.traurig=t=>!!(t.person&&this.D?.v5&&trauert(this.D.v5,t.person));this.an=false;this.rede=null;this.akt=null;this.H=[];this.D=new Dorf(G.S,G.st,(w,...a)=>this.ruf(w,...a));
   const S=this.S;S.beiHase=()=>{if(this.an&&this.fern()<60)this.G.melde(t('ruf.hasen'),'boese')};S.beiHaseWeg=()=>{if(this.an&&this.fern()<60){this.G.melde(t('ruf.hasenWeg'));this.D.ereignis('hase')}};S.Si.stand=()=>this.D.v5;S.Si.beiRuf=(P,k)=>this.G.melde(this.zuruf(k,P),'gut')}
  name(id){return nameVon(this.D.wer(id))}
  // Zeilen weglassen, die von jemandem erzaehlen, der nicht mehr da ist
@@ -161,7 +161,7 @@ export class Leben{
  spricht(P){const r=this.rede;if(r){r.P=P;r.n=P.name}}
  // hat oder vertritt die Person im Gespraech dieses Amt?
  macht(amt){const d=this.rede.P.d;return rolle(d)===amt||dienste(this.D.v5)[amt]===d.id}
- seite(text,L){const r=this.rede;if(!r)return;r.L=L;r.w=0;$('#rede .wer').innerHTML=`<b>${nameVon(r.P.d)}</b> ${amtVon(r.P.d)}`;const w=$('#rede .wort');w.innerHTML=satz(text);w.style.animation='none';void w.offsetWidth;w.style.animation='';$('#rede .wahl').innerHTML=L.map((o,i)=>`<li><button data-wahl="${i}"><kbd>${i+1}</kbd><span>${o.t}</span></button></li>`).join('');this.zeigWahl()}
+ seite(text,L){const r=this.rede;if(!r)return;/* der Mund geht, solange man etwa laese */if(r.P.t)redet(r.P.t,Math.min(9,.8+String(text||'').length/17));r.L=L;r.w=0;$('#rede .wer').innerHTML=`<b>${nameVon(r.P.d)}</b> ${amtVon(r.P.d)}`;const w=$('#rede .wort');w.innerHTML=satz(text);w.style.animation='none';void w.offsetWidth;w.style.animation='';$('#rede .wahl').innerHTML=L.map((o,i)=>`<li><button data-wahl="${i}"><kbd>${i+1}</kbd><span>${o.t}</span></button></li>`).join('');this.zeigWahl()}
  zeigWahl(){document.querySelectorAll('#rede .wahl button').forEach((b,i)=>b.classList.toggle('an',i===this.rede.w))}
  waehle(i){const o=this.rede?.L[i];if(!o)return;this.S.ton.spiel('klick',.3);o.f()}
  // Tasten im Gespraech
@@ -194,7 +194,7 @@ export class Leben{
   if(this.macht('feuer'))L.push({t:W('essen'),f:()=>this.essen()},{t:W('kochen'),f:blatt('feuer')});
   if(!istErwachsen(P.d))L.push({t:W('neues'),f:erz('n','neues')});
   V5.alle('wahl',P,L);/* die Kampagne spricht zuerst; mitten in ihrer Rede gibt es nichts anderes */if(L.some(o=>o.kap)){const q=L.filter(o=>o.kap);if(!q[0].auch)L.length=0;else L.splice(0,L.length,...L.filter(o=>!o.kap));L.unshift(...q)}L.push(this.bald());this.seite(text,L)}
- erledigt(n){const{D,S,G}=this,a=D.schliesse(n);if(!a)return;S.ton.spiel('erfolg',.45);const l=Object.entries(a.lohn||{}).map(([x,k])=>`+${k} ${ding(x)}`);G.melde([t('ruf.ep',a.xp),...l].join(' &nbsp; '),'gut');this.sichern();this.pruefe();const d=D.wer(n);V5.ruf('auftrag',a.id,a);this.anfang(AUF[a.id]?this.aufText(a)[2]:eigen(d)?t('dank.'+n):t('v5.personen.dank.'+rolle(d)));G.ziel?.()}
+ erledigt(n){const{D,S,G}=this,a=D.schliesse(n);if(!a)return;S.ton.spiel('erfolg',.45);if(this.rede?.P?.t)stimme(this.rede.P.t,'froh',4);const l=Object.entries(a.lohn||{}).map(([x,k])=>`+${k} ${ding(x)}`);G.melde([t('ruf.ep',a.xp),...l].join(' &nbsp; '),'gut');this.sichern();this.pruefe();const d=D.wer(n);V5.ruf('auftrag',a.id,a);this.anfang(AUF[a.id]?this.aufText(a)[2]:eigen(d)?t('dank.'+n):t('v5.personen.dank.'+rolle(d)));G.ziel?.()}
  // Essen fuer den Vorrat: alles oder eine Sorte; was ein Auftrag braucht, bleibt im Beutel
  essbar(){const r={};for(const a of this.D.offene)if(a.k&&rolle(this.D.wer(a.p))!=='feuer')for(const x in a.k)r[x]=(r[x]||0)+a.k[x];return this.D.essbar().map(([a,n])=>[a,Math.max(0,n-(r[a]||0))]).filter(x=>x[1]>0)}
  essen(){const L=this.essbar(),T_=x=>()=>{const m=this.D.liefere(x);this.S.ton.spiel('fund',.5);this.sichern();this.anfang(t('antwort.essen',m,zahl(this.D.tage,1)))};if(!L.length){this.anfang(t('antwort.leer'));return}const d=this.rede.P.d;this.seite(d.id==='neva'&&eigen(d)?worte(d)[2]:t('v5.personen.hungrig'),[{t:t('blatt.ablegen'),f:T_(L)},...(L.length>1||L[0][1]>1?L.map(([a,n])=>({t:`${ding(a)} <small>${n}</small>`,f:T_([[a,n]])})):[]),this.zurueck(worte(d)[1])])}

@@ -165,7 +165,7 @@ export function kleide(t,b,S){
  if(!t._setzeLod){t._setzeLod=t.setzeLod;t.setzeLod=l=>{t._setzeLod(l);for(const m of t.schmuck||[])m.visible=t.l<3}}
  return t}
 // Kurzweg: Figur einer Person bauen und anziehen
-export function figur(S,d,x,z,yaw=0,waffe=null,o={}){const b=bildVon(d,o),t=S.mensch(x,z,yaw,waffe,b.modell,{gr:b.gr});kleide(t,b,S);return clanKleid(t,d)}
+export function figur(S,d,x,z,yaw=0,waffe=null,o={}){const b=bildVon(d,o),t=S.mensch(x,z,yaw,waffe,b.modell,{gr:b.gr});kleide(t,b,S);t.person=d;return clanKleid(t,d)}
 // ---------- Clanfarben (V13) ----------
 // Auf Wunsch traegt der ganze Clan die Farben des Spielers. Umgefaerbt wird nur, die alten Werte liegen daneben und kommen beim Abschalten zurueck
 let farben=null;const KLEIDWERTE=['uTonL','uWest','uTonP','uHose','uSchuh','uMus','uMusF'];

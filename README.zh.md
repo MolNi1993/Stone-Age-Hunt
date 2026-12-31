@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 18.0" src="https://img.shields.io/badge/Version-18.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 第 17 版是画面更新，没有单独的预告片。[第 16 版的预告片](../../releases/tag/v16.0)展示了游戏中的各种玩法。
+**视频：** 一分钟的[对比视频](../../releases/latest)展示了相同场景在第 17 版和第 18 版中的样子。[第 16 版的预告片](../../releases/tag/v16.0)展示了游戏中的各种玩法。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
@@ -78,20 +78,24 @@
 
 图片展示的是最高画质下的游戏画面，其中几张不带界面，有许多张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
 
-## 第 16 版与第 17 版
+## 第 17 版与第 18 版
 
 同样的地点、同样的时刻，最高画质并开启 4K 纹理。图片未经任何处理。
 
-| 版本 16 | 版本 17 |
+| 版本 17 | 版本 18 |
 |---|---|
-| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="绿洲, 版本 16"><br>绿洲 | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="绿洲, 版本 17"><br>绿洲 |
-| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="清晨的营地, 版本 16"><br>清晨的营地 | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="清晨的营地, 版本 17"><br>清晨的营地 |
-| <img src="docs/compare/forest-v16.jpg" width="100%" alt="午后的森林, 版本 16"><br>午后的森林 | <img src="docs/compare/forest-v17.jpg" width="100%" alt="午后的森林, 版本 17"><br>午后的森林 |
-| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="67% 分辨率下的营地, 版本 16"><br>67% 分辨率下的营地 | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="67% 分辨率下的营地, 版本 17"><br>67% 分辨率下的营地 |
-| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="局部放大：沙漠地面, 版本 16"><br>局部放大：沙漠地面 | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="局部放大：沙漠地面, 版本 17"><br>局部放大：沙漠地面 |
-| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="局部放大：弓上的缠绳, 版本 16"><br>局部放大：弓上的缠绳 | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="局部放大：弓上的缠绳, 版本 17"><br>局部放大：弓上的缠绳 |
-| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="局部放大：绿洲的草丛, 版本 16"><br>局部放大：绿洲的草丛 | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="局部放大：绿洲的草丛, 版本 17"><br>局部放大：绿洲的草丛 |
-| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="局部放大：67% 分辨率下的山峰, 版本 16"><br>局部放大：67% 分辨率下的山峰 | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="局部放大：67% 分辨率下的山峰, 版本 17"><br>局部放大：67% 分辨率下的山峰 |
+| <img src="docs/compare/face-v17.jpg" width="100%" alt="近看的脸, 版本 17"><br>近看的脸 | <img src="docs/compare/face-v18.jpg" width="100%" alt="近看的脸, 版本 18"><br>近看的脸 |
+| <img src="docs/compare/eyes-v17.jpg" width="100%" alt="近看的眼睛, 版本 17"><br>近看的眼睛 | <img src="docs/compare/eyes-v18.jpg" width="100%" alt="近看的眼睛, 版本 18"><br>近看的眼睛 |
+| <img src="docs/compare/hair-sun-v17.jpg" width="100%" alt="夕阳下的头发, 版本 17"><br>夕阳下的头发 | <img src="docs/compare/hair-sun-v18.jpg" width="100%" alt="夕阳下的头发, 版本 18"><br>夕阳下的头发 |
+| <img src="docs/compare/fire-circle-v17.jpg" width="100%" alt="围坐在火堆旁, 版本 17"><br>围坐在火堆旁 | <img src="docs/compare/fire-circle-v18.jpg" width="100%" alt="围坐在火堆旁, 版本 18"><br>围坐在火堆旁 |
+| <img src="docs/compare/horse-sun-v17.jpg" width="100%" alt="低斜阳光下的马, 版本 17"><br>低斜阳光下的马 | <img src="docs/compare/horse-sun-v18.jpg" width="100%" alt="低斜阳光下的马, 版本 18"><br>低斜阳光下的马 |
+| <img src="docs/compare/lion-sun-v17.jpg" width="100%" alt="低斜阳光下的狮子, 版本 17"><br>低斜阳光下的狮子 | <img src="docs/compare/lion-sun-v18.jpg" width="100%" alt="低斜阳光下的狮子, 版本 18"><br>低斜阳光下的狮子 |
+| <img src="docs/compare/cloak-storm-v17.jpg" width="100%" alt="风暴中的披风, 版本 17"><br>风暴中的披风 | <img src="docs/compare/cloak-storm-v18.jpg" width="100%" alt="风暴中的披风, 版本 18"><br>风暴中的披风 |
+| <img src="docs/compare/rain-v17.jpg" width="100%" alt="雨中, 版本 17"><br>雨中 | <img src="docs/compare/rain-v18.jpg" width="100%" alt="雨中, 版本 18"><br>雨中 |
+| <img src="docs/compare/snow-v17.jpg" width="100%" alt="雪中, 版本 17"><br>雪中 | <img src="docs/compare/snow-v18.jpg" width="100%" alt="雪中, 版本 18"><br>雪中 |
+| <img src="docs/compare/mud-v17.jpg" width="100%" alt="沿河奔跑之后, 版本 17"><br>沿河奔跑之后 | <img src="docs/compare/mud-v18.jpg" width="100%" alt="沿河奔跑之后, 版本 18"><br>沿河奔跑之后 |
+| <img src="docs/compare/fight-v17.jpg" width="100%" alt="战斗中, 版本 17"><br>战斗中 | <img src="docs/compare/fight-v18.jpg" width="100%" alt="战斗中, 版本 18"><br>战斗中 |
+| <img src="docs/compare/mourning-v17.jpg" width="100%" alt="哀悼, 版本 17"><br>哀悼 | <img src="docs/compare/mourning-v18.jpg" width="100%" alt="哀悼, 版本 18"><br>哀悼 |
 
 ## 游戏内容
 
@@ -144,7 +148,7 @@
 - **小动物：** 野兔、雷鸟、旅鼠、野鸭、鹤、渡鸦、一只鹰、鳟鱼、鲑鱼和狗鱼
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
-- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，映出四周景物的水洼和冰面，雾气与光束，随距离逐渐变柔的影子，拍打海岸的浪花，随动作摆动的头发和皮毛，沙地与岩石反射的柔和光线，最高 8 倍的边缘平滑，以及远处依然清晰的纹理。几乎每种效果都有单独的设置
+- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，映出四周景物的水洼和冰面，雾气与光束，随距离逐渐变柔的影子，拍打海岸的浪花，随动作摆动的头发和皮毛，沙地与岩石反射的柔和光线，最高 8 倍的边缘平滑，以及远处依然清晰的纹理。皮肤、眼睛和头发映着光线，脸上看得出情绪，披风像布料一样摆动，雨水、泥巴、尘土和雪会留在人和动物身上。几乎每种效果都有单独的设置
 - **轻松上手：** 简短的序章会教你行走、狩猎和分割猎物，可以跳过，也可以重玩。辽阔大地会为你建议最初的目标
 - **拍照模式与舒适选项：** 暂停游戏，自由移动镜头，选择对焦和色调，然后保存照片。你还可以把奔跑改为按一下切换，关闭镜头晃动，并在三种文字大小中选择
 - **可以保留的存档：** 每个模式有四个存档位，每个存档都能保存为文件或文本，并在另一台电脑上重新载入
@@ -274,7 +278,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 16 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 17 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 

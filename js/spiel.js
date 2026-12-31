@@ -298,11 +298,11 @@ function erweitert(w){const g=grundstufe(),e=ein.eigen,W=werteVon(g,e),G=k=>'v11
  +kopf(0)+w('px',t(G('px')),[.5,.67,.75,1,1.25,1.5].map(v=>[v,t('prozent',Math.round(v*100))]),W.px)+z('hoch')+(W.hoch?`<p class="hinweis">${t('v17.grafik.hochText')}</p>`:'')+w('msaa',t(G('msaa')),[...glatt.map(v=>[v,v+'×']),[1,t('v15.grafik.guete')],[.5,t('v15.grafik.tempo')]],W.msaa)+(W.zeit?`<p class="hinweis">${t('v15.grafik.zeitText')}</p>`:'')
  +['glatt','cas','aniso'].map(z).join('')
  +(VIERK.paket?w('tex4k',t('v12.tex.titel'),[[false,t('aus')],[true,t('an')]])+`<p class="hinweis">${t(VIERK.aus?'v12.tex.aus':'v12.tex.text',zahl(VIERK.paket.mb/1024,1))}</p>`:'')+w('rate',t(G('rate')),[[0,t(G('frei'))],...[30,60,90,120].map(v=>[v,v])])
- +kopf(1)+['schatten','umgeb','gi','sonden','dunst','wolken'].map(s).join('')+kopf(2)+['gras','weite','relief','spuren','spiegel'].map(s).join('')+kopf(3)+['fell','leute'].map(s).join('')
+ +kopf(1)+['schatten','umgeb','gi','sonden','dunst','wolken'].map(s).join('')+kopf(2)+['gras','weite','relief','spuren','spiegel'].map(s).join('')+kopf(3)+['haut','regung','fell','stoff','schmutz','leute'].map(s).join('')
  +kopf(4)+s('unschaerfe')+['tiefe','schein','korn','dunkel'].map(z).join('')
  +(eigenAn()?`<p class="hinweis"><button type="button" data-tu="wieStufe">${t(G('zurueck'))}</button></p>`:'')+'</div>'}
 // was ohne Neuladen geht, sofort uebernehmen. Die Grundstufe wechselt erst beim Laden
-function grafikSofort(){if(grundstufe()!==Q.name)return;const n=werteVon(Q.name,ein.eigen);let neu=false;for(const k of['tiefe','schein','korn','dunkel'])Q[k]=n[k];if(Q.aniso!==n.aniso)S.K.texturen(n.aniso);for(const k of['glatt','hoch','cas','px','msaa','zeit','spiegel','ssr','wolken','ao','gi','kon','strahl','sonden','leute','leuteZahl','schwung','dunst','unsch'])if(Q[k]!==n[k]){Q[k]=n[k];neu=true}if(neu)groesse()}
+function grafikSofort(){if(grundstufe()!==Q.name)return;const n=werteVon(Q.name,ein.eigen);let neu=false;for(const k of['tiefe','schein','korn','dunkel'])Q[k]=n[k];if(Q.aniso!==n.aniso)S.K.texturen(n.aniso);for(const k of['glatt','hoch','cas','px','msaa','zeit','spiegel','ssr','wolken','ao','gi','kon','strahl','sonden','leute','leuteZahl','schwung','dunst','unsch','haut','regung','stoff','schmutz'])if(Q[k]!==n[k]){Q[k]=n[k];neu=true}if(neu)groesse()}
 function setzeEigen(k,v){const g=grundstufe(),n=typeof v==='number',vor=n?STUFEN[g][k]:g;if(v===vor)delete ein.eigen[k];else ein.eigen[k]=v;sichere();grafikSofort();
  const f=document.activeElement===document.querySelector(`#optionen [data-eigen="${k}"][value="${v}"]`);optionenBlatt();if(f)document.querySelector(`#optionen [data-eigen="${k}"][value="${v}"]`)?.focus()}
 // ---------- Grafiktest (messung.js) ----------

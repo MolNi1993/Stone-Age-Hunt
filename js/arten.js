@@ -62,7 +62,7 @@ export const WERTE={
   fress:[.55,.40,-.1],vor:.20,drohNick:-.22,ohren:1,schwanz:-.55,breit:.165,sturz:{lang:1,kipp:1,kopf:.14,beinM:1.1,beinR:1.1},
   spur:2,spurG:[.068,0],haar:[.50,.36,.20],augen:[.0440,.9010,.7750]},
  // V15: lebt in den Oasen (krokodil.js), Gang in echse.js
- krokodil:{name:'Krokodil',flosser:1,koerper:'krokodil',echse:1,glanz:.55,buesch:.1,leben:200,v:[.55,1.25,4.4],schwimm:[.5,1.3,3.6],sicht:46,nase:18,ohr:1.05,wut:1,reich:2.5,biss:36,dreh:1.7,beute:{fleisch:5,fell:3,knochen:4},
+ krokodil:{name:'Krokodil',spalt:1,/* Pupille als senkrechter Spalt */flosser:1,koerper:'krokodil',echse:1,glanz:.55,buesch:.1,leben:200,v:[.55,1.25,4.4],schwimm:[.5,1.3,3.6],sicht:46,nase:18,ohr:1.05,wut:1,reich:2.5,biss:36,dreh:1.7,beute:{fleisch:5,fell:3,knochen:4},
   verhalten:'flosser',lauert:1,raub:1,feuer:0,stoss:{k:4,y:1},anlauf:9,ep:90,
   wucht:.7,taumel:.5,taumelV:.3,dick:1.0,wunde:.8,
   fress:[.2,.1,0],vor:.10,drohNick:-.1,ohren:0,schwanz:0,breit:.40,sturz:{lang:1,kipp:.3,kopf:.05,beinM:1,beinR:1},
@@ -118,7 +118,7 @@ export const WERTE={
   wucht:.95,taumel:.55,taumelV:.6,dick:1,wunde:1,
   fress:[.70,.48,-.05],vor:.24,drohNick:-.18,ohren:1,schwanz:-.7,breit:.145,sturz:{lang:1,kipp:1,kopf:.12,beinM:1,beinR:1},
   spur:2,spurG:[.060,0],haar:[.44,.35,.25],augen:[0.0293,0.8382,0.6610]},
- wfuchs:{name:'Wüstenfuchs',leben:14,v:[.9,2.6,9],sicht:60,nase:60,ohr:2,wut:0,dreh:4.6,beute:{fleisch:1,fell:1},
+ wfuchs:{name:'Wüstenfuchs',spalt:1,leben:14,v:[.9,2.6,9],sicht:60,nase:60,ohr:2,wut:0,dreh:4.6,beute:{fleisch:1,fell:1},
   verhalten:'beute',flucht:[5,.6,8,12],scheu:.75,anlauf:12,ep:8,
   wucht:2.2,taumel:.4,taumelV:.5,dick:1,wunde:.7,
   fress:[.62,.45,-.05],vor:.28,drohNick:-.25,ohren:1,schwanz:-.6,breit:.12,sturz:{lang:1,kipp:1,kopf:.12,beinM:1,beinR:1},

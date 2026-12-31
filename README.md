@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 18.0" src="https://img.shields.io/badge/Version-18.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** version 17 is a graphics update without a trailer of its own. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
+**Video:** a one-minute [comparison video](../../releases/latest) shows the same scenes in version 17 and version 18. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -78,20 +78,24 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 The pictures show the game at its highest graphics level, some of them without the interface. Many are scenes staged in the game for the trailers, including the ones with several players. Everything is rendered by the game engine.
 
-## Version 16 and version 17
+## Version 17 and version 18
 
 The same places at the same time of day, at the highest graphics level with the 4K textures. Nothing has been edited.
 
-| Version 16 | Version 17 |
+| Version 17 | Version 18 |
 |---|---|
-| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="Oasis, Version 16"><br>Oasis | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="Oasis, Version 17"><br>Oasis |
-| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Camp in the morning, Version 16"><br>Camp in the morning | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Camp in the morning, Version 17"><br>Camp in the morning |
-| <img src="docs/compare/forest-v16.jpg" width="100%" alt="Forest in the afternoon, Version 16"><br>Forest in the afternoon | <img src="docs/compare/forest-v17.jpg" width="100%" alt="Forest in the afternoon, Version 17"><br>Forest in the afternoon |
-| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Camp at 67 % resolution, Version 16"><br>Camp at 67 % resolution | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Camp at 67 % resolution, Version 17"><br>Camp at 67 % resolution |
-| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Enlarged detail: desert floor, Version 16"><br>Enlarged detail: desert floor | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Enlarged detail: desert floor, Version 17"><br>Enlarged detail: desert floor |
-| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Enlarged detail: binding on the bow, Version 16"><br>Enlarged detail: binding on the bow | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Enlarged detail: binding on the bow, Version 17"><br>Enlarged detail: binding on the bow |
-| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Enlarged detail: grass at the oasis, Version 16"><br>Enlarged detail: grass at the oasis | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Enlarged detail: grass at the oasis, Version 17"><br>Enlarged detail: grass at the oasis |
-| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Enlarged detail: mountains at 67 % resolution, Version 16"><br>Enlarged detail: mountains at 67 % resolution | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Enlarged detail: mountains at 67 % resolution, Version 17"><br>Enlarged detail: mountains at 67 % resolution |
+| <img src="docs/compare/face-v17.jpg" width="100%" alt="A face up close, Version 17"><br>A face up close | <img src="docs/compare/face-v18.jpg" width="100%" alt="A face up close, Version 18"><br>A face up close |
+| <img src="docs/compare/eyes-v17.jpg" width="100%" alt="Eyes up close, Version 17"><br>Eyes up close | <img src="docs/compare/eyes-v18.jpg" width="100%" alt="Eyes up close, Version 18"><br>Eyes up close |
+| <img src="docs/compare/hair-sun-v17.jpg" width="100%" alt="Hair in the evening sun, Version 17"><br>Hair in the evening sun | <img src="docs/compare/hair-sun-v18.jpg" width="100%" alt="Hair in the evening sun, Version 18"><br>Hair in the evening sun |
+| <img src="docs/compare/fire-circle-v17.jpg" width="100%" alt="Around the fire, Version 17"><br>Around the fire | <img src="docs/compare/fire-circle-v18.jpg" width="100%" alt="Around the fire, Version 18"><br>Around the fire |
+| <img src="docs/compare/horse-sun-v17.jpg" width="100%" alt="Horse in low sun, Version 17"><br>Horse in low sun | <img src="docs/compare/horse-sun-v18.jpg" width="100%" alt="Horse in low sun, Version 18"><br>Horse in low sun |
+| <img src="docs/compare/lion-sun-v17.jpg" width="100%" alt="Lion in low sun, Version 17"><br>Lion in low sun | <img src="docs/compare/lion-sun-v18.jpg" width="100%" alt="Lion in low sun, Version 18"><br>Lion in low sun |
+| <img src="docs/compare/cloak-storm-v17.jpg" width="100%" alt="A cloak in the storm, Version 17"><br>A cloak in the storm | <img src="docs/compare/cloak-storm-v18.jpg" width="100%" alt="A cloak in the storm, Version 18"><br>A cloak in the storm |
+| <img src="docs/compare/rain-v17.jpg" width="100%" alt="In the rain, Version 17"><br>In the rain | <img src="docs/compare/rain-v18.jpg" width="100%" alt="In the rain, Version 18"><br>In the rain |
+| <img src="docs/compare/snow-v17.jpg" width="100%" alt="In the snow, Version 17"><br>In the snow | <img src="docs/compare/snow-v18.jpg" width="100%" alt="In the snow, Version 18"><br>In the snow |
+| <img src="docs/compare/mud-v17.jpg" width="100%" alt="After a gallop along the river, Version 17"><br>After a gallop along the river | <img src="docs/compare/mud-v18.jpg" width="100%" alt="After a gallop along the river, Version 18"><br>After a gallop along the river |
+| <img src="docs/compare/fight-v17.jpg" width="100%" alt="In a fight, Version 17"><br>In a fight | <img src="docs/compare/fight-v18.jpg" width="100%" alt="In a fight, Version 18"><br>In a fight |
+| <img src="docs/compare/mourning-v17.jpg" width="100%" alt="Mourning, Version 17"><br>Mourning | <img src="docs/compare/mourning-v18.jpg" width="100%" alt="Mourning, Version 18"><br>Mourning |
 
 ## What is in the game
 
@@ -144,7 +148,7 @@ The same places at the same time of day, at the highest graphics level with the 
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
-- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Almost every effect has its own setting
+- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Skin, eyes and hair catch the light, faces show feelings, cloaks move like cloth, and rain, mud, dust and snow stay on people and animals. Almost every effect has its own setting
 - **A gentle start:** a short prologue teaches you to walk, hunt and butcher. You can skip it or play it again. The Wide Land suggests first goals
 - **Photo mode and comfort settings:** pause, move the camera freely, choose the focus and colours, and save the picture. You can also toggle running instead of holding the key, switch off camera sway and choose from three text sizes
 - **Saves you can keep:** four slots for each mode, and every save can be stored as a file or as text and loaded again on another computer
@@ -274,7 +278,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 16 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 17 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

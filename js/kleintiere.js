@@ -85,7 +85,7 @@ void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN);vec3
 #elif ART==3
  if(vF>.004){k+=c/PI*(uSonneF*sh*sat(-dot(n,uSonne))*.55+umgebung(-n)*.35);/* unter Wasser schimmert das Wasser selbst durch: echte Durchsicht zeigte dort das Ufer ohne Truebung */if(vP.y<-.02){k=mix(k,vec3(.0115,.0195,.0174)*(umgebung(vec3(0.,1.,0.))+uSonneF*max(uSonne.y,0.)),(1.-al)*.9);al=1.;}}
 #endif
- gl_FragColor=vec4(nebel(k,vP),ART==3?al:4./* Marke fuer die zeitliche Kantenglaettung, kern.js */);}`;
+ gl_FragColor=vec4(nebel(k,vP),ART==3?al:10./* Marke fuer die zeitliche Kantenglaettung, kern.js; 2 bis 3 ist Haut (hauttiefe.js) */);}`;
 const E=new T.Euler,QQ=new T.Quaternion,a1=new V,a2=new V,a3=new V;
 // Treffergroesse, Beute, Name im Sprachpaket
 const WERT={hase:{r:.19,b:1},lemming:{r:.07,b:0},huhn:{r:.15,b:1},rabe:{r:.20,b:0},ente:{r:.20,b:1},ammer:{r:.07,b:0},forelle:{r:.15,b:1},lachs:{r:.24,b:2},hecht:{r:.22,b:2},geier:{r:.30,b:0},viper:{r:.11,b:1},skorpion:{r:.05,b:0}};

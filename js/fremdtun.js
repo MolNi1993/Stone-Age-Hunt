@@ -1,6 +1,6 @@
 // Haltungen und Dinge, die nur die fremden Staemme brauchen. Sitzen, Naehen, Schaben und so weiter stehen in sippe.js (TAT).
 // Raum der Figur: +x links, +z vorn, y ueber der Sohle, Masse fuer Koerpergroesse 1
-import {T} from './kern.js';import {TAT} from './sippe.js';import {TAFEL} from './stammtafel.js';import {C,v3} from './form.js';
+import {T} from './kern.js';import {redet} from './regung.js';import {TAT} from './sippe.js';import {TAFEL} from './stammtafel.js';import {C,v3} from './form.js';
 const ss=T.MathUtils.smoothstep,S_=Math.sin;
 
 // womit ein Stamm Wache steht; nr: feste Zahl der Person, damit nicht alle dasselbe tragen
@@ -47,7 +47,7 @@ export const TUN={
  rede(P,p,H){
   if(!P.zuhoerer)return TUN.steh(P,p,H);
   const t=P.t0,z=S_(P.uhr*.42)*(P.seite?-1:1),k=ss(z,-.05,.25),a=.5+.5*S_(t*.9),b=.5+.5*S_(t*.63+2);
-  TAT.steh(P,p,H);P.fuss=[.11,.03,-.11,-.02];
+  if(k>.5&&P.t?.g?.visible)redet(P.t,.3);TAT.steh(P,p,H);P.fuss=[.11,.03,-.11,-.02];
   H.L.set(.17+.05*k*b,1.0+.16*k*a,.17+.18*k);H.R.set(-.16-.06*k*a,1.0+.20*k*b,.17+.20*k);P.nutz.L=P.nutz.R=1;
   p.brust=[.04,.10*S_(t*.4)*k,0];p.kopf=k>.5?[.03*S_(t*1.7),0,0]:[.05*Math.max(0,S_(t*2.6))*(S_(t*.35)>0?1:0),0,0]},
  // Fisch am Boden aufschneiden
