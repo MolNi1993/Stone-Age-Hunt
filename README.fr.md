@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 16.0" src="https://img.shields.io/badge/Version-16.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la vidéo se trouve sur la [page des versions](../../releases/latest).
+**Bande-annonce :** la version 17 est une mise à jour graphique sans bande-annonce propre. La [bande-annonce de la version 16](../../releases/tag/v16.0) montre tout ce que vous pouvez faire dans le jeu.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
@@ -77,6 +77,21 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 </p>
 
 Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Beaucoup sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
+
+## Version 16 et version 17
+
+Les mêmes lieux à la même heure, au niveau graphique le plus élevé et avec les textures 4K. Rien n’a été retouché.
+
+| Version 16 | Version 17 |
+|---|---|
+| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="L’oasis, Version 16"><br>L’oasis | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="L’oasis, Version 17"><br>L’oasis |
+| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Le camp le matin, Version 16"><br>Le camp le matin | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Le camp le matin, Version 17"><br>Le camp le matin |
+| <img src="docs/compare/forest-v16.jpg" width="100%" alt="La forêt l’après-midi, Version 16"><br>La forêt l’après-midi | <img src="docs/compare/forest-v17.jpg" width="100%" alt="La forêt l’après-midi, Version 17"><br>La forêt l’après-midi |
+| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Le camp à 67 % de résolution, Version 16"><br>Le camp à 67 % de résolution | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Le camp à 67 % de résolution, Version 17"><br>Le camp à 67 % de résolution |
+| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Détail agrandi : sol du désert, Version 16"><br>Détail agrandi : sol du désert | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Détail agrandi : sol du désert, Version 17"><br>Détail agrandi : sol du désert |
+| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Détail agrandi : ligature de l’arc, Version 16"><br>Détail agrandi : ligature de l’arc | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Détail agrandi : ligature de l’arc, Version 17"><br>Détail agrandi : ligature de l’arc |
+| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Détail agrandi : herbe de l’oasis, Version 16"><br>Détail agrandi : herbe de l’oasis | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Détail agrandi : herbe de l’oasis, Version 17"><br>Détail agrandi : herbe de l’oasis |
+| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Détail agrandi : montagnes à 67 % de résolution, Version 16"><br>Détail agrandi : montagnes à 67 % de résolution | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Détail agrandi : montagnes à 67 % de résolution, Version 17"><br>Détail agrandi : montagnes à 67 % de résolution |
 
 ## Contenu du jeu
 
@@ -129,7 +144,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Petite faune :** lièvres, lagopèdes, lemmings, canards, grues, corbeaux, un aigle, truites, saumons et brochets
 - **Nage et plongée** dans le lac et les bassins profonds de la rivière, avec pêche à la lance et réserve d’air limitée
 - **Atelier :** échangez viande, peaux et os contre un meilleur équipement
-- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement
+- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement, lumière douce renvoyée par le sable et la roche, contours lissés jusqu’à 8 fois et textures nettes même au loin. Presque chaque effet a son propre réglage
 - **Un début en douceur :** un court prologue vous apprend à marcher, à chasser et à dépecer. Vous pouvez le passer ou le rejouer. Les Grandes Terres proposent de premiers objectifs
 - **Mode photo et confort :** mettez en pause, déplacez librement la caméra, choisissez la netteté et les couleurs, puis enregistrez l’image. Vous pouvez aussi courir sans maintenir la touche, désactiver le balancement de la caméra et choisir parmi trois tailles de texte
 - **Des sauvegardes à conserver :** quatre emplacements par mode, et chaque partie peut être enregistrée sous forme de fichier ou de texte, puis rechargée sur un autre ordinateur
@@ -251,7 +266,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 250 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 253 Mo.
 
 ## L’héberger soi-même
 
@@ -259,7 +274,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 15 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 16 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

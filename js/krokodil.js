@@ -1,7 +1,7 @@
 // Krokodile der Oasen (V15). Bei Tag liegen sie am Ufer in der Sonne, sonst treiben sie reglos im Wasser, nur Augen und Nase schauen heraus.
 // Wer ans Ufer kommt, wird angeschlichen: sie tauchen, warten dicht an der Kante, stossen heraus und packen zu. Der Griff loest sich, wenn man zuschlaegt.
 // An Land sind sie langsam und wollen zurueck ins Wasser. Schwimmen, Tauchen, Treffer und der treibende Koerper kommen aus robben.js (Flosser).
-import {T} from './kern.js';import {Wesen,Herde} from './ki.js';import {Flosser} from './robben.js';import {hz} from './land.js';import {drinnen} from './modus.js';import {lage5} from './flosser.js';
+import {T} from './kern.js';import {Wesen,Herde} from './ki.js';import {Flosser,landspur} from './robben.js';import {hz} from './land.js';import {drinnen} from './modus.js';import {lage5} from './flosser.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,hyp=Math.hypot,zf=(a,b)=>a+Math.random()*(b-a),dw=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};
 const DA=[70,300],WEG=430,ERHOLT=5,HALTEN=3.4,LOESEN=16;
 let C=null,an=false,da=new Map,neu5=0;
@@ -66,6 +66,7 @@ export class Krokodil extends Flosser{
   vz*=1-.75*kl(Math.abs(dy)-.5,0,1);this.v+=kl(vz-this.v,-w.anlauf*dt,(this.zu==='angriff'?16:im?1.6:w.anlauf)*dt);if(this.v<1e-3){this.v=0;return}
   const x=p.x+Math.sin(this.yaw)*this.v*dt,z=p.z+Math.cos(this.yaw)*this.v*dt,h=W().hw(x,z);
   if(im&&meidet&&h>-.44&&h>W().hw(p.x,p.z)){/* nur dorthin nicht, wo es noch flacher wird; hinaus darf es immer */this.v=0;return}p.x=x;p.z=z;
+  if(!im)landspur(this,dt);
   if(im){if(h>-.34){const S=C.S;if(this.v>2){S.P.spritzer(x,.1,z,2.2);S.ton?.spiel('platsch',1.1,p,.7)}this.heraus()}}else if(h<-.43)this.hinein()}
  setzt(z){if(this.zu!==z)this.setz(z)}}
 // eine gewoehnliche Herde davon (Proben) bleibt einfach liegen

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 16.0" src="https://img.shields.io/badge/Version-16.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video is on the [Releases page](../../releases/latest).
+**Trailer:** version 17 is a graphics update without a trailer of its own. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -77,6 +77,21 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 </p>
 
 The pictures show the game at its highest graphics level, some of them without the interface. Many are scenes staged in the game for the trailers, including the ones with several players. Everything is rendered by the game engine.
+
+## Version 16 and version 17
+
+The same places at the same time of day, at the highest graphics level with the 4K textures. Nothing has been edited.
+
+| Version 16 | Version 17 |
+|---|---|
+| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="Oasis, Version 16"><br>Oasis | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="Oasis, Version 17"><br>Oasis |
+| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Camp in the morning, Version 16"><br>Camp in the morning | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Camp in the morning, Version 17"><br>Camp in the morning |
+| <img src="docs/compare/forest-v16.jpg" width="100%" alt="Forest in the afternoon, Version 16"><br>Forest in the afternoon | <img src="docs/compare/forest-v17.jpg" width="100%" alt="Forest in the afternoon, Version 17"><br>Forest in the afternoon |
+| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Camp at 67 % resolution, Version 16"><br>Camp at 67 % resolution | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Camp at 67 % resolution, Version 17"><br>Camp at 67 % resolution |
+| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Enlarged detail: desert floor, Version 16"><br>Enlarged detail: desert floor | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Enlarged detail: desert floor, Version 17"><br>Enlarged detail: desert floor |
+| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Enlarged detail: binding on the bow, Version 16"><br>Enlarged detail: binding on the bow | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Enlarged detail: binding on the bow, Version 17"><br>Enlarged detail: binding on the bow |
+| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Enlarged detail: grass at the oasis, Version 16"><br>Enlarged detail: grass at the oasis | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Enlarged detail: grass at the oasis, Version 17"><br>Enlarged detail: grass at the oasis |
+| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Enlarged detail: mountains at 67 % resolution, Version 16"><br>Enlarged detail: mountains at 67 % resolution | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Enlarged detail: mountains at 67 % resolution, Version 17"><br>Enlarged detail: mountains at 67 % resolution |
 
 ## What is in the game
 
@@ -129,7 +144,7 @@ The pictures show the game at its highest graphics level, some of them without t
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
-- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, and hair and fur that swing with every movement
+- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Almost every effect has its own setting
 - **A gentle start:** a short prologue teaches you to walk, hunt and butcher. You can skip it or play it again. The Wide Land suggests first goals
 - **Photo mode and comfort settings:** pause, move the camera freely, choose the focus and colours, and save the picture. You can also toggle running instead of holding the key, switch off camera sway and choose from three text sizes
 - **Saves you can keep:** four slots for each mode, and every save can be stored as a file or as text and loaded again on another computer
@@ -251,7 +266,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 250 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 253 MB.
 
 ## Host it yourself
 
@@ -259,7 +274,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 15 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 16 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

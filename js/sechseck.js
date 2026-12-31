@@ -8,7 +8,7 @@ void sechs(vec2 u,float s){vec2 t=mat2(1.,0.,-.57735027,1.15470054)*u*s,b=floor(
  vec3 w=vec3(-q.z*g,f-q.y*g,f-q.x*g);w*=w;w*=w*w;w/=w.x+w.y+w.z;w=max(w-.02,0.);sxG=w/(w.x+w.y+w.z);sxA=hash2(b+f);sxB=hash2(b+vec2(f,1.-f));sxC=hash2(b+vec2(1.-f,f));}
 void sechsAus(){sxG=vec3(1.,0.,0.);sxA=vec2(0.);}
 // staerkste Ecke und ihr Vorsprung 0..1, fuer alles, was nur eine Lage vertraegt
-vec3 sechsStark(){float m=max(sxG.x,max(sxG.y,sxG.z)),r=1.-m;return vec3(sxG.x>=m?sxA:sxG.y>=m?sxB:sxC,smoothstep(.05,.55,m-r));}
+vec3 sechsStark(){float m=max(sxG.x,max(sxG.y,sxG.z)),r=1.-m;return vec3(sxG.x>=m?sxA:sxG.y>=m?sxB:sxC,smoothstep(.0,.8,m-r));}
 // Farbe (a: Hoehe) und Normale einer Lage. dx, dy: Ableitungen des Kachelmasses
 void sechsLies(sampler2DArray F,sampler2DArray N,vec2 u,float l,vec2 dx,vec2 dy,out vec4 a,out vec3 n){
  if(sxG.x>.97){a=textureGrad(F,vec3(u+sxA,l),dx,dy);n=textureGrad(N,vec3(u+sxA,l),dx,dy).rgb;return;}

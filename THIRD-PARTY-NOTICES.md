@@ -9,6 +9,65 @@ License: MIT, Copyright © 2010-2026 three.js authors
 Full text: `vendor/three-LICENSE.txt`
 Source: https://threejs.org
 
+## SMAA (edge smoothing)
+
+Based on Subpixel Morphological Antialiasing, https://github.com/iryoku/smaa, in the version of the three.js examples. Rewritten for this game.
+
+```
+Copyright (C) 2013 Jorge Jimenez (jorge@iryoku.com)
+Copyright (C) 2013 Jose I. Echevarria (joseignacioechevarria@gmail.com)
+Copyright (C) 2013 Belen Masia (bmasia@unizar.es)
+Copyright (C) 2013 Fernando Navarro (fernandn@microsoft.com)
+Copyright (C) 2013 Diego Gutierrez (diegog@unizar.es)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software. As clarification, there is no
+requirement that the copyright notice and permission be included in binary
+distributions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## FidelityFX Super Resolution 1 and Contrast Adaptive Sharpening
+
+Based on https://github.com/GPUOpen-Effects/FidelityFX-FSR and https://github.com/GPUOpen-Effects/FidelityFX-CAS. Rewritten for this game.
+
+```
+Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+The license of Contrast Adaptive Sharpening has the same text with the notice "Copyright (c) 2020 Advanced Micro Devices, Inc. All rights reserved."
+
 ## Poly Haven
 
 Scans of ground, rocks, trees and plants and the sky photographs in `assets/` are based on material from Poly Haven. They were converted, scaled down and combined for this game.
@@ -101,3 +160,7 @@ Public domain or CC0 1.0 (public domain dedication):
 - Walrus and seal breath: Ben, https://www.inaturalist.org/observations/414909800 (CC0)
 - More animal voices, building and desert sounds: felix.blume, craigsmith, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
 - Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, craigsmith, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
+- Sahara frog (iNaturalist sound 1357759), Valentin Moser, https://www.inaturalist.org/observations/275660184, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Trumpeter finch (iNaturalist sound 147907), Tero Linjama, https://www.inaturalist.org/observations/64544980, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- House bunting (iNaturalist sound 1597190), Tero Linjama, https://www.inaturalist.org/observations/304664203, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Sahara frog (iNaturalist sound 2219639), Alex Rebelo, https://www.inaturalist.org/observations/412852564, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

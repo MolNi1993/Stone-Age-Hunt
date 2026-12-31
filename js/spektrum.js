@@ -3,13 +3,13 @@
 // (Schwere und Oberflaechenspannung). Wie steil sie sind und wohin sie laufen, bestimmt der Wind. Die grossen Wellen, auf denen Boote schaukeln, rechnet weiter see.js.
 // Die Kachel traegt in rg die Steigung, in b die Hoehe (in Standardabweichungen, fuer Schaum auf den Kaemmen), in a das Quadrat der Steigung: Daraus wird in der Ferne,
 // wo einzelne Wellen kleiner als ein Bildpunkt sind, die Breite der Sonnenstrasse
-import {T,Q} from './kern.js';import {see} from './see.js';
+import {T,Q,schaerf} from './kern.js';import {see} from './see.js';
 const NZ=44,L=[31,7.3,1.7],ZAHL=[[5,26],[5,30],[5,34]],G=256;
 let saat=91;const zuf=()=>{saat=Math.imul(saat^saat>>>15,2246822519)+0x9e3779b9>>>0;saat^=saat>>>13;return(saat>>>0)/4294967296};
 const WELLEN=L.map((l,n)=>{const W=[];while(W.length<NZ){const[a,b]=ZAHL[n],m=a*Math.pow(b/a,(W.length+zuf())/NZ),w=zuf()*Math.PI*2,x=Math.round(m*Math.cos(w)),z=Math.round(m*Math.sin(w)),r=Math.hypot(x,z);if(r<a*.8||W.some(q=>q.x===x&&q.z===z))continue;const k=2*Math.PI/l*r;W.push({x,z,k,dx:x/r,dz:z/r,w:Math.sqrt(9.81*k+7.4e-5*k*k*k),p:zuf()*6.283,g:.75+.5*zuf()})}return W});
 export class Spektrum{
  constructor(K){this.K=K;this.t=0;this.u={tS0:{value:null},tS1:{value:null},tS2:{value:null},uSpe:{value:new T.Vector4(.1,.1,.1,0)}};this.F=L.map(()=>new Float32Array(NZ*4));this.nr=0}
- baue(){this.r=L.map((_,i)=>new T.WebGLRenderTarget(G,G,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:8}));
+ baue(){this.r=L.map((_,i)=>new T.WebGLRenderTarget(G,G,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:Q.aniso}));for(const r of this.r)schaerf(r.texture);
   this.m=this.K.fsq(`uniform vec4 w[${NZ}];uniform float uH;void main(){vec2 s=vec2(0.);float h=0.;for(int i=0;i<${NZ};i++){vec4 q=w[i];float a=6.2831853*dot(q.xy,u)+q.z,l=inversesqrt(dot(q.xy,q.xy));s+=q.w*q.xy*l*cos(a);h+=q.w*l*sin(a);}
  /* Kaemme spitzer als Taeler */h*=uH;s*=1.+.42*clamp(h,-1.6,2.2);gl_FragColor=vec4(s,h,dot(s,s));}`,{w:{value:null},uH:{value:1}});for(let i=0;i<3;i++)this.u['tS'+i].value=this.r[i].texture}
  // wx, wz: wohin der Wind weht; seine Staerke kommt geglaettet aus see.js (.5 ruhig, ab 1.7 Sturm)

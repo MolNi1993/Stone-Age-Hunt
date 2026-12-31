@@ -1,6 +1,6 @@
 // Die Welt im Modus „Weites Land“: das Tal in der Mitte, rundherum endlose Landschaft aus land.js.
 // Zwei Raster (2 m und 8 m) wandern mit dem Auge mit; Baeume und Felsen entstehen kachelweise und verschwinden wieder
-import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2} from './kern.js';
+import {draussen,weltweg,umRing} from './pfade.js';import {T,U,Q,entpacke,bild,tex2,schaerf} from './kern.js';
 import {Welt,baumArt,bK,h32} from './welt.js';
 import {Land,Fenster,GEGEND,rau,hz} from './land.js';
 import {RAND,felsfrei} from './plaetze.js';import {KUESTE} from './kueste.js';import {HX,RUNDE} from './modus.js';import {karten} from './karten.js';import {kartenStuecke} from './kartenbau.js';import {Wuestenland} from './wuestenland.js';
@@ -18,8 +18,8 @@ export class WeiteWelt extends Welt{
   const F=this.FN=new Fenster(this.land,2,true),D=this.FF=new Fenster(this.land,8,false),[lx,lz]=this.lager;
   F.ziel(lx,lz,16);D.ziel(lx,lz,8);
   while(F.arbeit||D.arbeit){F.weiter(40);D.weiter(40);await new Promise(r=>setTimeout(r,0))}
-  const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t},hoch=d=>rep(this.basis(d)),mk=d=>{const t=new T.DataTexture(d,N,N);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;return rep(t)};
-  this.t.tHI.value=hoch(F.H);this.t.tMI.value=mk(F.M);this.t.tHA.value=hoch(D.H);this.t.tMA.value=mk(D.M);{const t=new T.DataArrayTexture(D.B2,N,N,2);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;this.bx.tBG.value=rep(t)}
+  const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t},hoch=d=>rep(this.basis(d)),mk=d=>{const t=new T.DataTexture(d,N,N);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;schaerf(t);return rep(t)};
+  this.t.tHI.value=hoch(F.H);this.t.tMI.value=mk(F.M);this.t.tHA.value=hoch(D.H);this.t.tMA.value=mk(D.M);{const t=new T.DataArrayTexture(D.B2,N,N,2);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;schaerf(t);this.bx.tBG.value=rep(t)}
   this.wasserStellen()}
  // Baeume des Tals stehen nur bis 900 m, dahinter waechst neuer Wald
  ohne(x,z){return Math.max(Math.abs(x),Math.abs(z))>=900}

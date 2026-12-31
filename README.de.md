@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 16.0" src="https://img.shields.io/badge/Version-16.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 17.0" src="https://img.shields.io/badge/Version-17.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Trailer:** Das Video liegt auf der [Release-Seite](../../releases/latest).
+**Trailer:** Version 17 ist eine Grafikversion ohne eigenen Trailer. Der [Trailer zu Version 16](../../releases/tag/v16.0) zeigt, was du im Spiel alles tun kannst.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
@@ -77,6 +77,21 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 </p>
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Viele sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
+
+## Version 16 und Version 17
+
+Dieselben Orte zur selben Tageszeit, in der höchsten Grafikstufe und mit den 4K-Texturen. Nichts ist nachbearbeitet.
+
+| Version 16 | Version 17 |
+|---|---|
+| <img src="docs/compare/oasis-v16.jpg" width="100%" alt="Oase, Version 16"><br>Oase | <img src="docs/compare/oasis-v17.jpg" width="100%" alt="Oase, Version 17"><br>Oase |
+| <img src="docs/compare/camp-morning-v16.jpg" width="100%" alt="Lager am Morgen, Version 16"><br>Lager am Morgen | <img src="docs/compare/camp-morning-v17.jpg" width="100%" alt="Lager am Morgen, Version 17"><br>Lager am Morgen |
+| <img src="docs/compare/forest-v16.jpg" width="100%" alt="Wald am Nachmittag, Version 16"><br>Wald am Nachmittag | <img src="docs/compare/forest-v17.jpg" width="100%" alt="Wald am Nachmittag, Version 17"><br>Wald am Nachmittag |
+| <img src="docs/compare/low-res-camp-v16.jpg" width="100%" alt="Lager bei 67 % Auflösung, Version 16"><br>Lager bei 67 % Auflösung | <img src="docs/compare/low-res-camp-v17.jpg" width="100%" alt="Lager bei 67 % Auflösung, Version 17"><br>Lager bei 67 % Auflösung |
+| <img src="docs/compare/near-ground-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wüstenboden, Version 16"><br>Vergrößerter Ausschnitt: Wüstenboden | <img src="docs/compare/near-ground-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wüstenboden, Version 17"><br>Vergrößerter Ausschnitt: Wüstenboden |
+| <img src="docs/compare/near-bow-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wicklung am Bogen, Version 16"><br>Vergrößerter Ausschnitt: Wicklung am Bogen | <img src="docs/compare/near-bow-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Wicklung am Bogen, Version 17"><br>Vergrößerter Ausschnitt: Wicklung am Bogen |
+| <img src="docs/compare/near-grass-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Gras an der Oase, Version 16"><br>Vergrößerter Ausschnitt: Gras an der Oase | <img src="docs/compare/near-grass-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Gras an der Oase, Version 17"><br>Vergrößerter Ausschnitt: Gras an der Oase |
+| <img src="docs/compare/near-low-res-v16.jpg" width="100%" alt="Vergrößerter Ausschnitt: Berge bei 67 % Auflösung, Version 16"><br>Vergrößerter Ausschnitt: Berge bei 67 % Auflösung | <img src="docs/compare/near-low-res-v17.jpg" width="100%" alt="Vergrößerter Ausschnitt: Berge bei 67 % Auflösung, Version 17"><br>Vergrößerter Ausschnitt: Berge bei 67 % Auflösung |
 
 ## Das steckt im Spiel
 
@@ -129,7 +144,7 @@ Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Ober
 - **Kleintiere:** Hasen, Schneehühner, Lemminge, Enten, Kraniche, Raben, ein Adler, Forellen, Lachse und Hechte
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
-- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, sowie Haare und Fell, die bei jeder Bewegung mitschwingen
+- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, Haare und Fell, die bei jeder Bewegung mitschwingen, weiches Licht, das Sand und Fels zurückwerfen, bis zu achtfach geglättete Kanten und Texturen, die auch in der Ferne scharf bleiben. Fast jeder Effekt hat einen eigenen Regler
 - **Ein sanfter Einstieg:** Ein kurzer Prolog zeigt dir Laufen, Jagen und Zerlegen. Du kannst ihn überspringen oder wiederholen. Im Weiten Land gibt es Vorschläge für erste Ziele
 - **Fotomodus und Bedienhilfen:** Halte das Spiel an, bewege die Kamera frei, wähle Schärfe und Farben und speichere das Bild. Außerdem kannst du Rennen umschalten statt halten, das Schwanken der Kamera abschalten und aus drei Schriftgrößen wählen
 - **Spielstände zum Aufheben:** vier Plätze für jeden Modus, und jeder Stand lässt sich als Datei oder als Text sichern und auf einem anderen Rechner wieder laden
@@ -251,7 +266,7 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 - **Jedes System mit Python:** im Projektordner `python -m http.server 8000` ausführen und `http://localhost:8000` öffnen.
 - Die `index.html` direkt zu öffnen klappt nicht, weil Browser Module aus Dateien blockieren.
 
-Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, starte in den Einstellungen den Grafiktest oder wähle eine niedrigere Grafikstufe. Beim ersten Start werden rund 250 MB geladen.
+Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, starte in den Einstellungen den Grafiktest oder wähle eine niedrigere Grafikstufe. Beim ersten Start werden rund 253 MB geladen.
 
 ## Selbst veröffentlichen
 
@@ -259,7 +274,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 15 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 16 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 

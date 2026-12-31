@@ -48,7 +48,7 @@ float dichte(vec3 p,float h,float fein){if(h<=0.||h>=1.)return 0.;vec3 q=vec3(p.
  vec3 z=textureLod(tN,q/vec3(4700.,6100.,4700.),0.).rgb-.45;float c=(uWo.x+.004-wolkFeld(q.xz+z.xy*800.,3.))/.23;if(c<=0.)return 0.;c=min(c,1.);
  // Kuppel ueber flachem Boden: am Rand flach, zur Mitte hin aufgetuermt. b: wie weit drinnen
  // Schmale Wolken bleiben niedrig: das grob gemittelte Feld sagt, wie breit es hier ringsum ist. Sonst staenden Hoerner am Himmel
- float br=smoothstep(-.18,.42,(uWo.x+.004-wolkFeld(q.xz+z.xy*400.,6.))/.23),o=.10+c*c*(3.-2.*c)*(.62+.9*z.z+.38*c)*(.14+.90*br),x=h/max(o,.08);if(x>=1.)return 0.;float b=sqrt(1.-x*x)*min(1.,c*3.)*smoothstep(0.,.05,h);if(fein<0.)return b-.12;
+ float br=min(smoothstep(-.18,.42,(uWo.x+.004-wolkFeld(q.xz+z.xy*400.,6.))/.23),smoothstep(-.10,.36,(uWo.x+.004-wolkFeld(q.xz+z.xy*600.,4.6))/.23)),o=.10+c*c*(3.-2.*c)*(.62+.9*z.z+.38*c)*(.14+.90*br),x=h/max(o,.08);if(x>=1.)return 0.;float b=sqrt(1.-x*x)*min(1.,c*3.)*smoothstep(0.,.05,h);if(fein<0.)return b-.12;
  // Blumenkohl: runde Ballen in acht Groessen fressen den Rand an, oben kraeftiger als am Boden
  float k=(1.-textureLod(tN,q/1700.,0.).r)*1.35;if(b<=k*.5)return 0.;
  if(fein>0.){float m=1.-textureLod(tN,q.zxy/560.+.3,0.).g;if(fein>.6)m+=(.45-textureLod(tN,q.yzx/163.,0.).g)*1.3*(fein-.6);k+=(m-.45)*1.4*fein*mix(.5,1.,x);}

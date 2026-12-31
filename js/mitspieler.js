@@ -55,6 +55,8 @@ export class Mitspieler{
   Z.tempo=Math.hypot(Z.v.x,Z.v.z);Z.t+=dt;if(!this.ich)return;
   const C=this.S.K.C.position,d=Math.hypot(C.x-Z.p.x,C.z-Z.p.z);fuehre(this,dt,d<=420);if(Z.reitet?.boot&&!Z.reitet.b)Z.reitet=null;// ohne Boot in Sicht keine Haltung dafuer
   if(d>420){this.F?.weg();this.F=null;this.leuchte(dt,d);return}
+  // Stiefelspur in Schnee, Sand und nasser Erde, in der Naehe des eigenen Spielers (V17)
+  if(Z.boden&&Z.tempo>.4&&!Z.reitet&&!Z.schw&&!Z.sprosse&&(this.sfW=(this.sfW||0)+Z.tempo*dt)>(Z.tempo>3.6?1.1:.72)){this.sfW=0;const E=this.S.J.p;if(Math.hypot(E.x-Z.p.x,E.z-Z.p.z)<24&&Z.p.y-this.S.W.hoehe(Z.p.x,Z.p.z)<.2)this.S.stapfe?.(Z.p.x,Z.p.z,Z.yaw+PI,this.sfS=!this.sfS)}
   (this.F??=zweite(Z,this.ich,this.ruest)).schritt(dt,Z);this.leuchte(dt,d)}
  // Licht und Flamme seiner Fackel, wie die eigene in buehne.js; den Platz im Licht vergibt lager.js
  leuchte(dt,d){

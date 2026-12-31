@@ -1,5 +1,5 @@
 // Tageslauf: Uhr, wandernde Sonne und Mond, weich ueberblendete Himmel, Wetter
-import {T,U,Q,material} from './kern.js';import {ZEITEN,HIMMEL_Q} from './himmel.js';import {schwelle} from './wolken.js';import {lagen} from './welt.js';import {jahrAn,lage,winterlich,winterArt,jahreszeit,himmelszeichen} from './unwetterplan.js';
+import {landton} from './landton.js';import {T,U,Q,material} from './kern.js';import {ZEITEN,HIMMEL_Q} from './himmel.js';import {schwelle} from './wolken.js';import {lagen} from './welt.js';import {jahrAn,lage,winterlich,winterArt,jahreszeit,himmelszeichen} from './unwetterplan.js';
 const kl=T.MathUtils.clamp,gl=T.MathUtils.smoothstep,mi=(a,b,t)=>a+(b-a)*t,mv=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 export const STUNDE=70;// echte Sekunden je Spielstunde
 export const AUF=5.9,UNTER=19.6;
@@ -73,7 +73,7 @@ export class Uhr{
   // Wolkenfeld: Bewoelkung nach Tageszeit und Wetter, von Tag zu Tag verschieden, bei Zeichen am Himmel duenn; der Zug haengt an der Spielzeit, so sehen im Mehrspieler alle dieselben Wolken
   {const Z_=this.zeit,ze=this.zei,m=kl(mi(a.cu,b.cu,t)+.18*Math.sin(Z_*.37)*Math.sin(Z_*.113+1.7),.04,.8);U.uWo.value.x=schwelle(mi(mi(m,.97,gl(bed,.05,.9)),m*.3,wz)*(1-.9*sd)*(1-.85*(ze?.frei||0))*(1-.55*(1-bed)*(S.W.wuestig||0)));U.uWo.value.z=-Z_*STUNDE*6.2;U.uWo.value.w=Z_*STUNDE*3.1;if(Q.wolken)U.uWolken.value=(1-bed)*(tags?.82:.6)}
   U.uSchnee.value=sn;const jz=U.uJz.value=this.jzZwang??jahreszeit(this.zeit);U.uNass.value=nassW;U.uTau.value=this.tau;U.uPfu.value=this.pfu*(1-wz);U.uRegen.value=reg;S.W.pegelA=this.pegel;U.uPegel.value=S.W.pegel=K.innen?S.Orte.hier?.pegel||0:this.pegel;K.mStr.uniforms.dicht.value=mi(mi(a.strahl,b.strahl,t),.0045,neb*.6)*(1-.85*bed);
-  const wind=mi(a.wind,b.wind,t)*(1+.7*reg+.5*sch-.4*neb)+this.sturm*1.7+sd*1.5,lo=K.look,A=a.look,B=b.look,df={belicht:1,saett:1.08,kontrast:1.06,min:.1,max:4};for(const x of LK)lo[x]=mi(A[x]??df[x],B[x]??df[x],t);lo.warm=mv(mv(A.warm,B.warm,t),[1,1,1],bed*.6);lo.saett*=1-.10*bed;lo.anpass=.75;if(sn>.3)lo.belicht*=1+.22*gl(sn,.3,.8);
+  const wind=mi(a.wind,b.wind,t)*(1+.7*reg+.5*sch-.4*neb)+this.sturm*1.7+sd*1.5,lo=K.look,A=a.look,B=b.look,df={belicht:1,saett:1.08,kontrast:1.06,min:.1,max:4};for(const x of LK)lo[x]=mi(A[x]??df[x],B[x]??df[x],t);lo.warm=mv(mv(A.warm,B.warm,t),[1,1,1],bed*.6);lo.saett*=1-.10*bed;lo.anpass=.75;landton.auf(S.W,K,lo,nacht);if(S.ton)S.ton.abend=h<5.5||h>18.8;if(sn>.3)lo.belicht*=1+.22*gl(sn,.3,.8);
   // Bodennebel (dunst.js): in ruhigen, feuchten Naechten steigt er aus Senken und Wasser, am dichtesten kurz nach Sonnenaufgang; nicht jeden Morgen gleich
   if(K.Du){const m=Math.max(gl(h,4,5.7)*(1-gl(h,7.8,10.4)),.40*nacht),tg=gl(wuerfel(this.tag+700)+.35*this.pfu,.12,.62),st=(1-gl(wind,.42,.95))*(1-wz)*(1-reg)*(1-sch);K.Du.misch=.034*m*tg*st+.016*neb*(1-wz);K.Du.hoch=mi(1.5,4.2,neb);K.Du.luft=.0035+.012*neb+.006*reg+.0035*nacht}
   const nz=nacht>.55?1:0;H.zeit=nz?'nacht':sn>.5?'schnee':L[i-(t<.5?1:0)][1];const alt=H.z;H.z={wind,nacht:nz,schnee:sn>.45?1:0,nebel:nb,look:{...lo,warm:lo.warm},hell:l};H.wind=wind;

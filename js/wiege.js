@@ -1,6 +1,6 @@
 // Saeugling im Tragekorb oder im Fellbuendel: nur das ruhige, schlafende Gesicht ist zu sehen.
 // Lage: Buendel liegt laengs auf z (Scheitel bei -z, Fuesse bei +z), Gesicht nach oben, Ursprung unter der Mitte.
-import {T,hole,bild,material} from './kern.js';
+import {T,hole,bild,material,schaerf} from './kern.js';
 import {Form,v3,zufall,teil,C} from './form.js';
 const V=T.Vector3,PI=Math.PI;
 let gesicht,mHaut,mFell,formen;
@@ -12,7 +12,7 @@ export async function ladeWiege(){
  g.setAttribute('uv',new T.Float32BufferAttribute(d.u.map(x=>x/4095),2));
  g.setAttribute('farbe',new T.Float32BufferAttribute(d.f.map(x=>x/255),3));
  g.setIndex(d.i);g.computeVertexNormals();g.computeBoundingSphere();
- const t=new T.Texture(b);t.flipY=false;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;
+ const t=new T.Texture(b);t.flipY=false;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;schaerf(t);t.needsUpdate=true;
  mHaut=material({name:'kindlein',uniforms:{tH:{value:t},uTon:{value:new T.Color(1,1,1)}},
   v:`attribute vec3 farbe;varying vec3 vP,vN,vC;varying vec2 vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=farbe;vU=uv;gl_Position=projectionMatrix*viewMatrix*w;}`,
   f:`uniform sampler2D tH;uniform vec3 uTon;varying vec3 vP,vN,vC;varying vec2 vU;void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}

@@ -41,16 +41,21 @@ void main(){ivec2 g=ivec2(gl_FragCoord.xy);int l=g.x/${K_};ivec2 i=ivec2(g.x-l*$
  float g_=1./float(STRAHLEN),m=neu?1.:uMisch;o0=mix(A0,vec4(b0,v.x)*g_,m);o1=mix(A1,vec4(bx,v.y)*g_,m);o2=mix(A2,vec4(by,v.z)*g_,m);o3=mix(A3,vec4(bz,v.w)*g_,m);
  if(!(dot(o0,o0)<1e9)){o0=vec4(0.,0.,0.,.5);o1=vec4(0.);o2=vec4(0.,0.,0.,.25);o3=vec4(0.);}}`,{...U,...this.g,a0:v(null),a1:v(null),a2:v(null),a3:v(null),uLo:v(new T.Vector2),uAlt:v(new T.Vector2),uNeu:v(1),uNr:v(new Array(L).fill(0)),uMisch:v(.1)},{glslVersion:T.GLSL3,defines:{STRAHLEN:8}});
   this.mSon=K.fsq(lic+KARTE+/*glsl*/`uniform sampler2D tT,a0,a1,a2,a3;uniform mat4 iP,iV;uniform vec2 px;uniform vec3 uM;
+// steht hier auf Hoehe y etwas Festes? Unter einem Dach ist Luft, darum zaehlt auch die unterste Flaeche
+bool wand(vec2 p,float y){vec2 t=kuv(p);float g=gY(t),o=tY(t);return g>y+.25||o>y+.1&&o>g+.3&&uY(t)<y-.05;}
 vec3 vp(vec2 q){ivec2 g=clamp(ivec2(q/px),ivec2(0),textureSize(tT,0)-1);vec4 c=iP*vec4(vec3((vec2(g)+.5)*px,texelFetch(tT,g,0).r)*2.-1.,1.);return c.xyz/c.w;}
 void main(){vec2 m=u+px*.5;float d0=texture2D(tT,m).r;gl_FragColor=vec4(1.,1.,1.,99999.);if(d0>=1.)return;vec3 e=vp(m);gl_FragColor.a=-e.z;vec3 P=(iV*vec4(e,1.)).xyz;float rand=max(abs(P.x-uM.x),abs(P.z-uM.z)),an=1.-smoothstep(20.,28.,rand);if(an<=0.)return;
  vec3 a=vp(m+vec2(px.x,0.))-e,b=e-vp(m-vec2(px.x,0.)),c=vp(m+vec2(0.,px.y))-e,f=e-vp(m-vec2(0.,px.y));vec3 n=normalize(mat3(iV)*cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(f.z)?c:f));
  vec3 q=P+n*.55;float h=q.y-gY(kuv(q.xz));an*=1.-smoothstep(12.,15.,h);if(an<=0.)return;float l=0.;for(int i=0;i<${L-1};i++)if(h>HO[i])l=float(i)+min(1.,(h-HO[i])/(HO[i+1]-HO[i]));
- vec2 w=(mod(q.xz/${M.toFixed(2)},${N}.)+1.)/vec2(${K_*L}.,${K_}.);float l0=min(floor(l),${L-2}.),k=l-l0;vec2 u0=w+vec2(l0/${L}.,0.),u1=u0+vec2(1./${L}.,0.);
- vec4 A=mix(texture2D(a0,u0),texture2D(a0,u1),k),X=mix(texture2D(a1,u0),texture2D(a1,u1),k),Y=mix(texture2D(a2,u0),texture2D(a2,u1),k),Z=mix(texture2D(a3,u0),texture2D(a3,u1),k);
+ // Zwischen vier Messpunkten gemittelt. Liegt eine Wand dazwischen, zaehlt der Punkt nicht mit, sonst sickerte das Licht von draussen durch eine Palisade (V17)
+ vec2 zw=q.xz/${M.toFixed(2)}-.5,w0=floor(zw),fr=zw-w0;int l0=int(min(floor(l),${L-2}.));float k=l-float(l0);vec4 g4=vec4((1.-fr.x)*(1.-fr.y),fr.x*(1.-fr.y),(1.-fr.x)*fr.y,fr.x*fr.y),g5=g4;
+ for(int i=0;i<4;i++){vec2 o=(w0+vec2(float(i&1),float(i>>1))+.5)*${M.toFixed(2)};bool zu=false;for(int j=1;j<=PRO;j++)zu=zu||wand(mix(q.xz,o,float(j)/float(PRO)),q.y);if(zu)g5[i]*=.02;}
+ float su=dot(g5,vec4(1.));g5=su<.02?g4:g5/su;
+ vec4 A=vec4(0.),X=vec4(0.),Y=vec4(0.),Z=vec4(0.);for(int i=0;i<4;i++){ivec2 o=ivec2(mod(w0+vec2(float(i&1),float(i>>1)),${N}.))+1;for(int j=0;j<2;j++){float ge=g5[i]*(j==0?1.-k:k);ivec2 t=ivec2(o.x+(l0+j)*${K_},o.y);A+=texelFetch(a0,t,0)*ge;X+=texelFetch(a1,t,0)*ge;Y+=texelFetch(a2,t,0)*ge;Z+=texelFetch(a3,t,0)*ge;}}
  // Himmel und zurueckgeworfenes Licht aus Richtung n, verglichen mit offener Flaeche
  float v=clamp((A.a+2.*(X.a*n.x+Y.a*n.y+Z.a*n.z)+.05)/(.55+.5*n.y),.0,1.);vec3 B=max(PI*(A.rgb+2.*(X.rgb*n.x+Y.rgb*n.y+Z.rgb*n.z)),0.);
  vec3 um=umgebung(n),bo=uBoden*(1.-sat(n.y*.55+.55)),neu=max((um-bo)*v+bo+B-uBoden*(.5-.5*n.y),um*.05);float nl=sat(dot(n,uSonne));vec3 fest=uSonneF*nl*(nl>0.?schatten(P,n):0.)+feuer(P,n,vec3(PI));
- vec3 F=clamp((neu+fest)/max(um+fest,vec3(1e-6)),vec3(.12),vec3(4.));if(!(dot(F,F)<1e4))F=vec3(1.);gl_FragColor.rgb=mix(vec3(1.),F,an);}`,{...U,...this.g,a0:v(null),a1:v(null),a2:v(null),a3:v(null),tT:v(null),iP:v(new T.Matrix4),iV:v(new T.Matrix4),px:v(new T.Vector2),uM:v(new T.Vector3)})}
+ vec3 F=clamp((neu+fest)/max(um+fest,vec3(1e-6)),vec3(.12),vec3(4.));if(!(dot(F,F)<1e4))F=vec3(1.);gl_FragColor.rgb=mix(vec3(1.),F,an);}`,{...U,...this.g,a0:v(null),a1:v(null),a2:v(null),a3:v(null),tT:v(null),iP:v(new T.Matrix4),iV:v(new T.Matrix4),px:v(new T.Vector2),uM:v(new T.Vector3)},{defines:{PRO:Q.sonden>1?5:3}})}
  // die drei Karten von oben und unten; nur wenn das Auge weit genug gewandert oder die letzte alt ist
  zeichne(){const K=this.K,R=K.R,c=K.C.position,g=this.g,x=Math.round(c.x),z=Math.round(c.z),y=this.S.W.hoehe(x,z),oben=y+75,unten=y-65;g.uKM.value.set(x,z,1/(2*HALB),0);g.uKY.value.set(oben,unten);
   const[a,b]=this.kam;a.position.set(x,oben,z);a.lookAt(x,unten,z);b.position.set(x,unten,z);b.lookAt(x,oben,z);for(const k of this.kam){k.near=0;k.far=oben-unten;k.updateProjectionMatrix();k.updateMatrixWorld()}
@@ -71,5 +76,5 @@ void main(){vec2 m=u+px*.5;float d0=texture2D(tT,m).r;gl_FragColor=vec4(1.,1.,1.
   this.mC??=K.fsq('uniform sampler2D a0,a1,a2,a3;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;layout(location=3)out vec4 o3;void main(){ivec2 g=ivec2(gl_FragCoord.xy);o0=texelFetch(a0,g,0);o1=texelFetch(a1,g,0);o2=texelFetch(a2,g,0);o3=texelFetch(a3,g,0);}',{a0:{value:null},a1:{value:null},a2:{value:null},a3:{value:null}},{glslVersion:T.GLSL3});
   b.scissor.set(ab*K_,0,n*K_,K_);K.voll(this.mP,b);['a0','a1','a2','a3'].forEach((k,i)=>this.mC.uniforms[k].value=b.textures[i]);a.scissor.set(ab*K_,0,n*K_,K_);K.voll(this.mC,a);a.scissor.set(0,0,K_*L,K_)}
  // nach dem Bild: Faktor je Bildpunkt in halber Groesse nach ziel
- bild(tT,ziel){const K=this.K,m=this.mSon.uniforms,c=K.C;m.tT.value=tT;m.iP.value.copy(c.projectionMatrixInverse);m.iV.value.copy(c.matrixWorld);m.px.value.set(1/K.W,1/K.H);m.uM.value.set(this.mP.uniforms.uLo.value.x*M+N*M/2,0,this.mP.uniforms.uLo.value.y*M+N*M/2);const a=this.b[0].textures;m.a0.value=a[0];m.a1.value=a[1];m.a2.value=a[2];m.a3.value=a[3];K.voll(this.mSon,ziel)}
+ bild(tT,ziel){const K=this.K,m=this.mSon.uniforms,c=K.C,pr=Q.sonden>1?5:3;if(this.mSon.defines.PRO!==pr){this.mSon.defines.PRO=pr;this.mSon.needsUpdate=true}m.tT.value=tT;m.iP.value.copy(c.projectionMatrixInverse);m.iV.value.copy(c.matrixWorld);m.px.value.set(1/K.W,1/K.H);m.uM.value.set(this.mP.uniforms.uLo.value.x*M+N*M/2,0,this.mP.uniforms.uLo.value.y*M+N*M/2);const a=this.b[0].textures;m.a0.value=a[0];m.a1.value=a[1];m.a2.value=a[2];m.a3.value=a[3];K.voll(this.mSon,ziel)}
 }

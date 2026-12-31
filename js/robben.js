@@ -10,6 +10,8 @@ const ZX=236,DA=[150,400],WEG=540,ERHOLT=4,TIEF=6,HOECHST=16;
 let C=null,an=false,da=new Map,bau=[],reihe=0,uhrT=0;
 const Q=()=>C.W.pegelA??C.W.pegel??0,Sch=()=>C.W.schollen,w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
 const nass=(x,z)=>C.W.hw(x,z)<-.42;
+// liegt hier Schnee? An der Kueste nach dem Land, sonst nach dem Wetter; ohne eindrueckbare Spuren (eindruck.js, erst ab hoch) auch
+const imSchnee=(x,z)=>{const k=C.W.kueste?.(x,z);return k?k.hoch>.5&&k.eis<.4:U.uSchnee.value>.3||!!C.S.Ei?.weich(x,z)};
 const istBoot=F=>!!F.reitet?.boot,imWasser=F=>istBoot(F)||!!F.schw;
 // Hoehe, auf der ein Bauch an einem Ort liegt: Scholle, Eis, Land oder halb im Wasser
 function flaeche(w,x,z){const e=w.e;if(e){const u=x-e.x,v=z-e.z;return Math.max(e.y+w.eo+e.nx*u+e.nz*v,-9)}const W=C.W,h=W.hoehe(x,z);return h>Q()-.4?h:Q()-.45*w.T.A.gr}
@@ -29,11 +31,16 @@ function lage(w,dt){
   w.np=(w.np||0)+(-kl(Math.atan2(a-b,f+h),-.8,.8)-(w.np||0))*k(7);w.nr=(w.nr||0)+(kl(Math.atan2(l-r,2*n),-.5,.5)-(w.nr||0))*k(7)}
  g.rotation.set(w.np,w.yaw,w.nr,'YXZ')}
 // Abbild beim Gast: die Umgebung aus den Paketen lesen
+// Spuren an Land (V17), auch fuer die Abbilder beim Gast. Krokodil: abwechselnd die Fuesse, dazwischen der Schwanz, der hinter ihm schleift.
+// Robbe und Walross: eine Rinne im Schnee, wo sie auf dem Bauch rutschen; auf blankem Eis bleibt nichts
+export function landspur(t,dt){const w=t.w,p=t.p,g=t.gr,sx=Math.sin(t.yaw),sz=Math.cos(t.yaw),Sp=C.S.Sp;if(w.paddel||(t.d??99)>160||!(t.v>.03))return;t.rinne=(t.rinne||0)+t.v*dt;
+ if(w.echse){if(t.rinne>.34*g){t.rinne=0;t.li=!t.li;const q=(t.li?1:-1)*.42*g;Sp.neu(w.spur,p.x+sz*q,p.z-sx*q,t.yaw,w.spurG[0]*1.5*g,t);Sp.neu(10,p.x-sx*1.5*g,p.z-sz*1.5*g,t.yaw,.34*g,t)}}
+ else if(t.rinne>(w.schwer?1.5:.9)){t.rinne=0;if(imSchnee(p.x,p.z))Sp.neu(10,p.x-sx*.5,p.z-sz*.5,t.yaw,w.schwer?1.7:1,t)}}
 function abbild(w,dt){
  const o=w.o,im=o.ruessel>.5?'wasser':'eis';if(w.im&&w.im!==im)platsch(w,im==='wasser'?1:.5);w.im=im;o.ruessel=0;
  if(im==='wasser'){w.e=null;w.tief=(w.tief||0)+((w.auf||0)*TIEF-(w.tief||0))*(1-Math.exp(-dt*4));w.kopf5=0}
  else{w.kopf5=w.auf||0;w.tief=0;if((w.eT=(w.eT||0)-dt)<0){w.eT=.4;binde(w)}}
- w.auf=0;w.T.auf=w.w.paddel&&im==='eis'?w.kopf5:0;lage(w,dt)}
+ w.auf=0;w.T.auf=w.w.paddel&&im==='eis'?w.kopf5:0;lage(w,dt);if(im==='eis'&&!w.e&&!w.tot)landspur(w,dt)}
 // auf welcher Scholle liegt es?
 function binde(w,q=Sch()?.auf(w.p.x,w.p.z,.05)){if(!q){w.e=null;return}const e=q.e,u=w.p.x-e.x,v=w.p.z-e.z;if(w.e!==e){w.e=e;w.eo=q.y-(e.y+e.nx*u+e.nz*v)}merke(w)}
 const merke=w=>{const e=w.e,u=w.p.x-e.x,v=w.p.z-e.z,s=Math.sin(e.a),c=Math.cos(e.a);w.lx=u*c-v*s;w.lz=u*s+v*c;w.ea=e.a};
@@ -180,7 +187,8 @@ export class Flosser extends Wesen{
   vz*=1-.6*kl(Math.abs(dy)-.6,0,1);const be=im?w.anlauf*1.6:w.anlauf;this.v+=kl(vz-this.v,-be*dt,be*dt);if(this.v<1e-3)this.v=0;
   /* an Land geht es in Schueben voran */const sch=im?1:1+.55*Math.sin(this.T.ph*PI*2-.6),x=p.x+Math.sin(this.yaw)*this.v*sch*dt,z=p.z+Math.cos(this.yaw)*this.v*sch*dt;
   if(im){if(W.hw(x,z)>-.42){this.v*=.5;this.zr=this.yaw+PI*.8;return}p.x=x;p.z=z;return}
-  p.x=x;p.z=z;{const ph=this.T.ph;if(!this.w.echse&&this.v>.4&&ph<(this.ph5||0)&&(this.d??99)<34)C.S.ton?.spiel('rutsch',this.w.schwer?.8:.5,p,this.w.schwer?.75:1.05);this.ph5=ph}if(this.v<.01){if(this.e)merke(this);return}
+  p.x=x;p.z=z;if(!this.w.echse)landspur(this,dt);
+  {const ph=this.T.ph;if(!this.w.echse&&this.v>.4&&ph<(this.ph5||0)&&(this.d??99)<34)C.S.ton?.spiel('rutsch',this.w.schwer?.8:.5,p,this.w.schwer?.75:1.05);this.ph5=ph}if(this.v<.01){if(this.e)merke(this);return}
   const e=Sch()?.auf(x,z,-.05);if(e)binde(this,e);else{this.e=null;if(nass(x,z)){this.hinein();return}}
   // Schleifspur im Schnee
   if(!this.e&&!this.w.echse&&(this.spur+=this.v*dt)>gr*.8){this.spur=0;if(this.v>1.5&&(this.d??99)<60)C.S.P.schnee(x,p.y,z,.25*gr)}}}

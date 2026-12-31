@@ -1,7 +1,7 @@
 // Eindruecke im Boden (V15): Fuesse, Hufe und gefallene Koerper druecken Schnee, Sand und nasse Erde wirklich ein. Aus den Listen der Spuren
 // (spuren.js) entsteht von oben gesehen eine Tiefenkarte von 32 m um die Kamera; der Boden (welt.js, DRUCK) rechnet daraus Vertiefung,
 // aufgeworfenen Rand und Eigenschatten. Es gibt keinen Zustand auf der Grafikkarte: die Karte wird aus den Listen neu gemalt, sobald sich etwas aendert.
-import {T,U,Q} from './kern.js';import {drinnen} from './modus.js';import {WUESTE} from './wueste.js';
+import {T,U,Q,schaerf} from './kern.js';import {drinnen} from './modus.js';import {WUESTE} from './wueste.js';
 // tDr: r Tiefe, g aufgeworfener Rand. uDr: Mitte x und z, 1/Breite, 1 sobald die Karte gilt
 export const DR={tDr:{value:null},uDr:{value:new T.Vector4(0,0,1/32,0)}};
 // wie sehr die Karte an einer Stelle gilt: zum Rand und in die Ferne laeuft sie aus (Boden und Aufkleber muessen dasselbe rechnen)
@@ -54,7 +54,7 @@ const _n=new T.Vector3,_f=new T.Vector3;
 export class Eindruck{
  // Sp Faehrten, Sf Stiefel im Schnee, Sb Stiefel und Mulden in Sand, Schlamm und Schnee
  constructor(S){this.S=S;this.K=S.K;this.W=S.W;this.Q=[S.Sp,S.Sf,S.Sb];const n=Q.druck>1?2048:1024;
-  this.rt=new T.WebGLRenderTarget(n,n,{format:T.RGFormat,type:T.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,anisotropy:8});DR.tDr.value=this.rt.texture;
+  this.rt=new T.WebGLRenderTarget(n,n,{format:T.RGFormat,type:T.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,anisotropy:Q.aniso});schaerf(this.rt.texture);DR.tDr.value=this.rt.texture;
   this.Z=new T.Scene;this.Z.matrixAutoUpdate=false;this.C=new T.Camera;this.u=this.Q.map((q,i)=>{const u={uDr:DR.uDr,uRausch:U.uRausch,uAlle:{value:i===2?1:0}},m=new T.ShaderMaterial({uniforms:u,vertexShader:V_,fragmentShader:F_,depthTest:false,depthWrite:false,side:T.DoubleSide,transparent:true,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor});m.name='eindruck';const M=new T.Mesh(q.g,m);M.frustumCulled=false;this.Z.add(M);return u});
   S.Sb.M.visible=false;S.Sp.weich=(x,z)=>this.weich(x,z);this.st='';this.t=0;this.K.vorBild.push(()=>this.male())}
  // gibt der Boden hier auch ohne Schneedecke nach? Sand der Wueste, Schnee am Eismeer, vom Regen aufgeweichte Erde

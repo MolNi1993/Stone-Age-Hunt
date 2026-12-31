@@ -129,7 +129,7 @@ export const WERTE={
   fress:[.42,.30,.05],vor:.16,drohNick:-.30,ohren:1,schwanz:.4,breit:.20,sturz:{lang:1.1,kipp:1,kopf:.12,beinM:1.1,beinR:1.2},
   spur:5,spurG:[.062,0],haar:[.20,.13,.09],augen:[0.0328,0.6193,0.6563]},
  wildschwein:{name:'Wildschwein',leben:135,v:[1.1,3.3,11],sicht:45,nase:145,ohr:1.2,wut:0.6,reich:1.7,biss:28,dreh:2.6,beute:{fleisch:5,fell:2,knochen:2},
-  buesch:.6,verhalten:'wehrhaft',droh:{t:1.1,weit:20},stoss:{k:5,y:2.2},festAb:6,feuer:7,frisst:1,anlauf:8,ep:35,
+  buesch:.6,verhalten:'wehrhaft',/* verletzt entkommen: bleibt stehen und nimmt an, wer zu nah kommt (V17) */stellt:1,droh:{t:1.1,weit:20},stoss:{k:5,y:2.2},festAb:6,feuer:7,frisst:1,anlauf:8,ep:35,
   wucht:.7,taumel:.9,taumelV:.6,kopf:1.4,schaedel:.10,dick:.88,wunde:.95,
   fress:[.10,.12,.10],vor:.03,drohNick:.15,ohren:1,schwanz:.5,breit:.17,sturz:{lang:1.1,kipp:1,kopf:.14,beinM:1,beinR:1},
   spur:1,spurG:[.045,.012],huf:{n:'huf',z:3,max:.8,a:.10,b:.055,k:.7,r:1.1},haar:[.22,.18,.15]},
