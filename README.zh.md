@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 20.0" src="https://img.shields.io/badge/Version-20.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 21.0" src="https://img.shields.io/badge/Version-21.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**视频：** 一分钟的[对比视频](../../releases/latest)展示了相同场景在第 19 版和第 20 版中的样子。[第 16 版的预告片](../../releases/tag/v16.0)展示了游戏中的各种玩法。
+**视频：** 一分钟的[对比视频](../../releases/latest)展示了相同场景在第 20 版和第 21 版中的样子。[第 16 版的预告片](../../releases/tag/v16.0)展示了游戏中的各种玩法。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
@@ -77,25 +77,6 @@
 </p>
 
 图片展示的是最高画质下的游戏画面，其中几张不带界面，有许多张是为预告片在游戏中布置的场景，包括多名玩家的画面。所有画面均由游戏引擎渲染。
-
-## 第 19 版与第 20 版
-
-同样的地点、同样的时刻，最高画质并开启 4K 纹理。图片未经任何处理。
-
-| 版本 19 | 版本 20 |
-|---|---|
-| <img src="docs/compare/ford-v19.jpg" width="100%" alt="渡口的兽群, 版本 19"><br>渡口的兽群 | <img src="docs/compare/ford-v20.jpg" width="100%" alt="渡口的兽群, 版本 20"><br>渡口的兽群 |
-| <img src="docs/compare/rain-lake-v19.jpg" width="100%" alt="湖上的雨, 版本 19"><br>湖上的雨 | <img src="docs/compare/rain-lake-v20.jpg" width="100%" alt="湖上的雨, 版本 20"><br>湖上的雨 |
-| <img src="docs/compare/oasis-v19.jpg" width="100%" alt="绿洲的静水, 版本 19"><br>绿洲的静水 | <img src="docs/compare/oasis-v20.jpg" width="100%" alt="绿洲的静水, 版本 20"><br>绿洲的静水 |
-| <img src="docs/compare/storm-sea-v19.jpg" width="100%" alt="水上的风暴, 版本 19"><br>水上的风暴 | <img src="docs/compare/storm-sea-v20.jpg" width="100%" alt="水上的风暴, 版本 20"><br>水上的风暴 |
-| <img src="docs/compare/wet-camp-v19.jpg" width="100%" alt="雨后的营地, 版本 19"><br>雨后的营地 | <img src="docs/compare/wet-camp-v20.jpg" width="100%" alt="雨后的营地, 版本 20"><br>雨后的营地 |
-| <img src="docs/compare/winter-camp-v19.jpg" width="100%" alt="冬天的营地, 版本 19"><br>冬天的营地 | <img src="docs/compare/winter-camp-v20.jpg" width="100%" alt="冬天的营地, 版本 20"><br>冬天的营地 |
-| <img src="docs/compare/pack-ice-v19.jpg" width="100%" alt="浮冰, 版本 19"><br>浮冰 | <img src="docs/compare/pack-ice-v20.jpg" width="100%" alt="浮冰, 版本 20"><br>浮冰 |
-| <img src="docs/compare/ground-v19.jpg" width="100%" alt="砾石岸上的石块, 版本 19"><br>砾石岸上的石块 | <img src="docs/compare/ground-v20.jpg" width="100%" alt="砾石岸上的石块, 版本 20"><br>砾石岸上的石块 |
-| <img src="docs/compare/trail-v19.jpg" width="100%" alt="草丛中的小径, 版本 19"><br>草丛中的小径 | <img src="docs/compare/trail-v20.jpg" width="100%" alt="草丛中的小径, 版本 20"><br>草丛中的小径 |
-| <img src="docs/compare/forest-edge-v19.jpg" width="100%" alt="逆光的林缘, 版本 19"><br>逆光的林缘 | <img src="docs/compare/forest-edge-v20.jpg" width="100%" alt="逆光的林缘, 版本 20"><br>逆光的林缘 |
-| <img src="docs/compare/old-wall-v19.jpg" width="100%" alt="老旧的木栅, 版本 19"><br>老旧的木栅 | <img src="docs/compare/old-wall-v20.jpg" width="100%" alt="老旧的木栅, 版本 20"><br>老旧的木栅 |
-| <img src="docs/compare/trunk-v19.jpg" width="100%" alt="山坡上的猛犸, 版本 19"><br>山坡上的猛犸 | <img src="docs/compare/trunk-v20.jpg" width="100%" alt="山坡上的猛犸, 版本 20"><br>山坡上的猛犸 |
 
 ## 游戏内容
 
@@ -148,7 +129,7 @@
 - **小动物：** 野兔、雷鸟、旅鼠、野鸭、鹤、渡鸦、一只鹰、鳟鱼、鲑鱼和狗鱼
 - **游泳与潜水：** 可以在湖泊和河流深潭中潜水，用长矛捕鱼，氧气有限
 - **工坊：** 用肉、毛皮和骨头换取更好的装备
-- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，映出四周景物的水洼和冰面，雾气与光束，随距离逐渐变柔的影子，拍打海岸的浪花，随动作摆动的头发和皮毛，沙地与岩石反射的柔和光线，最高 8 倍的边缘平滑，以及远处依然清晰的纹理。皮肤、眼睛和头发映着光线，脸上看得出情绪，披风像布料一样摆动，雨水、泥巴、尘土和雪会留在人和动物身上。水会回应每一步，积雪有了厚度，草地会留下走过的痕迹，木头随岁月风化。天空根据太阳的位置计算得出，月亮有圆有缺，风暴从远处袭来，火焰有了立体感。几乎每种效果都有单独的设置
+- **逼真的画面：** 茂密的森林和草地，由细密发丝构成的毛皮与头发，会投下影子的火光，层层分明的岩壁，步态各异的动物，影子掠过大地的云层，雪地和沙地上的足迹，映出四周景物的水洼和冰面，雾气与光束，随距离逐渐变柔的影子，拍打海岸的浪花，随动作摆动的头发和皮毛，沙地与岩石反射的柔和光线，最高 8 倍的边缘平滑，以及远处依然清晰的纹理。皮肤、眼睛和头发映着光线，脸上看得出情绪，披风像布料一样摆动，雨水、泥巴、尘土和雪会留在人和动物身上。营地和岩石伫立在地平线上，鸟群在空中转向，视野距离可调至四倍。水会回应每一步，积雪有了厚度，草地会留下走过的痕迹，木头随岁月风化。天空根据太阳的位置计算得出，月亮有圆有缺，风暴从远处袭来，火焰有了立体感。几乎每种效果都有单独的设置
 - **轻松上手：** 简短的序章会教你行走、狩猎和分割猎物，可以跳过，也可以重玩。辽阔大地会为你建议最初的目标
 - **拍照模式与舒适选项：** 暂停游戏，自由移动镜头，选择对焦和色调，然后保存照片。你还可以把奔跑改为按一下切换，关闭镜头晃动，并在三种文字大小中选择
 - **可以保留的存档：** 每个模式有四个存档位，每个存档都能保存为文件或文本，并在另一台电脑上重新载入
@@ -270,7 +251,7 @@
 - **任何装有 Python 的系统：** 在项目文件夹中运行 `python -m http.server 8000`，然后打开 `http://localhost:8000`。
 - 直接打开 `index.html` 无法运行，因为浏览器会阻止从文件加载模块。
 
-在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中运行画质测试，或选择较低的画质。首次启动约需加载 248 MB。
+在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中运行画质测试，或选择较低的画质。首次启动约需加载 249 MB。
 
 ## 自行部署
 
@@ -278,7 +259,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 19 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 20 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 

@@ -207,7 +207,7 @@ let faden=null;
 function leine(){
  const K=FI?.g.K[0],m=K&&[...K.M.values()].find(m=>m.angelt&&m.k>=1&&!m.t.weit),da=m&&nahe(K.b,60);if(!da){if(faden)faden.visible=false;return}
  if(!faden){const f=new Form;f.rohr([v3(0,0,0),v3(0,0,1)],.0018,FARBE.sehne,4,{seg:4,sub:1,deckel:0});faden=mesh(f.geo(),C.S)}
- if(!faden.parent)C.S.K.D.add(faden);
+ if(!faden.parent)C.S.K.B.add(faden);
  m.t.punkt('vDR',_a,.55);const o=K.b.ort(-1.15,m.platz[1]+.75,0,_b);o.y=Q()+C.W.welle(o.x,o.z)-.05;const d=_c.copy(o).sub(_a),l=d.length();faden.visible=true;faden.position.copy(_a);faden.quaternion.setFromUnitVectors(v3(0,0,1),d.divideScalar(l||1));faden.scale.set(1,1,l);faden.updateMatrixWorld(true)}
 // Zuruf zu den Fischern: einmal am Tag ein Fisch, sonst Tausch von Boot zu Boot oder vom Ufer aus
 const RUF=13;

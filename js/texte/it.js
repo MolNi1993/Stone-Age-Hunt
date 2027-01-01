@@ -24,7 +24,7 @@ export default {
  kommen:'Arrivano.',mehr:'Altri lupi!',geflohen:'Un lupo è fuggito',tonAus:'Audio spento',tonAn:'Audio acceso',keinVoll:'Lo schermo intero qui non è consentito.',
  vollendet:'Caccia riuscita',enterLager:'Invio: torna al campo',reiche:'Ricco bottino',gefallen:'Sei caduto',haende:'{0} impronte di mano su 3',gruende:['Caccia riuscita','Un tiro su due a segno','Quasi illeso'],verloren:'Il clan ti trova e ti riporta a casa. Metà del bottino è perduta.',
  getroffen:'Colpi a segno',von:'{0} su {1}',weit:'Tiro più lungo',dauer:'Durata',min:'{0} min',naechste:'Prossima caccia',nochmal:'Ancora una volta',versuch:'Riprova',insLager:'Torna al campo',
- grafik:'Grafica',stufen:['Bassa','Media','Alta','Ultra'],neuLaden:'Cambiando il livello grafico la valle viene ricaricata.',jetztLaden:'Ricarica ora',auto:'Riduci la risoluzione se va a scatti',an:'Sì',aus:'No',schwer:'Difficoltà',grade:['Facile','Normale','Difficile'],blut:'Sangue',yinv:'Inverti il mouse in verticale',maus:'Sensibilità del mouse',fov:'Campo visivo',alles:'Volume',musik:'Musica',prozent:'{0}%',
+ grafik:'Grafica',stufen:['Bassa','Media','Alta','Ultra','Estrema'],neuLaden:'Cambiando il livello grafico la valle viene ricaricata.',jetztLaden:'Ricarica ora',auto:'Riduci la risoluzione se va a scatti',an:'Sì',aus:'No',schwer:'Difficoltà',grade:['Facile','Normale','Difficile'],blut:'Sangue',yinv:'Inverti il mouse in verticale',maus:'Sensibilità del mouse',fov:'Campo visivo',alles:'Volume',musik:'Musica',prozent:'{0}%',
  wind:['N','NE','E','SE','S','SO','O','NO'],
 sippe:'Clan',faehig:'Abilità',zumMenue:'Salva e torna al menu principale',weiterspielen:'Continua a giocare',hauptmenue:'Menu principale',
  leute:{

@@ -32,7 +32,7 @@ function sammle(){
  for(const p of L)if(!O.some(o=>o.id===p.id)){const u=ufer(C.W,p.x,p.z);if(u)O.push({id:p.id,...u,m:null,bm:null,k:''})}}
 // Liegeplatz: i-tes Boot nebeneinander, Heck am Kies, Bug zum Wasser
 function platz(o,i){const s=Math.sin(o.yaw),c=Math.cos(o.yaw),q=[0,3.4,-3.4,6.6,-6.6][i%5];let d=0;while(d<14&&C.W.hoehe(o.x+c*q+s*d,o.z-s*q+c*d)>-.34)d+=.25;return[o.x+c*q+s*d,o.z-s*q+c*d]}
-const raeume=o=>{o.m&&C.S.K.D.remove(o.m);o.bm&&C.S.K.D.remove(o.bm);if(o.f){o.f.an=0;o.f=null}o.m=o.bm=null;o.k=''};
+const raeume=o=>{o.m&&o.m.removeFromParent();o.bm&&o.bm.removeFromParent();if(o.f){o.f.an=0;o.f=null}o.m=o.bm=null;o.k=''};
 function setze(m,x,z,yaw,h=0,neig=0){m.position.set(x,C.W.hoehe(x,z)+h,z);m.rotation.order='YXZ';m.rotation.set(neig,yaw,0);m.updateMatrixWorld(true);return m}
 // Bauplatz und Zeichen an den Stand angleichen
 function richte(o){
@@ -166,7 +166,7 @@ function wolf(h){
 
 // ---------- Angeln: Handleine mit Schwimmer ----------
 let gA=null;
-function leine(){if(gA)return gA;const f=new Form;f.rohr([v3(0,0,0),v3(0,0,1)],.0016,FARBE.sehne,4,{seg:4,sub:1,deckel:0});const g=f.geo();gA={k:F.mesh(F.korkForm(),C.S),a:F.mesh(g,C.S),b:F.mesh(g,C.S),h:new Glied(C.K,'faust',-1),G:new T.Group};gA.G.add(gA.h.o);C.J.wurzel.add(gA.G);C.S.K.D.add(gA.k,gA.a,gA.b);return gA}
+function leine(){if(gA)return gA;const f=new Form;f.rohr([v3(0,0,0),v3(0,0,1)],.0016,FARBE.sehne,4,{seg:4,sub:1,deckel:0});const g=f.geo();gA={k:F.mesh(F.korkForm(),C.S),a:F.mesh(g,C.S),b:F.mesh(g,C.S),h:new Glied(C.K,'faust',-1),G:new T.Group};gA.G.add(gA.h.o);C.J.wurzel.add(gA.G);C.S.K.B.add(gA.k,gA.a,gA.b);return gA}
 const leineAn=x=>{if(gA)for(const m of[gA.k,gA.a,gA.b,gA.G])m.visible=!!x};
 // Wo oft gefischt wurde, beisst es seltener; ueber Nacht erholt es sich
 const zelle=(x,z)=>Math.round(x/45)+'_'+Math.round(z/45);

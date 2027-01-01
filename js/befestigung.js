@@ -56,7 +56,7 @@ function raeume(s){s.f?.weg();s.f=null;loescheAlle(s);C.W.kahl('wall_'+s.id,[]);
 const aus=f=>{for(const q of f||[])q.an=0};
 function loescheAlle(s){for(const i in s.fl)aus(s.fl[i]);s.fl={}}
 // Formen, Sperren, Boden und Aussparung an den Stand angleichen
-function richte(s,gleich){
+function richte(s,gleich){if(C.S.K.Vd)C.S.K.Vd.alt=true;/* was steht, versperrt den Blick neu */
  const{p,w}=s,pi=R.pf(p),tuer=!!w.hat.pforte&&R.steht(w,pi),k=w.z.map((x,i)=>x>0?w.m[i]?2:1:0).join('')+'|'+(w.hat.turm||0)+(w.hat.torhaus||0)+'|'+(w.hat.tor&&w.t>0&&R.steht(w,0)?1:0)+(tuer?1:0);
  if(k!==s.k){s.k=k;const Q=[],kr=(a,r,q,t)=>{const[x,z]=R.punkt(p,a,r),e=[x,z,q];e.wall=s.id;if(t){e.torw=1;e.z0=z;if(t===2?s.pfO:s.offen)e[1]=WEG}Q.push(e);return e},aT=R.winkel(p,pi),neben=a=>Math.abs(Math.atan2(Math.sin(a-aT),Math.cos(a-aT)))*p.r;s.tk=[];s.pk=[];
   const n=Math.round(2*PI*p.r/.70);
@@ -170,6 +170,8 @@ function arbeite(s,h){
 
 // ---------- Was die anderen Dateien fragen ----------
 const API={
+ // Was den Blick versperrt (verdeckt.js): heile Abschnitte der Palisaden und Mauern ohne Tore, [x0,z0,x1,z1,Oberkante]. Die Spitzen zaehlen nicht, zwischen ihnen sieht man durch
+ blickdicht(b){const L=[];for(const{p,w}of O){if(!w.z?.length||hyp(p.x-b.x,p.z-b.z)>p.r+260)continue;const pi=w.hat.pforte?R.pf(p):-1,q=PI/p.n;for(let i=1;i<p.n;i++){if(i===pi||!(w.z[i]>.9)&&!w.m?.[i]||w.br?.[i])continue;const a=R.winkel(p,i),[x0,z0]=R.punkt(p,a-q,p.r),[x1,z1]=R.punkt(p,a+q,p.r);L.push([x0,z0,x1,z1,Math.min(C.W.boden(x0,z0),C.W.boden(x1,z1),C.W.boden((x0+x1)/2,(z0+z1)/2))+1.8])}}return L},
  // alle Ringe; dabei merkt sich jeder, seit welchem Tag ein Teil steht (verwittern.js). Was beim Laden schon da war, ist so alt wie das Lager
  alter5(tag){for(const s of O){const w=s.w;if(!w.al){w.al={};for(const t in w.hat)w.al[t]=null}for(const t in w.hat)if(!(t in w.al))w.al[t]=tag}return O},
  orte:()=>O,helle:h=>helle(h),
@@ -447,7 +449,7 @@ export const WALL={kraft,steige,O:()=>O,ZEUG:()=>ZEUG,bei,eigen,ki,sperrt,feindl
  behaelter(G){const z=new Belagerung(G,null);ZEUG.push(z);return z},nr:()=>ZNR=ZNR%250+1,schau:s=>s.f?.zeige(s.w)};
 
 export const befestigung={name:'befestigung',O:()=>O,
- bereit(ctx){C=ctx;C.W.wall=API;C.J.podest=podest},
+ bereit(ctx){C=ctx;C.W.wall=API;if(C.S.K.Vd)C.S.K.Vd.mauern=b=>an?API.blickdicht(b):null;C.J.podest=podest},
  auf(){an=true;klettert=null;C.J.turm=null;O=[];sammle();for(const s of O){s.p.y=C.W.boden(s.p.x,s.p.z);richte(s)}sicht();raster()},
  ab(){an=false;lasslos();C.J.turm=null;C.J.zaeh=1;raeumeZeug();for(const s of[...O])raeume(s);C.W.graben=null;const g=C.W.gx;if(g?.uRing)for(const q of g.uRing.value)q.w=0},
  leere(){lasslos();C.J.turm=null;C.J.zaeh=1;raeumeZeug()},

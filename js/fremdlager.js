@@ -1,6 +1,6 @@
 // Lager der fremden Staemme. Im Tal: Raben (dunkle Haeute, Federn, Boegen), Baeren (Ocker, Schaedel, Palisade), Otter (helles Leder, Fisch, Boote)
 import {T} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall} from './form.js';
-import {bausatz,kleinkram,schneide,LE,RI,RI2} from './lager.js';import {lagerPlan,otterUfer} from './lagerplan.js';import {TAFEL,artVon} from './stammtafel.js';
+import {bausatz,kleinkram,schneide,LE,RI,RI2} from './lager.js';import {LAGERWEIT,GROB,grobeFormen,grobesNetz,fernesFeuer} from './ferne.js';import {lagerPlan,otterUfer} from './lagerplan.js';import {TAFEL,artVon} from './stammtafel.js';
 const SICHT=360,FEUER=150,PI=Math.PI;
 const KOHLE=[.13,.12,.115],mal=(c,k)=>c.map(e=>e*k);
 // Zacken: 0..1..0 je Wiederholung
@@ -58,7 +58,7 @@ export function baueFremdlager(S,id,o={}){
  // der Grundriss hat sich geaendert
  L.sperre=()=>{L.sperren=kreise();if(L.an)W.sperren=W.sperren.filter(q=>q.stamm!==id).concat(L.sperren)};
  // ganz fort: Siedlungen kommen und gehen
- L.weg=()=>{L.wunsch=false;setzeAn(false);bau=null;W.feuer=W.feuer.filter(q=>q!==licht);for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.G.removeFromParent();K.fernNeu=W.neu=true};
+ L.weg=()=>{L.wunsch=false;setzeAn(false);bau=null;W.feuer=W.feuer.filter(q=>q!==licht);for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.G.removeFromParent();ohneFerne();K.fernNeu=W.neu=true};
  // relativ -> Welt
  L.welt=o=>new T.Vector3(lx+o.x,y(o.x,o.z),lz+o.z);
 
@@ -90,6 +90,12 @@ export function baueFremdlager(S,id,o={}){
  // 0 bewohnt, 1 nach einem verlorenen Ueberfall, 2 verlassen
  L.zustand=n=>{if(n===L.n)return;L.n=n;if(n===2)feuerAus()};
  L.zeige=an=>{L.wunsch=!!an};
+ // Aus der Ferne: nur die Zelte, grob (ferne.js)
+ let weitN=-1,weitM=null;const ferneFeuer={};
+ const ohneFerne=()=>{weitN=-1;if(weitM){weitM.geometry.dispose();weitM.removeFromParent();weitM=null}};
+ const ausDerFerne=(d,dt,an)=>{const ja=an&&!o.form&&!L.G.visible&&d<LAGERWEIT();
+  if(ja&&weitN!==L.n){ohneFerne();weitN=L.n;if(L.n<2){const R=zufall(A.saat+L.n*17),{f,h}=grobeFormen(),{zeltNach}=bausatz(W,{lx,lz,R,f,h,stein:()=>{},kreis:()=>{}});for(const[i,q]of L.zelte.entries())if(!(L.n&&(i===1||i===3)))for(const _ of zeltNach(...q.mitte,q.r,q.ho,q.wand,A.ton,{farbe:A.haut,muster:A.muster,...GROB}));weitM=grobesNetz(h,wind);weitM.position.set(lx,0,lz);K.D.add(weitM)}}
+  if(weitM)weitM.visible=ja;if(an&&L.n<2)fernesFeuer(S,ferneFeuer,lx,fuss,lz,d,dt);else ferneFeuer.an=0};
  const feuerAus=()=>{licht.an=false;if(L.f){P.sys=P.sys.filter(s=>s.st!==L.f);L.f=null}};
  const setzeAn=an=>{L.an=an;W.sperren=W.sperren.filter(q=>q.stamm!==id);if(an)W.sperren.push(...L.sperren);else feuerAus();L.beiWechsel?.(an)};
  // offen: nur im offenen Tal, in den klassischen Jagden bleibt der Platz leer
@@ -100,7 +106,7 @@ export function baueFremdlager(S,id,o={}){
   if(fern&&d>1300&&L.gebaut!==undefined&&!bau){for(const m of[...L.G.children])for(const o of[m,...m.children])o.geometry?.dispose();L.G.clear();L.gebaut=undefined;ziel=-1}
   L.nah=an&&d<SICHT;
   if(L.nah){fordere();if(bau){const t=performance.now();do weiter();while(bau&&performance.now()-t<2.2)}}
-  L.G.visible=L.nah&&L.gebaut!==undefined;
+  L.G.visible=L.nah&&L.gebaut!==undefined;ausDerFerne(d,dt,L.wunsch&&offen);
   if(!L.nah){if(L.f)feuerAus();licht.an=an&&L.n<2&&d<600;return}
   licht.an=L.n<2;
   const brennt=L.n<2&&d<FEUER;
@@ -115,12 +121,13 @@ export function baueFremdlager(S,id,o={}){
 
 // Ein Viertel eines grossen Lagers (viertel.js). L={x,z}: Lager, V: Plan, fertig: so viele Zelte stehen, das naechste erst als Geruest; vier: auch Feuer, Sitze und Arbeitsplaetze.
 // Generator wie baue(), liefert die Gruppe; Ursprung ist die Feuerstelle
-export function*baueViertel(S,L,V,{stil='clan',fertig=4}={}){
- const{W}=S,A=STAMM[stil],lx=L.x+V.x,lz=L.z+V.z,y=(x,z)=>W.hoehe(lx+x,lz+z),R=zufall(A.saat+V.nr*53+V.id.length*7+V.id.charCodeAt(0)),f=new Form,h=new Form,steine=[],herd=[],ganz=fertig>=4;
+export function*baueViertel(S,L,V,{stil='clan',fertig=4,grob=0}={}){
+ const{W}=S,A=STAMM[stil],lx=L.x+V.x,lz=L.z+V.z,y=(x,z)=>W.hoehe(lx+x,lz+z),R=zufall(A.saat+V.nr*53+V.id.length*7+V.id.charCodeAt(0)),{f,h}=grob?grobeFormen():{f:new Form,h:new Form},steine=[],herd=[],ganz=fertig>=4;
  const stein=(k,x,z,sc,r,ein,neig)=>steine.push([k,x,z,sc,r,ein,neig]),{stange,zeltNach}=bausatz(W,{lx,lz,R,f,h,stein,kreis:()=>{}}),{matte,klotz,korb}=kleinkram({R,y}),rel=([x,z,...r])=>[x-V.x,z-V.z,...r];
  const zelte=V.zelte.map(q=>({...q,mitte:rel(q.mitte),tuer:rel(q.tuer),x:q.x-V.x,z:q.z-V.z}));
  for(const[i,q]of zelte.entries()){if(i>fertig)break;const bunt=(i+V.nr)%2;
-  yield*zeltNach(...q.mitte,q.r,q.ho,q.wand,bunt?A.ton:.82+.22*R(),{...bunt?{farbe:A.haut,muster:A.muster}:{},nu:108,nv:28,nackt:i===fertig});yield}
+  yield*zeltNach(...q.mitte,q.r,q.ho,q.wand,bunt?A.ton:.82+.22*R(),{...bunt?{farbe:A.haut,muster:A.muster}:{},nu:108,nv:28,nackt:i===fertig,...grob?GROB:{}});yield}
+ if(grob){if(!h.i.length)return null;const m=grobesNetz(h,S.matWind??=werkstoff(W,{wind:1}));m.position.set(lx,0,lz);return m}
  const B={f,h,R,y,stange,herd,matte,klotz,korb,n:0,heil:true,leer:false,A,lx,lz,L:{zelte,staemme:V.staemme.map(rel),felle:V.felle.map(rel),bauten:{}}},U=V.bauten;
  if(ganz){feuerstelle(B);yield;yield*sitze(B);yield;
   B.L.bauten.trocken=B.L.bauten.fell=rel(U.a);if(U.a[3]==='haeng')trocken(B);else spannfell(B);yield;

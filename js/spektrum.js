@@ -22,11 +22,22 @@ export class Spektrum{
    const v=this.m.uniforms;v.w.value=this.W4??=Array.from({length:NZ},()=>new T.Vector4);this.W4.forEach((q,j)=>q.fromArray(F,j*4));v.uH.value=1/Math.sqrt(H);this.K.voll(this.m,this.r[i]);U4.setComponent(i,Math.sqrt(mss*[.24,.33,.43][i]))}
   U4.w=st}
 }
+// In der Ferne ist eine Kachel nur noch wenige Bildpunkte gross und wiederholt sich als Raster. fern() blendet sie aus, sobald sie keine 40 Bildpunkte mehr misst (l Kachel,
+// L Abstand). Was an Steilheit unter die Bildpunkte faellt (s.w), stand frueher als Quadratmittel minus Quadrat der Steigung da. Zwischen den Punkten der Kachel wird beides nur
+// gerade gemittelt, die Differenz zeichnete deshalb ein feines Raster auf die ferne See (v21/werk/gitterteile.js). Jetzt glatt: Mittel der Kachel (ihre kleinste Stufe) mal Anteil der
+// Wellen, die kuerzer als zweieinhalb Bildpunkte sind; eng() sagt ihn aus Abstand und Wellenzahl (u bis o Wellen je Kachel, gleichmaessig im Logarithmus)
 // Fuer den Wasserstoff. spek(): Steigung (xy), Hoehe der mittleren Wellen (z) und was an Steilheit unter die Bildpunkte faellt (w). f: Anteil des Winds (Fluss und Ufer weniger)
 export const SPEK=/*glsl*/`uniform sampler2D tS0,tS1,tS2;uniform vec4 uSpe;
 vec4 spekLage(sampler2D t,vec2 q,float l){return texture(t,q/l);}
-vec4 spek(vec2 q,float see,vec2 st){vec4 s;float gr=mix(.055/max(uSpe.y,.02),1.,see),kl=mix(.075/max(uSpe.z,.02),1.,see);
+// Lage um r (cos, sin) gedreht, die Steigung zurueckgedreht
+vec4 spekDreh(sampler2D t,vec2 q,float l,vec2 r){mat2 m=mat2(r.x,-r.y,r.y,r.x);vec4 v=texture(t,m*q/l);v.xy=v.xy*m;return v;}
+float fern(float l,float L){return 1.-smoothstep(.025,.075,L*.93/uGr.y/l);}
+float eng(float l,float u,float o,float L){return 1.-clamp(log(l*uGr.y/(2.3*L*u))/log(o/u),0.,1.);}
+vec4 spek(vec2 q,float see,vec2 st,float L){vec4 s;float gr=mix(.055/max(uSpe.y,.02),1.,see),kl=mix(.075/max(uSpe.z,.02),1.,see);
  vec4 a=spekLage(tS0,q,${L[0].toFixed(1)})*see,b,c;
+ /* Von weitem sah man auf offener See, dass sich die lange Kachel alle 31 m wiederholt. Darum dort eine zweite Lage, gedreht und groesser: beide zusammen wiederholen sich nirgends */
+ if(see>.98){vec4 g=spekLage(tS0,mat2(.921,.390,-.390,.921)*q+vec2(7.3,2.9),43.7);g.xy=g.xy*mat2(.921,.390,-.390,.921);a=vec4((a.xyz+g.xyz)*.7071,.5*(a.w+g.w));}
  if(see>.98){b=spekLage(tS1,mat2(.96,-.28,.28,.96)*q,${L[1].toFixed(1)});b.xy=b.xy*mat2(.96,-.28,.28,.96);c=spekLage(tS2,q,${L[2].toFixed(1)});}
- else{/* Fluss: Die Kacheln treiben mit der Stroemung. Zwei Lagen loesen sich ab, sonst zerrt die ungleiche Stroemung sie auseinander */b=c=vec4(0.);float ph=uZeit*.30;for(int i=0;i<2;i++){float f=fract(ph+float(i)*.5),g=1.-abs(f*2.-1.);vec2 u=q-st*(f-.5)*3.3+float(i)*3.7;b+=g*spekLage(tS1,u,${L[1].toFixed(1)});c+=g*spekLage(tS2,u,${L[2].toFixed(1)});}b*=gr;c*=kl;b.w*=gr;c.w*=kl;}
- s.xy=a.xy+b.xy+c.xy;s.z=a.z*.55+b.z*.45;s.w=max(a.w-dot(a.xy,a.xy),0.)+max(b.w-dot(b.xy,b.xy),0.)+max(c.w-dot(c.xy,c.xy),0.);return s;}`;
+ else{/* Fluss: Die Kacheln treiben mit der Stroemung. Zwei Lagen loesen sich ab, sonst zerrt die ungleiche Stroemung sie auseinander */b=c=vec4(0.);float ph=uZeit*.30;for(int i=0;i<2;i++){float f=fract(ph+float(i)*.5),g=1.-abs(f*2.-1.);vec2 u=q-st*(f-.5)*3.3+float(i)*3.7;/* zwei verschieden gedrehte Groessen, sonst sieht man von weitem ein Gitter */b+=g*(spekDreh(tS1,u,${L[1].toFixed(1)},vec2(.960,.280))+spekDreh(tS1,u+1.9,9.7,vec2(.819,-.574)))*vec4(.7071,.7071,.7071,.5);c+=g*spekDreh(tS2,u,${L[2].toFixed(1)},vec2(.906,-.423));}b*=gr;c*=kl;b.w*=gr;c.w*=kl;}
+ float fb=fern(${L[1].toFixed(1)},L),fc=fern(${L[2].toFixed(1)},L);b.xyz*=fb;c.xyz*=fc;
+ s.xy=a.xy+b.xy+c.xy;s.z=a.z*.55+b.z*.45;s.w=textureLod(tS0,vec2(.5),9.).w*see*see*eng(${L[0].toFixed(1)},${ZAHL[0].map(x=>x.toFixed(1))},L)+textureLod(tS1,vec2(.5),9.).w*gr*gr*(1.-fb*fb*(1.-eng(${L[1].toFixed(1)},${ZAHL[1].map(x=>x.toFixed(1))},L)))+textureLod(tS2,vec2(.5),9.).w*kl*kl*(1.-fc*fc*(1.-eng(${L[2].toFixed(1)},${ZAHL[2].map(x=>x.toFixed(1))},L)));return s;}`;

@@ -1,5 +1,5 @@
 // Das Lager: Zelte, Feuerstelle, Gestelle, Stosszahn-Tor; dazu der Bausatz, aus dem auch die fremden Lager entstehen
-import {setzeLichter} from './lichter.js';import {T,U,Q} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
+import {fernesFeuer} from './ferne.js';import {setzeLichter} from './lichter.js';import {T,U,Q} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
 export const LE=30,RI=31,RI2=29,ZH=8;// Foto-Texturen: Leder, Rinden; Zelthaut
 // Kennzahl eines Zelts: bestimmt Zuschnitt, Farben und Flicken seiner Haut
 export const zeltArt=(x,z)=>Math.abs(Math.round(x*7.3+z*13.7))%89+1;
@@ -75,7 +75,8 @@ export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=we
  L.zuendeAn=()=>{if(P&&!P.sys.some(s=>s.st===L.f))L.f=P.feuer(lx,fy+.10,lz,1)};
  // Alle Feuerstellen der Welt stehen in W.feuer {x,y,z,k,an}. Das naechste brennende leuchtet in uFeuer[0], mit vier Lichtern die zwei folgenden in [2] und [3]
  // Fackeln der Mitspieler stehen in W.fackeln (mitspieler.js): Sie leuchten nur und waermen nicht. Das Feuer in der Naehe behaelt den ersten Platz
- L.schritt=(t,nacht)=>{eig.an=!!L.an;const F=U.uFeuer.value,c=K.C.position,ab=q=>(q.x-c.x)**2+(q.z-c.z)**2;
+ const fF={};let t0=0;
+ L.schritt=(t,nacht)=>{eig.an=!!L.an;if(P){const q=K.C.position;fernesFeuer({P,dunkel:nacht},fF,lx,fy,lz,L.an&&L.f&&!K.innen?Math.hypot(q.x-lx,q.z-lz):0,Math.min(.1,Math.max(0,t-t0)));t0=t}const F=U.uFeuer.value,c=K.C.position,ab=q=>(q.x-c.x)**2+(q.z-c.z)**2;
   let nah=W.feuer.length>1?W.feuer.filter(q=>q.an&&q.k>0).sort((a,b)=>ab(a)-ab(b)):W.feuer.filter(q=>q.an);
   if(W.fackeln?.length){const fk=W.fackeln.filter(q=>q.an).sort((a,b)=>ab(a)-ab(b));if(fk.length)nah=nah[0]&&ab(nah[0])<1600?[nah[0],...fk,...nah.slice(1)]:[...fk,...nah]}
   const setze=(v,q,p)=>{if(!q){v.set(0,-99,0,0);return}const fl=.82+.12*Math.sin(t*11+p)+.10*Math.sin(t*17.3+1+p)+.07*Math.sin(t*29+2+p);v.set(q.x+Math.sin(t*9+p)*.03,q.y,q.z,fl*q.k*(q.fackel?1:1+.6*nacht))};

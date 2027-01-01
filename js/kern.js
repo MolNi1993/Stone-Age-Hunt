@@ -1,6 +1,6 @@
 // Kern: Renderer, gemeinsame Shader-Bausteine, Schatten, Nachbearbeitung
 import * as T from 'three';import {Bildschluss,abtastungen,schaerfe} from './bildschluss.js';import {Umlicht} from './umlicht.js';import {Hautbild} from './hauttiefe.js';
-import {LICHTER_Q} from './lichterform.js';
+import {LICHTER_Q} from './lichterform.js';import {Packer} from './packen.js';import {Sichtfrage} from './sichtfrage.js';
 export {T};
 // Unsichtbare Hautnetze (andere Feinheitsstufen) brauchen keine Matrizen: bei hundert Leuten sind das ueber zweitausend Umkehrungen je Bild
 {const P=T.SkinnedMesh.prototype,alt=P.updateMatrixWorld;P.updateMatrixWorld=function(f){if(this.visible)alt.call(this,f)}}
@@ -17,10 +17,12 @@ export function knochen(L){for(let i=0,n=L.length;i<n;i++){const b=L[i],o=b.posi
 export function hautzug(sk){const B=sk.bones,I=sk.boneInverses,Z=sk.boneMatrices;for(let i=0,n=B.length,o=0;i<n;i++,o+=16){const P=B[i].matrixWorld.elements,m=I[i].elements,p0=P[0],p1=P[1],p2=P[2],p4=P[4],p5=P[5],p6=P[6],p8=P[8],p9=P[9],p10=P[10];
   for(let k=0;k<16;k+=4){const a=m[k],b=m[k+1],c=m[k+2],d=k===12?1:0;Z[o+k]=p0*a+p4*b+p8*c+P[12]*d;Z[o+k+1]=p1*a+p5*b+p9*c+P[13]*d;Z[o+k+2]=p2*a+p6*b+p10*c+P[14]*d;Z[o+k+3]=d}}if(sk.boneTexture)sk.boneTexture.needsUpdate=true}
 export const STUFEN={
- niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9],leuteZahl:[0,2,4],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:0,haut:0,regung:0,stoff:0,schmutz:0,himmel:0,sterne:1,wetter:0,teil:1,feuerraum:0,flimmer:0,licht:0,wasserfeld:0,pfad:0,naesse:0,form:0,fern:0,alter:0,aniso:4,glatt:1,hoch:1,cas:.5,tiefe:0,schein:1,korn:1,dunkel:1},
- mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13],leuteZahl:[1,2,5],relief:1,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:1,haut:1,regung:1,stoff:0,schmutz:1,himmel:1,sterne:2,wetter:1,teil:1,feuerraum:0,flimmer:1,licht:0,wasserfeld:1,pfad:1,naesse:1,form:0,fern:1,alter:1,aniso:8,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
- hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:2,kon:1,gi:1,leute:[2.6,6,16],leuteZahl:[2,4,6],relief:1,druck:1,ssr:1,wolken:1,sonden:1,dunst:1,unsch:1,welle:1,sechs:1,schwung:1,haut:2,regung:1,stoff:1,schmutz:2,himmel:1,sterne:2,wetter:1,teil:2,feuerraum:1,flimmer:1,licht:1,wasserfeld:1,pfad:1,naesse:1,form:1,fern:1,alter:1,aniso:16,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1},
- ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:2,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:3,kon:1,gi:2,leute:[3.6,8.5,22],leuteZahl:[3,6,9],relief:2,druck:2,ssr:2,wolken:2,sonden:2,dunst:2,unsch:2,welle:1,sechs:1,schwung:1,haut:2,regung:2,stoff:2,schmutz:2,himmel:2,sterne:3,wetter:2,teil:3,feuerraum:2,flimmer:2,licht:2,wasserfeld:2,pfad:2,naesse:2,form:2,fern:2,alter:2,aniso:16,glatt:2,hoch:1,cas:.25,tiefe:1,schein:1,korn:1,dunkel:1}};
+ niedrig:{px:.75,msaa:2,sch:1024,gras:.35,baum0:12,baum1:38,busch:26,ao:0,strahl:10,klein:.5,spiegel:.25,fell:10,far:1024,fs:0,weich:0,kon:0,gi:0,leute:[1.6,3.4,9],leuteZahl:[0,2,4],relief:0,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:0,haut:0,regung:0,stoff:0,schmutz:0,himmel:0,sterne:1,wetter:0,teil:1,feuerraum:0,flimmer:0,licht:0,wasserfeld:0,pfad:0,naesse:0,form:0,fern:0,alter:0,aniso:4,glatt:1,hoch:1,cas:.5,tiefe:0,schein:1,korn:1,dunkel:1,menge:0},
+ mittel:{px:1,msaa:4,sch:1536,gras:.6,baum0:17,baum1:55,busch:36,ao:1,strahl:16,klein:.75,spiegel:.4,fell:16,far:2048,fs:1,weich:0,kon:1,gi:1,leute:[2.1,4.8,13],leuteZahl:[1,2,5],relief:1,druck:0,ssr:0,wolken:0,sonden:0,dunst:0,unsch:0,welle:0,sechs:0,schwung:1,haut:1,regung:1,stoff:0,schmutz:1,himmel:1,sterne:2,wetter:1,teil:1,feuerraum:0,flimmer:1,licht:0,wasserfeld:1,pfad:1,naesse:1,form:0,fern:1,alter:1,aniso:8,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1,menge:0},
+ hoch:{px:1,msaa:4,sch:2048,gras:1,baum0:24,baum1:80,busch:48,ao:1,strahl:24,klein:1,spiegel:.5,fell:24,far:2048,fs:1,weich:2,kon:1,gi:1,leute:[2.6,6,16],leuteZahl:[2,4,6],relief:1,druck:1,ssr:1,wolken:1,sonden:1,dunst:1,unsch:1,welle:1,sechs:1,schwung:1,haut:2,regung:1,stoff:1,schmutz:2,himmel:1,sterne:2,wetter:1,teil:2,feuerraum:1,flimmer:1,licht:1,wasserfeld:1,pfad:1,naesse:1,form:1,fern:1,alter:1,aniso:16,glatt:1,hoch:1,cas:.25,tiefe:0,schein:1,korn:1,dunkel:1,menge:0},
+ ultra:{px:1.25,msaa:4,sch:3072,gras:1.5,baum0:34,baum1:120,busch:64,ao:2,strahl:32,klein:1.2,spiegel:.75,fell:32,far:4096,fs:2,weich:3,kon:1,gi:2,leute:[3.6,8.5,22],leuteZahl:[3,6,9],relief:2,druck:2,ssr:2,wolken:2,sonden:2,dunst:2,unsch:2,welle:1,sechs:1,schwung:1,haut:2,regung:2,stoff:2,schmutz:2,himmel:2,sterne:3,wetter:2,teil:3,feuerraum:2,flimmer:2,licht:2,wasserfeld:2,pfad:2,naesse:2,form:2,fern:2,alter:2,aniso:16,glatt:2,hoch:1,cas:.25,tiefe:1,schein:1,korn:1,dunkel:1,menge:1},
+ // fuer starke Karten (V21): was die Technik aus V21 an Zeit spart, geht hier in Weite, Dichte und Schaerfe
+ extrem:{px:1.25,msaa:4,sch:4096,gras:2.2,baum0:50,baum1:200,busch:120,ao:2,strahl:32,klein:1.6,spiegel:1,fell:40,far:4096,fs:2,weich:3,kon:1,gi:2,leute:[5,12,32],leuteZahl:[6,10,14],relief:2,druck:2,ssr:2,wolken:2,sonden:2,dunst:2,unsch:2,welle:1,sechs:1,schwung:1,haut:2,regung:2,stoff:2,schmutz:2,himmel:2,sterne:3,wetter:2,teil:3,feuerraum:2,flimmer:2,licht:2,wasserfeld:2,pfad:2,naesse:2,form:2,fern:2,alter:2,aniso:16,glatt:2,hoch:1,cas:.25,tiefe:1,schein:1,korn:1,dunkel:1,menge:2}};
 // msaa 2, 4, 8: Abtastungen je Bildpunkt; 1 und .5: zeitliche Kantenglaettung, Guete und Tempo (Q.zeit)
 const zeitVon=m=>m===1?1:m===.5?2:0;
 export const Q={...STUFEN.hoch,name:'hoch',zeit:zeitVon(STUFEN.hoch.msaa)};
@@ -30,12 +32,14 @@ export const REGLER={schatten:['sch','far','fs','weich'],gras:['gras'],weite:['b
 export const RAND=1.15;
 // Regler mit eigenen Zahlen statt einer Stufe. aniso: Texturschaerfe, glatt: Nachglaetten, hoch: Hochrechnen, cas: Nachschaerfen (bildschluss.js), tiefe: Tiefenunschaerfe
 // beim Zielen, schein, korn, dunkel: Lichtschein, Filmkorn, Randabdunklung als Faktor. Alle wirken sofort
-export const ZAHLEN={aniso:[2,4,8,16],glatt:[0,1,2],hoch:[0,1],cas:[0,.25,.5,1],tiefe:[0,1,2],schein:[0,.5,1,1.6],korn:[0,1,2.5],dunkel:[0,.5,1]};
+export const ZAHLEN={aniso:[2,4,8,16],glatt:[0,1,2],hoch:[0,1],cas:[0,.25,.5,1],tiefe:[0,1,2],schein:[0,.5,1,1.6],korn:[0,1,2.5],dunkel:[0,.5,1],/* Leute und Tiere: Herden im Weiten Land, Leute im Lager (menge.js) */menge:[0,1,2]};
 export const SOFORT=new Set(['px','msaa','zeit','spiegel','umgeb','gi','sonden','leute','wolken','dunst','unschaerfe','haut','regung','stoff','schmutz','wetter','teilchen','feuer','flimmern','wasser','pfad']);
 // bis V16 gab es einen Regler fuer alles Licht. Wer ihn verstellt hatte, behaelt das auf den drei neuen
 export function umstellen(e){if(e?.licht){for(const k of['umgeb','gi','sonden'])e[k]??=e.licht;delete e.licht}return e}
 // Werte einer Stufe mit den eigenen Abweichungen {px:Zahl, msaa:Zahl, <regler>:Stufe}
-export function werteVon(stufe,eigen){const q={...STUFEN[stufe]||STUFEN.mittel,name:stufe};for(const k in REGLER){const s=STUFEN[eigen?.[k]];if(s)for(const x of REGLER[k])q[x]=s[x]}
+// Die Sichtweite geht noch eine Stufe weiter als „extrem“: viermal so weit wie „hoch“
+export const SICHT={vier:{baum0:70,baum1:320,busch:192,klein:2}};
+export function werteVon(stufe,eigen){const q={...STUFEN[stufe]||STUFEN.mittel,name:stufe};for(const k in REGLER){const s=STUFEN[eigen?.[k]]||k==='weite'&&SICHT[eigen?.[k]];if(s)for(const x of REGLER[k])q[x]=s[x]}
  if(eigen?.px>0)q.px=Math.min(2,Math.max(.4,eigen.px));if(eigen?.msaa>0)q.msaa=eigen.msaa;for(const k in ZAHLEN)if(ZAHLEN[k].includes(eigen?.[k]))q[k]=eigen[k];q.zeit=zeitVon(q.msaa);return q}
 // Zeitliche Kantenglaettung (Q.zeit 1 Guete, 2 Tempo): so gross wird je Richtung wirklich gerechnet, der Rest kommt aus den Bildern davor
 export const ZEIT=[1,.77,.6],ZEITSCHARF=[0,.35,.55];
@@ -228,8 +232,13 @@ export const einmal=t=>{if(Q.name==='niedrig')t.onUpdate=()=>{t.onUpdate=null;t.
 export const TEXTUREN=new Set;export const schaerf=t=>{t.anisotropy=Q.aniso;TEXTUREN.add(t);t.addEventListener('dispose',()=>TEXTUREN.delete(t));return t};
 export function tex2(img,{srgb=0,rep=1,aniso}={}){const t=new T.Texture(img);t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;if(aniso)t.anisotropy=aniso;else schaerf(t);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return einmal(t)}
 // Bilderreihe: n gleich grosse Lagen, erst leer angelegt, dann Bild fuer Bild gefuellt
-export function leereReihe(K,w,h,n,srgb){const t=new T.DataArrayTexture(null,w,h,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;schaerf(t);t.needsUpdate=true;
+// pk: gepackt anlegen (packen.js). Die Karte bekommt dann nie die ungepackten Bilder, und three laesst die Textur in Ruhe (version bleibt 0)
+export const PK={p:null};
+export function leereReihe(K,w,h,n,srgb,pk){const t=new T.DataArrayTexture(null,w,h,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;schaerf(t);if(pk&&PK.p?.kann)return gepackt(K,t,w,h,n,srgb);t.needsUpdate=true;
  const g=K.R.getContext();while(g.getError());K.R.initTexture(t);t.eng=g.getError()===g.OUT_OF_MEMORY||g.isContextLost();while(!g.isContextLost()&&g.getError());return t}
+function gepackt(K,t,w,h,n,srgb){const g=K.R.getContext(),R=K.R,z=g.TEXTURE_2D_ARRAY,q=R.properties.get(t);while(!g.isContextLost()&&g.getError());R.state.activeTexture(g.TEXTURE0);const x=PK.p.neu(w,h,n,srgb);t.eng=g.isContextLost()||g.getError()===g.OUT_OF_MEMORY;
+ for(const[a,b]of[[g.TEXTURE_WRAP_S,g.REPEAT],[g.TEXTURE_WRAP_T,g.REPEAT],[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(z,a,b);{const e=g.getExtension('EXT_texture_filter_anisotropic');if(e)g.texParameterf(z,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(t.anisotropy,g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}
+ q.__webglTexture=x;q.__webglInit=true;q.__version=t.version;q.__currentAnisotropy=t.anisotropy;t.pk={srgb,x};t.addEventListener('dispose',()=>{g.deleteTexture(x);R.properties.remove(t)});R.resetState();return t}
 function anReihe(K,t,tu){const g=K.R.getContext();K.R.state.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D_ARRAY,K.R.properties.get(t).__webglTexture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);tu(g);K.R.resetState()}
 // einzelne Lagen im laufenden Spiel austauschen (wuestenland.js); danach einmal lagenMip
 // Grosse Bilder in Streifen von h Zeilen, damit sie ueber mehrere Bilder verteilt auf die Karte gehen. Entpackt und geschnitten wird nebenher in einem
@@ -241,8 +250,12 @@ export async function streifen(u,w,h){const url=new URL(u,document.baseURI).href
   schneider.onmessage=e=>{const[n,L,f]=e.data,p=auftrag.get(n);auftrag.delete(n);L?p?.[0](L):p?.[1](Error(f))};schneider.onerror=()=>{schneider=null;for(const p of auftrag.values())p[1](Error('Worker'));auftrag.clear()}}catch{schneider=null}
  if(schneider)try{return await new Promise((ja,nein)=>{const n=++auftragNr;auftrag.set(n,[ja,nein]);schneider.postMessage([n,url,w,h])})}catch(e){if(e.message!=='Worker')throw e}
  return tu(url,w,h)}
-export const lagenStreifen=(K,t,i,b,y)=>anReihe(K,t,g=>{g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,y,i,b.width,b.height,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()});
-export const lagenTausch=(K,t,i,b)=>anReihe(K,t,g=>lage(g,i,b)),lagenMip=(K,t)=>anReihe(K,t,g=>g.generateMipmap(g.TEXTURE_2D_ARRAY));
+export const lagenStreifen=(K,t,i,b,y)=>anReihe(K,t,g=>{if(t.pk)PK.p.lege(PK.p.vorlage(t.image.width,t.image.height,t.pk.srgb),b,y);else g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,y,i,b.width,b.height,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()});
+// bei gepackten Reihen: was nach den Streifen einer Lage noch zu tun ist, in kleinen Schritten
+export const lagenSchritte=(K,t,i)=>t.pk?PK.p.schritte(PK.p.vorlage(t.image.width,t.image.height,t.pk.srgb),t.pk.x,i).map(([f,k])=>[()=>anReihe(K,t,f),k]):[];
+// leere Reihe im Speicher der Karte wirklich anlegen; false: er reicht nicht
+export function belege(K,t){const g=K.R.getContext();while(!g.isContextLost()&&g.getError());anReihe(K,t,()=>{if(t.pk)PK.p.belege(t.pk.x,t.image.width,t.pk.srgb);else g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,0,1,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4))});const e=g.getError();return!g.isContextLost()&&e!==g.OUT_OF_MEMORY}
+export const lagenTausch=(K,t,i,b)=>anReihe(K,t,g=>{if(t.pk){PK.p.lage(t.pk.x,i,b,t.pk.srgb,t.image.width);b.close?.()}else lage(g,i,b)}),lagenMip=(K,t)=>t.pk?0:anReihe(K,t,g=>g.generateMipmap(g.TEXTURE_2D_ARRAY));
 const lage=(g,i,b)=>{g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,i,b.width,b.height,1,g.RGBA,g.UNSIGNED_BYTE,b);b.close?.()};
 export function reihe(K,imgs,srgb){const t=leereReihe(K,imgs[0].width,imgs[0].height,imgs.length,srgb);anReihe(K,t,g=>{imgs.forEach((b,i)=>lage(g,i,b));g.generateMipmap(g.TEXTURE_2D_ARRAY)});return t}
 // ---------- 4K-Paket ----------
@@ -250,14 +263,7 @@ export function reihe(K,imgs,srgb){const t=leereReihe(K,imgs[0].width,imgs[0].he
 // an: das Spiel laeuft gerade damit, aus: es wurde versucht und ging nicht
 export const VIERK={paket:null,an:false,aus:false};
 let sucht;export const paket4k=()=>sucht??=fetch('assets/4k/paket.json').then(r=>r.ok?r.json():null).catch(()=>null).then(p=>VIERK.paket=p?.v===1?p:null);
-// Farb- und Normalenreihe aus dem Paket. Hoechstens drei Bilder liegen zugleich entpackt im Speicher (je 64 MB). Was im Paket fehlt, kommt vergroessert aus assets/
-export async function reihe4(K,art,namen){const p=VIERK.paket,w=p.mass[art],t=[],zu=()=>{VIERK.aus=true;VIERK.an=false;for(const x of t)x.dispose()};
- if(!w||!VIERK.an)throw Error('4K: '+art);for(const s of[true,false]){const x=leereReihe(K,w,w,namen.length,s);t.push(x);if(x.eng){zu();throw Error('4K: Grafikspeicher')}}
- const L=namen.flatMap((n,i)=>[[0,n+'_f.webp',n,i],[1,n+'_n.jpg',n,i]]);lader.ges+=L.length;
- const einer=async()=>{for(let q;VIERK.an&&(q=L.shift());){const[k,u,n,i]=q,r=await fetch((p.da.includes(n)?'assets/4k/':'assets/')+u);if(!r.ok)throw Error(u+' '+r.status);const d=await r.blob(),o={premultiplyAlpha:'none',colorSpaceConversion:'none'};let b=await createImageBitmap(d,o);if(b.width!==w||b.height!==w){b.close();b=await createImageBitmap(d,{...o,resizeWidth:w,resizeHeight:w,resizeQuality:'high'})}
-  if(VIERK.an)anReihe(K,t[k],g=>lage(g,i,b));lader.n++;lader.melde?.(lader.n/lader.ges)}};
- try{await Promise.all([einer(),einer(),einer()]);if(!VIERK.an)throw Error('4K: aus');for(const x of t)anReihe(K,x,g=>g.generateMipmap(g.TEXTURE_2D_ARRAY));const g=K.R.getContext();if(g.isContextLost()||g.getError()===g.OUT_OF_MEMORY)throw Error('4K: Grafikspeicher')}catch(e){zu();throw e}
- return t}
+// Die Bilder des Pakets laedt nachschub.js nach, sobald das Spiel laeuft
 // ---------- Auslese ----------
 // Viele gleiche Stuecke (Felsen, Buesche, Gelaendekacheln) in einem Netz. Die Liste entsteht neu, wenn das Auge ein Stueck gegangen ist (welt.js).
 // Fuers Bild kommt nur auf die Karte, was im Blick liegt, fuer die Sonne nur, was bis in die jeweilige Schattenstufe reicht.
@@ -267,8 +273,8 @@ class Satz{
  leer(){this.n=0}
  // Ort und Umkreis, Abstand vom Auge; liefert die Nummer oder -1, wenn das Netz voll ist
  neu(x,y,z,r,d){if(this.n>=this.max)return-1;const i=this.n++,o=i*4;this.O[o]=x;this.O[o+1]=y;this.O[o+2]=z;this.O[o+3]=r;this.D[i]=d;return i}
- stein(m,x,y,z,r,d,a,b,c){const i=this.neu(x,y,z,r,d);if(i<0)return;const[A,B]=this.F;A.q.set(m.elements,i*16);const q=B.q,o=i*3;q[o]=a;q[o+1]=b;q[o+2]=c}
- zahl(n){const M=this.M;if(M.isInstancedMesh)M.count=n;else M.geometry.instanceCount=n;M.visible=n>0}
+ stein(m,x,y,z,r,d,a,b,c){const i=this.neu(x,y,z,r,d);if(i<0)return;const[A,B]=this.F;A.q.set(m.elements,i*16);if(!B){/* gebuendelt (multi.js): die drei Werte stehen in der vierten Zeile */const q=A.q,o=i*16;q[o+3]=a;q[o+7]=b;q[o+11]=c;return}const q=B.q,o=i*3;q[o]=a;q[o+1]=b;q[o+2]=c}
+ zahl(n){const M=this.M;if(M.isInstancedMesh)M.count=n;else M.geometry.instanceCount=n;M.visible=n>0;if(this.mit)for(const M of this.mit){M.geometry.instanceCount=n;M.visible=n>0}}
  fort(n){for(const f of this.F){f.a.clearUpdateRanges();if(n){f.a.addUpdateRange(0,n*f.b);f.a.needsUpdate=true}}}
  trag(i,n){for(const f of this.F){const b=f.b,q=f.q,a=f.a.array;for(let k=0,u=i*b,v=n*b;k<b;k++)a[v+k]=q[u+k]}}}
 // So weit (Bogenmass) darf sich der Blick drehen, bis er ueber den Rand des Spiegelbilds hinausreicht: im Zoom weniger
@@ -277,8 +283,8 @@ export class Blick extends Satz{
  constructor(K,...a){super(K,...a);K.blicke.push(this)}
  fertig(){this.frisch=true}
  // E: Ebenen des Blicks, f: Blickrichtung, s: Hoehe des Spiegelbilds (doppelt) oder null
- waehle(E,c,f,s){this.frisch=false;const O=this.O;let n=0;const drin=(x,y,z,r)=>{if((x-c.x)*f.x+(y-c.y)*f.y+(z-c.z)*f.z<-r)return false;for(const e of E)if(e.normal.x*x+e.normal.y*y+e.normal.z*z+e.constant<-r)return false;return true};
-  for(let i=0,o=0;i<this.n;i++,o+=4){const x=O[o],y=O[o+1],z=O[o+2],r=O[o+3]+1.8+.13*Math.hypot(x-c.x,y-c.y,z-c.z);if(drin(x,y,z,r)||s!==null&&drin(x,s-y,z,r))this.trag(i,n++)}
+ waehle(E,c,f,s,v){this.frisch=false;const O=this.O;let n=0;const drin=(x,y,z,r)=>{if((x-c.x)*f.x+(y-c.y)*f.y+(z-c.z)*f.z<-r)return false;for(const e of E)if(e.normal.x*x+e.normal.y*y+e.normal.z*z+e.constant<-r)return false;return true};
+  for(let i=0,o=0;i<this.n;i++,o+=4){const x=O[o],y=O[o+1],z=O[o+2],r=O[o+3]+1.8+.13*Math.hypot(x-c.x,y-c.y,z-c.z);if((drin(x,y,z,r)||s!==null&&drin(x,s-y,z,r))&&!v?.zu(x,y,z,O[o+3]))this.trag(i,n++)}
   this.fort(n);this.zahl(n)}}
 export class Sonne extends Satz{
  // reicht: so weit wirft ein Stueck Schatten, als Vielfaches des Umkreises oder fest in Metern
@@ -288,7 +294,9 @@ export class Sonne extends Satz{
  stufe(k){this.zahl(this.bis[k])}}
 const KASK=[8,30,115];
 // Fernbaeume (o.kasten in Weltkoordinaten): Kasten statt Kugel pruefen und Gruppen auslassen, die der Schattierer in diesem Durchgang ohnehin verwirft
-{const P=T.Frustum.prototype,alt=P.intersectsObject;P.intersectsObject=function(o){const b=o.kasten;if(!b)return alt.call(this,o);if(!this.intersectsBox(b))return false;const c=U.uKam.value,d=U.uPass.value;if(d>1.5)return true;
+// VD.v: nur waehrend des eigentlichen Bilds gesetzt, dann faellt auch weg, was hinter einem Berg oder einer Palisade liegt (verdeckt.js)
+const VD={v:null},VS=new T.Sphere,OFFEN={zahl:[0,0],zu:()=>false};
+{const P=T.Frustum.prototype,alt=P.intersectsObject;P.intersectsObject=function(o){const b=o.kasten;if(!b){if(!alt.call(this,o))return false;const v=VD.v;if(!v)return true;if(o.vf?.weg)return false;const s=o.boundingSphere??o.geometry?.boundingSphere;if(!s)return true;VS.copy(s).applyMatrix4(o.matrixWorld);v.zahl[0]++;if(v.zu(VS.center.x,VS.center.y,VS.center.z,VS.radius)){v.zahl[1]++;return false}return true}if(!this.intersectsBox(b))return false;const c=U.uKam.value,d=U.uPass.value;if(d>1.5)return true;
   if(d>.5&&b.distanceToPoint(c)>260)return false;const x=Math.max(c.x-b.min.x,b.max.x-c.x),y=Math.max(c.y-b.min.y,b.max.y-c.y),z=Math.max(c.z-b.min.z,b.max.z-c.z);return Math.hypot(x,y,z)>o.kNah.value-8}}
 // ---------- Kern ----------
 // diese Stoffe werfen im Feuerschein keinen Schatten: zu viele, zu fein oder ohnehin nie in der Naehe
@@ -296,7 +304,7 @@ const FEUER_OHNE=/^(gelaende|fernbaum|gras|klein|spur|baum|kraut|frucht|fels|was
 const VOLL=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export class Kern{
  constructor(canvas){
-  this.R=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});const R=this.R;R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
+  this.R=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});const R=this.R;PK.p=new Packer(R.getContext());this.Sf=new Sichtfrage(this);R.autoClear=false;R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
   // Netze ohne ein einziges Exemplar gar nicht erst einrichten (im Lager jeder dritte Aufruf). Beim ersten Mal doch, damit der Shader rechtzeitig fertig ist
   {const r0=R.render;this.durch=0;R.render=(...a)=>{this.durch++;GL.durch++;r0.apply(R,a)}}{const g=R.getContext(),alt=g.useProgram.bind(g);g.useProgram=p=>{alt(p);GL.akt=p?p.stand??=new Uint32Array(64):null}}// Nummer des Durchgangs, fuer Sichtpruefungen (schar.js)
   {const roh=R.renderBufferDirect;R.renderBufferDirect=(c,s,g,m,o,gr)=>{if((o.isInstancedMesh?o.count===0:g.isInstancedBufferGeometry&&g.instanceCount===0)&&R.properties.get(m).currentProgram)return;if(this.nurNah&&FEUER_OHNE.test(m.name)||this.nur&&!this.nur(m.name))return;roh(c,s,g,m,o,gr)}}
@@ -304,6 +312,8 @@ export class Kern{
   this.S=new T.Scene;this.S.matrixWorldAutoUpdate=false;/* einmal je Bild in bildRechnen */this.C=new T.PerspectiveCamera(70,16/9,.1,9500);
   // D: alles Draussen (Gelaende, Pflanzen, Himmel, Lager). In der Hoehle (innen) unsichtbar
   this.D=new T.Group;this.S.add(this.D);this.innen=false;
+  // B: was draussen nicht an seinem Ort bleibt (Boote, Schollen, Leinen). Der Zwischenspeicher der Schatten haelt nur, was ruht
+  this.B=new T.Group;this.D.add(this.B);
   this.quad=new T.Mesh(new T.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.qS=new T.Scene;this.qS.add(this.quad);this.qC=new T.OrthographicCamera(-1,1,1,-1,0,1);
   this.sonnenKam=[0,1,2].map(()=>{const c=new T.OrthographicCamera(-1,1,1,-1,0,1);c.layers.disableAll();c.layers.enable(1);return c});this.fernKam=new T.OrthographicCamera(-1100,1100,1100,-1100,1,6000);this.fernMitte=new T.Vector3;this.fernKam.layers.disableAll();this.fernKam.layers.enable(2);this.feuerKam=new T.PerspectiveCamera(126,1,.72,30);this.feuerKam.layers.disableAll();this.feuerKam.layers.enable(1);
   this.look={belicht:1,warm:[1,1,1],saett:1.08,kontrast:1.06,hub:[0,0,0],vign:.32,korn:.008,bloom:.055,dof:0,fokus:20,blende:.0,min:.05,max:4,schaerfe:.35,anpass:.75,farbt:[1,1,1],rand:0,puls:0,schwarz:0,tropfen:0,unter:0};
@@ -311,14 +321,14 @@ export class Kern{
  rausch(){const n=256,d=new Uint8Array(n*n*4);const per=(s,f0)=>{const a=new Float32Array(n*n);let amp=1,tot=0;for(let f=f0;f<=128;f*=2){const g=new Float32Array(f*f);let q=s*7919+f;for(let i=0;i<f*f;i++){q=(Math.imul(q^q>>>15,2246822519)+i*3266489917)>>>0;q^=q>>>13;g[i]=(Math.imul(q,2654435761)>>>0)/4294967296}
    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n*f,v=y/n*f,i=u|0,j=v|0;let a_=u-i,b=v-j;a_=a_*a_*(3-2*a_);b=b*b*(3-2*b);const h=(p,q)=>g[(q%f)*f+p%f];a[y*n+x]+=amp*((h(i,j)*(1-a_)+h(i+1,j)*a_)*(1-b)+(h(i,j+1)*(1-a_)+h(i+1,j+1)*a_)*b)}tot+=amp;amp*=.55}return a.map(v=>v/tot)};
   [per(1,4),per(2,8),per(3,16),per(4,64)].forEach((c,k)=>{for(let i=0;i<n*n;i++)d[i*4+k]=Math.max(0,Math.min(255,(c[i]-.5)*1.5*255+127))});const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.uRausch.value=t}
- macheSchatten(){const mk=s=>{const r=new T.WebGLRenderTarget(s,s,{depthBuffer:true,format:T.RedFormat,type:T.UnsignedByteType,generateMipmaps:false});r.depthTexture=new T.DepthTexture(s,s,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;r.depthTexture.minFilter=r.depthTexture.magFilter=T.LinearFilter;return r};this.sA?.dispose();this.sF?.dispose();this.sA=mk(Q.sch*2);this.sF=mk(Q.far);U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture;U.uTexel.value.w=1/Q.far;this.leer??=(()=>{const r=new T.WebGLRenderTarget(1,1);r.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;this.R.setRenderTarget(r);this.R.clear();this.R.setRenderTarget(null);return r})();this.fernNeu=true}
+ macheSchatten(){const mk=(s,h=s)=>{const r=new T.WebGLRenderTarget(s,h,{depthBuffer:true,format:T.RedFormat,type:T.UnsignedByteType,generateMipmaps:false});r.depthTexture=new T.DepthTexture(s,h,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;r.depthTexture.minFilter=r.depthTexture.magFilter=T.LinearFilter;return r};this.sA?.dispose();this.sF?.dispose();this.sR?.dispose();this.sA=mk(Q.sch*2);/* die ruhenden Schatten der mittleren und der weiten Stufe nebeneinander */this.sR=Q.sch>=2048&&!window.OHNERUHE?mk(Q.sch*2,Q.sch):null;this.kaskM=null;this.sF=mk(Q.far);U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture;U.uTexel.value.w=1/Q.far;this.leer??=(()=>{const r=new T.WebGLRenderTarget(1,1);r.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);r.depthTexture.compareFunction=T.LessEqualCompare;this.R.setRenderTarget(r);this.R.clear();this.R.setRenderTarget(null);return r})();this.fernNeu=true}
  fsq(f,uniforms,o={}){const m=new T.ShaderMaterial({vertexShader:VOLL,fragmentShader:'precision highp float;varying vec2 u;\n'+f,uniforms,depthTest:false,depthWrite:false,...o});(this.vollbilder??=[]).push(m);return m}
  // Grafikprogramme aller Stoffe in Auftrag geben, bevor etwas gezeichnet wird: der Browser uebersetzt sie dann nebeneinander. Wer sofort zeichnet,
  // wartet auf eines nach dem anderen (51 Stueck, in frischem Browser ueber 20 s). melde(fertig 0..1)
- async waerme(szenen=[],melde){const R=this.R,q=new T.Scene,alt=R.getRenderTarget();for(const m of this.vollbilder)q.add(new T.Mesh(this.quad.geometry,m));
+ async waerme(szenen=[],melde){/* Buendel gleich bauen, damit auch ihre Programme dabei sind */this.Mu?.fertig();const R=this.R,q=new T.Scene,alt=R.getRenderTarget();for(const m of this.vollbilder)q.add(new T.Mesh(this.quad.geometry,m));
   R.setRenderTarget(this.rt);for(const s of[this.S,...szenen])R.compile(s,this.C);R.compile(q,this.qC);R.setRenderTarget(alt);
   const alle=R.info.programs.filter(p=>!p.bereit);let n=0;const t0=performance.now();
-  for(;;){n=0;for(const p of alle)if(p.bereit||=p.isReady())n++;melde?.(alle.length?n/alle.length:1);if(n===alle.length||performance.now()-t0>60e3)break;await new Promise(r=>setTimeout(r,30))}}
+  for(;;){n=0;for(const p of alle)if(p.bereit||=p.isReady())n++;melde?.(alle.length?n/alle.length:1);if(n===alle.length||performance.now()-t0>60e3)break;await new Promise(r=>setTimeout(r,30))}if(this.Mu)this.Mu.spaet=true}
  // Mischer: setzt Bild, Verdeckung, Spiegelungen und Dunst zusammen. Haengt an der Dunststufe, darum neu gebaut, wenn sie wechselt
  mischer(){const v=x=>({value:x});if(this.mMix){this.vollbilder.splice(this.vollbilder.indexOf(this.mMix),1);this.mMix.dispose()}this.mixD=Q.dunst;
   this.mMix=this.fsq(`uniform sampler2D tF,tA,tS,tT,tG,tP,tL;uniform float ao,gi,amb,spi,son;${Q.dunst?'uniform sampler2D tDu;uniform mat4 iP;uniform float du;'+dunstForm():''}
@@ -438,12 +448,18 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
  voll(m,z,cl){this.quad.material=m;this.R.setRenderTarget(z);if(cl)this.R.clear();this.R.render(this.qS,this.qC)}
  schatten(){const s=U.uSonne.value,R=this.R,c=this.C;const f=new T.Vector3;c.getWorldDirection(f);const rad=this.kask||KASK;const up=Math.abs(s.y)>.95?new T.Vector3(1,0,0):new T.Vector3(0,1,0);const B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   U.uPass.value=1;U.uSchatten.value=U.uFern.value=this.leer.depthTexture;const sz=Q.sch;R.setRenderTarget(this.sA);this.sA.scissorTest=true;
-  // Die nahe Stufe jedes Bild, die mittlere jedes zweite, die weite jedes vierte. Dreht oder bewegt sich das Auge schnell, sofort
+  // Die nahe Stufe entsteht jedes Bild ganz. In der mittleren und der weiten liegt alles Ruhende (D ohne B) in einem Zwischenspeicher sR und wird nur neu gezeichnet, wenn das
+  // Auge ein Stueck weiter ist, sich etwas geaendert hat oder ein paar Bilder vorbei sind (Wind in den Kronen, Lauf der Sonne). Leute und Tiere kommen jedes Bild frisch darueber,
+  // in der weiten Stufe jedes zweite. Ohne Zwischenspeicher: die mittlere jedes zweite Bild, die weite jedes vierte
   const KM=this.kaskM??=[0,1,2].map(()=>({m:new T.Vector3,r:0})),alle=this.lumNeu||this.fernNeu||this.warInnen;this.warInnen=false;const zug=this.zug=((this.zug||0)+1)%4;
-  for(let i=0;i<3;i++){const k=this.sonnenKam[i],r=rad[i];const m=f.clone().multiplyScalar(r*.78).add(c.position);if(i&&!alle&&KM[i].r===r&&(i===1?zug&1:zug!==1)&&KM[i].m.distanceTo(m)<r*.07)continue;KM[i].m.copy(m);KM[i].r=r;const tx=2*r/sz;U.uTexel.value.setComponent(i,tx);k.position.copy(s);k.up.copy(up);k.lookAt(0,0,0);k.updateMatrixWorld();const inv=k.matrixWorld.clone().invert();const l=m.applyMatrix4(inv);l.x=Math.round(l.x/tx)*tx;l.y=Math.round(l.y/tx)*tx;l.applyMatrix4(k.matrixWorld);k.position.copy(l).addScaledVector(s,140);k.left=-r;k.right=r;k.top=r;k.bottom=-r;k.near=1;k.far=300;k.updateProjectionMatrix();k.updateMatrixWorld();
-    U.uSM.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);const x=i===1?sz:0,y=i===2?sz:0;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();U.uTiefe.value=i;for(const s of this.sonnen)s.stufe(i);this.vorStufe?.(i,k);R.render(this.S,k);}
+  for(let i=0;i<3;i++){const k=this.sonnenKam[i],r=rad[i];const m=f.clone().multiplyScalar(r*.78).add(c.position),ruht=i&&!alle&&KM[i].r===r&&KM[i].m.distanceTo(m)<r*.07,x=i===1?sz:0,y=i===2?sz:0;if(ruht&&!this.sR&&(i===1?zug&1:zug!==1))continue;if(this.sR&&i){KM[i].n=(KM[i].n||0)+1;if(ruht&&KM[i].n<(i===1?4:14)){if(i===1||zug&1)this.schattenDrauf(i,k,x,y,sz);continue}KM[i].n=0}KM[i].m.copy(m);KM[i].r=r;const tx=2*r/sz;U.uTexel.value.setComponent(i,tx);k.position.copy(s);k.up.copy(up);k.lookAt(0,0,0);k.updateMatrixWorld();const inv=k.matrixWorld.clone().invert();const l=m.applyMatrix4(inv);l.x=Math.round(l.x/tx)*tx;l.y=Math.round(l.y/tx)*tx;l.applyMatrix4(k.matrixWorld);k.position.copy(l).addScaledVector(s,140);k.left=-r;k.right=r;k.top=r;k.bottom=-r;k.near=1;k.far=300;k.updateProjectionMatrix();k.updateMatrixWorld();
+    U.uSM.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uTiefe.value=i;for(const s of this.sonnen)s.stufe(i);this.vorStufe?.(i,k);if(this.sR&&i){const a=this.sR,b=(i-1)*sz;a.scissorTest=true;a.viewport.set(b,0,sz,sz);a.scissor.set(b,0,sz,sz);R.setRenderTarget(a);R.clear();if(!this.innen&&this.D.visible){const D=this.D;D.matrixWorldAutoUpdate=this.B.visible=false;R.render(D,k);D.matrixWorldAutoUpdate=this.B.visible=true}this.schattenDrauf(i,k,x,y,sz);continue}
+    this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.clear();R.render(this.S,k);}
   if(Q.fs)this.feuerSchatten(sz,alle);
   if(this.fernNeu){this.fernNeu=false;const k=this.fernKam;k.position.copy(s).multiplyScalar(3000).add(this.fernMitte);k.up.copy(up);k.lookAt(this.fernMitte);k.updateProjectionMatrix();k.updateMatrixWorld();U.uFM.value.copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);U.uPass.value=2;const alt=U.uKam.value.clone();U.uKam.value.set(0,9e5,0);for(const s of this.sonnen)s.stufe(3);R.setRenderTarget(this.sF);R.clear();R.render(this.S,k);U.uKam.value.copy(alt)}U.uPass.value=0;U.uSchatten.value=this.sA.depthTexture;U.uFern.value=this.sF.depthTexture}
+ // das Ruhende aus dem Zwischenspeicher holen, dann alles Bewegte darueber
+ schattenDrauf(i,k,x,y,sz){const R=this.R,g=R.getContext(),D=this.D,da=D.visible,b=(i-1)*sz,f=this.sR;this.sA.viewport.set(x,y,sz,sz);this.sA.scissor.set(x,y,sz,sz);R.setRenderTarget(this.sA);R.state.bindFramebuffer(g.READ_FRAMEBUFFER,R.properties.get(f).__webglFramebuffer);g.blitFramebuffer(b,0,b+sz,sz,x,y,x+sz,y+sz,g.DEPTH_BUFFER_BIT,g.NEAREST);
+  U.uTiefe.value=i;if(da&&this.B.children.length){const B=this.B;B.matrixWorldAutoUpdate=false;R.render(B,k);B.matrixWorldAutoUpdate=true}D.visible=false;R.render(this.S,k);D.visible=da}
  // Schatten vom naechsten Feuer (drei Seiten zu 120 Grad) und von der Fackel in der Hand (eine Seite, Blickrichtung). Je Bild nur Q.fs Seiten:
  // die Flamme flackert ohnehin, und ihr Ort (uFeuer) wandert von Bild zu Bild ein wenig, das bewegt die Schatten
  feuerSchatten(sz,alle){const F=U.uFeuer.value,c=this.C.position,R=this.R,A=U.uFA.value,k=this.feuerKam,B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),st=T.MathUtils.smoothstep;
@@ -456,11 +472,13 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
    k.updateMatrixWorld();U.uFS.M[i].copy(B).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);this.sA.viewport.set(x,y,h,h);this.sA.scissor.set(x,y,h,h);R.setRenderTarget(this.sA);R.clear();R.render(this.S,k)}
   this.nurNah=false}
  // Was im Blick liegt, neu auslesen: nach einer neuen Liste, einer Drehung um gut sechs Grad oder einem Schritt
- lies(){const c=this.C,w=this.wahl??={q:new T.Quaternion,p:new T.Vector3(1e9,0,0),P:new T.Matrix4,F:new T.Frustum,m:new T.Matrix4,f:new T.Vector3,s:null},s=this.wasserAn?2*U.uPegel.value:null;c.updateMatrixWorld();
-  const neu=w.q.angleTo(c.quaternion)>.11||w.p.distanceToSquared(c.position)>.36||(s===null)!==(w.s===null)||!w.P.equals(c.projectionMatrix);if(neu){w.q.copy(c.quaternion);w.p.copy(c.position);w.P.copy(c.projectionMatrix);w.s=s;w.F.setFromProjectionMatrix(w.m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));c.getWorldDirection(w.f)}
-  const E=w.E??=w.F.planes.slice(0,4);for(const b of this.blicke)if(neu||b.frisch)b.waehle(E,w.p,w.f,w.s)}
+ lies(){const c=this.C,w=this.wahl??={q:new T.Quaternion,p:new T.Vector3(1e9,0,0),P:new T.Matrix4,F:new T.Frustum,m:new T.Matrix4,f:new T.Vector3,s:null},s=this.wasserAn?2*U.uPegel.value:null,v=this.Vd;c.updateMatrixWorld();
+  const neu=w.q.angleTo(c.quaternion)>.11||w.p.distanceToSquared(c.position)>.36||(s===null)!==(w.s===null)||!w.P.equals(c.projectionMatrix)||v&&(w.vn!==v.n||w.vg!==v.gilt);if(v){w.vn=v.n;w.vg=v.gilt}if(neu){w.q.copy(c.quaternion);w.p.copy(c.position);w.P.copy(c.projectionMatrix);w.s=s;w.F.setFromProjectionMatrix(w.m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));c.getWorldDirection(w.f)}
+  const E=w.E??=w.F.planes.slice(0,4);for(const b of this.blicke)if(neu||b.frisch)b.waehle(E,w.p,w.f,w.s,v)}
+ // liegt eine Kugel im Blickfeld? Immer nach der Kamera von jetzt
+ imBlick(p,r){const c=this.C,m=this.ibM??=new T.Matrix4,F=this.ibF??=new T.Frustum;if(this.ibN!==this.Sf.bild){this.ibN=this.Sf.bild;F.setFromProjectionMatrix(m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse))}for(const e of F.planes)if(e.distanceToPoint(p)<-r)return false;return true}
  // Im Spiegelbild reicht von nahen Leuten und Tieren eine groebere Form. Liefert das Zuruecktauschen
- fuerSpiegel(L=this.figuren?.()||[]){for(const s of this.sonnen)s.stufe(3);const z=Q.name==='ultra'?1:2,W=[];for(const t of L){const l=t.l;if(!(l<z)||!t.g.visible||t.welpe||!t.lod[z])continue;const m=t.lod[l][0].matrixWorld;for(const M of t.lod[l])M.visible=false;for(const M of t.lod[z]){M.visible=true;M.matrixWorld.copy(m)}W.push(t)}
+ fuerSpiegel(L=this.figuren?.()||[]){for(const s of this.sonnen)s.stufe(3);const z=Q.name==='ultra'||Q.name==='extrem'?1:2,W=[];for(const t of L){const l=t.l;if(!(l<z)||!t.g.visible||t.welpe||!t.lod[z])continue;const m=t.lod[l][0].matrixWorld;for(const M of t.lod[l])M.visible=false;for(const M of t.lod[z]){M.visible=true;M.matrixWorld.copy(m)}W.push(t)}
   return()=>{for(const t of W){for(const M of t.lod[z])M.visible=false;for(const M of t.lod[t.l])M.visible=true}}}
  // Ist vom Wasser gerade nichts zu sehen (Baeume, Gelaende davor), braucht es kein Spiegelbild; sonst reicht jedes vierte Bild, solange das Auge am Ort bleibt und sich nicht ueber den Rand hinaus dreht
  frage(an){const g=this.R.getContext(),Z=this.fr??={q:[],an:0};if(an){if(Z.q.length<4){Z.an=g.createQuery();g.beginQuery(g.ANY_SAMPLES_PASSED,Z.an)}}else if(Z.an){g.endQuery(g.ANY_SAMPLES_PASSED);Z.q.push(Z.an);Z.an=0}}
@@ -488,10 +506,10 @@ void main(){vec2 q=u-.5;vec2 w=u;if(tropfen>.01)w+=tropf(u,tropfen)+vec2(0.,sin(
   const n=this.mMax.uniforms;n.t.value=this.bv.texture;n.nb.value=0;this.voll(this.mMax,this.bm);n.t.value=this.bm.texture;n.nb.value=1;this.voll(this.mMax,this.bn);
   const b=this.mBew.uniforms;b.t.value=q.texture;b.tV.value=this.bv.texture;b.tN.value=this.bn.texture;b.gr.value.set(this.AW,this.AH);b.nS.value=film?16:10;this.voll(this.mBew,this.bw);return this.bw}
  bildRechnen(ziel=null){takt.n++;U.uHaut.value.set(Q.haut?1:0,Q.haut>1?1:0);const R=this.R,c=this.C,L=this.look;R.info.reset();U.uKam.value.copy(c.position);c.updateMatrixWorld();this.S.updateMatrixWorld();const hart=this.lumNeu===true;
-  for(const f of this.vorBild)f();if(!this.innen)this.lies();if(this.innen){U.uSchatten.value=U.uFern.value=this.leer.depthTexture;this.fernNeu=this.warInnen=true;U.uFA.value.set(0,0,0,0)}else this.schatten();this.Son?.schritt();this.Dk?.schritt();this.spiegelBild?.();
+  for(const f of this.vorBild)f();this.Vd?.schritt(c.position);if(!this.innen)this.lies();if(this.innen){U.uSchatten.value=U.uFern.value=this.leer.depthTexture;this.fernNeu=this.warInnen=true;U.uFA.value.set(0,0,0,0)}else this.schatten();this.Son?.schritt();this.Dk?.schritt();this.spiegelBild?.();
   // Kamera um einen Bruchteil eines Bildpunkts versetzen; alles davor (Auswahl, Spiegelbild) sieht sie noch gerade
   const zE=c.projectionMatrix.elements,z8=zE[8],z9=zE[9],ruck=Q.zeit?RUCK[takt.n%16]:null;let zPV=null,vd=null,ws=null;this.geradeP=(this.gP??=new T.Matrix4).copy(c.projectionMatrix);if(ruck){U.uBildNr.value=takt.n%64;zPV=(this.zM??=[new T.Matrix4,new T.Matrix4])[takt.n&1].multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);zE[8]-=2*ruck[0]/this.W;zE[9]-=2*ruck[1]/this.H;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
-  R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear();R.render(this.S,c);
+  this.Sf.schritt();R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear();VD.v=this.Vd?.gilt?this.Vd:OFFEN;try{R.render(this.S,c)}finally{VD.v=null;for(const M of this.Sf.M)M.visible=false}
   this.nachOpak?.(this.rt,this.rt3);let q=this.wasserAn?this.rt3:this.rt;const tT=this.rt.depthTexture;q=this.ht.rechne(q,tT);if(this.tw&&this.weicheTeilchen)q=this.weicheTeilchen(q,tT,this.tw);const px2=new T.Vector2(2/this.W,2/this.H);
   const amb=Math.max(this.innen?.12:.05,this.himmelLicht()*1.4);
   if((Q.ao||Q.gi)&&!this.unter){this.um.beginn(takt.n,hart);const sf=U.uSonneF.value,sy=T.MathUtils.smoothstep(U.uSonne.value.y,.02,.12);

@@ -26,7 +26,7 @@ vec2 ringe(vec2 q,float L){vec2 a=vec2(0.);float wf=feldG(q);if(wf>0.)a+=feld(q)
  return a;}
 #ifdef SPEKTRUM
 ${SPEK}
-vec3 welleN(vec2 q,float L,float see,vec2 st){vec4 s=spek(q,see,st);float ru=1.-.955*still(q);s.xyz*=ru;s.w*=ru*ru;spV=s.w;spH=s.z;vec2 a=s.xy+ringe(q,L);return normalize(vec3(-a.x,1.,-a.y));}
+vec3 welleN(vec2 q,float L,float see,vec2 st){vec4 s=spek(q,see,st,L);float ru=1.-.955*still(q);s.xyz*=ru;s.w*=ru*ru;spV=s.w;spH=s.z;vec2 a=s.xy+ringe(q,L);return normalize(vec3(-a.x,1.,-a.y));}
 #else
 vec3 welleN(vec2 q,float L,float see,vec2 st){float ph=uZeit*.35;float f1=fract(ph),f2=fract(ph+.5);vec2 a=vec2(0.);for(int i=0;i<2;i++){float f=i==0?f1:f2;float w=1.-abs(f*2.-1.);vec2 u=q-st*f*3.;
   vec4 n0=texture(uRausch,u*.11+float(i)*.37),nx=texture(uRausch,(u+vec2(.15,0.))*.11+float(i)*.37),ny=texture(uRausch,(u+vec2(0.,.15))*.11+float(i)*.37);vec4 m0=texture(uRausch,u*.42+uZeit*.012),mx_=texture(uRausch,(u+vec2(.05,0.))*.42+uZeit*.012),my=texture(uRausch,(u+vec2(0.,.05))*.42+uZeit*.012);a+=w*(vec2(nx.r-n0.r,ny.r-n0.r)*1.8+vec2(mx_.g-m0.g,my.g-m0.g)*1.3);}

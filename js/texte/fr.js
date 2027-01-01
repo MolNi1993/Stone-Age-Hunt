@@ -24,7 +24,7 @@ export default {
  kommen:'Ils arrivent.',mehr:'Encore des loups !',geflohen:'Un loup s’est enfui',tonAus:'Son coupé',tonAn:'Son activé',keinVoll:'Le plein écran n’est pas autorisé ici.',
  vollendet:'Chasse réussie',enterLager:'Entrée : retour au camp',reiche:'Beau butin',gefallen:'Tu es tombé',haende:'{0} empreintes de main sur 3',gruende:['Chasse réussie','Un tir sur deux au but','À peine blessé'],verloren:'Le clan te retrouve et te ramène. La moitié du butin est perdue.',
  getroffen:'Touchés',von:'{0} sur {1}',weit:'Tir le plus long',dauer:'Durée',min:'{0} min',naechste:'Chasse suivante',nochmal:'Rejouer',versuch:'Réessayer',insLager:'Retour au camp',
- grafik:'Graphismes',stufen:['Faible','Moyen','Élevé','Ultra'],neuLaden:'Changer de niveau graphique recharge la vallée.',jetztLaden:'Recharger maintenant',auto:'Réduire la résolution en cas de saccades',an:'Oui',aus:'Non',schwer:'Difficulté',grade:['Facile','Normal','Difficile'],blut:'Sang',yinv:'Inverser la souris à la verticale',maus:'Sensibilité de la souris',fov:'Champ de vision',alles:'Volume',musik:'Musique',prozent:'{0} %',
+ grafik:'Graphismes',stufen:['Faible','Moyen','Élevé','Ultra','Extrême'],neuLaden:'Changer de niveau graphique recharge la vallée.',jetztLaden:'Recharger maintenant',auto:'Réduire la résolution en cas de saccades',an:'Oui',aus:'Non',schwer:'Difficulté',grade:['Facile','Normal','Difficile'],blut:'Sang',yinv:'Inverser la souris à la verticale',maus:'Sensibilité de la souris',fov:'Champ de vision',alles:'Volume',musik:'Musique',prozent:'{0} %',
  wind:['N','NE','E','SE','S','SO','O','NO'],
 sippe:'Clan',faehig:'Compétences',zumMenue:'Enregistrer et revenir au menu principal',weiterspielen:'Continuer à jouer',hauptmenue:'Menu principal',
  leute:{

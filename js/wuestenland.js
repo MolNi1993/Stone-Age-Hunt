@@ -1,7 +1,7 @@
 // Was in der Wueste steht (V15): Felsen, Palmen, Koecherbaeume, Schirmbaeume, Buesche, Sukkulenten und Steine. Dazu der Bodentausch:
 // Solange das Auge in oder nahe der Wueste ist, liegen Sand, Kiessand, Lehm, Steinwueste und Sandstein in den Plaetzen 8, 9, 1, 5 und 7 der Bodenreihe.
 // Bilder und Koerper werden erst geladen, wenn man sich naehert. Lage und Form haengen nur vom Ort ab: zu mehreren sieht jeder dieselben.
-import {T,U,Q,hole,entpacke,bild,leereReihe,material,VIERK,lagenTausch,lagenStreifen,streifen,lagenMip} from './kern.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {WUESTE} from './wueste.js';
+import {T,U,Q,hole,entpacke,bild,leereReihe,material,VIERK,lagenTausch,streifen,lagenMip} from './kern.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {WUESTE} from './wueste.js';
 const KA=256,A='assets/wueste/',DINGE=18/* dazu als Lage 18 der gekachelte Sandstein boden4 fuer die Felsboegen */,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},kl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot;
 const PLATZ=[[8,0],[9,1],[1,2],[5,3],[7,4]];// Lage der Bodenreihe, Bild boden<n> der Wueste
 const STREIF=64,LADEN=900,TAUSCH=-260,ZURUECK=-340;// Abstand zum Rand in m, unter 0 draussen
@@ -31,7 +31,8 @@ void main(){float s=floor(vX.x+.5),D=distance(vP,uKam);vec4 a=texture(tDF,vec3(v
  c=mix(c,vec3(.40,.275,.165)*(.6+.8*l*3.),.16*sat(1.-vX.w));schneeDecke(c,ro,n,vP,.2);
  vec3 k=blatt?laubLicht(c,normalize(n+vec3(0.,.35,0.)),V,vP,vX.w,sh):beleuchte(c,ro,vec3(.03),n,V,vP,vX.w,sh);gl_FragColor=vec4(nebel(k,vP),Af);}`;
 export class Wuestenland{
- constructor(W){this.W=W;this.st=new Map;this.da=0;/* 0 nichts, 1 laedt, 2 steht */this.boden=0;/* 0 Wald, 1 Wueste, -1 im Wechsel, 2 halb getauscht */this.Z=[];this.nahe=0}
+ constructor(W){this.W=W;/* nachschub.js legt die Bodenreihe neu an: so lange darf hier nichts getauscht werden, und es braucht die Bilder, die gerade gelten */
+  this.nachschub=()=>({halt:async()=>{this.halt=true;while(this.boden<0||this.boden===2)await new Promise(r=>setTimeout(r,80))},weiter:()=>{this.halt=false},namen:()=>{const L=Array.from({length:10},(_,i)=>'boden'+i);if(this.boden===1)for(const[l,n]of PLATZ)L[l]='wueste/boden'+n;return L}});this.st=new Map;this.da=0;/* 0 nichts, 1 laedt, 2 steht */this.boden=0;/* 0 Wald, 1 Wueste, -1 im Wechsel, 2 halb getauscht */this.Z=[];this.nahe=0}
  async vor(){this.kopf=await hole(A+'wueste.json','json')}
  // Masse und Bildnummern gibt es sofort, die Kacheln rechnen damit; gezeichnet wird, sobald alles geladen ist
  einrichten(){for(const k in this.kopf.m){const{s,schicht,h}=this.kopf.m[k];this.W.G[k]={s,schicht,h,lod:[]}}}
@@ -45,22 +46,22 @@ export class Wuestenland{
    const mF=W.mFels.clone();for(const k in W.mFels.uniforms)mF.uniforms[k]=W.mFels.uniforms[k];Object.assign(mF.uniforms,d);mF.defines={...W.mFels.defines,WSTEIN:1};mF.name='fels';
    const pfl=nah=>material({name:nah?'kraut':'baum',side:T.DoubleSide,a2c:true,uniforms:{...d,...W.drueck},defines:nah?{NAH:1}:{},v:vPfl,f:fPfl(W.LAUB)}),mB=pfl(0),mK=pfl(1),lod=k=>W.G[k].lod.map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g});
    // Grafikprogramme erst im Hintergrund uebersetzen lassen, sonst stockt das Bild beim ersten Zeichnen
-   {const g=new T.Group,k=Object.keys(G),n=k.find(q=>BAUM.test(q))||k[0],R=K.R,alt=R.getRenderTarget();for(const[m,e]of[[mF,G[k.find(q=>!BAUM.test(q)&&!KRAUT.test(q))||k[0]].lod[0]],[mB,lod(n)[0]],[mK,lod(n)[0]]])g.add(new T.InstancedMesh(e,m,1));R.setRenderTarget(K.rt);const p=R.compileAsync(g,K.C,K.S);R.setRenderTarget(alt);await Promise.race([p.catch(()=>0),new Promise(r=>setTimeout(r,15e3))])}
+   if(!K.Mu){const g=new T.Group,k=Object.keys(G),n=k.find(q=>BAUM.test(q))||k[0],R=K.R,alt=R.getRenderTarget();for(const[m,e]of[[mF,G[k.find(q=>!BAUM.test(q)&&!KRAUT.test(q))||k[0]].lod[0]],[mB,lod(n)[0]],[mK,lod(n)[0]]])g.add(new T.InstancedMesh(e,m,1));R.setRenderTarget(K.rt);const p=R.compileAsync(g,K.C,K.S);R.setRenderTarget(alt);await Promise.race([p.catch(()=>0),new Promise(r=>setTimeout(r,15e3))])}
    for(const k in G){const o={bild:[0],sonne:l=>Math.max(1,l),lagen:l=>l===2?[1,2,3]:[1,3],reicht:r=>r*6};
     if(BAUM.test(k)){W.fM[k]=W.satz(lod(k),/^wbusch/.test(k)?420:260,mB,{...o,sonne:l=>l});}
     else if(KRAUT.test(k)){const st=/stein/.test(k);W.kM[k]=W.satz(st?G[k].lod:lod(k),st?500:/busch|roib/.test(k)?260:300,st?mF:mK,{bild:[0],sonne:l=>st&&!l?-1:l,lagen:()=>[1],reicht:r=>r*6})}
     else W.fM[k]=W.satz(G[k].lod,/klippe/.test(k)?40:/bogen/.test(k)?12:/tot/.test(k)?120:420,mF,o);
     await this.pause()}
-   this.da=2;W.neu=true;W.kC?.clear()}catch(e){console.warn('Wueste:',e.message);this.da=0;this.sperre=performance.now()+2e4}}
+   if(K.Mu){K.Mu.fertig();await K.Mu.wartet}this.da=2;W.neu=true;W.kC?.clear()}catch(e){console.warn('Wueste:',e.message);this.da=0;this.sperre=performance.now()+2e4}}
  // zwischen grossen Schritten ein Bild abwarten, damit nichts ruckelt
  pause(){return new Promise(r=>setTimeout(r,0))}
  // ---------- Bodentausch ----------
- async tausche(hin){this.boden=-1;const W=this.W,K=W.K,ws=W.gx.uWS,gr=Q.name==='niedrig'?512:0,x=W.x,w=x.tBF.value.image.width,vier=VIERK.an;
+ async tausche(hin){this.boden=-1;const W=this.W,K=W.K,ws=W.gx.uWS,gr=Q.name==='niedrig'?512:0,x=W.x,w=x.tBF.value.image.width,vier=w>1024||x.tBF.value.pk,im4=n=>w>1024&&VIERK.paket?.da.includes(n);
   const hol=async u=>{if(!vier)return[await bild((hin?A:'assets/')+u,gr)]
-   const n=u.replace(/_[fn]\..*$/,''),da=VIERK.paket.da.includes((hin?'wueste/':'')+n);return streifen((da?'assets/4k/':'assets/')+(hin?'wueste/':'')+u,w,STREIF)};
+   const n=u.replace(/_[fn]\..*$/,''),da=im4((hin?'wueste/':'')+n);return streifen((da?'assets/4k/':'assets/')+(hin?'wueste/':'')+u,w,STREIF)};
   try{this.aus=!hin;while(this.aus&&ws.value>.002)await new Promise(r=>setTimeout(r,60));this.aus=false;
-   while(W.gx.uWW.value<1)await new Promise(r=>setTimeout(r,60));for(const[l,n]of PLATZ){const q=hin?n:l,[f,g]=await Promise.all([hol('boden'+q+'_f.webp'),hol('boden'+q+'_n.jpg')]);for(const[t,L]of[[x.tBF.value,f],[x.tBN.value,g]])for(let i=0;i<L.length;i++)await this.bildlich(()=>lagenStreifen(K,t,l,L[i],i*STREIF))}
-   await this.bildlich(()=>lagenMip(K,x.tBF.value));await this.bildlich(()=>lagenMip(K,x.tBN.value));this.boden=hin?1:0;if(!hin)ws.value=0}
+   while(W.gx.uWW.value<1)await new Promise(r=>setTimeout(r,60));for(const[l,n]of PLATZ){const q=hin?n:l,[f,g]=await Promise.all([hol('boden'+q+'_f.webp'),hol('boden'+q+'_n.jpg')]);for(const[t,L]of[[x.tBF.value,f],[x.tBN.value,g]])await W.Ns.lage(t,l,L)}
+   await this.bildlich(()=>lagenMip(K,x.tBF.value));await this.bildlich(()=>lagenMip(K,x.tBN.value));await W.Ns.leere();this.boden=hin?1:0;if(!hin)ws.value=0}
   catch(e){console.warn('Wuestenboden:',e.message);/* halb getauscht: so lassen und gleich noch einmal, hin oder zurueck */this.boden=hin?2:1;this.sperre=performance.now()+(hin?6e3:2e4)}}
  // f laeuft zu Beginn des naechsten Bilds
  bildlich(f){return new Promise((ja,nein)=>this.Z.push(()=>{try{f();ja()}catch(e){nein(e)}}))}
@@ -69,7 +70,7 @@ export class Wuestenland{
   const ws=W.gx.uWS;if(this.boden===1||this.aus)ws.value=this.aus||d<ZURUECK||innen&&this.raus?Math.max(0,ws.value-dt):Math.min(1,ws.value+dt*.7);
   /* Waldboden weich aus, bevor seine Bilder weichen, und wieder ein, wenn sie zurueck sind */const ww=W.gx.uWW;ww.value=this.boden===0?Math.max(0,ww.value-dt*.6):Math.min(1,ww.value+dt*.6);
   if(performance.now()<(this.sperre||0))return;
-  if(d>-LADEN&&!this.da)this.laden();if(d>TAUSCH&&(this.boden===0||this.boden===2))this.tausche(true);else if((this.boden===1||this.boden===2)&&d<ZURUECK)this.tausche(false)}
+  if(d>-LADEN&&!this.da)this.laden();if(this.halt)return;if(d>TAUSCH&&(this.boden===0||this.boden===2))this.tausche(true);else if((this.boden===1||this.boden===2)&&d<ZURUECK)this.tausche(false)}
  // ---------- Staemme ----------
  stamm(x,z,R,f){if(x>WUESTE.ab)return;for(let i=Math.floor((x-R)/16);i<=Math.floor((x+R)/16);i++)for(let j=Math.floor((z-R)/16);j<=Math.floor((z+R)/16);j++)for(const q of this.st.get(i+','+j)||[])f(q[0],q[1],q[2])}
  weg(e){for(const k of e.ws||[])this.st.delete(k);e.ws=null}

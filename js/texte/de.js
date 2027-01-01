@@ -24,7 +24,7 @@ export default {
  kommen:'Sie kommen.',mehr:'Noch mehr Wölfe!',geflohen:'Ein Wolf ist geflohen',tonAus:'Ton aus',tonAn:'Ton an',keinVoll:'Vollbild ist hier nicht erlaubt.',
  vollendet:'Jagd vollendet',enterLager:'Enter: zurück ins Lager',reiche:'Reiche Beute',gefallen:'Du bist gefallen',haende:'{0} von 3 Handabdrücken',gruende:['Jagd vollendet','Jeder zweite Schuss sitzt','Kaum verletzt'],verloren:'Die Sippe findet dich und trägt dich heim. Die Hälfte der Beute ist verloren.',
  getroffen:'Getroffen',von:'{0} von {1}',weit:'Weitester Treffer',dauer:'Dauer',min:'{0} min',naechste:'Nächste Jagd',nochmal:'Noch einmal',versuch:'Neuer Versuch',insLager:'Ins Lager',
- grafik:'Grafik',stufen:['Niedrig','Mittel','Hoch','Ultra'],neuLaden:'Eine neue Grafikstufe lädt das Tal neu.',jetztLaden:'Jetzt neu laden',auto:'Auflösung anpassen, wenn es ruckelt',an:'An',aus:'Aus',schwer:'Schwierigkeit',grade:['Leicht','Normal','Schwer'],blut:'Blut',yinv:'Maus hoch und runter umkehren',maus:'Mausempfindlichkeit',fov:'Sichtfeld',alles:'Lautstärke',musik:'Musik',prozent:'{0} %',
+ grafik:'Grafik',stufen:['Niedrig','Mittel','Hoch','Ultra','Extrem'],neuLaden:'Eine neue Grafikstufe lädt das Tal neu.',jetztLaden:'Jetzt neu laden',auto:'Auflösung anpassen, wenn es ruckelt',an:'An',aus:'Aus',schwer:'Schwierigkeit',grade:['Leicht','Normal','Schwer'],blut:'Blut',yinv:'Maus hoch und runter umkehren',maus:'Mausempfindlichkeit',fov:'Sichtfeld',alles:'Lautstärke',musik:'Musik',prozent:'{0} %',
  wind:['N','NO','O','SO','S','SW','W','NW'],
 sippe:'Sippe',faehig:'Fähigkeiten',zumMenue:'Speichern und ins Hauptmenü',weiterspielen:'Weiterspielen',hauptmenue:'Hauptmenü',
  leute:{

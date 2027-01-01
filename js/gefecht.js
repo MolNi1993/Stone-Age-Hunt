@@ -3,7 +3,7 @@
 // Was zaehlt, steht zu jedem Zeitpunkt in den Datensaetzen: Leben, Gefallene und Geflohene. Bricht der Kampf ab (Schlaf, Tod, Hoehle, Ferne),
 // rechnet die Stammesrechnung von dort aus weiter.
 import {TAFEL} from './stammtafel.js';import {ruestung} from './ruestung.js';import {STAEMME,TAL} from './staemme.js';
-import {Q} from './kern.js';
+import {Q} from './kern.js';import {streiter} from './menge.js';
 import {GRAD,weit} from './streiter.js';import {istSpieler,parteiVon} from './kampf.js';
 
 // Wer ein Lager ueberfaellt, traegt dicke Felle: Anteil des Schadens, den der Spieler durchbringt, je Schwierigkeit.
@@ -69,7 +69,7 @@ export class Gefecht{
    // gerade erst gerettet: kaempft nicht. Wer nur auf dem Weg ins Zelt war, kommt mit der Waffe wieder heraus
    if(da&&!da.h){if(da.zu==='humpelt')this.rest.splice(i--,1);else this.K_.frei(da);continue}
    if(da){this.rest.splice(i--,1);if(da.zuFuss)this.versetze(da,r);this.nimm(da,r.s);continue}
-   if(this.zahlDa(r.s)>=(MIT[Q.name]||8)+(d.stamm==='clan'?4:0)&&(d.stamm!=='clan'||d.vt))continue;
+   if(this.zahlDa(r.s)>=streiter(MIT[Q.name]||10)+(d.stamm==='clan'?4:0)&&(d.stamm!=='clan'||d.vt))continue;
    const o=this.K_.streiter(d,()=>this.K_.auftritt(this,r));
    if(!o)continue;
    if(o.raus){o.raus=false;o.heraus()}

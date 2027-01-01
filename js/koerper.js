@@ -1,17 +1,17 @@
 // Koerper der Leute anderer Staemme: je Person hoechstens einer, mit genau einem Besitzer (Teil fremde im Lager, Teil krieger im Kampf und unterwegs).
 // Die eigene Sippe verwaltet sippe.js. Haengt als S.Ko an der Buehne
-import {Q} from './kern.js';
+import {Q} from './kern.js';import {koerper} from './menge.js';
 import {figur} from './aussehen.js';
 
 // so viele Menschen stehen hoechstens zugleich auf der Buehne, die eigene Sippe zaehlt mit
-const GRENZE={niedrig:14,mittel:26,hoch:44,ultra:56},RESERVE=6,EIGENE=12;// im Kampf duerfen es kurz mehr sein; von der eigenen Sippe zaehlen hoechstens EIGENE, sonst kaeme in ein grosses Lager niemand mehr
+const GRENZE={niedrig:14,mittel:26,hoch:44,ultra:56,extrem:56},RESERVE=6,EIGENE=12;// im Kampf duerfen es kurz mehr sein; von der eigenen Sippe zaehlen hoechstens EIGENE, sonst kaeme in ein grosses Lager niemand mehr
 
 export class Koerper{
  constructor(S){this.S=S;this.M=new Map;this.ab=[];this.bild=-1}
  // Menschen mit Koerper; Gerippe stehen auch in S.leute, haben aber keine Waffenrichtung. In der Ferne reichen grobe Stufen,
  // dort zaehlt einer nur ein Drittel, und jenseits der Sichtweite gar nicht
  get zahl(){const c=this.S.K.C.position;let eig=0,n=0;for(const t of this.S.leute){if(!t.richt||t.weit)continue;const d=Math.hypot(t.g.position.x-c.x,t.g.position.z-c.z),k=d<45?1:d<185?.35:0;if(t.P)eig+=k;else n+=k}return n+Math.min(EIGENE,eig)}
- platz(kampf=0){return Math.max(0,(GRENZE[Q.name]||22)+(kampf?RESERVE:0)-this.zahl)}
+ platz(kampf=0){return Math.max(0,koerper(GRENZE[Q.name]||56)+(kampf?RESERVE:0)-this.zahl)}
  von(id){return this.M.get(id)||null}
  // alle Koerper eines Besitzers
  bei(wer){return[...this.M.values()].filter(k=>k.wer===wer)}

@@ -25,7 +25,7 @@ const kajak=()=>{const b=C.J.reitet?.boot?C.J.reitet.b:null;return b?.art==='kaj
 // am Rand des Eises oder auf einer Scholle; dazu muss der Clan ein Kajak haben, denn daran haengt das Geraet
 function amEis(){const J=C.J,W=C.W;if(!W.meer||!W.schollen||J.reitet||J.schw||drinnen(J.p)||!W.boot?.kajak?.())return false;if(W.schollen.steht())return true;return W.meer(J.p.x,J.p.z)>-16&&!!W.kueste(J.p.x,J.p.z)?.eis}
 const darf=()=>an&&!C.S.sport&&(!!kajak()||amEis());
-function netze(){if(G)return G;const f=new Form;f.rohr([v3(0,0,0),v3(0,0,1)],.0036,[.44,.34,.21],4,{seg:5,sub:1,deckel:0});const g=f.geo();G={L:Array.from({length:N},()=>mesh(g,C.S)),b:mesh(blaseForm(),C.S),k:0};C.S.K.D.add(...G.L,G.b);zeig(0);return G}
+function netze(){if(G)return G;const f=new Form;f.rohr([v3(0,0,0),v3(0,0,1)],.0036,[.44,.34,.21],4,{seg:5,sub:1,deckel:0});const g=f.geo();G={L:Array.from({length:N},()=>mesh(g,C.S)),b:mesh(blaseForm(),C.S),k:0};C.S.K.B.add(...G.L,G.b);zeig(0);return G}
 const zeig=x=>{if(G){for(const m of G.L)m.visible=!!x;G.b.visible=x===2}};
 // wo die Leine beginnt: am Teller vor der Luke oder in der Hand
 function anker(o){if(H.b)return H.b.ort(0,.30,.27,o);return o.set(.22,-.36,-.50).applyMatrix4(C.K.C.matrixWorld)}

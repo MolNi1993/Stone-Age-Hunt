@@ -76,8 +76,7 @@ export class WeiteWelt extends Welt{
   e.netze=n?this.fernGruppen([[b,0,von,von+n]]):[];yield;
   // Felsen
   const F=[];this.fHin=null;const wahl=q=>hz(I*7919+q,J*104729-q,s+77),fe=L.rechne(x0+KA/2,z0+KA/2).fels,A=Math.round(34+fe*210);
-  for(let i=0;i<A;i++){if((i&7)===7)yield;const x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))continue;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||L.ka?.innen(x,z,8)||h<-2.5||o.eis||o.wu>.3||sp<1.6||wahl(i*8+2)>.22+l*.8)continue;
-   const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)continue;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
+  for(let i=0;i<A;i++){if((i&7)===7)yield;this.einFels(wahl,i,x0,z0,F)}
   // umgestuerzte Staemme und Stuempfe im Wald
   for(let i=von;i<von+n;i+=19){const h=h32(b.id[i],5);if(h>.5)continue;const x=b.x[i]+3.2*Math.cos(i),z=b.z[i]+3.2*Math.sin(i);if(x<x0||x>=x1||z<z0||z>=z1||felsfrei(x,z)||L.ka?.innen(x,z)||L.rechne(x,z).wald<.35)continue;const y=L.o.h;if(y<.4)continue;this.fHin=F;const g=h32(b.id[i],6),r=h32(b.id[i],7)*6.28;if(h<.32)this.felsNeu('stamm'+(h<.16?0:1),x,z,1.1+g*1.3,r,.05,1);else this.felsNeu('stumpf',x,z,.7+g*.4,r,.05,.6);this.fHin=null;yield}
   yield*this.wl.kachel(I,J,e,F);if(L.ka)kartenStuecke(this,x0,z0,x1,z1,F);
@@ -85,11 +84,17 @@ export class WeiteWelt extends Welt{
   e.F=F;e.fertig=true;this.kC?.clear();this.neu=true;for(const f of this.beiKachel)f(e,true)}
  stamm(x,z,R,f){super.stamm(x,z,R,f);this.wl.stamm(x,z,R,f)}
  // sehr ferner Wald: weniger, etwas groessere Baeume je 1024 m
+ // Ein Fels der Kachel, die bei x0,z0 beginnt: alles folgt aus seiner Nummer i, darum findet fernKachel dieselben grossen Bloecke wie spaeter waldKachel
+ einFels(wahl,i,x0,z0,F){const L=this.land,x=x0+wahl(i*8)*KA,z=z0+wahl(i*8+1)*KA;if(!this.ohne(x,z))return;const o=L.rechne(x,z),l=o.fels,h=o.h,sp=o.spur;if(felsfrei(x,z)||L.ka?.innen(x,z,8)||h<-2.5||o.eis||o.wu>.3||sp<1.6||wahl(i*8+2)>.22+l*.8)return;
+  const u=wahl(i*8+3),gr=u>.985&&l>.5?2.6+wahl(i*8+4)*2.6:.42+u**4*2.1+l*u*u*.8,t=gr>1.6?[0,1,2,3][wahl(i*8+5)*4|0]:wahl(i*8+5)*14|0;if(sp<9&&sp<gr+1.4)return;const hg=Math.hypot(L.hoeheR(x+gr,z)-L.hoeheR(x-gr,z),L.hoeheR(x,z+gr)-L.hoeheR(x,z-gr))/(2*gr);this.fHin=F;this.felsNeu("fels"+t,x,z,gr*(t===0?1.3:1),wahl(i*8+6)*6.283,(.14+.5*Math.min(1,hg))*gr,.7);this.fHin=null}
  *fernKachel(I,J,e){const L=this.land,s=L.s,x0=I*FERN,z0=J*FERN,b={x:[],y:[],z:[],t:[],m:[],r:[],a:[],id:[],n:0};let k=0;
   for(let j=Math.ceil(z0/FMASCHE);j*FMASCHE<z0+FERN;j++)for(let i=Math.ceil(x0/FMASCHE);i*FMASCHE<x0+FERN;i++){if((++k&127)===0)yield;
    const x=(i+(hz(i,j,s+81)-.5)*.9)*FMASCHE,z=(j+(hz(i,j,s+82)-.5)*.9)*FMASCHE,o=L.rechne(x,z),w=o.wald,h=o.h;if(h<.5||hz(i,j,s+83)>w*w*.95)continue;
    const t=(hz(i,j,s+84)*3|0)+(hz(i,j,s+85)<.25?8:0),[a,m]=baumArt(t,x,z);b.x.push(x);b.y.push(h-.4);b.z.push(z);b.t.push(t);b.a.push(a);b.m.push(m*(1.0+.35*hz(i,j,s+86)));b.r.push(hz(i,j,s+87)*6.283);b.id.push(Math.imul(i,73856093)^Math.imul(j,19349663));b.n++}
-  yield;e.netze=b.n?this.fernGruppen([[b,0]],this.fernMatW):[];e.fertig=true}
+  yield;e.netze=b.n?this.fernGruppen([[b,0]],this.fernMatW):[];yield;
+  // die grossen Felsen, nach Nahkacheln sortiert: steht die, kommen sie aus ihr
+  e.B=[];for(let b=0;b<FERN/KA;b++)for(let a=0;a<FERN/KA;a++){const i0=I*(FERN/KA)+a,j0=J*(FERN/KA)+b,x=i0*KA,z=j0*KA,wahl=q=>hz(i0*7919+q,j0*104729-q,s+77),A=Math.round(34+L.rechne(x+KA/2,z+KA/2).fels*210),F=[];for(let i=0;i<A;i++){const u=wahl(i*8+3);if(u>.93)this.einFels(wahl,i,x,z,F)}if(F.length)e.B.push({k:bK(i0,j0),F});yield}
+  e.fertig=true;this.neu=true}
  weg(e){this.wl.weg(e);for(const M of e.netze||[]){this.K.D.remove(M);M.geometry.dispose()}
   if(e.zb){for(const k of e.zb){const l=this.bZ.get(k)?.filter(o=>o<e.von||o>=e.von+PLATZ);if(l?.length){this.bZ.set(k,l)}else this.bZ.delete(k)}for(const k of e.zf)this.fW.delete(k);this.frei.push(e.von);for(const f of this.beiKachel)f(e,false)}}
  // Welche Kacheln braucht der Ort? Fertigt je Aufruf hoechstens ms Millisekunden lang, naechste zuerst. true: alles steht
@@ -111,8 +116,11 @@ export class WeiteWelt extends Welt{
   return false}
  // Rechteck, in dem der nahe Wald steht: dort laesst der ferne ihn aus
  rahmen(){const u=this.uTR.uTR.value,ci=this.kI,cj=this.kJ;u.set((ci-RING)*KA,(cj-RING)*KA,(ci+RING)*KA,(cj+RING)*KA)}
- felsListe(c){const L=[];if(Math.abs(c.x)<1700&&Math.abs(c.z)<1700)for(const f of this.fL)if(Math.abs(f.x-c.x)<800&&Math.abs(f.z-c.z)<800)L.push(f);
-  for(const e of this.kach.values())if(e.fertig)for(const f of e.F)if(!f.stumm/* nur Hindernis, wuestenland.js */&&Math.abs(f.x-c.x)<(f.r>1.4?800:330)&&Math.abs(f.z-c.z)<(f.r>1.4?800:330))L.push(f);return L}
+ // Wie weit ein Fels zu sehen ist, haengt an seiner Groesse. Auf dem letzten Stueck versinkt er im Boden, statt auf einmal zu fehlen
+ felsListe(c){const L=[],k=330*(Q.klein||1),nimm=f=>{const R=120+f.r*k,dx=f.x-c.x,dz=f.z-c.z;if(dx>R||dx<-R||dz>R||dz<-R)return;const u=Math.sqrt(dx*dx+dz*dz)/R;if(u>=1)return;f.m.elements[13]=f.y-(u>.86?(u-.86)/.14*f.r*1.7:0);L.push(f)};
+  if(Math.abs(c.x)<1900&&Math.abs(c.z)<1900)for(const f of this.fL)nimm(f);
+  for(const e of this.kach.values())if(e.fertig)for(const f of e.F)if(!f.stumm/* nur Hindernis, wuestenland.js */)nimm(f);
+  for(const e of this.fern.values())if(e.fertig&&e.B)for(const b of e.B)if(!this.kach.get(b.k)?.fertig)for(const f of b.F)nimm(f);return L}
  wurzeln(c,f){const S=2048,a=Math.floor((c.x-3860)/S),b=Math.floor((c.x+3860)/S),d=Math.floor((c.z-3860)/S),e=Math.floor((c.z+3860)/S);for(let j=d;j<=e;j++)for(let i=a;i<=b;i++)f(i*S,j*S,S)}
 
  // ---------- Wasser ----------

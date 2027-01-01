@@ -24,7 +24,7 @@ export default {
  kommen:'Eles estão vindo.',mehr:'Mais lobos!',geflohen:'Um lobo fugiu',tonAus:'Som desligado',tonAn:'Som ligado',keinVoll:'A tela cheia não é permitida aqui.',
  vollendet:'Caçada concluída',enterLager:'Enter: voltar ao acampamento',reiche:'Boa caça',gefallen:'Você caiu',haende:'{0} de 3 marcas de mão',gruende:['Caçada concluída','Um em cada dois tiros no alvo','Quase sem ferimentos'],verloren:'O clã encontra você e carrega você para casa. Metade da caça se perdeu.',
  getroffen:'Acertos',von:'{0} de {1}',weit:'Acerto mais distante',dauer:'Duração',min:'{0} min',naechste:'Próxima caçada',nochmal:'Caçar de novo',versuch:'Tentar de novo',insLager:'Voltar ao acampamento',
- grafik:'Gráficos',stufen:['Baixo','Médio','Alto','Ultra'],neuLaden:'Mudar o nível dos gráficos recarrega o vale.',jetztLaden:'Recarregar agora',auto:'Baixar a resolução se o jogo travar',an:'Ligado',aus:'Desligado',schwer:'Dificuldade',grade:['Fácil','Normal','Difícil'],blut:'Sangue',yinv:'Inverter o mouse na vertical',maus:'Sensibilidade do mouse',fov:'Campo de visão',alles:'Volume',musik:'Música',prozent:'{0}%',
+ grafik:'Gráficos',stufen:['Baixo','Médio','Alto','Ultra','Extremo'],neuLaden:'Mudar o nível dos gráficos recarrega o vale.',jetztLaden:'Recarregar agora',auto:'Baixar a resolução se o jogo travar',an:'Ligado',aus:'Desligado',schwer:'Dificuldade',grade:['Fácil','Normal','Difícil'],blut:'Sangue',yinv:'Inverter o mouse na vertical',maus:'Sensibilidade do mouse',fov:'Campo de visão',alles:'Volume',musik:'Música',prozent:'{0}%',
  wind:['N','NE','L','SE','S','SO','O','NO'],
 sippe:'Clã',faehig:'Habilidades',zumMenue:'Salvar e ir para o menu principal',weiterspielen:'Continuar jogando',hauptmenue:'Menu principal',
  leute:{

@@ -10,7 +10,7 @@
 // Dazu etwa alle sechs Tage die grosse Wanderung: ein langer Zug Rentiere quer durch das Land, am Spieler vorbei.
 // Stand v5.unterwegs={wt:Tag der letzten Wanderung, ab:Stunde, j:null|{a,x,z,s:Saat,zu:0 offen|1 erledigt,da:1 entdeckt,st:Stamm}, n:{Art:Zahl}}. Zu sehen und zu hoeren erst aus der Naehe,
 // nichts davon steht auf der Karte. Nur allein oder beim Gastgeber ohne Gaeste, nicht in Clan gegen Clan.
-import {T,Q} from './kern.js';import {Wesen} from './ki.js';import {wandertag,jahreszeit} from './unwetterplan.js';import {lagen} from './welt.js';import {Form,C as F,v3,teil,zufall} from './form.js';import {Bau,stoff} from './fallenform.js';import {brocken} from './wallform.js';
+import {T,Q} from './kern.js';import {zug} from './menge.js';import {Wesen} from './ki.js';import {wandertag,jahreszeit} from './unwetterplan.js';import {lagen} from './welt.js';import {Form,C as F,v3,teil,zufall} from './form.js';import {Bau,stoff} from './fallenform.js';import {brocken} from './wallform.js';
 import {kleinkram,RI} from './lager.js';import {gerippe} from './gerippe.js';import {Fremdleute,Heim} from './fremdleute.js';import {drinnen} from './modus.js';
 import {V5} from './anschluss.js';import {ansehen} from './rang.js';import {STAEMME} from './staemme.js';import {namen} from './personen.js';import {gemeint} from './sippe.js';import {Z} from './zeichen.js';import * as G from './segen.js';import {stand as legenden,LEGENDEN,legenden as Lg} from './legenden.js';
 const PI=Math.PI,hyp=Math.hypot,zf=(a,b)=>a+Math.random()*(b-a);
@@ -138,7 +138,7 @@ function wegSuche(mind=0){const{J}=C,p=J.p,L=[],bl=Math.atan2(-Math.sin(J.yaw),-
   if(C.W.hw(a.x,a.z)<.4||C.W.hw(b.x,b.z)<.4||!frei(a.x,a.z,62)||!frei(b.x,b.z,62))continue;const P=strecke(a,b);if(P&&hyp(a.x-p.x,a.z-p.z)>130&&P.some(o=>hyp(o.x-p.x,o.z-p.z)<125)&&P.every(o=>hyp(o.x-p.x,o.z-p.z)>22))L.push([schau(P,p)-nah/60,P])}
  L.sort((a,b)=>b[0]-a[0]);return L.length&&L[0][0]>=mind?L[0][1]:null}
 class Zug{
- constructor(P){this.P=P;this.L=(P.length-1)*SCHRITT;this.s=LANG+2;this.n=KOPF[Q.name]||18;this.da=0;this.t=0;this.hufT=0;this.h=C.S.herde('rentier',0,P[0].x,P[0].z,{weit:1.5});this.h.zug=this;this.e=0}
+ constructor(P){this.P=P;this.L=(P.length-1)*SCHRITT;this.s=LANG+2;this.n=zug(KOPF[Q.name]||40);this.da=0;this.t=0;this.hufT=0;this.h=C.S.herde('rentier',0,P[0].x,P[0].z,{weit:1.5});this.h.zug=this;this.e=0}
  // Punkt des Wegs bei s Metern, dazu seine Richtung
  bei(s){const k=Math.max(0,Math.min(this.P.length-1.001,s/SCHRITT)),i=Math.floor(k),a=this.P[i],b=this.P[i+1],f=k-i;return{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,dx:(b.x-a.x)/SCHRITT,dz:(b.z-a.z)/SCHRITT}}
  kommt(){const i=this.da++,l=-(i+Math.random()*.8)/this.n*LANG,q=(Math.random()+Math.random()-1)*11,o=this.bei(this.s+l),w=new Wesen(C.S,'rentier',o.x-o.dz*q,o.z+o.dx*q,undefined,this.h);w.zl=l;w.zq=q;w.yaw=w.zy=Math.atan2(o.dx,o.dz);C.S.tiere.push(w)}

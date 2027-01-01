@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 20.0" src="https://img.shields.io/badge/Version-20.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 21.0" src="https://img.shields.io/badge/Version-21.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Vidéo :** une [vidéo comparative](../../releases/latest) d’une minute montre les mêmes scènes dans la version 19 et la version 20. La [bande-annonce de la version 16](../../releases/tag/v16.0) montre tout ce que vous pouvez faire dans le jeu.
+**Vidéo :** une [vidéo comparative](../../releases/latest) d’une minute montre les mêmes scènes dans la version 20 et la version 21. La [bande-annonce de la version 16](../../releases/tag/v16.0) montre tout ce que vous pouvez faire dans le jeu.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
@@ -77,25 +77,6 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 </p>
 
 Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l’interface. Beaucoup sont des scènes mises en place dans le jeu pour les bandes-annonces, y compris celles avec plusieurs joueurs. Tout est calculé par le moteur du jeu.
-
-## Version 19 et version 20
-
-Les mêmes lieux à la même heure, au niveau graphique le plus élevé et avec les textures 4K. Rien n’a été retouché.
-
-| Version 19 | Version 20 |
-|---|---|
-| <img src="docs/compare/ford-v19.jpg" width="100%" alt="Un troupeau au gué, Version 19"><br>Un troupeau au gué | <img src="docs/compare/ford-v20.jpg" width="100%" alt="Un troupeau au gué, Version 20"><br>Un troupeau au gué |
-| <img src="docs/compare/rain-lake-v19.jpg" width="100%" alt="Pluie sur le lac, Version 19"><br>Pluie sur le lac | <img src="docs/compare/rain-lake-v20.jpg" width="100%" alt="Pluie sur le lac, Version 20"><br>Pluie sur le lac |
-| <img src="docs/compare/oasis-v19.jpg" width="100%" alt="Eau calme à l’oasis, Version 19"><br>Eau calme à l’oasis | <img src="docs/compare/oasis-v20.jpg" width="100%" alt="Eau calme à l’oasis, Version 20"><br>Eau calme à l’oasis |
-| <img src="docs/compare/storm-sea-v19.jpg" width="100%" alt="Tempête sur l’eau, Version 19"><br>Tempête sur l’eau | <img src="docs/compare/storm-sea-v20.jpg" width="100%" alt="Tempête sur l’eau, Version 20"><br>Tempête sur l’eau |
-| <img src="docs/compare/wet-camp-v19.jpg" width="100%" alt="Le camp après la pluie, Version 19"><br>Le camp après la pluie | <img src="docs/compare/wet-camp-v20.jpg" width="100%" alt="Le camp après la pluie, Version 20"><br>Le camp après la pluie |
-| <img src="docs/compare/winter-camp-v19.jpg" width="100%" alt="Le camp en hiver, Version 19"><br>Le camp en hiver | <img src="docs/compare/winter-camp-v20.jpg" width="100%" alt="Le camp en hiver, Version 20"><br>Le camp en hiver |
-| <img src="docs/compare/pack-ice-v19.jpg" width="100%" alt="Banquise, Version 19"><br>Banquise | <img src="docs/compare/pack-ice-v20.jpg" width="100%" alt="Banquise, Version 20"><br>Banquise |
-| <img src="docs/compare/ground-v19.jpg" width="100%" alt="Pierres sur la grève, Version 19"><br>Pierres sur la grève | <img src="docs/compare/ground-v20.jpg" width="100%" alt="Pierres sur la grève, Version 20"><br>Pierres sur la grève |
-| <img src="docs/compare/trail-v19.jpg" width="100%" alt="Une trace dans l’herbe, Version 19"><br>Une trace dans l’herbe | <img src="docs/compare/trail-v20.jpg" width="100%" alt="Une trace dans l’herbe, Version 20"><br>Une trace dans l’herbe |
-| <img src="docs/compare/forest-edge-v19.jpg" width="100%" alt="La lisière à contre-jour, Version 19"><br>La lisière à contre-jour | <img src="docs/compare/forest-edge-v20.jpg" width="100%" alt="La lisière à contre-jour, Version 20"><br>La lisière à contre-jour |
-| <img src="docs/compare/old-wall-v19.jpg" width="100%" alt="Une vieille palissade, Version 19"><br>Une vieille palissade | <img src="docs/compare/old-wall-v20.jpg" width="100%" alt="Une vieille palissade, Version 20"><br>Une vieille palissade |
-| <img src="docs/compare/trunk-v19.jpg" width="100%" alt="Un mammouth sur une pente, Version 19"><br>Un mammouth sur une pente | <img src="docs/compare/trunk-v20.jpg" width="100%" alt="Un mammouth sur une pente, Version 20"><br>Un mammouth sur une pente |
 
 ## Contenu du jeu
 
@@ -148,7 +129,7 @@ Les mêmes lieux à la même heure, au niveau graphique le plus élevé et avec 
 - **Petite faune :** lièvres, lagopèdes, lemmings, canards, grues, corbeaux, un aigle, truites, saumons et brochets
 - **Nage et plongée** dans le lac et les bassins profonds de la rivière, avec pêche à la lance et réserve d’air limitée
 - **Atelier :** échangez viande, peaux et os contre un meilleur équipement
-- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement, lumière douce renvoyée par le sable et la roche, contours lissés jusqu’à 8 fois et textures nettes même au loin. La peau, les yeux et les cheveux prennent la lumière, les visages montrent des émotions, les capes bougent comme du tissu, et la pluie, la boue, la poussière et la neige restent sur les gens et les animaux. L’eau répond à chaque pas, la neige s’accumule, l’herbe garde la trace de ceux qui la traversent, et le bois vieillit avec les années. Le ciel est calculé d’après la position du soleil, la lune croît et décroît, les tempêtes arrivent de loin, et les feux ont du volume. Presque chaque effet a son propre réglage
+- **Des graphismes réalistes :** forêts et prairies denses, fourrure et cheveux en mèches fines, lumière du feu qui projette des ombres, parois rocheuses stratifiées, animaux ayant chacun leur allure, nuages dont l’ombre glisse sur le paysage, empreintes dans la neige et le sable, flaques et glace qui reflètent ce qui les entoure, brume et rayons de lumière, ombres plus douces avec la distance, vagues qui se brisent sur le rivage, cheveux et fourrures qui suivent chaque mouvement, lumière douce renvoyée par le sable et la roche, contours lissés jusqu’à 8 fois et textures nettes même au loin. La peau, les yeux et les cheveux prennent la lumière, les visages montrent des émotions, les capes bougent comme du tissu, et la pluie, la boue, la poussière et la neige restent sur les gens et les animaux. Des camps et des rochers se dressent à l’horizon, des nuées d’oiseaux virent dans le ciel, et un réglage permet de voir jusqu’à quatre fois plus loin. L’eau répond à chaque pas, la neige s’accumule, l’herbe garde la trace de ceux qui la traversent, et le bois vieillit avec les années. Le ciel est calculé d’après la position du soleil, la lune croît et décroît, les tempêtes arrivent de loin, et les feux ont du volume. Presque chaque effet a son propre réglage
 - **Un début en douceur :** un court prologue vous apprend à marcher, à chasser et à dépecer. Vous pouvez le passer ou le rejouer. Les Grandes Terres proposent de premiers objectifs
 - **Mode photo et confort :** mettez en pause, déplacez librement la caméra, choisissez la netteté et les couleurs, puis enregistrez l’image. Vous pouvez aussi courir sans maintenir la touche, désactiver le balancement de la caméra et choisir parmi trois tailles de texte
 - **Des sauvegardes à conserver :** quatre emplacements par mode, et chaque partie peut être enregistrée sous forme de fichier ou de texte, puis rechargée sur un autre ordinateur
@@ -270,7 +251,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 248 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 249 Mo.
 
 ## L’héberger soi-même
 
@@ -278,7 +259,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 19 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 20 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

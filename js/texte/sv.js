@@ -24,7 +24,7 @@ export default {
  kommen:'De kommer.',mehr:'Ännu fler vargar!',geflohen:'En varg har flytt',tonAus:'Ljud av',tonAn:'Ljud på',keinVoll:'Helskärm är inte tillåtet här.',
  vollendet:'Jakten är klar',enterLager:'Enter: tillbaka till lägret',reiche:'Rikt byte',gefallen:'Du har fallit',haende:'{0} av 3 handavtryck',gruende:['Jakten är klar','Vartannat skott träffar','Knappt skadad'],verloren:'Klanen hittar dig och bär dig hem. Hälften av bytet är förlorat.',
  getroffen:'Träffar',von:'{0} av {1}',weit:'Längsta träff',dauer:'Tid',min:'{0} min',naechste:'Nästa jakt',nochmal:'En gång till',versuch:'Försök igen',insLager:'Till lägret',
- grafik:'Grafik',stufen:['Låg','Medel','Hög','Ultra'],neuLaden:'En ny grafiknivå laddar om dalen.',jetztLaden:'Ladda om nu',auto:'Sänk upplösningen om det hackar',an:'På',aus:'Av',schwer:'Svårighetsgrad',grade:['Lätt','Normal','Svår'],blut:'Blod',yinv:'Invertera musen i höjdled',maus:'Muskänslighet',fov:'Synfält',alles:'Volym',musik:'Musik',prozent:'{0} %',
+ grafik:'Grafik',stufen:['Låg','Medel','Hög','Ultra','Extrem'],neuLaden:'En ny grafiknivå laddar om dalen.',jetztLaden:'Ladda om nu',auto:'Sänk upplösningen om det hackar',an:'På',aus:'Av',schwer:'Svårighetsgrad',grade:['Lätt','Normal','Svår'],blut:'Blod',yinv:'Invertera musen i höjdled',maus:'Muskänslighet',fov:'Synfält',alles:'Volym',musik:'Musik',prozent:'{0} %',
  wind:['N','NO','Ö','SO','S','SV','V','NV'],
 sippe:'Klan',faehig:'Färdigheter',zumMenue:'Spara och gå till huvudmenyn',weiterspielen:'Spela vidare',hauptmenue:'Huvudmeny',
  leute:{

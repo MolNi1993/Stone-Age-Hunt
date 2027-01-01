@@ -24,7 +24,7 @@ export default {
  kommen:'They are coming.',mehr:'More wolves!',geflohen:'A wolf has fled',tonAus:'Sound off',tonAn:'Sound on',keinVoll:'Fullscreen is not allowed here.',
  vollendet:'Hunt complete',enterLager:'Enter: back to camp',reiche:'Rich spoils',gefallen:'You have fallen',haende:'{0} of 3 handprints',gruende:['Hunt completed','Every second shot on target','Barely wounded'],verloren:'The clan finds you and carries you home. Half of your spoils are lost.',
  getroffen:'Hits',von:'{0} of {1}',weit:'Longest hit',dauer:'Duration',min:'{0} min',naechste:'Next hunt',nochmal:'Hunt again',versuch:'Try again',insLager:'Back to camp',
- grafik:'Graphics',stufen:['Low','Medium','High','Ultra'],neuLaden:'Changing the graphics level reloads the valley.',jetztLaden:'Reload now',auto:'Lower the resolution if it stutters',an:'On',aus:'Off',schwer:'Difficulty',grade:['Easy','Normal','Hard'],blut:'Blood',yinv:'Invert vertical mouse',maus:'Mouse sensitivity',fov:'Field of view',alles:'Volume',musik:'Music',prozent:'{0}%',
+ grafik:'Graphics',stufen:['Low','Medium','High','Ultra','Extreme'],neuLaden:'Changing the graphics level reloads the valley.',jetztLaden:'Reload now',auto:'Lower the resolution if it stutters',an:'On',aus:'Off',schwer:'Difficulty',grade:['Easy','Normal','Hard'],blut:'Blood',yinv:'Invert vertical mouse',maus:'Mouse sensitivity',fov:'Field of view',alles:'Volume',musik:'Music',prozent:'{0}%',
  wind:['N','NE','E','SE','S','SW','W','NW'],
 sippe:'Clan',faehig:'Skills',zumMenue:'Save and go to the main menu',weiterspielen:'Continue playing',hauptmenue:'Main menu',
  leute:{

@@ -1,7 +1,7 @@
 // Grosse Lager im Spiel: Viertel bauen und zeigen, Leute darauf verteilen, Ertrag der Arbeitsgruppen, Zuzug, Blatt „Lager ausbauen“.
 // Rechnung: gross.js, Lage und Tageslauf der Viertel: viertel.js, Form: baueViertel in fremdlager.js. Andere Dateien fragen W.gross?.…
 import {T} from './kern.js';import * as GR from './gross.js';import * as F from './familie.js';import {viertelListe,feldPlan,DRAUSS,POSTEN} from './viertel.js';import {Feld} from './garten.js';
-import {baueViertel} from './fremdlager.js';import {istErwachsen,leute} from './personen.js';import {RAENGE} from './rang.js';import {PLAETZE_} from './gebiet.js';
+import {baueViertel} from './fremdlager.js';import {LAGERWEIT,fernesViertel,fernesFeuer} from './ferne.js';import {istErwachsen,leute} from './personen.js';import {RAENGE} from './rang.js';import {PLAETZE_} from './gebiet.js';
 import {Z} from './zeichen.js';import {leiste} from './blaetter5.js';import {drinnen} from './modus.js';import {turmOrt} from './wallform.js';import {TAFEL} from './stammtafel.js';
 const hyp=Math.hypot,kl=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,SICHT=420,FEUER=130,HILF=.3,GRAD=PI/180;
 let C=null,B={},an=false,neu=false,ertragT=0,satz=null;
@@ -15,7 +15,7 @@ const bewohner=id=>id==='clan'?leute(v5(),'clan').filter(d=>d.id!=='du'):Ge()?.l
 // ---------- Viertel an den Stand angleichen ----------
 // Je Lager {id,p,V:Plaene,L:[{V,fertig,G,soll,gen,licht,f}],r:Ring}
 function weg(b){for(const e of b.L)raeume(e);for(const e of b.F||[])e.weg();b.F=[];C.W.sperren=C.W.sperren.filter(q=>q.gross!==b.id);C.W.kahl('gross_'+b.id,[]);C.W.rode('gross_'+b.id,[]);delete B[b.id]}
-function raeume(e){e.gen=null;if(e.f){C.S.P.sys=C.S.P.sys.filter(s=>s.st!==e.f);e.f=null}C.W.feuer=C.W.feuer.filter(q=>q!==e.licht);loesche(e.G);e.G=null}
+function raeume(e){e.gen=null;if(e.f){C.S.P.sys=C.S.P.sys.filter(s=>s.st!==e.f);e.f=null}C.W.feuer=C.W.feuer.filter(q=>q!==e.licht);loesche(e.G);e.G=null;loesche(e.fM);e.fM=null;e.fIst=-1}
 function loesche(G){if(!G)return;G.traverse(o=>{if(o.isMesh)o.geometry?.dispose()});G.removeFromParent()}
 function richte(id,sofort=false){
  const{W,S}=C,v=v5(),s=GR.stufeVon(v,id),bau=GR.stand(v,id).bau,q=GR.naechste(v,id),steht=GR.viertel(v,id);
@@ -119,7 +119,7 @@ export const grosslager={name:'grosslager',suchRang:61,
   for(const id in B)if(B[id].F.length){const L=GR.felder(v5(),id);B[id].F.forEach((e,i)=>L[i]&&e.zeig(L[i],hyp(c.x-e.x,c.z-e.z),regen,!innen))}
   for(const id in B)for(const e of B[id].L){const d=hyp(c.x-e.x,c.z-e.z),da=d<SICHT&&!innen;
    if(da&&e.ist!==e.soll&&zeit>0){const t=performance.now();baue(e,zeit);zeit-=performance.now()-t}
-   if(e.G)e.G.visible=da;const ganz=e.ist===4&&!innen,brennt=ganz&&d<FEUER;e.licht.an=ganz&&d<500;
+   if(e.G)e.G.visible=da;/* weiter weg nur die Zelte (ferne.js) */const fe=!innen&&!(da&&e.G)&&d<LAGERWEIT();if(fe&&e.fIst!==e.soll&&zeit>0){zeit=0;loesche(e.fM);e.fIst=e.soll;e.fM=fernesViertel(C.K,baueViertel(C.S,B[id].p,e.V,{fertig:e.soll,grob:1,...nachbar(id)?{stil:id}:{}}))}if(e.fM)e.fM.visible=fe;const ganz=e.ist===4&&!innen,brennt=ganz&&d<FEUER;e.licht.an=ganz&&d<500;
    if(brennt&&!C.S.P.sys.some(s=>s.st===e.f))e.f=C.S.P.feuer(e.x,e.y+.10,e.z,.82);else if(!brennt&&e.f){C.S.P.sys=C.S.P.sys.filter(s=>s.st!==e.f);e.f=null}}},
  selten(){if(neu)ordne();const Si=C.S.Si;if(Si?.wegeNeu){Si.wegeNeu=false;Si.wegeGross?.()}for(const id in B)if(id!=='clan'&&!eigen(id)&&!nachbar(id))weg(B[id])},
  zeit(h,sprung){

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 20.0" src="https://img.shields.io/badge/Version-20.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 21.0" src="https://img.shields.io/badge/Version-21.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Video:** a one-minute [comparison video](../../releases/latest) shows the same scenes in version 19 and version 20. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
+**Video:** a one-minute [comparison video](../../releases/latest) shows the same scenes in version 20 and version 21. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -77,25 +77,6 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 </p>
 
 The pictures show the game at its highest graphics level, some of them without the interface. Many are scenes staged in the game for the trailers, including the ones with several players. Everything is rendered by the game engine.
-
-## Version 19 and version 20
-
-The same places at the same time of day, at the highest graphics level with the 4K textures. Nothing has been edited.
-
-| Version 19 | Version 20 |
-|---|---|
-| <img src="docs/compare/ford-v19.jpg" width="100%" alt="A herd at the ford, Version 19"><br>A herd at the ford | <img src="docs/compare/ford-v20.jpg" width="100%" alt="A herd at the ford, Version 20"><br>A herd at the ford |
-| <img src="docs/compare/rain-lake-v19.jpg" width="100%" alt="Rain on the lake, Version 19"><br>Rain on the lake | <img src="docs/compare/rain-lake-v20.jpg" width="100%" alt="Rain on the lake, Version 20"><br>Rain on the lake |
-| <img src="docs/compare/oasis-v19.jpg" width="100%" alt="Still water at the oasis, Version 19"><br>Still water at the oasis | <img src="docs/compare/oasis-v20.jpg" width="100%" alt="Still water at the oasis, Version 20"><br>Still water at the oasis |
-| <img src="docs/compare/storm-sea-v19.jpg" width="100%" alt="Storm on the water, Version 19"><br>Storm on the water | <img src="docs/compare/storm-sea-v20.jpg" width="100%" alt="Storm on the water, Version 20"><br>Storm on the water |
-| <img src="docs/compare/wet-camp-v19.jpg" width="100%" alt="The camp after the rain, Version 19"><br>The camp after the rain | <img src="docs/compare/wet-camp-v20.jpg" width="100%" alt="The camp after the rain, Version 20"><br>The camp after the rain |
-| <img src="docs/compare/winter-camp-v19.jpg" width="100%" alt="The camp in winter, Version 19"><br>The camp in winter | <img src="docs/compare/winter-camp-v20.jpg" width="100%" alt="The camp in winter, Version 20"><br>The camp in winter |
-| <img src="docs/compare/pack-ice-v19.jpg" width="100%" alt="Pack ice, Version 19"><br>Pack ice | <img src="docs/compare/pack-ice-v20.jpg" width="100%" alt="Pack ice, Version 20"><br>Pack ice |
-| <img src="docs/compare/ground-v19.jpg" width="100%" alt="Stones on the gravel bank, Version 19"><br>Stones on the gravel bank | <img src="docs/compare/ground-v20.jpg" width="100%" alt="Stones on the gravel bank, Version 20"><br>Stones on the gravel bank |
-| <img src="docs/compare/trail-v19.jpg" width="100%" alt="A trail through the grass, Version 19"><br>A trail through the grass | <img src="docs/compare/trail-v20.jpg" width="100%" alt="A trail through the grass, Version 20"><br>A trail through the grass |
-| <img src="docs/compare/forest-edge-v19.jpg" width="100%" alt="Forest edge against the sun, Version 19"><br>Forest edge against the sun | <img src="docs/compare/forest-edge-v20.jpg" width="100%" alt="Forest edge against the sun, Version 20"><br>Forest edge against the sun |
-| <img src="docs/compare/old-wall-v19.jpg" width="100%" alt="An old palisade, Version 19"><br>An old palisade | <img src="docs/compare/old-wall-v20.jpg" width="100%" alt="An old palisade, Version 20"><br>An old palisade |
-| <img src="docs/compare/trunk-v19.jpg" width="100%" alt="A mammoth on a slope, Version 19"><br>A mammoth on a slope | <img src="docs/compare/trunk-v20.jpg" width="100%" alt="A mammoth on a slope, Version 20"><br>A mammoth on a slope |
 
 ## What is in the game
 
@@ -148,7 +129,7 @@ The same places at the same time of day, at the highest graphics level with the 
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
-- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Skin, eyes and hair catch the light, faces show feelings, cloaks move like cloth, and rain, mud, dust and snow stay on people and animals. Water answers every step, snow piles up, grass remembers who walked through it, and wood weathers over the years. The sky is computed from the position of the sun, the moon waxes and wanes, storms roll in from far away, and fires have depth. Almost every effect has its own setting
+- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Skin, eyes and hair catch the light, faces show feelings, cloaks move like cloth, and rain, mud, dust and snow stay on people and animals. Camps and rocks stand on the horizon, flocks of birds turn in the air, and a setting lets you see up to four times as far. Water answers every step, snow piles up, grass remembers who walked through it, and wood weathers over the years. The sky is computed from the position of the sun, the moon waxes and wanes, storms roll in from far away, and fires have depth. Almost every effect has its own setting
 - **A gentle start:** a short prologue teaches you to walk, hunt and butcher. You can skip it or play it again. The Wide Land suggests first goals
 - **Photo mode and comfort settings:** pause, move the camera freely, choose the focus and colours, and save the picture. You can also toggle running instead of holding the key, switch off camera sway and choose from three text sizes
 - **Saves you can keep:** four slots for each mode, and every save can be stored as a file or as text and loaded again on another computer
@@ -270,7 +251,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 248 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 249 MB.
 
 ## Host it yourself
 
@@ -278,7 +259,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 19 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 20 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

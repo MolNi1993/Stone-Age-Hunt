@@ -24,7 +24,7 @@ export default {
  kommen:'来るぞ。',mehr:'まだオオカミが来る！',geflohen:'オオカミが1頭逃げた',tonAus:'音オフ',tonAn:'音オン',keinVoll:'ここでは全画面にできません。',
  vollendet:'狩り達成',enterLager:'Enter：野営地に戻る',reiche:'豊かな獲物',gefallen:'力尽きた',haende:'手形 3つのうち{0}つ',gruende:['狩りを達成','2発に1発は命中','ほとんど無傷'],verloren:'一族があなたを見つけ、連れ帰りました。獲物の半分が失われました。',
  getroffen:'命中',von:'{0}／{1}',weit:'最長の命中',dauer:'時間',min:'{0}',naechste:'次の狩り',nochmal:'もう一度',versuch:'再挑戦',insLager:'野営地へ',
- grafik:'画質',stufen:['低','中','高','最高'],neuLaden:'画質を変えると谷を読み込み直します。',jetztLaden:'今すぐ読み込み直す',auto:'カクつくときに解像度を下げる',an:'オン',aus:'オフ',schwer:'難易度',grade:['やさしい','ふつう','難しい'],blut:'血の表現',yinv:'マウスの上下を反転',maus:'マウス感度',fov:'視野角',alles:'音量',musik:'音楽',prozent:'{0}%',
+ grafik:'画質',stufen:['低','中','高','最高','極限'],neuLaden:'画質を変えると谷を読み込み直します。',jetztLaden:'今すぐ読み込み直す',auto:'カクつくときに解像度を下げる',an:'オン',aus:'オフ',schwer:'難易度',grade:['やさしい','ふつう','難しい'],blut:'血の表現',yinv:'マウスの上下を反転',maus:'マウス感度',fov:'視野角',alles:'音量',musik:'音楽',prozent:'{0}%',
  wind:['北','北東','東','南東','南','南西','西','北西'],
 sippe:'一族',faehig:'スキル',zumMenue:'保存してメインメニューへ',weiterspielen:'続きから',hauptmenue:'メインメニュー',
  leute:{

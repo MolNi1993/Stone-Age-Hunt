@@ -24,7 +24,7 @@ export default {
  kommen:'它们来了。',mehr:'又来了更多的狼！',geflohen:'一只狼逃走了',tonAus:'声音已关闭',tonAn:'声音已打开',keinVoll:'此处无法使用全屏。',
  vollendet:'狩猎成功',enterLager:'Enter：返回营地',reiche:'满载而归',gefallen:'你倒下了',haende:'3 个手印中获得 {0} 个',gruende:['狩猎成功','命中率过半','几乎没有受伤'],verloren:'族人找到你，把你抬回了家。一半的猎物丢失了。',
  getroffen:'命中',von:'{0}／{1}',weit:'最远命中',dauer:'用时',min:'{0}',naechste:'下一场狩猎',nochmal:'再来一次',versuch:'重新尝试',insLager:'返回营地',
- grafik:'画质',stufen:['低','中','高','极高'],neuLaden:'更改画质会重新加载山谷。',jetztLaden:'立即重新加载',auto:'卡顿时自动降低分辨率',an:'开',aus:'关',schwer:'难度',grade:['简单','普通','困难'],blut:'血液效果',yinv:'鼠标上下反转',maus:'鼠标灵敏度',fov:'视野',alles:'音量',musik:'音乐',prozent:'{0}%',
+ grafik:'画质',stufen:['低','中','高','极高','极致'],neuLaden:'更改画质会重新加载山谷。',jetztLaden:'立即重新加载',auto:'卡顿时自动降低分辨率',an:'开',aus:'关',schwer:'难度',grade:['简单','普通','困难'],blut:'血液效果',yinv:'鼠标上下反转',maus:'鼠标灵敏度',fov:'视野',alles:'音量',musik:'音乐',prozent:'{0}%',
  wind:['北','东北','东','东南','南','西南','西','西北'],
 sippe:'氏族',faehig:'技能',zumMenue:'保存并返回主菜单',weiterspielen:'继续游戏',hauptmenue:'主菜单',
  leute:{

@@ -1,7 +1,7 @@
 // Weites Land: Wild in der ganzen Welt. Jede Zelle von 330 m hat aus Ort und Saat ihre feste Herde oder keine.
 // Sie erscheint weit vor dem Spieler, verschwindet hinter ihm und merkt sich, wie viele erlegt wurden (st.v5.weit.wild)
-import {hz,GEGEND} from './land.js';import {drinnen} from './modus.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {T} from './kern.js';
-const ZE=330,TAL=800,DA=[215,455],WEG=640,HOECHST=30,ERHOLT=4;// Meter, Meter, Meter, Tiere zugleich, Spieltage
+import {hz,GEGEND} from './land.js';import {drinnen} from './modus.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {T} from './kern.js';import {herde,tiere} from './menge.js';
+const ZE=330,TAL=800,DA=[215,455],WEG=640,ERHOLT=4;// Meter, Meter, Meter, Spieltage
 // Art, Zahl von bis, Streuung, Gewicht
 const REVIER={
  wiese:[['pferd',5,9,1.4,3],['rentier',5,9,1.3,3],['hirsch',3,5,1,2],['wisent',4,7,1.3,2],['wolf',2,4,1.3,1]],
@@ -36,7 +36,7 @@ export function herdeIn(W,i,j){
  const x=(i+.18+.64*hz(i,j,302))*ZE,z=(j+.18+.64*hz(i,j,303))*ZE;if(Math.max(Math.abs(x),Math.abs(z))<TAL)return null;
  const g=GEGEND[W.gegend(x,z).g];if(hz(i,j,301)>DICHTE[g]||W.meer(x,z)>-45)return null;
  const N=NEU[g],L=N&&hz(i,j,306)<N[0]?N.slice(1):REVIER[g];let r=hz(i,j,304)*L.reduce((s,q)=>s+q[4],0),q=L[0];for(const a of L){q=a;if((r-=a[4])<0)break}
- return{k:i+','+j,x,z,art:q[0],n:q[1]+Math.floor(hz(i,j,305)*(q[2]-q[1]+.999)),s:q[3]}}
+ return{k:i+','+j,x,z,art:q[0],n:herde(q[1]+Math.floor(hz(i,j,305)*(q[2]-q[1]+.999)),q[2]),s:q[3]}}
 const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);
 function fort(e){const S=C.S;for(const w of lebend(e.h))C.Lb.raus(w);C.Lb.ohne(e.h);da.delete(e.q.k)}
 // wie viele heute noch da sind
@@ -54,7 +54,7 @@ export const wildnis={name:'wildnis',da:()=>da,
    const tot=L.filter(w=>w.tot).length;if(tot!==e.tot){e.tot=tot;(w5().wild??={})[e.q.k]=[heute(),Math.max(0,e.n-tot-(e.minus||0))]}
    if(e.q.art==='saebel'&&L.some(w=>!w.tot&&(w.d??99)<(w.alarm>.3||/schleichen|ducken|sprung/.test(w.zu)?46:30)))C.tipp('saebel15',C.t('v15.raub.saebel'));
    if(P.every(p=>Math.hypot(m.x-p.x,m.z-p.z)>WEG)&&!L.some(w=>w.verhalten))fort(e)}
-  if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=HOECHST*Math.min(2,P.length))return;
+  if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=tiere()*Math.min(2,P.length))return;
   const R=Math.ceil(DA[1]/ZE),ci=Math.floor(p.x/ZE),cj=Math.floor(p.z/ZE);let b=null,bd=1e9;
   for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(da.has(i+','+j))continue;const q=herdeIn(W,i,j);if(!q)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);
    if(d>DA[1]||d<(p!==J.p||sichtbar(q.x,q.z)?DA[0]:110)||P.some(o=>o!==p&&Math.hypot(q.x-o.x,q.z-o.z)<110)||d>=bd||!rest(q))continue;b=q;bd=d}

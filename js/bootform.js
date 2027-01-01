@@ -151,8 +151,8 @@ export const mesh=(g,S)=>teil(g,S.mat,0,1,3);
 
 // Ein Boot im Bild: Rumpf, Mast und Segel. K: Gruppe, die bootfahrt.js bewegt
 export class Bootbild{
- constructor(S,art,{segel=0}={}){this.S=S;this.art=art;this.g=new T.Group;this.g.rotation.order='YXZ';this.g.add(mesh(art==='floss'?flossForm():art==='kajak'?kajakForm():einbaumForm(),S));if(art==='kajak'){const b=this.blase=mesh(blaseForm(),S);b.position.set(0,kdeck(0,-1.04)+.118,-1.04);this.g.add(b)}this.voll=0;this.rahw=0;S.K.D.add(this.g);if(segel)this.mast()}
+ constructor(S,art,{segel=0}={}){this.S=S;this.art=art;this.g=new T.Group;this.g.rotation.order='YXZ';this.g.add(mesh(art==='floss'?flossForm():art==='kajak'?kajakForm():einbaumForm(),S));if(art==='kajak'){const b=this.blase=mesh(blaseForm(),S);b.position.set(0,kdeck(0,-1.04)+.118,-1.04);this.g.add(b)}this.voll=0;this.rahw=0;S.K.B.add(this.g);if(segel)this.mast()}
  mast(){if(this.sg)return;const{S}=this;this.g.add(this.ma=mesh(mastForm(),S));this.sg=new T.Group;this.sg.position.set(0,MAST.hoch-.28,MAST.z+.05);this.sg.rotation.order='YXZ';this.se=mesh(segelForm(),S);this.ba=mesh(baumForm(),S);this.sg.add(mesh(rahForm(),S),this.se,this.ba);this.g.add(this.sg)}
  // auf 0..1 gesetzt, bauch 0..1 vom Wind gefuellt, dreh: Stellung der Rah, flatter: es steht falsch und schlaegt
  segel(auf,bauch,dreh,flatter,t){if(!this.sg)return;const h=mi(.10,1,auf),b=mi(.06,1,bauch)*auf+.03+flatter*.10*Math.sin(t*11)*auf;this.se.scale.set(1,h,b);this.ba.position.set(0,-(SEGEL+.01)*h,.03+.18*b);this.sg.rotation.set(-.10*bauch*auf,dreh+flatter*.10*Math.sin(t*7.3),0)}
- weg(){this.S.K.D.remove(this.g)}}
+ weg(){this.g.removeFromParent()}}

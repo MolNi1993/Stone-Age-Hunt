@@ -134,6 +134,7 @@ Creative Commons Attribution:
 
 Public domain or CC0 1.0 (public domain dedication):
 
+- Starlings, geese and herds (version 21), besides the recordings named above: EpicWizard, mike_stranks, spurioustransients, https://freesound.org (CC0)
 - Wolves, coyotes, bison, raven, cranes, eagle, ptarmigan, bears: National Park Service (public domain)
 - Horses, dogs, babies, children, breathing: Joseph Sardin, https://bigsoundbank.com (CC0)
 - Ducks: Denis Chardonnet, https://bigsoundbank.com (CC0)
@@ -184,3 +185,7 @@ Public domain or CC0 1.0 (public domain dedication):
 - “Räystäs, jääpuikot sulavat, vesipisarat valuvat / Icicles melting in the spring, drops of water falling on the ground from the eaves, a close sound”, YleArkisto, https://freesound.org/s/263797/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Breaking_Ice_01.wav”, dheming, https://freesound.org/s/268023/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Lake Wars_extract.aif”, Angel_Perez_Grandi, https://freesound.org/s/47201/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “2018-10-10 landende stare.ogg”, Gunter Königsmann, https://commons.wikimedia.org/wiki/File:2018-10-10_landende_stare.ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “wild horses running.mp3”, soundmary, https://freesound.org/s/194982/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Birds taking of.wav”, Kyster, https://freesound.org/s/78103/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Bird colony.wav”, Kyster, https://freesound.org/s/79235/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

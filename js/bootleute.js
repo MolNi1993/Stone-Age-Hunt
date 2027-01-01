@@ -27,8 +27,8 @@ export function haltung(t,art,pose,sitzH,ph,s,rudert){
 const _a=new V,_b=new V,_x=new V,_y=new V,_z=new V,_m=new T.Matrix4;
 export function lege(g,oben,unten,vorn){_y.copy(oben).sub(unten).normalize();_z.copy(vorn).addScaledVector(_y,-vorn.dot(_y)).normalize();_x.crossVectors(_y,_z);g.position.copy(oben);g.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
 export class Ruder{
- constructor(S){this.S=S;this.g=new T.Group;this.p=mesh(paddelForm(),S);this.st=mesh(stangeForm(),S);this.d=mesh(doppelForm(),S);this.g.add(this.p,this.st,this.d);S.K.D.add(this.g)}
- weg(){this.S.K.D.remove(this.g)}
+ constructor(S){this.S=S;this.g=new T.Group;this.p=mesh(paddelForm(),S);this.st=mesh(stangeForm(),S);this.d=mesh(doppelForm(),S);this.g.add(this.p,this.st,this.d);S.K.B.add(this.g)}
+ weg(){this.g.removeFromParent()}
  zeige(an,art='paddel',lang=1){this.g.visible=!!an;this.art=art;this.p.visible=art==='paddel';this.st.visible=art==='stange';this.d.visible=art==='doppel';this.p.scale.set(1,lang,1)}
  // haengt zwischen den Haenden der Figur t
  bild(t,s,yaw){const l=obenL(this.art,s);t.punkt(l?'vDL':'vDR',_a,.55);t.punkt(l?'vDR':'vDL',_b,.55);if(_a.distanceToSquared(_b)<.01)return;lege(this.g,_a,_b,_z.set(Math.sin(yaw),0,Math.cos(yaw)).clone());if(this.art==='doppel')this.g.position.add(_b).multiplyScalar(.5)}}

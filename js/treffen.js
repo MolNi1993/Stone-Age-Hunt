@@ -6,7 +6,7 @@
 // Vom Tag davor bis zur Heimkehr ruhen die Waffen (staemme.js, gebiet.js). Wer es bricht, wird verbannt.
 // Ist der Spieler nicht dort, steht hinterher in der Kunde, was herauskam. Mit Gaesten im Mehrspieler wird nur gerechnet.
 // Stand v5.treffen={n:Jahr,da,ruf,E:{Kunst:[{s,d,w}]},mit:[Kuenste],streit:{k,a,b,t},H:[[x,y]],braut:[x,y]|null,fest:Bits,bann,ehre,aus}
-import {T,Q} from './kern.js';import {Form,C as F_,v3,teil,zufall,werkstoff} from './form.js';import {bausatz,kleinkram,RI,LE} from './lager.js';import {haut,clanzeichen} from './fremdlager.js';
+import {T,Q} from './kern.js';import {gaeste} from './menge.js';import {Form,C as F_,v3,teil,zufall,werkstoff} from './form.js';import {bausatz,kleinkram,RI,LE} from './lager.js';import {haut,clanzeichen} from './fremdlager.js';
 import {Fremdleute,Heim} from './fremdleute.js';import {LagerWege} from './wege.js';import {fackelLicht} from './ausbau.js';import {gemeint} from './sippe.js';import * as FW from './fremdwort.js';
 import * as TP from './treffplan.js';import * as F from './familie.js';import {PARTEIEN as STAEMME} from './staemme.js';import {istErwachsen,dienste} from './personen.js';import {WEIT} from './modus.js';
 import {V5} from './anschluss.js';import {RANG} from './anschluss.js';import {Z} from './zeichen.js';import {wettkampf,beginne as wette} from './wettkampf.js';import {tag} from './segen.js';
@@ -88,7 +88,7 @@ const ZAHL={niedrig:1,mittel:2,hoch:3,ultra:4},folgt=id=>C.S.Si.L.some(P=>P.d?.i
 // Von uns stehen Doppelgaenger dort: der eigene Koerper gehoert der Sippe und bleibt im Lager
 const kopie=d=>({...d,id:'tr_'+d.id,orig:d.id,name:C.name(d)}),von=id=>leute.von(id);
 function besetze(){
- const v=v5(),st=stand(v),n=ZAHL[Q.name]||3,D=[];st.H??=paare(v);
+ const v=v5(),st=stand(v),n=gaeste(ZAHL[Q.name]||4),D=[];st.H??=paare(v);
  for(const s of S_()){const i=STAEMME.indexOf(s),muss=[...st.H.flat(),...st.braut||[],...st.streit?[st.streit.pa,st.streit.pb]:[]].map(id=>v.leute[id]).filter(d=>d&&!d.tot&&d.stamm===s);
   let A=TP.gesandte(C.St,s,s==='clan'?Math.max(2,n):n,st.n);if(s==='clan')A=A.filter(d=>!folgt(d.id)&&d.id!==dienste(v).aelteste);A=[...A.slice(0,1),...muss.filter(d=>d!==A[0]),...A.slice(1)];A=[...new Set(A)].slice(0,Math.max(s==='clan'?2:n,n,1+muss.length));
   A.forEach((d,k)=>D.push({d:s==='clan'?kopie(d):d,s,i,k,vor:muss.includes(d)?1:2+k}))}
