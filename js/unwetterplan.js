@@ -1,5 +1,6 @@
 // Wann kommt welches Unwetter? Ganz aus dem Tag berechnet, damit ein Spielstand dasselbe Wetter behaelt.
 // Je zwei Tage hoechstens eines, die ersten Tage bleiben ruhig. Zeit in Spielstunden (Tag 1, 0 Uhr = 24)
+import {neumond} from './mond.js';
 import {WEIT} from './modus.js';
 export const FLUT=1.35;// so hoch steigt der Fluss; mehr vertragen die Lager am Ufer nicht
 export const DAUER={gewitter:3.6,sturm:6,orkan:4.6,schneesturm:6,flut:15};
@@ -50,7 +51,7 @@ export const wandertag=t=>t>=3&&t%6===Math.floor(wu(Math.floor(t/6)*17+30011)*6)
 const FREI=1.3;// so viele Stunden vorher reisst der Himmel auf
 export function zeichenAm(t){
  const o=[],r=wu(t*7+20012);if(t<3)return o;
- if(t>5&&wu(t*7+20011)<.075){const ab=t*24+10.4+wu(t*7+20013)*3.2;o.push({art:'finsternis',ab,bis:ab+2.2})}
+ /* nur bei Neumond kann der Mond vor der Sonne stehen; so selten wie frueher */if(t>5&&neumond(t)&&wu(t*7+20011)<.60){const ab=t*24+10.4+wu(t*7+20013)*3.2;o.push({art:'finsternis',ab,bis:ab+2.2})}
  if(r<.30)o.push({art:r<.16?'nordlicht':'sterne',ab:t*24+21.4,bis:t*24+27.6});
  return o.filter(z=>{for(let b=Math.floor(z.ab/48)-1;b*48<z.bis+48;b++){const p=b<0?null:planW(b);if(p&&!stoert(p)&&p.ab<z.bis+1&&p.bis>z.ab-FREI)return false}return true})}
 // Zeichen zur Zeit oder null. s Staerke 0..1, frei wie weit die Wolken weg sind; Finsternis: x Stand des Mondes vor der Sonne (Scheibenradien, 0 Mitte), a bedeckter Teil 0..1

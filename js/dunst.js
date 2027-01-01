@@ -2,7 +2,7 @@
 // wie viel Licht sie zum Auge streut: Sonnenstrahlen durch Baeume, Morgennebel in Senken und ueber dem Wasser, der Schein um Feuer und Fackel. Danach wird von vorn nach
 // hinten aufsummiert, und jeder Bildpunkt liest sein Ergebnis an der eigenen Entfernung ab. Die Zellen liegen als Kacheln in einem flachen Bild, denn WebGL2 kann nicht
 // in alle Lagen eines Raumbilds zugleich schreiben. Jedes Bild tastet etwas versetzt ab und mischt sich mit dem vorigen, darum reicht ein Blick je Zelle
-import {T,U,Q,LICHT,dunstForm,dunstMass} from './kern.js';import {GEL} from './welt.js';
+import {T,U,Q,LICHT,lichtDef,dunstForm,dunstMass} from './kern.js';import {GEL} from './welt.js';
 const halton=(i,b)=>{let f=1,r=0;for(;i>0;i=Math.floor(i/b)){f/=b;r+=f*(i%b)}return r},VERSATZ=Array.from({length:16},(_,i)=>[halton(i+1,2),halton(i+1,3),halton(i+1,5)]);
 export class Dunst{
  // misch: Dichte des Bodennebels je Meter, hoch: seine Hoehe in Metern, luft: wie viel die Luft vom Feuerschein streut
@@ -26,13 +26,13 @@ void main(){ivec2 g=ivec2(gl_FragCoord.xy),c=g%ivec2(GX,GY);int k=g.y/GY*SP+g.x/
  // Feuer und Fackel: Schein in der Luft, mit den Schatten derer, die davor stehen
  for(int i=0;i<FEUER;i++){vec3 d=uFeuer[i].xyz-q;float r2=dot(d,d);if(uFeuer[i].w<=0.||r2>500.)continue;float r=sqrt(r2),h=1.;
 #ifdef FS
-  if(i<2&&r>.4)h=feuerSch(i,q,d/r,r);
+  if(i<FSL&&r>.4)h=feuerSch(i,q,d/r,r);
 #endif
   float f=1.-r2/500.;/* die Fackel in der eigenen Hand legt in der Hoehle sonst einen Schleier vor die Wandbilder */if(i==1)h*=1.-.9*uInnen;e+=uFeuerF*uFeuer[i].w*(uD.z+a)*.0796*h*f*f/(.35+r2);}
  vec4 neu=vec4(max(e,0.),a);
  // dieselbe Stelle im vorigen Bild
  if(uNeu<.5){vec3 m=kp+strahl(vec2(c)+.5)*abst((float(k)+.5)/float(GZ));vec4 p=aPV*vec4(m,1.);if(p.w>0.){vec2 s=p.xy/p.w*.5+.5;float x=lage(distance(m,ka))*float(GZ)-.5;if(all(greaterThan(s,vec2(0.)))&&all(lessThan(s,vec2(1.)))&&x<float(GZ)-.5){x=clamp(x,0.,float(GZ)-1.001);int n=int(x);vec4 h=mix(dunstLage(tAlt,s,n),dunstLage(tAlt,s,n+1),x-float(n));if(dot(h,h)<1e8)neu=mix(h,neu,.075);}}}
- gl_FragColor=neu;}`,{...U,...this.S.W.t,tAlt:v(null),iPV:v(new T.Matrix4),aPV:v(new T.Matrix4),kp:v(new T.Vector3),ka:v(new T.Vector3),uJ:v(new T.Vector3),uD:v(new T.Vector3),dicht:v(0),uNeu:v(1),uInnen:v(0)},{defines:{FEUER:4,...(Q.fs?{FS:1}:{})}});
+ gl_FragColor=neu;}`,{...U,...this.S.W.t,tAlt:v(null),iPV:v(new T.Matrix4),aPV:v(new T.Matrix4),kp:v(new T.Vector3),ka:v(new T.Vector3),uJ:v(new T.Vector3),uD:v(new T.Vector3),dicht:v(0),uNeu:v(1),uInnen:v(0)},{defines:{...lichtDef(),FEUER:4}});
   // Aufsummieren in zwei Schritten: erst innerhalb von acht Lagen, dann die Achterbloecke hintereinander. So liest keine Zelle mehr als acht andere
   this.mS=K.fsq(dunstForm()+/*glsl*/`uniform sampler2D t;uniform float zwei;
 void main(){ivec2 g=ivec2(gl_FragCoord.xy),c=g%ivec2(GX,GY);int k=g.y/GY*SP+g.x/GX,b=k/8;vec3 S=vec3(0.);float D=1.;

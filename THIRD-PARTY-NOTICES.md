@@ -160,6 +160,7 @@ Public domain or CC0 1.0 (public domain dedication):
 - Walrus and seal breath: Ben, https://www.inaturalist.org/observations/414909800 (CC0)
 - More animal voices, building and desert sounds: felix.blume, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
 - Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
+- Sandstorm, blowing snow, fire, steps in ash, fish and sea bed sounds: Anne Parsons, felix.blume, guyburns, hnhnh, IENBA, Joseph Sardin (https://bigsoundbank.com), odilonmarcenaro, ozymandias37, Vrymaa, EricsSoundschmiede, jokallset, martypinso, modusmogulus, NOAA, PotatokingXII, safadancer, samwd, SignatureSoundsOrg, Sonicquinn, Tim_Verberne, Wagna, Whiplaff (public domain or CC0)
 - Sahara frog (iNaturalist sound 1357759), Valentin Moser, https://www.inaturalist.org/observations/275660184, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - Trumpeter finch (iNaturalist sound 147907), Tero Linjama, https://www.inaturalist.org/observations/64544980, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - House bunting (iNaturalist sound 1597190), Tero Linjama, https://www.inaturalist.org/observations/304664203, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
@@ -168,3 +169,10 @@ Public domain or CC0 1.0 (public domain dedication):
 - “laughter.wav”, drotzruhn, https://freesound.org/s/405209/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “004 - Dog Shaking.wav”, Trashcan_Studios, https://freesound.org/s/580214/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “ANMLDog_Mutt, Head Shake, Slobber_Nicholas Judy_TDC”, designerschoice, https://freesound.org/s/803722/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “BonFire.wav”, rachelcatallo, https://freesound.org/s/187922/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Flowing Sand”, SteveMeli, https://freesound.org/s/215006/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Falling logs in a woodshed”, Jagadamba, https://freesound.org/s/258058/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “FireBurning.wav”, pcaeldries, https://freesound.org/s/28314/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Trout splashing after being caught”, TheFlyFishingFilmmaker, https://freesound.org/s/592784/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Rain falling on canvas tent.wav”, LukeIRL, https://freesound.org/s/62023/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Bonfire.wav”, juskiddink, https://freesound.org/s/65795/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

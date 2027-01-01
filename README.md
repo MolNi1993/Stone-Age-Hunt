@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 18.0" src="https://img.shields.io/badge/Version-18.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 19.0" src="https://img.shields.io/badge/Version-19.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Video:** a one-minute [comparison video](../../releases/latest) shows the same scenes in version 17 and version 18. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
+**Video:** a one-minute [comparison video](../../releases/latest) shows the same scenes in version 18 and version 19. The [trailer of version 16](../../releases/tag/v16.0) shows what you can do in the game.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
@@ -78,24 +78,25 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 The pictures show the game at its highest graphics level, some of them without the interface. Many are scenes staged in the game for the trailers, including the ones with several players. Everything is rendered by the game engine.
 
-## Version 17 and version 18
+## Version 18 and version 19
 
 The same places at the same time of day, at the highest graphics level with the 4K textures. Nothing has been edited.
 
-| Version 17 | Version 18 |
+| Version 18 | Version 19 |
 |---|---|
-| <img src="docs/compare/face-v17.jpg" width="100%" alt="A face up close, Version 17"><br>A face up close | <img src="docs/compare/face-v18.jpg" width="100%" alt="A face up close, Version 18"><br>A face up close |
-| <img src="docs/compare/eyes-v17.jpg" width="100%" alt="Eyes up close, Version 17"><br>Eyes up close | <img src="docs/compare/eyes-v18.jpg" width="100%" alt="Eyes up close, Version 18"><br>Eyes up close |
-| <img src="docs/compare/hair-sun-v17.jpg" width="100%" alt="Hair in the evening sun, Version 17"><br>Hair in the evening sun | <img src="docs/compare/hair-sun-v18.jpg" width="100%" alt="Hair in the evening sun, Version 18"><br>Hair in the evening sun |
-| <img src="docs/compare/fire-circle-v17.jpg" width="100%" alt="Around the fire, Version 17"><br>Around the fire | <img src="docs/compare/fire-circle-v18.jpg" width="100%" alt="Around the fire, Version 18"><br>Around the fire |
-| <img src="docs/compare/horse-sun-v17.jpg" width="100%" alt="Horse in low sun, Version 17"><br>Horse in low sun | <img src="docs/compare/horse-sun-v18.jpg" width="100%" alt="Horse in low sun, Version 18"><br>Horse in low sun |
-| <img src="docs/compare/lion-sun-v17.jpg" width="100%" alt="Lion in low sun, Version 17"><br>Lion in low sun | <img src="docs/compare/lion-sun-v18.jpg" width="100%" alt="Lion in low sun, Version 18"><br>Lion in low sun |
-| <img src="docs/compare/cloak-storm-v17.jpg" width="100%" alt="A cloak in the storm, Version 17"><br>A cloak in the storm | <img src="docs/compare/cloak-storm-v18.jpg" width="100%" alt="A cloak in the storm, Version 18"><br>A cloak in the storm |
-| <img src="docs/compare/rain-v17.jpg" width="100%" alt="In the rain, Version 17"><br>In the rain | <img src="docs/compare/rain-v18.jpg" width="100%" alt="In the rain, Version 18"><br>In the rain |
-| <img src="docs/compare/snow-v17.jpg" width="100%" alt="In the snow, Version 17"><br>In the snow | <img src="docs/compare/snow-v18.jpg" width="100%" alt="In the snow, Version 18"><br>In the snow |
-| <img src="docs/compare/mud-v17.jpg" width="100%" alt="After a gallop along the river, Version 17"><br>After a gallop along the river | <img src="docs/compare/mud-v18.jpg" width="100%" alt="After a gallop along the river, Version 18"><br>After a gallop along the river |
-| <img src="docs/compare/fight-v17.jpg" width="100%" alt="In a fight, Version 17"><br>In a fight | <img src="docs/compare/fight-v18.jpg" width="100%" alt="In a fight, Version 18"><br>In a fight |
-| <img src="docs/compare/mourning-v17.jpg" width="100%" alt="Mourning, Version 17"><br>Mourning | <img src="docs/compare/mourning-v18.jpg" width="100%" alt="Mourning, Version 18"><br>Mourning |
+| <img src="docs/compare/morning-v18.jpg" width="100%" alt="Morning, Version 18"><br>Morning | <img src="docs/compare/morning-v19.jpg" width="100%" alt="Morning, Version 19"><br>Morning |
+| <img src="docs/compare/noon-v18.jpg" width="100%" alt="Noon, Version 18"><br>Noon | <img src="docs/compare/noon-v19.jpg" width="100%" alt="Noon, Version 19"><br>Noon |
+| <img src="docs/compare/evening-v18.jpg" width="100%" alt="Evening, Version 18"><br>Evening | <img src="docs/compare/evening-v19.jpg" width="100%" alt="Evening, Version 19"><br>Evening |
+| <img src="docs/compare/dusk-v18.jpg" width="100%" alt="Dusk, Version 18"><br>Dusk | <img src="docs/compare/dusk-v19.jpg" width="100%" alt="Dusk, Version 19"><br>Dusk |
+| <img src="docs/compare/full-moon-v18.jpg" width="100%" alt="Full moon, Version 18"><br>Full moon | <img src="docs/compare/full-moon-v19.jpg" width="100%" alt="Full moon, Version 19"><br>Full moon |
+| <img src="docs/compare/new-moon-v18.jpg" width="100%" alt="New moon and the Milky Way, Version 18"><br>New moon and the Milky Way | <img src="docs/compare/new-moon-v19.jpg" width="100%" alt="New moon and the Milky Way, Version 19"><br>New moon and the Milky Way |
+| <img src="docs/compare/campfire-v18.jpg" width="100%" alt="A campfire up close, Version 18"><br>A campfire up close | <img src="docs/compare/campfire-v19.jpg" width="100%" alt="A campfire up close, Version 19"><br>A campfire up close |
+| <img src="docs/compare/snowstorm-v18.jpg" width="100%" alt="Snowstorm, Version 18"><br>Snowstorm | <img src="docs/compare/snowstorm-v19.jpg" width="100%" alt="Snowstorm, Version 19"><br>Snowstorm |
+| <img src="docs/compare/sandstorm-v18.jpg" width="100%" alt="A sandstorm rolls in, Version 18"><br>A sandstorm rolls in | <img src="docs/compare/sandstorm-v19.jpg" width="100%" alt="A sandstorm rolls in, Version 19"><br>A sandstorm rolls in |
+| <img src="docs/compare/in-the-storm-v18.jpg" width="100%" alt="Inside the storm, Version 18"><br>Inside the storm | <img src="docs/compare/in-the-storm-v19.jpg" width="100%" alt="Inside the storm, Version 19"><br>Inside the storm |
+| <img src="docs/compare/heat-v18.jpg" width="100%" alt="Heat haze at noon, Version 18"><br>Heat haze at noon | <img src="docs/compare/heat-v19.jpg" width="100%" alt="Heat haze at noon, Version 19"><br>Heat haze at noon |
+| <img src="docs/compare/lake-bed-v18.jpg" width="100%" alt="Life on the lake bed, Version 18"><br>Life on the lake bed | <img src="docs/compare/lake-bed-v19.jpg" width="100%" alt="Life on the lake bed, Version 19"><br>Life on the lake bed |
+| <img src="docs/compare/sea-bed-v18.jpg" width="100%" alt="Cold-water coral, Version 18"><br>Cold-water coral | <img src="docs/compare/sea-bed-v19.jpg" width="100%" alt="Cold-water coral, Version 19"><br>Cold-water coral |
 
 ## What is in the game
 
@@ -148,7 +149,7 @@ The same places at the same time of day, at the highest graphics level with the 
 - **Small wildlife:** hares, ptarmigans, lemmings, ducks, cranes, ravens, an eagle, trout, salmon and pike
 - **Swimming and diving** in the lake and the deep river pools, with spear fishing and limited air
 - **Workshop:** trade meat, hide and bone for better gear
-- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Skin, eyes and hair catch the light, faces show feelings, cloaks move like cloth, and rain, mud, dust and snow stay on people and animals. Almost every effect has its own setting
+- **Realistic graphics:** dense forests and meadows, fur and hair made of fine strands, firelight that casts shadows, layered rock faces, animals with their own gaits, clouds whose shadows drift across the land, footprints in snow and sand, puddles and ice that mirror what stands around them, mist and light shafts, shadows that grow softer with distance, waves that break on the shore, hair and fur that swing with every movement, soft light that bounces off sand and rock, edges smoothed up to 8 times and textures that stay sharp in the distance. Skin, eyes and hair catch the light, faces show feelings, cloaks move like cloth, and rain, mud, dust and snow stay on people and animals. The sky is computed from the position of the sun, the moon waxes and wanes, storms roll in from far away, and fires have depth. Almost every effect has its own setting
 - **A gentle start:** a short prologue teaches you to walk, hunt and butcher. You can skip it or play it again. The Wide Land suggests first goals
 - **Photo mode and comfort settings:** pause, move the camera freely, choose the focus and colours, and save the picture. You can also toggle running instead of holding the key, switch off camera sway and choose from three text sizes
 - **Saves you can keep:** four slots for each mode, and every save can be stored as a file or as text and loaded again on another computer
@@ -270,7 +271,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 253 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 246 MB.
 
 ## Host it yourself
 
@@ -278,7 +279,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 17 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 18 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

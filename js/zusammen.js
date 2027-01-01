@@ -33,7 +33,7 @@ function verbinde(adr,wort,name,host,wieder){
  neu()}
 let suche=null,vorbei=false;const SUCHE=90,raus=()=>{const T_=globalThis.test;if(/^(jagd|tot|pause)$/.test(C.zustand()))T_.TU.aufgeben()};// suche: der Gast versucht, wieder hineinzukommen. vorbei: der Gastgeber hat die Runde selbst geschlossen
 function geh(){if(wirt)sag({k:'ende'});trenne()}
-function schluss(wieder){stand='aus';id=0;for(const p of L.values()){geherWeg(p);p.weg()}L.clear();C.S.gaeste=null;C.S.mitAlle=null;if(!wieder){clearTimeout(suche?.z);suche=null;C.S.mit=0;takte(false);gastAus();kampfAus();ab_=null}betten.clear();fuss=null;C.S.wartet=0;schlaeft=0;gegen.schluss()}
+function schluss(wieder){stand='aus';id=0;for(const p of L.values()){geherWeg(p);p.weg()}L.clear();C.S.gaeste=C.S.mitOrte=null;C.S.mitAlle=null;if(!wieder){clearTimeout(suche?.z);suche=null;C.S.mit=0;takte(false);gastAus();kampfAus();ab_=null}betten.clear();fuss=null;C.S.wartet=0;schlaeft=0;gegen.schluss()}
 function trenne(wieder){const w=ws;ws=null;grund='';if(w){w.onclose=null;w.close()}schluss(wieder)}
 // Taktgeber fuer ein Fenster im Hintergrund: Zeitgeber der Seite selbst bremst der Browser dort auf einen Schlag je Sekunde, ein Hilfsprogramm nicht
 let uhrwerk=null;
@@ -201,6 +201,7 @@ export const netz={name:'netz',
  bild(dt){
   if(!ws||stand!=='da'||!C)return;const j=jetzt(),J=C.J,spielt=!!C.jagd()?.d.frei;
   for(const p of L.values())spielt?p.schritt(dt,j):p.F&&p.weg();
+  C.S.mitOrte=spielt?[...L.values()].filter(p=>p.da&&p.still<3).map(p=>p.Z.p):null;// bei Gastgeber und Gast: danach steht die Wetterfront (wetterraum.js)
   if(wirt){const G=[...L.values()].filter(p=>p.da&&p.still<3);C.S.gaeste=spielt&&G.length?G.map(p=>p.H??=Object.assign(huelle(p.Z,o=>sag(o,p.id)),{begleiter:()=>geherVon(p)})):null;if(spielt&&j-tierT>=.1){tierT=j;const h=teil('wolf')?.koerper(),wolf=h&&!gegen.an&&!h.tot&&h.T.g.visible&&C.S.gefolge.includes(h)?h:null;C.S.mitAlle=G.length&&!gegen.an?o=>{gleiche();sag(o)}:null;for(const p of G){sende(p.id,1,3,packeTiere(C.S,p.Z.p,wolf));/* auch ohne Kampf: angelehnte Leitern und abgelegtes Geraet */const zg=C.S.W.wall?.geraete?.(p.Z.p,230).length||0;if(C.Kr.L.size||C.Kr.leichen.length||zg||p.kampf){p.kampf=C.Kr.L.size+zg;sende(p.id,1,4,packeKampf(C.Kr,p.Z.p,F=>F===C.J?id:L.get(G.find(q=>q.H===F)?.id)?.id||0,p.clan||'clan'))}}}}else tierUhr(j);
   if(spielt&&j-seit>=TAKT){seit=j;const b=new Uint8Array(1+LANG);b[0]=id;packe(new DataView(b.buffer),1,J,performance.now(),C.zustand()==='tot');sende(0,1,1,b)}
   if(spielt&&L.size&&j-geherT>=.125){geherT=j;const G=packeGeher();if(G)sag({k:'geher',id,t:Math.round(performance.now()),L:G})}

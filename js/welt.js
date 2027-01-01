@@ -215,7 +215,7 @@ w[7]=rest*smoothstep(.55,.75,r1.g+(r3.r-.5)*.2)*.8;rest-=w[7];w[0]=rest;${WEIT?'
 #ifdef RELIEF
  sh*=mix(reS,1.,sat(uSchnee*1.6));
 #endif
- c=beleuchte(c,r,vec3(.03),nn,V,vP,ao*mix(1.,.62,wald*inn),sh);if(br.y>.01){float g=smoothstep(.56,.80,texture(uRausch,p*2.3+uZeit*.004).r*.55+texture(uRausch,p*7.7-uZeit*.007).g*.5);c+=vec3(2.0,.36,.04)*g*br.y*(.75+.25*sin(uZeit*3.+r3.r*30.));}
+ c=beleuchte(c,r,vec3(.03),nn,V,vP,ao*mix(1.,.62,wald*inn),sh);if(br.y>.01){/* verdreht und verzogen, dazu in Nestern: das reine Muster wiederholte sich alle halben Meter und sah aus wie eine Tapete */float g=smoothstep(.50,.78,texture(uRausch,mat2(.62,.47,-.47,.62)*p+r2.rg*1.3+uZeit*.003).r*.55+texture(uRausch,mat2(-1.9,2.6,-2.6,-1.9)*p+r3.gb*.5-uZeit*.007).g*.5)*smoothstep(.36,.64,r2.b*.55+texture(uRausch,p.yx*.107+.3).g*.45)*1.5;c+=vec3(2.0,.36,.04)*g*br.y*(.75+.25*sin(uZeit*3.+r3.r*30.));}
  ${WEIT?'vec3 cn=nebel(c,vP);if(L>2700.){vec3 d=(vP-cameraPosition)/L;cn=mix(cn,nebel(himmelTief(d,2.),cameraPosition+d*mix(7000.,1400.,smoothstep(0.,.12,d.y))),smoothstep(2700.,3800.,L));}gl_FragColor=vec4(cn,SPIEGELT);':'c=nebel(c,vP);gl_FragColor=vec4(c,SPIEGELT);'}}`});
   // Das Fernbild nimmt alle Kacheln, das Bild nur die im Blick, jede Schattenstufe nur die in ihrem Ausschnitt
   const netz=(g,...l)=>{const M=fest(lagen(new T.Mesh(g,this.gelM),...l));M.frustumCulled=false;M.renderOrder=5;this.K.D.add(M);return M},teil=()=>{const h=new T.InstancedBufferGeometry;h.setAttribute('position',g.attributes.position);h.setIndex(g.index);const a=new T.InstancedBufferAttribute(new Float32Array(600*3),3);a.setUsage(T.DynamicDrawUsage);h.setAttribute('iK',a);h.instanceCount=0;return h};

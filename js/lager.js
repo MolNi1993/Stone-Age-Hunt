@@ -1,5 +1,5 @@
 // Das Lager: Zelte, Feuerstelle, Gestelle, Stosszahn-Tor; dazu der Bausatz, aus dem auch die fremden Lager entstehen
-import {T,U,Q} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
+import {setzeLichter} from './lichter.js';import {T,U,Q} from './kern.js';import {Form,C,v3,werkstoff,teil,zufall,speerForm} from './form.js';
 export const LE=30,RI=31,RI2=29,ZH=8;// Foto-Texturen: Leder, Rinden; Zelthaut
 // Kennzahl eines Zelts: bestimmt Zuschnitt, Farben und Flicken seiner Haut
 export const zeltArt=(x,z)=>Math.abs(Math.round(x*7.3+z*13.7))%89+1;
@@ -76,7 +76,7 @@ export function baueLager(K,W,P){const[lx,lz]=W.lager,G=new T.Group;const mat=we
   let nah=W.feuer.length>1?W.feuer.filter(q=>q.an&&q.k>0).sort((a,b)=>ab(a)-ab(b)):W.feuer.filter(q=>q.an);
   if(W.fackeln?.length){const fk=W.fackeln.filter(q=>q.an).sort((a,b)=>ab(a)-ab(b));if(fk.length)nah=nah[0]&&ab(nah[0])<1600?[nah[0],...fk,...nah.slice(1)]:[...fk,...nah]}
   const setze=(v,q,p)=>{if(!q){v.set(0,-99,0,0);return}const fl=.82+.12*Math.sin(t*11+p)+.10*Math.sin(t*17.3+1+p)+.07*Math.sin(t*29+2+p);v.set(q.x+Math.sin(t*9+p)*.03,q.y,q.z,fl*q.k*(q.fackel?1:1+.6*nacht))};
-  setze(F[0],nah[0],0);if(Q.feuer>2){setze(F[2],nah[1],2.1);setze(F[3],nah[2],4.4)}};
+  setze(F[0],nah[0],0);if(Q.licht){setze(F[2],nah[1],2.1);setze(F[3],nah[2],4.4);setzeLichter(nah.slice(3),c,t,nacht)}};
  return L}
 
 // ---------- Trümmer ----------

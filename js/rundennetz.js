@@ -31,7 +31,7 @@ function verbinde(adr,wort,name,host,wieder){
   const war=!!suche;suche=null;if(lief||war)C.meldung(vorbei?tx('f.gone'):tx('f.'+grund),'boese',9000);neu();if(!wirt&&(lief||war)&&C.jagd())setTimeout(()=>runden.raus(),2600)};
  neu()}
 // alles, was an der Verbindung haengt
-function fertig(){stand='aus';id=0;for(const p of L.values())p.weg();L.clear();C.S.gaeste=null;C.S.mit=0;takte(false);kampfAus();C.S.gast=0;warteRein?.(null);warteRein=null;info=null;ver=null;document.querySelector('#mitnamen')?.replaceChildren()}
+function fertig(){stand='aus';id=0;for(const p of L.values())p.weg();L.clear();C.S.gaeste=C.S.mitOrte=null;C.S.mit=0;takte(false);kampfAus();C.S.gast=0;warteRein?.(null);warteRein=null;info=null;ver=null;document.querySelector('#mitnamen')?.replaceChildren()}
 function trenne(){const w=ws;ws=null;clearTimeout(suche?.z);suche=null;if(w){w.onclose=null;w.close()}fertig()}
 function geh(){if(ws&&wirt)sag({k:'ende'});merke(sessionStorage,HIN,null);trenne()}
 let uhrwerk=null;// Takt fuer ein Fenster im Hintergrund, wie in zusammen.js
@@ -123,6 +123,7 @@ export const rnetz={name:'rundennetz',
  bild(dt){
   if(stand!=='da'||!C)return;const j=jetzt(),J=C.J,S=C.S,r=R(),da=spielt();
   for(const p of L.values()){if(!da){if(p.F)p.weg();continue}const q=r.S.L[kenn(p.id)];p.clan=q?runden.partei(kenn(p.id)):'clan';p.schritt(dt,j);const t=p.F?.t,m=q&&r.A.mann?q.m:-1;if(t&&(t!==p.gefT||m!==p.gefM)){p.gefT=t;p.gefM=m;TRUPP.kleide(S,t,m,kenn(p.id))}}
+  S.mitOrte=da?[...L.values()].filter(p=>p.da&&p.still<3).map(p=>p.Z.p):null;
   if(da&&!wirt){if(ver!==null)S.zeitN=j-ver;S.mitKampf?.schritt()}
   if(da&&j-seit>=TAKT){seit=j;const b=new Uint8Array(1+LANG);b[0]=id;packe(new DataView(b.buffer),1,J,performance.now(),C.zustand()==='tot');sende(0,1,1,b)}
   if(wirt){const G=da?[...L.values()].filter(p=>p.da&&p.still<3&&r.S.L[kenn(p.id)]):[];S.gaeste=G.length?G.map(p=>p.H??=huelle(p.Z,o=>sag(o,p.id))):null;

@@ -58,7 +58,7 @@ function beschrifte(neu){const h=document.documentElement;h.classList.remove('be
 // ein anderes Geraet in der Hand: alles, was Tasten oder Knoepfe nennt, neu schreiben. Offene Textfelder bleiben, wie sie sind
 function neuesGeraet(){Ein.hilfe();if(jagd){kompassMass();hudZiel();Anzeige.tippNeu()}const b=document.body.dataset.blatt;if((b==='optionen'||b&&V5.hatBlatt(b))&&!document.querySelector(`#${b} input[type=text]`))zeige(b,1)}
 // fuer das Aufwaermen: was sonst erst spaeter erscheint (Kleintiere, Wasserpflanzen, Regen, Fallenring), einmal mitzeichnen. Je Stoff genuegt ein Netz
-function zeigAlles(){const auf=[],da=new Set;K.S.traverse(o=>{const g=o.geometry,m=o.material;if(!g||!m||Array.isArray(m)||!/^(klein_|wasserpflanze|regen|fallenring|erde|spur)/.test(m.name)||da.has(m))return;da.add(m);
+function zeigAlles(){const auf=[],da=new Set;K.S.traverse(o=>{const g=o.geometry,m=o.material;if(!g||!m||Array.isArray(m)||!/^(klein_|wasserpflanze|grund|jungfisch|regen|fallenring|erde|spur)/.test(m.name)||da.has(m))return;da.add(m);
  auf.push([o,o.visible,o.frustumCulled,g.instanceCount]);o.visible=true;o.frustumCulled=false;if(g.isInstancedBufferGeometry)g.instanceCount=Math.max(1,g.instanceCount)});
  const an=()=>{for(const[o]of auf)o.visible=true};K.vorBild.push(an);// zuletzt, sonst schaltet die Uhr den Regen gleich wieder ab
  return()=>{K.vorBild.splice(K.vorBild.indexOf(an),1);for(const[o,v,f,n]of auf){o.visible=v;o.frustumCulled=f;if(o.geometry.isInstancedBufferGeometry)o.geometry.instanceCount=n}}}
@@ -290,19 +290,22 @@ const eigenAn=()=>Object.keys(ein.eigen).length,musLaden=()=>grundstufe()!==Q.na
 const stufeHinweis=()=>musLaden()?`<button data-tu="neuladen">${t('jetztLaden')}</button>`:t('neuLaden');
 // Bewegungsunschaerfe heisst beim Namen (aus, leicht, wie im Film), denn wem sie nicht liegt, der sucht „Aus“
 function schwenk(w,g,s){const aus=STUFEN[g].unsch?'niedrig':g;return w('unschaerfe',t('v11.grafik.unschaerfe'),[[aus,t('aus')],['hoch',t('v16.grafik.leicht')],['ultra',t('v16.grafik.film')]],STUFEN[s].unsch?s:aus)}
+// Himmel heisst beim Verfahren: Foto, berechnet, fein
+function himmelwahl(w,g,s){const n=t('v19.grafik.himmel'),v=k=>['niedrig','hoch','ultra'][STUFEN[k].himmel];return w('himmel',t('v11.grafik.himmel'),[['niedrig',n[0]],['hoch',n[1]],['ultra',n[2]]],v(s))}
+const flimmerwahl=(w,s)=>w('flimmern',t('v11.grafik.flimmern'),[['niedrig',t('aus')],['hoch',t('v16.grafik.leicht')],['ultra',t('v19.grafik.stark')]],['niedrig','hoch','ultra'][STUFEN[s].flimmer]);
 function erweitert(w){const g=grundstufe(),e=ein.eigen,W=werteVon(g,e),G=k=>'v11.grafik.'+k,vier=VIER.map((k,i)=>[k,t('stufen')[i]]),L=t('v17.grafik.wie'),gr=t('v17.grafik.gruppen'),kopf=i=>`<h3 class="gruppe">${gr[i]}</h3>`;
  // Regler mit eigenen Zahlen: Namen der Werte. Kann die Karte mehr als achtfach glaetten, steht auch das zur Wahl
  const NA={aniso:v=>v+'×',glatt:v=>[t('aus'),L[0],L[2]][v],hoch:v=>[t('aus'),t('an')][v],cas:v=>({0:t('aus'),.25:L[0],.5:L[1],1:L[2]})[v],tiefe:v=>[t('aus'),L[0],t('v16.grafik.film')][v],schein:v=>({0:t('aus'),.5:L[0],1:L[1],1.6:L[2]})[v],korn:v=>({0:t('aus'),1:L[0],2.5:L[2]})[v],dunkel:v=>({0:t('aus'),.5:L[0],1:L[1]})[v]};
- const z=k=>w(k,t(G(k)),ZAHLEN[k].map(v=>[v,NA[k](v)]),W[k]),s=k=>k==='unschaerfe'?schwenk(w,g,e[k]||g):w(k,t(G(k)),vier,e[k]||g),glatt=(S?.K?.abtast?.length?S.K.abtast:[2,4,8]).filter(v=>v<=16);
+ const z=k=>w(k,t(G(k)),ZAHLEN[k].map(v=>[v,NA[k](v)]),W[k]),s=k=>k==='unschaerfe'?schwenk(w,g,e[k]||g):k==='himmel'?himmelwahl(w,g,e[k]||g):k==='flimmern'?flimmerwahl(w,e[k]||g):w(k,t(G(k)),vier,e[k]||g),glatt=(S?.K?.abtast?.length?S.K.abtast:[2,4,8]).filter(v=>v<=16);
  return`<p class="mehr"><button type="button" data-tu="erweitert" aria-expanded="${offen}" aria-controls="grafikMehr">${t(G('erweitert'))}<small>${eigenAn()?t(G('eigene'),eigenAn()):''}</small></button>${zustand==='menue'?`<button type="button" class="knopf test" data-tu="messung">${t('v11.messung.titel')}</button>`:''}</p><div id="grafikMehr" class="felder" ${offen?'':'hidden'}>`
  +kopf(0)+w('px',t(G('px')),[.5,.67,.75,1,1.25,1.5].map(v=>[v,t('prozent',Math.round(v*100))]),W.px)+z('hoch')+(W.hoch?`<p class="hinweis">${t('v17.grafik.hochText')}</p>`:'')+w('msaa',t(G('msaa')),[...glatt.map(v=>[v,v+'×']),[1,t('v15.grafik.guete')],[.5,t('v15.grafik.tempo')]],W.msaa)+(W.zeit?`<p class="hinweis">${t('v15.grafik.zeitText')}</p>`:'')
  +['glatt','cas','aniso'].map(z).join('')
  +(VIERK.paket?w('tex4k',t('v12.tex.titel'),[[false,t('aus')],[true,t('an')]])+`<p class="hinweis">${t(VIERK.aus?'v12.tex.aus':'v12.tex.text',zahl(VIERK.paket.mb/1024,1))}</p>`:'')+w('rate',t(G('rate')),[[0,t(G('frei'))],...[30,60,90,120].map(v=>[v,v])])
- +kopf(1)+['schatten','umgeb','gi','sonden','dunst','wolken'].map(s).join('')+kopf(2)+['gras','weite','relief','spuren','spiegel'].map(s).join('')+kopf(3)+['haut','regung','fell','stoff','schmutz','leute'].map(s).join('')
- +kopf(4)+s('unschaerfe')+['tiefe','schein','korn','dunkel'].map(z).join('')
+ +kopf(1)+['himmel','wetter','schatten','umgeb','gi','sonden','dunst','wolken','lichter','feuer'].map(s).join('')+kopf(2)+['gras','weite','relief','spuren','spiegel'].map(s).join('')+kopf(3)+['haut','regung','fell','stoff','schmutz','leute'].map(s).join('')
+ +kopf(4)+s('teilchen')+s('flimmern')+s('unschaerfe')+['tiefe','schein','korn','dunkel'].map(z).join('')
  +(eigenAn()?`<p class="hinweis"><button type="button" data-tu="wieStufe">${t(G('zurueck'))}</button></p>`:'')+'</div>'}
 // was ohne Neuladen geht, sofort uebernehmen. Die Grundstufe wechselt erst beim Laden
-function grafikSofort(){if(grundstufe()!==Q.name)return;const n=werteVon(Q.name,ein.eigen);let neu=false;for(const k of['tiefe','schein','korn','dunkel'])Q[k]=n[k];if(Q.aniso!==n.aniso)S.K.texturen(n.aniso);for(const k of['glatt','hoch','cas','px','msaa','zeit','spiegel','ssr','wolken','ao','gi','kon','strahl','sonden','leute','leuteZahl','schwung','dunst','unsch','haut','regung','stoff','schmutz'])if(Q[k]!==n[k]){Q[k]=n[k];neu=true}if(neu)groesse()}
+function grafikSofort(){if(grundstufe()!==Q.name)return;const n=werteVon(Q.name,ein.eigen);let neu=false;for(const k of['tiefe','schein','korn','dunkel'])Q[k]=n[k];if(Q.aniso!==n.aniso)S.K.texturen(n.aniso);for(const k of['glatt','hoch','cas','px','msaa','zeit','spiegel','ssr','wolken','ao','gi','kon','strahl','sonden','leute','leuteZahl','schwung','dunst','unsch','haut','regung','stoff','schmutz','wetter','teil','feuerraum','flimmer'])if(Q[k]!==n[k]){Q[k]=n[k];neu=true}if(neu)groesse()}
 function setzeEigen(k,v){const g=grundstufe(),n=typeof v==='number',vor=n?STUFEN[g][k]:g;if(v===vor)delete ein.eigen[k];else ein.eigen[k]=v;sichere();grafikSofort();
  const f=document.activeElement===document.querySelector(`#optionen [data-eigen="${k}"][value="${v}"]`);optionenBlatt();if(f)document.querySelector(`#optionen [data-eigen="${k}"][value="${v}"]`)?.focus()}
 // ---------- Grafiktest (messung.js) ----------

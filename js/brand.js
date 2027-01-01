@@ -1,6 +1,6 @@
 // Feuer, das sich ausbreitet: Felder von 4 m brennen und stecken Nachbarn an, mit dem Wind schnell, gegen ihn kaum.
 // Naesse, Schnee, Wege, Kies, Wasser und die Lager halten es auf, Regen loescht es. Verbranntes bleibt schwarz und waechst nach
-import {T,U} from './kern.js';import {drinnen} from './modus.js';
+import {T,U,Q} from './kern.js';import {drinnen} from './modus.js';
 const FE=4,N=256,FENSTER=500,MAX=220,WEIT_=2400,LAGER=27,NACH=6*24,TAKT=.4,kl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a);
 const D=new Uint8Array(N*N*2),tex=new T.DataTexture(D,N,N,T.RGFormat,T.UnsignedByteType);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;U.tBR.value=tex;
 const K=(i,j)=>(i+1048576)*2097152+j+1048576,I=k=>Math.floor(k/2097152)-1048576,J_=k=>k%2097152-1048576;
@@ -59,15 +59,15 @@ function funke(p){C.S.ton.spiel('schwung',.4,new T.Vector3(p.x,p.y,p.z),.6);C.ti
 function naechst(L,p){let b=null,d=1e18;for(const e of L){const q=(e.x-p.x)**2+(e.z-p.z)**2;if(q<d){d=q;b=e}}return{e:b,d:Math.sqrt(d),k:b?.k||0}}
 function merke(){if(!C||!an)return;const L=[];for(const[k,t]of A)if(zeit()-t<NACH)L.push(k,Math.round(t*10)/10);for(const k of B.keys())L.push(k,Math.round(zeit()*10)/10);if(L.length)C.v5().brand=L;else delete C.v5().brand}
 // bis zu drei Lichter: das naechste Feuer und zwei andere Stellen mit Abstand
-const LI=[0,1,2].map(()=>({x:0,y:-99,z:0,k:0,an:false,brand:1}));
+const LI=Array.from({length:12},()=>({x:0,y:-99,z:0,k:0,an:false,brand:1}));
 function licht(L){const W=C?.W;if(!W)return;for(const l of LI)if(!W.feuer.includes(l))W.feuer.push(l);if(!L.length){for(const l of LI){l.an=false;l.k=0}return}
- const p=C.J.p,wahl=[];for(const e of L)e.q=(e.x-p.x)**2+(e.z-p.z)**2;const S=L.filter(e=>e.k>.4).sort((a,b)=>a.q-b.q);for(const e of S){if(wahl.every(o=>(o.x-e.x)**2+(o.z-e.z)**2>180)){wahl.push(e);if(wahl.length>2)break}}
+ const p=C.J.p,wahl=[];for(const e of L)e.q=(e.x-p.x)**2+(e.z-p.z)**2;const S=L.filter(e=>e.k>.4).sort((a,b)=>a.q-b.q);for(const e of S){if(wahl.every(o=>(o.x-e.x)**2+(o.z-e.z)**2>180)){wahl.push(e);if(wahl.length>(Q.licht?11:2))break}}
  LI.forEach((l,i)=>{const e=wahl[i];if(!e){l.k*=.6;if(l.k<.05)l.an=false;return}const f=!l.an||Math.hypot(l.x-e.x,l.z-e.z)>14?1:.3;l.x+=(e.x-l.x)*f;l.y+=(e.y+1.3-l.y)*f;l.z+=(e.z-l.z)*f;l.an=true;l.k+=(1.9*e.k-l.k)*.5})}
 // Flammen und Rauch: eigene Vierecke vor den Teilchen, groesste zuerst nach Entfernung
 const RAUCH=200,FLAMME=620,ord=[];
 function male(P,F,Q,n){if(!B.size||!an)return n;const c=C.K.C.position,w=U.uWind.value,t=U.uZeit.value;ord.length=0;for(const e of B.values()){e.q=(e.x-c.x)**2+(e.z-c.z)**2;ord.push(e)}ord.sort((a,b)=>b.q-a.q);
  const setz=(x,y,z,s,r,g,b,a,art,dr,ue,sa)=>{const i=n*4;P[i]=x;P[i+1]=y;P[i+2]=z;P[i+3]=s;F[i]=r;F[i+1]=g;F[i+2]=b;F[i+3]=a;Q[i]=art;Q[i+1]=dr;Q[i+2]=ue;Q[i+3]=sa;n++};
  const je=Math.max(1,Math.ceil(ord.length/RAUCH));let m=0;
- for(let o=0;o<ord.length&&m<RAUCH;o+=je){const e=ord[o],h=15+20*e.w;const je2=Math.max(1,Math.min(6,Math.floor(RAUCH/ord.length)));for(let q=0;q<je2;q++){const s=(e.s*7.3+q/je2)%1,a=(t*.075+s)%1,y=a*h*(1.4-.16*Math.min(3,w.z)),v=a*h*w.z*.55;setz(e.x+w.x*v+Math.sin(t*.6+s*40)*a*1.6,e.y+.8+y,e.z+w.y*v+Math.cos(t*.5+s*60)*a*1.6,1.5+a*(6.5+4*e.w),.055+.13*a,.052+.13*a,.050+.13*a,(.30+.62*e.k)*Math.min(1,a*7)*(1-a),0,s*6.28+a*.8,0,s);m++}}
- let f=0;for(const e of ord){const v=e.q<2500&&ord.length<90?11:e.q<3600?7:e.q<25600?4:2,g=e.q<2500?.72:e.q<25600?1:1.6;for(let i=0;i<v&&f<FLAMME;i++,f++){const s=(e.s*13.7+i*.381)%1,r=(e.s*5.1+i*.618)%1,k=e.k*(.75+.25*Math.sin(t*(5+4*s)+s*50));if(k<.04)continue;const z=(1.0+1.3*r+2.2*e.w*r)*g*(.35+.65*k),wa=Math.min(1.4,w.z)*.30*z;setz(e.x+(s-.5)*FE*1.05+w.x*wa,e.y+z*.58,e.z+(r-.5)*FE*1.05+w.y*wa,z,1,1,1,.95*Math.min(1,k*1.5),5,0,0,s)}}
+ for(let o=0;o<ord.length&&m<RAUCH;o+=je){const e=ord[o],h=15+20*e.w,hoch=e.koerper>.5?.22:0;const je2=Math.max(1,Math.min(6,Math.floor(RAUCH/ord.length)));for(let q=0;q<je2;q++){const s=(e.s*7.3+q/je2)%1,a=hoch+(1-hoch)*((t*.075+s)%1),y=a*h*(1.4-.16*Math.min(3,w.z)),v=a*h*w.z*.55;setz(e.x+w.x*v+Math.sin(t*.6+s*40)*a*1.6,e.y+.8+y,e.z+w.y*v+Math.cos(t*.5+s*60)*a*1.6,1.5+a*(6.5+4*e.w),.055+.13*a,.052+.13*a,.050+.13*a,(.30+.62*e.k)*Math.min(1,a*7)*(1-a),0,s*6.28+a*.8,0,s);m++}}
+ /* nachts weniger grell, sonst bleibt von der Zeichnung nichts */const he=.20+.80*T.MathUtils.smoothstep(C.K.himmelLicht?.()??1,.05,.9);let f=0;for(const e of ord){if(e.koerper>.5)continue;const v=e.q<2500&&ord.length<90?11:e.q<3600?7:e.q<25600?4:2,g=e.q<2500?.72:e.q<25600?1:1.6;for(let i=0;i<v&&f<FLAMME;i++,f++){const s=(e.s*13.7+i*.381)%1,r=(e.s*5.1+i*.618)%1,k=e.k*(.75+.25*Math.sin(t*(5+4*s)+s*50));if(k<.04)continue;const gz=(s*7.31+r*3.17)%1,z=(.75+1.0*r+2.6*e.w*r+2.1*gz*gz*gz)*g*(.35+.65*k),wa=Math.min(1.4,w.z)*.30*z;setz(e.x+(s-.5)*FE*1.7+w.x*wa,e.y+z*.64/* der untere Rand laeuft weich in den Boden, siehe teilchen.js */,e.z+(r-.5)*FE*1.7+w.y*wa,z,he,he,he,.95*Math.min(1,k*1.5),5,0,0,s)}}
  return n}
