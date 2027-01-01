@@ -1,5 +1,5 @@
 // Formenbau: Waffen, Zelte und Werkzeuge aus Rohren, Klingen und Fellen
-import {T,U,material} from './kern.js';import {lagen} from './welt.js';
+import {T,U,Q,material} from './kern.js';import {lagen} from './welt.js';import {ALT,ALTER} from './verwittern.js';
 const V=T.Vector3;export const v3=(x,y,z)=>new V(x,y,z);
 export const zufall=s=>()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(Math.imul(s,2654435761)>>>0)/4294967296);
 // Stoffe: 0 Holz, 1 Leder, 2 Knochen, 3 Feuerstein, 4 Sehne, 5 Feder, 6 Kohle/Glut, 8 Zelthaut, 10+n Foto-Textur n
@@ -25,7 +25,7 @@ export class Form{
  platte(f,nu,nv,c,m){for(const _ of this.platteNach(f,nu,nv,c,m,1e9));return this}
  *geoNach(){const g=new T.BufferGeometry;for(const[n,L,k]of[['position',this.p,3],['normal',this.n,3],['uv',this.u,2],['farbe',this.c,4]]){g.setAttribute(n,new T.Float32BufferAttribute(L,k));yield}g.setIndex(this.i);yield;g.computeBoundingSphere();return g}
  geo(){const G=this.geoNach();let r;while(!(r=G.next()).done);return r.value}}
-export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bogen,side:T.DoubleSide,uniforms:{...W.d,uBieg:{value:.4},uBlut:{value:0}},defines:{BOGEN:bogen,FLATTER:wind},v:`attribute vec4 farbe;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;uniform float uBieg;
+export function werkstoff(W,{bogen=0,wind=0}={}){return material({name:'werk'+bogen,side:T.DoubleSide,uniforms:{...W.d,...(Q.alter&&!bogen?ALT:{}),uBieg:{value:.4},uBlut:{value:0}},defines:{BOGEN:bogen,FLATTER:wind,...(Q.alter&&!bogen?{ALT:1}:{})},v:`attribute vec4 farbe;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;uniform float uBieg;
 #ifdef USE_INSTANCING
 #define MO (modelMatrix*instanceMatrix)
 #else
@@ -64,7 +64,11 @@ void main(){vec3 p=position.xyz,n=normal;vL=p;vU=uv;vC=farbe;
  w.xyz+=vec3(uWind.x,.0,uWind.y)*uWind.z*.05*farbe.a*0.+normalize(mat3(MO)*n)*sin(uZeit*2.1+p.y*3.+p.x*4.)*.012*uWind.z;
 #endif
  vP=w.xyz;vN=normalize(mat3(MO)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
- f:`precision highp sampler2DArray;uniform sampler2DArray tDF,tDN;uniform float uBlut;varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;
+ f:`precision highp sampler2DArray;uniform sampler2DArray tDF,tDN;uniform float uBlut;
+#ifdef ALT
+${ALTER}
+#endif
+varying vec3 vP,vN,vL;varying vec2 vU;varying vec4 vC;
 // ---- Zelthaut (Stoff 8): uv.x = Kennzahl des Zelts + Stelle rundum 0..1, uv.y = Hoehe 0..1. Alles in Metern gerechnet, damit sich das Leder am Kegel nicht streckt
 const vec2 ZM=vec2(14.4,4.1);
 float rand1(float a,float b){return hash1(vec2(a*1.37+.7,b*2.11+3.));}
@@ -109,12 +113,20 @@ float umfang(vec3 P,vec3 n,float u){vec3 a=dFdx(P),b=dFdy(P),x=cross(b,n),y=cros
 // Kohlestuecke: x Abstand zum naechsten Riss, y Kennzahl des Stuecks, zw Richtung zu seiner Mitte
 vec4 kohle(vec2 q){vec2 g=floor(q),f=q-g,m=vec2(0.);float a=9.,b=9.,h=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 i=vec2(x,y),o=hash2(g+i),r=i+.1+.8*o-f;float d=dot(r,r);if(d<a){b=a;a=d;m=r;h=o.x;}else if(d<b)b=d;}return vec4(sqrt(b)-sqrt(a),h,m);}
 void main(){float m=vC.a;if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 V=normalize(cameraPosition-vP),n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC.rgb;float r=.6,ao=1.,al=1.;vec3 f0=vec3(.035);vec3 gl=vec3(0.),durch=vec3(0.);float sh=schatten(vP,n);
-if(m>9.5){float l=floor(m-10.+.5);vec4 t=texture(tDF,vec3(vU,l));if(abs(l-20.)<.5)t.rgb=vec3(dot(t.rgb,vec3(.45,.35,.2)))*vec3(1.42,1.05,.74)*1.7;vec4 q=texture(tDN,vec3(vU,l));c*=t.rgb;n=stoerNormal(n,vP,vU,nrm(q.rg));r=max(q.b,.45);ao=.7+.3*t.a;}
+if(m>9.5){float l=floor(m-10.+.5);vec4 t=texture(tDF,vec3(vU,l));if(abs(l-20.)<.5)t.rgb=vec3(dot(t.rgb,vec3(.45,.35,.2)))*vec3(1.42,1.05,.74)*1.7;vec4 q=texture(tDN,vec3(vU,l));c*=t.rgb;n=stoerNormal(n,vP,vU,nrm(q.rg));r=max(q.b,.45);ao=.7+.3*t.a;
+#ifdef ALT
+ if(uAltN>0&&(abs(l-21.)<.5||abs(l-19.)<.5))verwittert(c,r,vL,n,alterAn(vP.xz),1.);
+#endif
+}
 else if(m>7.5)zelthaut(vU,vP,c,n,r,ao);
 else if(m<.5){vec4 a=texture(uRausch,vec2(vU.x*1.0,vU.y*.45)),b=texture(uRausch,vec2(vU.x*3.,vU.y*1.7+.3));float k=a.g*.6+b.b*.4;c*=.50+1.0*k;c=mix(c,c*vec3(.45,.38,.32),smoothstep(.62,.80,a.r)*.8);n=normalize(n+(vec3(b.b,b.a,a.a)-.5)*.35);r=.42+.25*k;
  // Maserung laengs, dazu Aeste, um die sie herumlaeuft; nur wo ein Bildpunkt fein genug ist
  float U=umfang(vP,n,vU.x);vec2 q=vec2(vU.x*U,vU.y),z=q/vec2(.05,.17);vec2 i=floor(z),h=hash2(i+7.),o=(z-i-.25-.5*h)*vec2(.05,.17);float px=length(fwidth(q)),as=h.x>.62?length(o*vec2(1.,.55)):9.;float fas=texture(uRausch,vec2(q.x*7.+.0016/(as+.012)*sign(o.x),q.y*.55+3.*i.x*0.)).b,nah=smoothstep(.004,.0008,px);
- c*=1.+(smoothstep(.30,.70,fas)-.5)*.62*nah;if(as<1.){float ri=.5+.5*sin(as*1500.);c=mix(c,c*vec3(.40,.33,.28)*(1.+.5*ri),smoothstep(.0085,.0045,as)*nah);}}
+ c*=1.+(smoothstep(.30,.70,fas)-.5)*.62*nah;if(as<1.){float ri=.5+.5*sin(as*1500.);c=mix(c,c*vec3(.40,.33,.28)*(1.+.5*ri),smoothstep(.0085,.0045,as)*nah);}
+#ifdef ALT
+ if(uAltN>0)verwittert(c,r,vL,n,alterAn(vP.xz),smoothstep(.15,.30,U));
+#endif
+}
 else if(m<1.5){vec4 a=texture(uRausch,vU*1.3+vL.xy*2.),b=texture(uRausch,vL.xy*7.+vL.zx*5.);c*=.55+.9*a.g;c*=.85+.3*b.b;n=normalize(n+(b.rgb-.5)*.45);r=.68;}
 else if(m<2.5){vec4 a=texture(uRausch,vL.xy*3.+vL.zz*2.);c*=.75+.5*a.g;c=mix(c,c*vec3(.5,.36,.2),smoothstep(.5,.8,a.r)*.7);r=.42;f0=vec3(.045);}
 else if(m<3.5){vec4 a=texture(uRausch,vL.xy*11.+vL.zy*7.),b=texture(uRausch,vL.yz*37.);c*=.6+.8*a.r;c=mix(c,vec3(.24,.21,.17),smoothstep(.66,.8,a.g)*.55);n=normalize(n+(vec3(a.b,b.r,b.g)-.5)*.16);r=.24+.14*b.b;f0=vec3(.045);float e=pow(1.-sat(abs(dot(n,V))),2.);durch=vec3(.10,.065,.035)*e*uSonneF*sat(dot(-V,uSonne)*.5+.5)*sh*.5;}

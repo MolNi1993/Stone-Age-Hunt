@@ -170,6 +170,8 @@ function arbeite(s,h){
 
 // ---------- Was die anderen Dateien fragen ----------
 const API={
+ // alle Ringe; dabei merkt sich jeder, seit welchem Tag ein Teil steht (verwittern.js). Was beim Laden schon da war, ist so alt wie das Lager
+ alter5(tag){for(const s of O){const w=s.w;if(!w.al){w.al={};for(const t in w.hat)w.al[t]=null}for(const t in w.hat)if(!(t in w.al))w.al[t]=tag}return O},
  orte:()=>O,helle:h=>helle(h),
  // Das Lager ist gewachsen: dieselbe Wand steht weiter aussen (grosslager.js)
  wachse(basis){for(const s of O)if(s.basis===basis)API.groesser(s);sammle();for(const s of O)s.p.y??=C.W.boden(s.p.x,s.p.z);sicht();C.W.freibau?.gewachsen()},

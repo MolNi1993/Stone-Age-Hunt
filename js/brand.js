@@ -2,7 +2,7 @@
 // Naesse, Schnee, Wege, Kies, Wasser und die Lager halten es auf, Regen loescht es. Verbranntes bleibt schwarz und waechst nach
 import {T,U,Q} from './kern.js';import {drinnen} from './modus.js';
 const FE=4,N=256,FENSTER=500,MAX=220,WEIT_=2400,LAGER=27,NACH=6*24,TAKT=.4,kl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,zf=(a,b)=>a+Math.random()*(b-a);
-const D=new Uint8Array(N*N*2),tex=new T.DataTexture(D,N,N,T.RGFormat,T.UnsignedByteType);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;U.tBR.value=tex;
+const D=new Uint8Array(N*N*2),tex=new T.DataTexture(D,N,N,T.RGFormat,T.UnsignedByteType);export const BRAND=tex;/* decke.js malt es in das Bild, aus dem alle lesen */tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;U.tBR.value=tex;
 const K=(i,j)=>(i+1048576)*2097152+j+1048576,I=k=>Math.floor(k/2097152)-1048576,J_=k=>k%2097152-1048576;
 let C=null,an=false,gesamt=0,takt=0,neuT=0,neu=false,warAn=0,gemeldet=0,schonT=0,rein=false;
 const B=new Map,A=new Map;// brennende Felder; verbrannte: Feld -> Zeit in Spielstunden

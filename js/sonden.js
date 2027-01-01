@@ -5,7 +5,7 @@
 import {T,U,Q,LICHT} from './kern.js';
 const N=48,M=1.25,H=[.3,1,2,3.4,5.5,9,15],L=H.length,K_=N+2,HALB=48,PX=384;
 const BEWEGT=/^(haut|haar|hart|mensch|schale|klein|spur|gras|kraut|wasser|himmel|regen|teilchen|geist|frucht)/;
-const KARTE=/*glsl*/`
+export const KARTE=/*glsl*/`
 uniform highp sampler2D kG,kT,kU;uniform vec4 uKM;uniform vec2 uKY;
 const float HO[${L}]=float[${L}](${H.map(x=>x.toFixed(2)).join(',')});
 vec2 kuv(vec2 p){p=(p-uKM.xy)*uKM.z;return vec2(p.x+.5,.5-p.y);}

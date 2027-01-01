@@ -1,0 +1,39 @@
+// Verwittern (V20): Holz, das lange steht, wird grau und setzt Moos an; Kerben von Pfeilen und Aexten und Blutspritzer bleiben an Staemmen und Waenden.
+// Wie alt etwas ist, sagt die Stelle: jedes Lager traegt sein Alter in Jahren (14 Spieltage), jeder Ring seiner Befestigung ein eigenes, das mit dem Bau beginnt
+import {T,U,Q,material} from './kern.js';
+const V=T.Vector3,MAX=10,JAHR=14,N=260,zf=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
+// uAlt: Mitte, Halbmesser (unter 0: Ring von 3 m Breite), Alter in Jahren; uAltN: wie viele davon gelten
+export const ALT={uAlt:{value:Array.from({length:MAX},()=>new T.Vector4(0,0,0,0))},uAltN:{value:0}};
+export const ALTER=/*glsl*/`uniform vec4 uAlt[${MAX}];uniform int uAltN;
+float alterAn(vec2 p){float a=0.;for(int i=0;i<uAltN;i++){vec4 q=uAlt[i];float d=distance(p,q.xy);if(q.z>0.?d<q.z:abs(d+q.z)<1.7)a=q.w;}return a;}
+// l Stelle im Bauteil, n Normale, g 1 bei Pfosten und Balken, 0 bei Stielen und Speeren: die tragen kein Moos
+void verwittert(inout vec3 c,inout float r,vec3 l,vec3 n,float a,float g){if(a<.02)return;vec4 z=texture(uRausch,l.xz*.9+l.y*.37),y=texture(uRausch,l.zy*2.7+l.x);
+ // Regen und Sonne ziehen die Farbe heraus, oben und an der Wetterseite zuerst; die Maserung tritt hervor
+ float w=.55+.30*n.y+.28*dot(n.xz,vec2(-.6,.8)),gr=smoothstep(.1,3.2,a*(.5+w)+(z.r-.5)*1.2*min(a,1.))*.82;float h=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(1.06,1.03,.97)*(h*1.25+.022)*(.70+.6*y.b),gr);r=mix(r,.9,gr*.7);
+ // Moos: unten, oben auf den Koepfen und an der Nordseite; erst nach einem guten Jahr
+ float mo=g*smoothstep(.9,4.5,a)*smoothstep(.56,.76,z.g*.55+y.r*.30+.20*max(n.y,0.)+.16*max(-n.z,0.)+.14*smoothstep(.9,.0,abs(l.y)));c=mix(c,mix(vec3(.040,.062,.016),vec3(.088,.102,.030),y.g)*(.7+.6*z.b),mo*.88);r=mix(r,.96,mo);}`;
+export class Verwittern{
+ constructor(S){this.S=S;this.t=0;this.z=0;this.bau();if(Q.alter){/* alle Blutspritzer gehen durch P.blut, alle Spaene durch P.spaene */const P=S.P,b=P.blut,s=P.spaene;P.blut=(p,r,k=1,...a)=>{b.call(P,p,r,k,...a);this.blut(p,r,k)};if(s)P.spaene=(p,n,...a)=>{s.call(P,p,n,...a);this.kerbe(p,n>12?.16:.09)}}}
+ // ---------- Alter ----------
+ zonen(){const{S}=this,W=S.W,c=S.K.C.position,tag=(S.Uhr?.zeit||24)/24,L=[];for(const p of W.plaetze||[]){if(!p.stamm&&p.id!=='clan')continue;const d=hyp(p.x-c.x,p.z-c.z);if(d>140)continue;const eigen=p.id==='clan'||p.spieler,a=eigen?(this.alterEigen??(tag-(p.seit??0))/JAHR):5+((p.x*7.3+p.z*3.1)%5+5)%5;L.push([d,p.x,p.z,(p.aussen||p.ring||24)+3,a])}
+  // Ringe: das Alter zaehlt ab dem Tag, an dem sie zum ersten Mal standen (steht im Spielstand, ohne Eintrag so alt wie das Lager)
+  for(const s of W.wall?.alter5?.(Math.floor(tag))||[]){const d=hyp(s.p.x-c.x,s.p.z-c.z);if(d>140)continue;for(const t of['palisade','mauer','hecke'])if(s.w.hat?.[t]&&s.w.al?.[t]!=null)L.push([d-.1,s.p.x,s.p.z,-s.p.r,this.alterEigen??Math.max(0,tag-s.w.al[t])/JAHR])}
+  L.sort((a,b)=>a[0]-b[0]);const U_=ALT.uAlt.value,K=L.slice(0,MAX);K.sort((a,b)=>b[3]-a[3]);K.forEach((q,i)=>U_[i].set(q[1],q[2],q[3],q[4]));ALT.uAltN.value=K.length}
+ // ---------- Kerben und Blut an senkrechten Flaechen ----------
+ bau(){const g=new T.InstancedBufferGeometry,p=[],ix=[];for(let i=0;i<=6;i++)for(const y of[-1,1])p.push(i/3-1,y,0);for(let i=0;i<6;i++){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);this.A=new T.InstancedBufferAttribute(new Float32Array(N*4),4);this.B=new T.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=0;this.g=g;
+  this.m=material({name:'wandspur',transparent:true,depthWrite:false,side:T.DoubleSide,v:`attribute vec4 iA,iB;varying vec3 vP,vN;varying vec2 q;varying float vT,vS,vZ;
+// iA Ort und Groesse; iB Winkel der Flaeche, Halbmesser der Rundung (0 eben), Art + Saat, Zeit
+void main(){q=position.xy;vT=floor(iB.z);vS=fract(iB.z);vZ=iB.w;float s=iA.w,h=s*(vT<.5?1.5:1.),r=iB.y,x=q.x*s;vec3 n=vec3(sin(iB.x),0.,cos(iB.x)),t=vec3(n.z,0.,-n.x);if(r>.02){float a=x/r;vP=iA.xyz-n*r+(n*cos(a)+t*sin(a))*(r+.006);vN=n*cos(a)+t*sin(a);}else{vP=iA.xyz+t*x+n*.008;vN=n;}vP.y+=q.y*h;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);if(s<=0.)gl_Position=vec4(0.,0.,-9.,1.);}`,
+  f:`varying vec3 vP,vN;varying vec2 q;varying float vT,vS,vZ;void main(){if(uPass>.5)discard;vec4 a=texture(uRausch,q*.33+vS*5.),b=texture(uRausch,q*.11+vS*9.);vec3 n=normalize(vN),V=normalize(cameraPosition-vP),c;float al,r=.7;
+ if(vT<.5){/* Blut: Spritzer, aus denen es herunterlaeuft; trocknet braun */float d=length(q*vec2(1.,1.1)-vec2(0.,.25))+(a.g-.5)*1.1+(b.b-.5)*.9;al=smoothstep(.55,.34,d);float la=texture(uRausch,vec2(q.x*.55+vS*3.,.3)).r;al=max(al,smoothstep(.58,.68,la)*smoothstep(-.9*fract(la*17.),-.1,q.y)*step(q.y,.3)*smoothstep(.75,.45,abs(q.x)));al=max(al,smoothstep(.70,.76,a.r)*smoothstep(1.,.5,length(q)));float tr=smoothstep(.0,3.,vZ);c=mix(vec3(.055,.0035,.0022),vec3(.030,.0095,.005),tr);r=mix(.25,.75,tr);al*=.86*(1.-smoothstep(60.,90.,vZ));}
+ else{/* Kerbe: schmaler Spalt mit hellem, frischem Holz und aufgestellten Raendern */float w=(vS-.5)*1.3,x=q.x*cos(w)+q.y*sin(w),y=-q.x*sin(w)+q.y*cos(w);float b1=.13*(1.-x*x*1.3)+(a.r-.5)*.05,d=abs(y)/max(b1,.01);al=smoothstep(1.5,1.,d)*smoothstep(.92,.7,abs(x));if(al<.01)discard;float tief=smoothstep(1.,.15,d),fr=1.-smoothstep(10.,120.,vZ);c=mix(mix(vec3(.16,.14,.11),vec3(.40,.27,.15),fr)*(.7+.6*a.b),vec3(.03,.02,.013),tief*.85);n=normalize(n+vec3(0.,sign(y)*.7*(1.-tief)*step(d,1.1),0.));}
+ if(al<.01)discard;float sh=schatten(vP,n);gl_FragColor=vec4(nebel(beleuchte(c,r,vec3(.03),n,V,vP,1.,sh),vP),al);}`});
+  this.m.polygonOffset=true;this.m.polygonOffsetFactor=this.m.polygonOffsetUnits=-2;this.M=new T.Mesh(g,this.m);this.M.layers.set(0);this.M.frustumCulled=false;this.M.renderOrder=701;this.M.visible=false;this.S.K.S.add(this.M);this.seit=new Float64Array(N)}
+ setz(art,x,y,z,s,w,r){const i=this.z++%N;this.A.setXYZW(i,x,y,z,s);this.B.setXYZW(i,w,r,art+Math.random()*.98,0);this.seit[i]=this.S.Uhr?.zeit||0;this.A.needsUpdate=this.B.needsUpdate=true;this.g.instanceCount=Math.min(N,this.z);this.M.visible=true}
+ // naechste senkrechte Flaeche zwischen a und b: {x,y,z,w,r}
+ flaeche(a,b){const W=this.S.W;let e=null,bt=2;W.stamm((a.x+b.x)/2,(a.z+b.z)/2,hyp(b.x-a.x,b.z-a.z)/2+1,(x,z,r)=>{const dx=b.x-a.x,dz=b.z-a.z,A=dx*dx+dz*dz,ux=a.x-x,uz=a.z-z,B=ux*dx+uz*dz,D=B*B-A*(ux*ux+uz*uz-r*r);if(D<0||A<1e-6)return;const t=(-B-Math.sqrt(D))/A;if(t<-.3||t>1||t>bt)return;bt=t;const X=a.x+dx*t,Z=a.z+dz*t;e={x:X,z:Z,y:a.y+(b.y-a.y)*t,w:Math.atan2(X-x,Z-z),r}});
+  const q=W.wall?.wand?.(a,b);if(q&&q.x!==undefined&&q.t<bt){const s=Math.hypot(b.x-a.x,b.z-a.z)||1;e={x:q.x-(b.x-a.x)/s*.11,z:q.z-(b.z-a.z)/s*.11,y:a.y+(b.y-a.y)*q.t,w:Math.atan2(a.x-b.x,a.z-b.z),r:0}}return e}
+ blut(p,r,k){if(!Q.alter||this.S.blutAn===false)return;const l=hyp(r.x,r.y||0,r.z)||1,e=this.flaeche(p,new V(p.x+r.x/l*1.5,p.y+(r.y||0)/l*1.2,p.z+r.z/l*1.5))||this.flaeche(p,new V(p.x-r.x/l*1.3,p.y,p.z-r.z/l*1.3));if(e)this.setz(0,e.x,e.y-.05,e.z,Math.min(.30,.12+.12*k),e.w,e.r)}
+ kerbe(p,s){if(!Q.alter)return;const c=this.S.K.C.position,dx=p.x-c.x,dz=p.z-c.z,l=hyp(dx,dz)||1,e=this.flaeche({x:p.x-dx/l*.7,y:p.y,z:p.z-dz/l*.7},{x:p.x+dx/l*.8,y:p.y,z:p.z+dz/l*.8});if(e&&Math.abs(e.y-p.y)<.6)this.setz(1,e.x,p.y,e.z,Math.min(s,e.r?e.r*.7:s)*zf(.8,1.2),e.w,e.r)}
+ schritt(dt){if((this.t-=dt)>0)return;this.t=1.5;if(Q.alter&&!this.S.K.innen)this.zonen();else ALT.uAltN.value=0;const z=this.S.Uhr?.zeit||0,n=this.g.instanceCount,rg=U.uRegen.value;let neu=false;for(let i=0;i<n;i++){let a=z-this.seit[i];if(a<0){this.seit[i]=z;a=0}/* Regen waescht Blut schneller ab */if(rg>.2&&this.B.getZ(i)<1)this.seit[i]-=.25*rg;if(Math.abs(a-this.B.getW(i))>.15){this.B.setW(i,a);neu=true}}if(neu)this.B.needsUpdate=true}
+ leere(){this.z=0;this.g.instanceCount=0;this.M.visible=false}}

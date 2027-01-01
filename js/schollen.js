@@ -1,6 +1,6 @@
 // Treibeis an der Eisküste (V14): Schollen schwimmen, drehen sich, schaukeln in den Wellen und tragen, wer darauf steht.
 // Lage und Form haengen nur von Ort, Saat und Uhrzeit ab: zu mehreren sieht jeder dieselben. Festeis und Packeis stehen im Gelaende (kueste.js).
-import {T,U,material} from './kern.js';import {WEIT,drinnen} from './modus.js';import {KUESTE} from './kueste.js';import {hz} from './land.js';import {EIS} from './eis.js';import {see} from './see.js';
+import {T,U,material} from './kern.js';import {WEIT,drinnen} from './modus.js';import {KUESTE} from './kueste.js';import {hz} from './land.js';import {EIS,RISS} from './eis.js';import {risse} from './eisrisse.js';import {see} from './see.js';
 const V=T.Vector3,zf=(a,b)=>a+Math.random()*(b-a),kl=T.MathUtils.clamp,hyp=Math.hypot,PI2=Math.PI*2,sm=(a,b,x)=>{const t=kl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const ZE=22,SICHT=430,NAH=70,DRIFT=2.1,EN=72,HOECHST=150,OBEN=.34;
 let C=null,an=false,G=null,Z=new Map,L=[],ort=[1e9,0],steht=null,brT=0;
@@ -24,8 +24,8 @@ function form(f,fein){const n=fein?EN:EN/3,st=EN/n,P=[],I=[],o=(k,q,y,j)=>{const
  const g=new T.BufferGeometry,A=g0.attributes,B=g1.attributes,m=P.length/3,ind=[...I];for(let i=0;i<K.length/3;i++)ind.push(m+i);
  for(const k of['position','normal']){const q=new Float32Array(A[k].array.length+B[k].array.length);q.set(A[k].array);q.set(B[k].array,A[k].array.length);g.setAttribute(k,new T.BufferAttribute(q,3))}g.setIndex(ind);return g}
 function netze(){if(G)return G;
- const mat=material({name:'scholle',uniforms:{},v:`varying vec3 vP,vN;varying float vY,vS;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);vP=w.xyz;vY=position.y;vS=fract(sin(dot(instanceMatrix[1].xy+floor(instanceMatrix[0].xx*3.),vec2(12.9,78.2)))*43758.5);mat3 n=mat3(m);vN=normalize(n*(normal/vec3(dot(n[0],n[0]),dot(n[1],n[1]),dot(n[2],n[2]))));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  f:`varying vec3 vP,vN;varying float vY,vS;${EIS}void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN),V=cameraPosition-vP;float L=length(V);V/=L;float r,s;vec3 c=eisFarbe(vP.xz+vS*61.,vP.y-uPegel,n,L,.03+uSchnee*.3,r,s);float y=vP.y-uPegel;c*=mix(.72,1.,smoothstep(.02,.16,y));r*=mix(.5,1.,smoothstep(.02,.14,y));float sh=schatten(vP,n);c=beleuchte(c,r,vec3(.03),n,V,vP,1.,sh);c=nebel(c,vP);gl_FragColor=vec4(c,SPIEGELT);}`});
+ /* Das Muster im Eis haengt an der Scholle: Ort in ihrem eigenen Mass (vL), dazu ein fester Wert je Scholle (vS) aus ihrer Dicke. Aus der Lage genommen, sprang es, sobald sie schaukelte */const mat=material({name:'scholle',uniforms:{...RISS},v:`varying vec3 vP,vN;varying vec2 vL,vA;varying float vY,vS;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);vP=w.xyz;vY=position.y;vS=fract(length(instanceMatrix[1].xyz)*37.7);vL=position.xz*vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));vA=normalize(instanceMatrix[0].xz);mat3 n=mat3(m);vN=normalize(n*(normal/vec3(dot(n[0],n[0]),dot(n[1],n[1]),dot(n[2],n[2]))));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  f:`varying vec3 vP,vN;varying vec2 vL,vA;varying float vY,vS;${EIS()}void main(){if(uPass>.5){gl_FragColor=vec4(1.);return;}vec3 n=normalize(vN),V=cameraPosition-vP;float L=length(V);V/=L;float r,s;eV=V;eO=vP.xz;eA=normalize(vA);vec3 c=eisFarbe(vL+vS*61.,vP.y-uPegel,n,L,.03+uSchnee*.3,r,s);float y=vP.y-uPegel;c*=mix(.72,1.,smoothstep(.02,.16,y));r*=mix(.5,1.,smoothstep(.02,.14,y));float sh=schatten(vP,n);c=beleuchte(c,r,vec3(.03),n,V,vP,1.,sh);c=nebel(c,vP);gl_FragColor=vec4(c,SPIEGELT);}`});
  G={g:new T.Group,m:[0,1].map(l=>RA.map((_,f)=>{const m=new T.InstancedMesh(form(f,!l),mat,HOECHST);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.count=0;m.visible=false;m.name='schollen';m.layers.disableAll();m.layers.enable(0);if(!l)m.layers.enable(3);m.matrixAutoUpdate=false;return m}))};
  for(const l of G.m)G.g.add(...l);C.S.K.D.add(G.g);return G}
 // Platten an Land, gekippt aufgestellt (kartenbau.js): L [{f,x,y,z,r,w,kipp}] in die Gruppe g
@@ -63,14 +63,19 @@ function bild(dt){
   if(steht===e&&J.boden&&!J.reitet){const s=Math.sin(e.a-a),k=Math.cos(e.a-a),u=J.p.x-x,v=J.p.z-z;if(Math.abs(e.x-x)+Math.abs(e.z-z)<1.5){J.p.x=e.x+u*k+v*s;J.p.z=e.z-u*s+v*k;J.yaw+=e.a-a}}
   const g=d<NAH?0:1,m=G.m[g][e.f],i=N[g][e.f];if(i>=HOECHST)continue;const klein=sm(SICHT,SICHT-60,d);if(klein<.02)continue;N[g][e.f]++;
   _q.setFromUnitVectors(AUF,_n.set(-e.nx,1,-e.nz).normalize()).multiply(_y.setFromAxisAngle(AUF,e.a));M4.compose(_p.set(e.x,e.y+OBEN*dick(e)-(1-klein)*.6,e.z),_q,_s.set(e.r*klein,dick(e),e.r*klein));M4.toArray(m.instanceMatrix.array,i*16)}
+ risse.schritt(dt,S,W,API,brich);
  for(const g of S.Ge?.L||[])if(g.eis5)trifft(g);
  for(const g of[0,1])for(let f=0;f<6;f++){const m=G.m[g][f],n=N[g][f];m.count=n;m.visible=n>0;if(n){m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true}}}
 const dick=e=>.72+.06*e.r;
+// Duenne Scholle bricht (eisrisse.js): drei Stuecke treiben auseinander, keines traegt noch jemanden
+function brich(e){const k=Math.floor(e.id/8),A=Z.get(k),S=C.S,Q=C.W.pegel||0;const neu=[0,1,2].map(i=>{const w=e.a+i*2.094+hz(e.id%9973,i,617)*.8,d=e.r*.52;return{...e,id:e.id+.1*(i+1),teil:1,muede:0,r:e.r*(.46+.10*hz(e.id%9973,i,618)),f:(e.f+1+i)%6,ox:e.ox+Math.sin(w)*d,oz:e.oz+Math.cos(w)*d,vx:Math.sin(w)*.55,vz:Math.cos(w)*.55,last:.8,nx:Math.sin(w)*.5,nz:Math.cos(w)*.5,p:e.p,q:e.q,a0:e.a0+hz(e.id%9973,i,619)*2}});
+ for(const M of[A,L]){const i=M?M.indexOf(e):-1;if(i>=0)M.splice(i,1,...neu)}for(const g of S.Ge?.L||[])if(g.eis5===e){g.eis5=neu[0];g.eisO=null}
+ if(steht===e){steht=null;C.J.boden=false}for(let i=0;i<5;i++){const a=i*1.26;S.P.spritzer(e.x+Math.sin(a)*e.r*.4,Q+.05,e.z+Math.cos(a)*e.r*.4,.9)}S.ton.spiel('platsch',1.1,new V(e.x,Q,e.z),1)}
 // Pfeil oder Speer steckt im Eis und faehrt mit der Scholle (jaeger.js setzt eis5)
 function trifft(g){const e=g.eis5,m=g.m;if(!g.eisO){g.eisO={u:m.position.x-e.x,v:m.position.z-e.z,y:m.position.y-e.y,a:e.a,da:0};return}
  const o=g.eisO,w=e.a-o.a,s=Math.sin(w),k=Math.cos(w);m.position.set(e.x+o.u*k+o.v*s,e.y+o.y,e.z-o.u*s+o.v*k);g.p.copy(m.position);if(!(g.zit>0)){m.rotateOnWorldAxis(AUF,w-o.da);o.da=w}}
 // Oberkante an einem Ort: Neigung eingerechnet; null: hier ist keine Scholle. rd: Rand, der noch mitzaehlt
-function auf(x,z,rd=.12){for(const e of L){const u=x-e.x,v=z-e.z;if(Math.abs(u)>e.r+rd||Math.abs(v)>e.r+rd)continue;const d=hyp(u,v);if(d<rand(e.f,Math.atan2(u,v)-e.a)*e.r+rd)return{e,y:e.y+OBEN*dick(e)+e.nx*u+e.nz*v,innen:e.r-d}}return null}
+function auf(x,z,rd=.12){for(const e of L){if(e.teil)continue;const u=x-e.x,v=z-e.z;if(Math.abs(u)>e.r+rd||Math.abs(v)>e.r+rd)continue;const d=hyp(u,v);if(d<rand(e.f,Math.atan2(u,v)-e.a)*e.r+rd)return{e,y:e.y+OBEN*dick(e)+e.nx*u+e.nz*v,innen:e.r-d}}return null}
 export const API={auf,L:()=>L,OBEN,
  // Boote stossen an: ruft f(x, z, Halbmesser) fuer Schollen um einen Ort; der Rueckstoss kommt ueber stoss
  nah(x,z,r,f){for(const e of L){const u=x-e.x,v=z-e.z,d=hyp(u,v);if(d>e.r+r+.2)continue;f(e.x,e.z,rand(e.f,Math.atan2(u,v)-e.a)*e.r*.97,e)}},
@@ -94,14 +99,14 @@ function kaelte(dt){const J=C.J,S=C.S,p=J.p,drin=an&&J.schw&&J.leben>0&&C.W.meer
  if(kalt>.62)J.kraft=Math.max(0,J.kraft-dt*22);
  if(kalt>=1&&(kT-=dt)<0){kT=1.8;C.meldung(C.t('v14.eis.kalt'),'boese');J.schaden(6,'kaelte')}}
 export const schollen={name:'schollen',kalt5:()=>kalt,schritt(dt){if(C&&WEIT)kaelte(dt)},L:()=>L,lage5:lage,zelle5:zelle,
- bereit(ctx){C=ctx;if(!WEIT)return;C.W.schollen=API;const J=C.J,alt=J.podest;J.podest=(p,h)=>podest(p,alt?alt(p,h):h);
+ bereit(ctx){C=ctx;if(!WEIT)return;C.W.schollen=API;C.S.eisWarnung=()=>C.tipp('eis20',C.t('v20.eis.tipp'),{eilt:1});const J=C.J,alt=J.podest;J.podest=(p,h)=>podest(p,alt?alt(p,h):h);
   // [E] im Wasser: an der Kante hochziehen
   C.W.eiskante=p=>{const e=API.rand(p,.95),t=()=>C.t('v14.eis.hoch');if(e){return{art:'eiskante',rang:22,text:t(),tu:()=>{const u=p.x-e.x,v=p.z-e.z,d=hyp(u,v)||1,r=rand(e.f,Math.atan2(u,v)-e.a)*e.r-.45;hoch(e.x+u/d*r,e.z+v/d*r,e.y+OBEN*dick(e))}}}
    if(C.W.meer(p.x,p.z)<-20)return null;for(const r of[.9,1.6,2.3])for(let i=0;i<10;i++){const a=J.yaw+(i&1?-1:1)*(i>>1)*.5,x=p.x-Math.sin(a)*r,z=p.z-Math.cos(a)*r,h=C.W.hw(x,z);if(h>.12&&h<1.3&&C.W.kueste(x,z)?.eis)return{art:'eiskante',rang:22,text:t(),tu:()=>hoch(x-Math.sin(a)*.5,z-Math.cos(a)*.5,C.W.hoehe(x-Math.sin(a)*.5,z-Math.cos(a)*.5))}}return null}},
- auf(){an=true;ort=[1e9,0]},ab(){an=false;C?.S.ton?.dauer?.('meer',0,null,.6);L=[];steht=null;if(G)G.g.visible=false},leere(){steht=null;kalt=0},
+ auf(){an=true;ort=[1e9,0]},ab(){an=false;C?.S.ton?.dauer?.('meer',0,null,.6);L=[];steht=null;if(G)G.g.visible=false},leere(){steht=null;kalt=0;risse.leere()},
  // Klang der Kueste: Brandung, und ab und zu arbeitet das Eis
  selten(){if(!C||!WEIT)return;const S=C.S,p=C.J.p,d=an&&!drinnen(p)?C.W.meer(p.x,p.z):-9999;S.ton.dauer('meer',d<-260?0:.62*Math.exp(Math.min(0,d)/85)*(d>60?.8:1),null,1.4);
   // bei Sturm bricht nah am Ufer eine einzelne Welle
   if(d>-55&&d<25&&see.stark>.72&&S.zeit>brT){brT=S.zeit+zf(3.5,8.5);const m=(x,z)=>C.W.meer(x,z),gx=(m(p.x+3,p.z)-m(p.x-3,p.z))/6,gz=(m(p.x,p.z+3)-m(p.x,p.z-3))/6,q=zf(-20,20);S.ton.spiel('welle_bricht',kl((see.stark-.5)*2,.4,1.1),{x:p.x-gx*(d-2)-gz*q,y:.3,z:p.z-gz*(d-2)+gx*q})}
-  if(d>-90&&(eT-=.5)<0){eT=zf(13,40);const a=Math.random()*6.28,r=zf(14,55);S.ton.spiel('eis_knarrt',zf(.35,.8),new V(p.x+Math.sin(a)*r,(C.W.pegel||0),p.z+Math.cos(a)*r),zf(.8,1.1))}},
+  if(d>-90&&(eT-=.5)<0){eT=zf(13,40);const a=Math.random()*6.28,r=zf(14,55);S.ton.spiel(d>-5&&Math.random()<.45&&S.ton.hat('eis_singt')?'eis_singt':'eis_knarrt',zf(.35,.8),new V(p.x+Math.sin(a)*r,(C.W.pegel||0),p.z+Math.cos(a)*r),zf(.8,1.1))}},
  bild(dt){if(C&&WEIT)bild(dt)}};

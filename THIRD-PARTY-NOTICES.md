@@ -161,6 +161,7 @@ Public domain or CC0 1.0 (public domain dedication):
 - More animal voices, building and desert sounds: felix.blume, schots, Pól, breiti, JarredGibb, Kinoton, stinky_ox, Vrymaa, flumpytripod, ali.g, TheKingOfGeeks360, j1987, Chase Harris, swords, Bartosz Czołczyński, Anne Parsons, Anne Parker, National Park Service, Joseph Sardin (https://bigsoundbank.com), D.jones, Nivatius (public domain or CC0)
 - Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
 - Sandstorm, blowing snow, fire, steps in ash, fish and sea bed sounds: Anne Parsons, felix.blume, guyburns, hnhnh, IENBA, Joseph Sardin (https://bigsoundbank.com), odilonmarcenaro, ozymandias37, Vrymaa, EricsSoundschmiede, jokallset, martypinso, modusmogulus, NOAA, PotatokingXII, safadancer, samwd, SignatureSoundsOrg, Sonicquinn, Tim_Verberne, Wagna, Whiplaff (public domain or CC0)
+- Ice, melting and sliding snow, rain on lake and tent, tall grass, deep snow: Aurelon, bruno.auzet, ecfike, EverydayEldritch, felix.blume, gfrog, Joseph Sardin (https://bigsoundbank.com), kyles, lolamadeus, Ryding, Tompalompa, TRP, Whiplaff (CC0)
 - Sahara frog (iNaturalist sound 1357759), Valentin Moser, https://www.inaturalist.org/observations/275660184, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - Trumpeter finch (iNaturalist sound 147907), Tero Linjama, https://www.inaturalist.org/observations/64544980, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - House bunting (iNaturalist sound 1597190), Tero Linjama, https://www.inaturalist.org/observations/304664203, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
@@ -176,3 +177,10 @@ Public domain or CC0 1.0 (public domain dedication):
 - “Trout splashing after being caught”, TheFlyFishingFilmmaker, https://freesound.org/s/592784/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Rain falling on canvas tent.wav”, LukeIRL, https://freesound.org/s/62023/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Bonfire.wav”, juskiddink, https://freesound.org/s/65795/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Pushing some gravel off a small hill”, jorickhoofd, https://freesound.org/s/169546/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Gravelanche 1”, jorickhoofd, https://freesound.org/s/169552/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Gravelanche 2”, jorickhoofd, https://freesound.org/s/169553/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Kevyt sade veden pintaan / Light rain on surface of a lake, water”, YleArkisto, https://freesound.org/s/248282/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Räystäs, jääpuikot sulavat, vesipisarat valuvat / Icicles melting in the spring, drops of water falling on the ground from the eaves, a close sound”, YleArkisto, https://freesound.org/s/263797/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Breaking_Ice_01.wav”, dheming, https://freesound.org/s/268023/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Lake Wars_extract.aif”, Angel_Perez_Grandi, https://freesound.org/s/47201/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

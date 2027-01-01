@@ -49,6 +49,8 @@ export class Mitspieler{
   Z.p.set(mi(a.x,b.x,w),mi(a.y,b.y,w),mi(a.z,b.z,w));Z.v.set(mi(a.vx,b.vx,w),mi(a.vy,b.vy,w),mi(a.vz,b.vz,w));
   // bleibt das naechste Paket aus, laeuft er noch einen Augenblick weiter
   const vor=b===a||t>b.t?kl(t-b.t,0,.25):0;if(vor)Z.p.addScaledVector(Z.v,vor);if(this.still>.6)Z.v.multiplyScalar(Math.exp(-dt*6));
+  // Bei anderer Bodenform (Regler, bodenform.js) liegt der Boden hier bis zu zwei Handbreit anders als bei ihm: wer auf der Erde geht, geht auf der eigenen
+  if(b.boden&&!b.sitz&&!b.schw&&!b.leiter){const h=this.S.W.hoehe(Z.p.x,Z.p.z),u=Math.abs(Z.p.y-h);if(u<.28)Z.p.y=h+(Z.p.y-h)*kl((u-.18)/.10,0,1)}
   Z.yaw=a.yaw+dw(a.yaw,b.yaw)*w;Z.pit=mi(a.pit,b.pit,w);for(const[k]of BYTE)Z[k]=b[k]<a[k]-.5&&/zug|wurf|holt/.test(k)?b[k]:mi(a[k],b[k],w);
   const n=w<.5?a:b;for(const k of JA)Z[k]=n[k];Z.waffe=n.waffe;Z.nah.schild=n.schild;Z.mun.speer=n.speer?1:0;Z.mun.bola=n.bola?1:0;Z.ausQ=n.ausQ;Z.zugP=n.zugP;Z.gang=mi(a.gang,b.gang,w);
   Z.hieb=n.hart?{H:HIEB[n.hart],t:n===a&&b.hart===a.hart&&b.ht>a.ht?mi(a.ht,b.ht,w):n.ht}:null;Z.rudert=n.rudert;Z.sprosse=n.leiter?{art:n.leiter,k:a.leiter===b.leiter?mi(a.ht,b.ht,w):n.ht,yaw:n.sy}:null;const kj=n.sitz===3&&n.tier===1;Z.reitet=n.sitz>0&&n.sitz<4?{art:kj?4:n.sitz,tier:n.tier,nr:n.sitzNr,boot:n.sitz>1?1:0,sitzt:n.sitz===3,h:{yaw:a.sy+dw(a.sy,b.sy)*w,art:n.sitz===1&&n.tier===2?'mammut':undefined},segel:n.segel,stake:n.stake&&!kj,rollt:n.stake&&kj,angel:n.angel,s:n.s,rege:mi(a.rege,b.rege,w),ph:b.ph>=a.ph?mi(a.ph,b.ph,w):n.ph,auf:mi(a.auf,b.auf,w),gr:n.auf*2}:null;

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: kostenlos spielen, keine Weiterverwendung" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Läuft mit WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 19.0" src="https://img.shields.io/badge/Version-19.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 20.0" src="https://img.shields.io/badge/Version-20.0-success"></a>
   <img alt="Internet nur zum Laden des Spiels" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 **Download:** Das Spiel als ZIP liegt auf der [Releases-Seite](../../releases/latest). Benötigt einen aktuellen Browser mit WebGL 2. Maus und Tastatur, Touch und Gamepads werden unterstützt.
 
-**Video:** Ein [Vergleichsvideo](../../releases/latest) von gut einer Minute zeigt dieselben Szenen in Version 18 und Version 19. Der [Trailer zu Version 16](../../releases/tag/v16.0) zeigt, was du im Spiel alles tun kannst.
+**Video:** Ein [Vergleichsvideo](../../releases/latest) von gut einer Minute zeigt dieselben Szenen in Version 19 und Version 20. Der [Trailer zu Version 16](../../releases/tag/v16.0) zeigt, was du im Spiel alles tun kannst.
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Hauptmenü mit der Sippe am Lagerfeuer">
@@ -78,25 +78,24 @@ Vor fünfzehntausend Jahren. Ein Tal, eine Sippe, ein Winter. Du beginnst als Ni
 
 Die Bilder zeigen das Spiel in der höchsten Grafikstufe, einige davon ohne Oberfläche. Viele sind für die Trailer im Spiel gestellte Szenen, auch die mit mehreren Spielern. Alles wird von der Spiel-Engine berechnet.
 
-## Version 18 und Version 19
+## Version 19 und Version 20
 
 Dieselben Orte zur selben Tageszeit, in der höchsten Grafikstufe und mit den 4K-Texturen. Nichts ist nachbearbeitet.
 
-| Version 18 | Version 19 |
+| Version 19 | Version 20 |
 |---|---|
-| <img src="docs/compare/morning-v18.jpg" width="100%" alt="Morgen, Version 18"><br>Morgen | <img src="docs/compare/morning-v19.jpg" width="100%" alt="Morgen, Version 19"><br>Morgen |
-| <img src="docs/compare/noon-v18.jpg" width="100%" alt="Mittag, Version 18"><br>Mittag | <img src="docs/compare/noon-v19.jpg" width="100%" alt="Mittag, Version 19"><br>Mittag |
-| <img src="docs/compare/evening-v18.jpg" width="100%" alt="Abend, Version 18"><br>Abend | <img src="docs/compare/evening-v19.jpg" width="100%" alt="Abend, Version 19"><br>Abend |
-| <img src="docs/compare/dusk-v18.jpg" width="100%" alt="Dämmerung, Version 18"><br>Dämmerung | <img src="docs/compare/dusk-v19.jpg" width="100%" alt="Dämmerung, Version 19"><br>Dämmerung |
-| <img src="docs/compare/full-moon-v18.jpg" width="100%" alt="Vollmond, Version 18"><br>Vollmond | <img src="docs/compare/full-moon-v19.jpg" width="100%" alt="Vollmond, Version 19"><br>Vollmond |
-| <img src="docs/compare/new-moon-v18.jpg" width="100%" alt="Neumond und Milchstraße, Version 18"><br>Neumond und Milchstraße | <img src="docs/compare/new-moon-v19.jpg" width="100%" alt="Neumond und Milchstraße, Version 19"><br>Neumond und Milchstraße |
-| <img src="docs/compare/campfire-v18.jpg" width="100%" alt="Lagerfeuer aus der Nähe, Version 18"><br>Lagerfeuer aus der Nähe | <img src="docs/compare/campfire-v19.jpg" width="100%" alt="Lagerfeuer aus der Nähe, Version 19"><br>Lagerfeuer aus der Nähe |
-| <img src="docs/compare/snowstorm-v18.jpg" width="100%" alt="Schneesturm, Version 18"><br>Schneesturm | <img src="docs/compare/snowstorm-v19.jpg" width="100%" alt="Schneesturm, Version 19"><br>Schneesturm |
-| <img src="docs/compare/sandstorm-v18.jpg" width="100%" alt="Ein Sandsturm zieht auf, Version 18"><br>Ein Sandsturm zieht auf | <img src="docs/compare/sandstorm-v19.jpg" width="100%" alt="Ein Sandsturm zieht auf, Version 19"><br>Ein Sandsturm zieht auf |
-| <img src="docs/compare/in-the-storm-v18.jpg" width="100%" alt="Mitten im Sturm, Version 18"><br>Mitten im Sturm | <img src="docs/compare/in-the-storm-v19.jpg" width="100%" alt="Mitten im Sturm, Version 19"><br>Mitten im Sturm |
-| <img src="docs/compare/heat-v18.jpg" width="100%" alt="Hitzeflimmern am Mittag, Version 18"><br>Hitzeflimmern am Mittag | <img src="docs/compare/heat-v19.jpg" width="100%" alt="Hitzeflimmern am Mittag, Version 19"><br>Hitzeflimmern am Mittag |
-| <img src="docs/compare/lake-bed-v18.jpg" width="100%" alt="Leben am Seegrund, Version 18"><br>Leben am Seegrund | <img src="docs/compare/lake-bed-v19.jpg" width="100%" alt="Leben am Seegrund, Version 19"><br>Leben am Seegrund |
-| <img src="docs/compare/sea-bed-v18.jpg" width="100%" alt="Kaltwasserkorallen, Version 18"><br>Kaltwasserkorallen | <img src="docs/compare/sea-bed-v19.jpg" width="100%" alt="Kaltwasserkorallen, Version 19"><br>Kaltwasserkorallen |
+| <img src="docs/compare/ford-v19.jpg" width="100%" alt="Eine Herde an der Furt, Version 19"><br>Eine Herde an der Furt | <img src="docs/compare/ford-v20.jpg" width="100%" alt="Eine Herde an der Furt, Version 20"><br>Eine Herde an der Furt |
+| <img src="docs/compare/rain-lake-v19.jpg" width="100%" alt="Regen auf dem See, Version 19"><br>Regen auf dem See | <img src="docs/compare/rain-lake-v20.jpg" width="100%" alt="Regen auf dem See, Version 20"><br>Regen auf dem See |
+| <img src="docs/compare/oasis-v19.jpg" width="100%" alt="Stilles Wasser an der Oase, Version 19"><br>Stilles Wasser an der Oase | <img src="docs/compare/oasis-v20.jpg" width="100%" alt="Stilles Wasser an der Oase, Version 20"><br>Stilles Wasser an der Oase |
+| <img src="docs/compare/storm-sea-v19.jpg" width="100%" alt="Sturm auf dem Wasser, Version 19"><br>Sturm auf dem Wasser | <img src="docs/compare/storm-sea-v20.jpg" width="100%" alt="Sturm auf dem Wasser, Version 20"><br>Sturm auf dem Wasser |
+| <img src="docs/compare/wet-camp-v19.jpg" width="100%" alt="Das Lager nach dem Regen, Version 19"><br>Das Lager nach dem Regen | <img src="docs/compare/wet-camp-v20.jpg" width="100%" alt="Das Lager nach dem Regen, Version 20"><br>Das Lager nach dem Regen |
+| <img src="docs/compare/winter-camp-v19.jpg" width="100%" alt="Das Lager im Winter, Version 19"><br>Das Lager im Winter | <img src="docs/compare/winter-camp-v20.jpg" width="100%" alt="Das Lager im Winter, Version 20"><br>Das Lager im Winter |
+| <img src="docs/compare/pack-ice-v19.jpg" width="100%" alt="Packeis, Version 19"><br>Packeis | <img src="docs/compare/pack-ice-v20.jpg" width="100%" alt="Packeis, Version 20"><br>Packeis |
+| <img src="docs/compare/ground-v19.jpg" width="100%" alt="Steine auf dem Kiesufer, Version 19"><br>Steine auf dem Kiesufer | <img src="docs/compare/ground-v20.jpg" width="100%" alt="Steine auf dem Kiesufer, Version 20"><br>Steine auf dem Kiesufer |
+| <img src="docs/compare/trail-v19.jpg" width="100%" alt="Ein Pfad durchs Gras, Version 19"><br>Ein Pfad durchs Gras | <img src="docs/compare/trail-v20.jpg" width="100%" alt="Ein Pfad durchs Gras, Version 20"><br>Ein Pfad durchs Gras |
+| <img src="docs/compare/forest-edge-v19.jpg" width="100%" alt="Waldrand im Gegenlicht, Version 19"><br>Waldrand im Gegenlicht | <img src="docs/compare/forest-edge-v20.jpg" width="100%" alt="Waldrand im Gegenlicht, Version 20"><br>Waldrand im Gegenlicht |
+| <img src="docs/compare/old-wall-v19.jpg" width="100%" alt="Eine alte Palisade, Version 19"><br>Eine alte Palisade | <img src="docs/compare/old-wall-v20.jpg" width="100%" alt="Eine alte Palisade, Version 20"><br>Eine alte Palisade |
+| <img src="docs/compare/trunk-v19.jpg" width="100%" alt="Ein Mammut am Hang, Version 19"><br>Ein Mammut am Hang | <img src="docs/compare/trunk-v20.jpg" width="100%" alt="Ein Mammut am Hang, Version 20"><br>Ein Mammut am Hang |
 
 ## Das steckt im Spiel
 
@@ -149,7 +148,7 @@ Dieselben Orte zur selben Tageszeit, in der höchsten Grafikstufe und mit den 4K
 - **Kleintiere:** Hasen, Schneehühner, Lemminge, Enten, Kraniche, Raben, ein Adler, Forellen, Lachse und Hechte
 - **Schwimmen und Tauchen** im See und in den tiefen Flussbecken, mit Speerfischen und begrenzter Luft
 - **Werkstatt:** Fleisch, Fell und Knochen gegen bessere Ausrüstung tauschen
-- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, Haare und Fell, die bei jeder Bewegung mitschwingen, weiches Licht, das Sand und Fels zurückwerfen, bis zu achtfach geglättete Kanten und Texturen, die auch in der Ferne scharf bleiben. Haut, Augen und Haare fangen das Licht ein, Gesichter zeigen Gefühle, Umhänge bewegen sich wie Stoff, und Regen, Schlamm, Staub und Schnee bleiben an Menschen und Tieren. Der Himmel wird aus dem Stand der Sonne berechnet, der Mond nimmt zu und ab, Stürme ziehen von weit her auf, und Feuer hat Tiefe. Fast jeder Effekt hat einen eigenen Regler
+- **Realistische Grafik:** dichte Wälder und Wiesen, Fell und Haare aus feinen Strähnen, Feuerlicht, das Schatten wirft, geschichtete Felswände, Tiere mit eigenem Gang, Wolken, deren Schatten über das Land ziehen, Spuren in Schnee und Sand, Pfützen und Eis, in denen sich die Umgebung spiegelt, Dunst und Lichtstrahlen, Schatten, die mit dem Abstand weicher werden, Wellen, die am Ufer brechen, Haare und Fell, die bei jeder Bewegung mitschwingen, weiches Licht, das Sand und Fels zurückwerfen, bis zu achtfach geglättete Kanten und Texturen, die auch in der Ferne scharf bleiben. Haut, Augen und Haare fangen das Licht ein, Gesichter zeigen Gefühle, Umhänge bewegen sich wie Stoff, und Regen, Schlamm, Staub und Schnee bleiben an Menschen und Tieren. Wasser antwortet auf jeden Schritt, Schnee türmt sich auf, Gras merkt sich, wer hindurchging, und Holz verwittert mit den Jahren. Der Himmel wird aus dem Stand der Sonne berechnet, der Mond nimmt zu und ab, Stürme ziehen von weit her auf, und Feuer hat Tiefe. Fast jeder Effekt hat einen eigenen Regler
 - **Ein sanfter Einstieg:** Ein kurzer Prolog zeigt dir Laufen, Jagen und Zerlegen. Du kannst ihn überspringen oder wiederholen. Im Weiten Land gibt es Vorschläge für erste Ziele
 - **Fotomodus und Bedienhilfen:** Halte das Spiel an, bewege die Kamera frei, wähle Schärfe und Farben und speichere das Bild. Außerdem kannst du Rennen umschalten statt halten, das Schwanken der Kamera abschalten und aus drei Schriftgrößen wählen
 - **Spielstände zum Aufheben:** vier Plätze für jeden Modus, und jeder Stand lässt sich als Datei oder als Text sichern und auf einem anderen Rechner wieder laden
@@ -271,7 +270,7 @@ Die Knöpfe auf dem Bildschirm zeigen Symbole. Manche erscheinen nur, wenn du si
 - **Jedes System mit Python:** im Projektordner `python -m http.server 8000` ausführen und `http://localhost:8000` öffnen.
 - Die `index.html` direkt zu öffnen klappt nicht, weil Browser Module aus Dateien blockieren.
 
-Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, starte in den Einstellungen den Grafiktest oder wähle eine niedrigere Grafikstufe. Beim ersten Start werden rund 246 MB geladen.
+Am besten läuft das Spiel in Chrome oder Edge mit einer eigenen Grafikkarte. Ruckelt es, starte in den Einstellungen den Grafiktest oder wähle eine niedrigere Grafikstufe. Beim ersten Start werden rund 248 MB geladen.
 
 ## Selbst veröffentlichen
 
@@ -279,7 +278,7 @@ Der Projektordner ist die fertige Website. Es gibt keinen Bauschritt: Jeder einf
 
 ## Datenschutz
 
-Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 18 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
+Das Spiel lädt nur seine eigenen Dateien und sendet nichts. Fortschritt und Einstellungen liegen in deinem Browser. Spielstände aus den Versionen 3.0 bis 6.0 lassen sich im Tal fortsetzen, Stände aus den Versionen 7 bis 19 in ihrem jeweiligen Modus. Nur wenn ihr zusammen spielt, tauscht das Spiel Daten aus, und zwar allein zwischen den Rechnern der Spieler.
 
 ## Herkunft und Lizenz
 
