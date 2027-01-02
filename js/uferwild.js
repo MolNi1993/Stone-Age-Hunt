@@ -64,7 +64,7 @@ export class Uferwild extends Flosser{
   if((this.spur+=this.v*dt)>.16){this.spur=0;this.li=!this.li;const s=(this.li?1:-1)*.05;if((this.d??99)<120)C.S.Sp.neu(w.spur,x+Math.cos(this.yaw)*s,z-Math.sin(this.yaw)*s,this.yaw,w.spurG[0],this)}}}
 // ---------- wo sie leben: in jeder Zelle hoechstens ein Bau, am Ufer gesucht ----------
 function ortIn(i,j){const k=i+','+j;if(orte.has(k))return orte.get(k);let o=null;const L=W();
- if(hz(i,j,741)<.62){for(let n=0;n<70&&!o;n++){const x=(i+hz(i,j,750+n))*ZE,z=(j+hz(i,j,850+n))*ZE;if(L.hw(x,z)>-.55||hyp(x-L.lager[0],z-L.lager[1])<150)continue;const g=GEGEND[L.gegend(x,z).g];if(g==='eiskueste'||g==='wueste'||L.meer?.(x,z)>-40)break;
+ if(hz(i,j,741)<.62){for(let n=0;n<70&&!o;n++){const x=(i+hz(i,j,750+n))*ZE,z=(j+hz(i,j,850+n))*ZE;if(L.hw(x,z)>-.55||hyp(x-L.lager[0],z-L.lager[1])<150)continue;const g=GEGEND[L.gegend(x,z).g];if(g==='eiskueste'||g==='wueste'||g==='regenwald'||L.meer?.(x,z)>-40)break;
    for(let q=0;q<8&&!o;q++){const a=q*PI/4+hz(i,j,760),s=Math.sin(a),c=Math.cos(a);for(let r=1;r<18;r++){const h=L.hw(x+s*r,z+c*r);if(h>.10){if(h<.9&&L.hw(x+s*(r+2.5),z+c*(r+2.5))<2)o={k:'u'+k,x:x+s*(r+.4),z:z+c*(r+.4),a:Math.atan2(-s,-c),w:[x+s*(r-3),z+c*(r-3)]};break}}}}}
  if(o){if(W().hw(...o.w)>-.35)o.w=[o.x+Math.sin(o.a)*4.5,o.z+Math.cos(o.a)*4.5];o.art=hz(i,j,742)<.52?'biber':'otter';o.n=1+Math.floor(hz(i,j,743)*2.99)}
  orte.set(k,o);return o}

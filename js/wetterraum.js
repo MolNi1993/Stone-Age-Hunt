@@ -14,8 +14,8 @@ export class Wetterraum{
  // Lage aus der Uhr: Staerke und Abstand der Fronten. Liefert false, wenn nichts zu sehen ist
  lage(){const S=this.S,Z=S.Uhr,W=S.W,a=this.sand,b=this.schnee,c=this.regen;a.set(0,0,0,0);b.set(0,0,0,0);c.set(0,0,0,0);if(!Z.an&&!this.probe)return false;const p=S.K.C.position,wz=W.wuestig||0,ve=this.versatz();
   if(WEIT&&p.x<WUESTE.ab+900){const l=sturmLage(Z.zeit);/* t: Stunden seit dem Eintreffen, d: Dauer */if(l&&l.t>-2.3&&l.t<l.d+2.3)a.set(.030*sm(l.t,-2.3,-1.7)*(1-sm(l.t,l.d+1.6,l.d+2.3)),(-.15-l.t)*ZUG+ve,(l.d+.15-l.t)*ZUG+ve,150)}
-  const sch=Z.w[3]*(1-wz),sn=U.uSchnee.value,wi=S.H.wind||0;
-  {const bo=sm(sn,.25,.6)*Math.max(sm(wi,.75,1.7),.8*(Z.dicht||0)),lu=(Z.dicht||0)*(1-wz)+.22*sch*sm(wi,.5,1.2);b.set(bo,1.0+.9*(Z.dicht||0),lu,sm(sn,.3,.6)*sm(wi,.8,1.6)*(1-.7*(Z.dicht||0)))}
+  const sch=Z.w[3]*(1-wz)*(1-(W.tropisch||0)),sn=U.uSchnee.value,wi=S.H.wind||0;
+  {const bo=sm(sn,.25,.6)*Math.max(sm(wi,.75,1.7),.8*(Z.dicht||0)),lu=(Z.dicht||0)*(1-wz)*(1-(W.tropisch||0))+.22*sch*sm(wi,.5,1.2);b.set(bo,1.0+.9*(Z.dicht||0),lu,sm(sn,.3,.6)*sm(wi,.8,1.6)*(1-.7*(Z.dicht||0)))}
   {const u=Z.un,r=U.uRegen.value;let st=r,f=-1e5;if(u&&(u.art==='gewitter'||u.art==='orkan'||u.art==='flut')&&!u.p?.trocken&&u.t<3){/* zieht heran: erst steht der Schleier hinten im Tal */f=(.12-u.t)*ZUG+ve;st=Math.max(r,sm(u.t,-.8,-.45)*(1-wz)*(u.t>.7?r:1))}c.set(st,f,0,430)}
   if(this.probe)for(const k in this.probe)this[k].set(...this.probe[k]);
   return a.x>.0004||b.x>.02||b.z>.02||b.w>.05||c.x>.04}

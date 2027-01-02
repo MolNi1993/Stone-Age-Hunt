@@ -4,7 +4,7 @@
 // Eine Runde laeuft in einer eigenen Sitzung: starte() merkt sich die Wahl in sessionStorage und laedt neu, modus.js liest daraus RUNDE. In dieser
 // Sitzung gibt es keinen Clan, und nichts davon kommt in den Spielstand (speicher.js). raus() laedt wieder ohne.
 import {RUNDE} from './modus.js';import {Runde,ARTEN,ZEIT,naechste} from './runde.js';import {KARTEN,IDS,mitte,punkte,halte,auswahl} from './karten.js';import {Kartenbau} from './kartenbau.js';
-import {Schar} from './rundenbots.js';import {TRUPP,FARBE,Totem,Feuerplatz,Fund} from './rundenform.js';import {Z} from './zeichen.js';import {gestalt} from './gestalt.js';import {HALLE} from './hallenplan.js';import {kopfFrei,amFels} from './hoehle.js';
+import {Schar} from './rundenbots.js';import {TRUPP,FARBE,Totem,Feuerplatz,Fund} from './rundenform.js';import {neuerSchild} from './schildzust.js';import {Z} from './zeichen.js';import {gestalt} from './gestalt.js';import {HALLE} from './hallenplan.js';import {kopfFrei,amFels} from './hoehle.js';
 const hyp=Math.hypot,WAHL='steinzeitjagd_runde_wahl',SITZUNG='steinzeitjagd_runde',ICHB='steinzeitjagd_runde_ich',BILANZ='steinzeitjagd_runden';
 const lade=(L,k)=>{try{return JSON.parse(L.getItem(k))}catch{return null}},lege=(L,k,x)=>{try{L.setItem(k,typeof x==='string'?x:JSON.stringify(x));return true}catch{return false}};
 const ART=Object.keys(ARTEN),WAFFEN=['bogen','speer','axt'];// so heissen die drei Ausstattungen in runde.js
@@ -12,7 +12,8 @@ const ART=Object.keys(ARTEN),WAFFEN=['bogen','speer','axt'];// so heissen die dr
 const ZEUG=[{nur:['bogen','keule'],max:{pfeil:16,speer:0,bola:0},kauf:{keule:1}},{nur:['keule','speer'],max:{pfeil:0,speer:1,bola:0},kauf:{keule:1,schild:1}},{nur:['axt','speer'],max:{pfeil:0,speer:4,bola:0},kauf:{axt:1}}];
 const FUND={pfeil:6,heil:45,wieder:24},ALLEIN=8;// Sekunden sammeln, wenn sonst niemand mitspielt
 let C=null,R=null,N=null,gefT=null,gefM=null,kb=null,schar=null,totems=[],feuer=null,funde=[],warte=[],ich='s1',jetzt=null,grenzeT=-9,zielT='',ende_=null,laeuft=false,heimat=null,restAlt=0;
-const tx=(k,...a)=>C.t('v16.runde.'+k,...a),wahl=()=>{const w=lade(localStorage,WAHL)||{};return{art:ART.includes(w.art)?w.art:'mann',karte:IDS.includes(w.karte)?w.karte:'',w:[0,1,2].includes(w.w)?w.w:0}};
+const tx=(k,...a)=>C.t('v16.runde.'+k,...a),wahl=()=>{const w=lade(localStorage,WAHL)||{};return{art:ART.includes(w.art)?w.art:'mann',karte:IDS.includes(w.karte)?w.karte:'',w:[0,1,2].includes(w.w)?w.w:0,/* Staerke der Bots (V22); ohne eigene Wahl gilt allein die allgemeine Schwierigkeit */b:[0,1,2].includes(w.b)?w.b:C.S?.mit>0?1:C.ein.grad??1}};
+let grad_=null;const grad=()=>grad_??=wahl().b;
 const passt=(art,karte)=>KARTEN[karte]?.arten.includes(art),meine=()=>R?.S.L[ich];
 const kampf=()=>!!R&&(R.S.zu==='kampf'||R.S.zu==='nach');
 
@@ -21,7 +22,7 @@ const reihe=(k,titel,L,an)=>`<fieldset><legend>${titel}</legend><div>${L.map(([v
 const regel=art=>tx('regel.'+art,ARTEN[art].ziel);
 function wahlBlatt(el){const gast=!!N?.gast,w=wahl(),karten=IDS.filter(k=>passt(w.art,k)),b=lade(localStorage,BILANZ);if(!karten.includes(w.karte))w.karte='';
  if(gast){const o=N.lage.info;el.innerHTML=`<div class="felder runden"><p>${o?tx('art.'+o.art)+' · '+tx('karte.'+o.karte):C.t('v10.netz.wartWelt')}</p>${reihe('w',tx('wahl'),WAFFEN.map((k,i)=>[i,tx('waffe.'+k)]),w.w)}<p class="messknoepfe"><button type="button" class="knopf" data-runde="los" ${o?'':'disabled'}>${C.t('v10.netz.los')}</button><button type="button" class="knopf" data-tu="optionen">${C.t('optionen')}</button></p>${N.blattteil()}</div>`;return tx('titel')}
- el.innerHTML=`<div class="felder runden"><p>${tx('text')}</p>${reihe('art','',ART.map(a=>[a,tx('art.'+a)]),w.art)}<p class="hinweis">${regel(w.art)}</p>${reihe('karte','',[['',tx('wechselnd')],...karten.map(k=>[k,tx('karte.'+k)])],w.karte)}${reihe('w',tx('wahl'),WAFFEN.map((k,i)=>[i,tx('waffe.'+k)]),w.w)}
+ el.innerHTML=`<div class="felder runden"><p>${tx('text')}</p>${reihe('art','',ART.map(a=>[a,tx('art.'+a)]),w.art)}<p class="hinweis">${regel(w.art)}</p>${reihe('karte','',[['',tx('wechselnd')],...karten.map(k=>[k,tx('karte.'+k)])],w.karte)}${reihe('w',tx('wahl'),WAFFEN.map((k,i)=>[i,tx('waffe.'+k)]),w.w)}${reihe('b',C.t('v22.runden.bots'),C.t('grade').map((g,i)=>[i,g]),w.b)}
   <p class="messknoepfe"><button type="button" class="knopf" data-runde="los">${tx('starten')}</button>${RUNDE?`<button type="button" class="knopf" data-tu="optionen">${C.t('optionen')}</button><button type="button" class="knopf" data-runde="raus">${tx('menue')}</button>`:''}</p>${b?.n?`<p class="hinweis">${tx('bilanz',b.n,b.s||0)}</p>`:''}${N?.blattteil()||''}</div>`;
  return tx('titel')}
 // Tafel waehrend der Runde (Tab): wer wie viele Punkte hat, dazu die Ausstattung fuer den naechsten Einstieg
@@ -49,7 +50,7 @@ let halle=null;
 async function halleAuf(){const O=C.S.Orte;O.selbst=false;O.plan=HALLE;const R_=O.bereite();while(O.bau){O.weiter(24);await new Promise(r=>setTimeout(r,0))}halle=R_;for(let i=0;i<R_.herde.length;i++)R_.setzeHerd(i,1);const T=C.S.ton;if(T.hallBau)for(const _ of T.hallBau());T.hall(.8);T.dauer('hoehle',1,null,1.2)}
 function halleZu(){if(!halle)return;for(let i=0;i<halle.herde.length;i++)halle.setzeHerd(i,0);halle.still(C.S.P);halle=null;C.S.ton.hall(0);C.S.ton.dauer('hoehle',0,null,1.2)}
 async function betrete(){
- raeume();const[a,k]=String(RUNDE).split('.'),L=auswahl().filter(o=>(!ART.includes(a)||o.art===a)&&(!KARTEN[k]||o.karte===k)),w=wahl();
+ raeume();grad_=null;const[a,k]=String(RUNDE).split('.'),L=auswahl().filter(o=>(!ART.includes(a)||o.art===a)&&(!KARTEN[k]||o.karte===k)),w=wahl();
  if(N?.an)ich=N.kenn;const fern=!!N?.gast;
  if(fern)jetzt=await N.naechste();else{jetzt=runden.vorgabe||naechste(L.length?L:auswahl(),jetzt);N?.sage({art:jetzt.art,karte:jetzt.karte})}runden.vorgabe=null;
  const{S,W,J}=C,K=KARTEN[jetzt.karte],[x,z]=mitte(jetzt.karte),u=S.Uhr;
@@ -69,7 +70,7 @@ async function betrete(){
   r.fern=1;r.S=a.S;Object.assign(schar.v.leute,a.leute);platz=a.p;R=r}
  else{R=r;R.beitritt(ich,{w:w.w});R.fuelle(i=>'b'+i);R.ereignisse();if(!(S.mit>0))R.S.t=ZEIT.sammeln-ALLEIN;platz=R.einstieg(ich,{})}
  const[px,pz,,yaw]=heimat=platz;return[px,pz,px-Math.sin(yaw)*9,pz-Math.cos(yaw)*9]}
-function werte(){const J=C.J,w=meine()?.w??wahl().w,Q=ZEUG[w];C.st.kauf={...Q.kauf};J.nur=Q.nur;J.max={...Q.max};J.maxLeben=100;Object.assign(J.werte,{bogenV:52,bogenS:1.1,zugT:1.15,speerV:26,speerS:1.1,leise:1,schutz:C.S.mit>0?.8:[.55,.8,1.1][C.ein.grad??1]});J.as.visible=false}
+function werte(){const J=C.J,w=meine()?.w??wahl().w,Q=ZEUG[w];C.st.kauf={...Q.kauf};neuerSchild(C.st);J.nur=Q.nur;J.max={...Q.max};J.maxLeben=100;Object.assign(J.werte,{bogenV:52,bogenS:1.1,zugT:1.15,speerV:26,speerS:1.1,leise:1,schutz:C.S.mit>0?.8:[.55,.8,1.1][grad()]});J.as.visible=false}
 function ruesteIch(){const J=C.J;/* jeder Einstieg beginnt heil */C.v5().wunden={blut:0,bein:0,arm:0};J.lahm=0;C.ausruesten();J.mun={...J.max};J.waffe=J.nur[meine()?.w===2?1:0];J.wneu=null;J.wechsel=0;J.nahW=J.nur.includes('axt')?'axt':'keule';J.zeig()}
 
 // ---------- Einstieg und Tod ----------
@@ -117,7 +118,7 @@ function legeFunde(){const[x,z]=mitte(jetzt.karte),W=schar.weg_,s=KARTEN[jetzt.k
  C.W.kahl('runde',[...funde.map(f=>[f.x,f.z,.7]),...totems.map(t=>[t.x,t.z,1.3]),...feuer?[[feuer.x,feuer.z,1.7]]:[]])}
 
 // ---------- Was die Bots wissen muessen ----------
-const auskunft={get mitte(){return mitte(jetzt.karte)},phase:()=>R?.S.zu||'sammeln',grad:()=>C.S.mit>0?1:C.ein.grad??1,schutz:id=>R?.S.L[id]?.frisch>0,eintrag:id=>R?.S.L[id]?.bot?R.S.L[id]:null,partei:id=>partei(id),farbe:q=>R.A.mann?q.m:-1,traegt:id=>!!R&&R.S.art==='totem'&&R.S.totem.some(o=>o.bei===id),
+const auskunft={get mitte(){return mitte(jetzt.karte)},phase:()=>R?.S.zu||'sammeln',grad,schutz:id=>R?.S.L[id]?.frisch>0,eintrag:id=>R?.S.L[id]?.bot?R.S.L[id]:null,partei:id=>partei(id),farbe:q=>R.A.mann?q.m:-1,traegt:id=>!!R&&R.S.art==='totem'&&R.S.totem.some(o=>o.bei===id),
  spieler(){const{S,J}=C,L=J.an&&J.leben>0&&C.zustand()!=='tot'?[J]:[];if(S.gaeste)for(const H of S.gaeste)if(!H.tot&&H.leben>0)L.push(H);return L},
  faellt(id,von,ort){R?.faellt(id,idVon(von),ort)},
  // geht es gerade um etwas Wichtigeres als den naechsten Gegner? 0 = nein, sonst: bis zu wie vielen Metern er trotzdem ablenkt
@@ -141,7 +142,7 @@ export const runden={name:'runden',vorgabe:null,suchRang:4,
  bereit(ctx){C=ctx;
   if(RUNDE){// die Stammesrechnung laeuft hier nicht: was andere Teile von ihr wissen wollen, ist immer Nein
    const nein=()=>false;C.St??={v5:C.v5(),mensch:nein,feind:nein,steht:nein,welt:false,jetzt:0,tag:1,wege:{},weg:()=>null};schar=new Schar(C,auskunft)}
-  document.addEventListener('input',e=>{const k=e.target.dataset?.rundeWahl;if(!k)return;const w=wahl();w[k]=k==='w'?+e.target.value:e.target.value;lege(localStorage,WAHL,w);if(k==='w'){if(R){R.waehle(ich,w.w);if(R.fern)N?.waehle(w.w)}}else{const el=e.target.closest('.inhalt');wahlBlatt(el);el.querySelector(`[data-runde-wahl="${k}"][value="${e.target.value}"]`)?.focus()}})},
+  document.addEventListener('input',e=>{const k=e.target.dataset?.rundeWahl;if(!k)return;const w=wahl();w[k]=k==='w'||k==='b'?+e.target.value:e.target.value;lege(localStorage,WAHL,w);grad_=null;if(k==='b')return;if(k==='w'){if(R){R.waehle(ich,w.w);if(R.fern)N?.waehle(w.w)}}else{const el=e.target.closest('.inhalt');wahlBlatt(el);el.querySelector(`[data-runde-wahl="${k}"][value="${e.target.value}"]`)?.focus()}})},
  blatt:{runden:wahlBlatt,rundentafel(el){return R?tafelBlatt(el):wahlBlatt(el)}},
  klick(b){const k=b.dataset.runde;if(!k)return!!N?.klick(b);C.S.ton.spiel('klick',.5);if(k==='raus')raus();else if(k==='los'){if(RUNDE&&N?.gast)C.runde();else if(RUNDE){const w=wahl();lege(sessionStorage,SITZUNG,w.art+'.'+w.karte);jetzt=null;runden.vorgabe=naechste(auswahl().filter(o=>o.art===w.art&&(!passt(w.art,w.karte)||o.karte===w.karte)),null);C.runde()}else starte()}return true},
  betrete,werte,tot,raus,orte,partei,kampf,steigEin,set netz(n){N=n},get netz(){return N},get laeuft(){return laeuft},

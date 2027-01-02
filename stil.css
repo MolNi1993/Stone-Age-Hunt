@@ -159,11 +159,12 @@ h3{font-size:1.2rem;font-weight:700;color:#ffd08a}
 #faehig .punkte{display:grid;grid-template-columns:auto minmax(160px,420px);gap:.4em 2em;align-items:center;margin-bottom:1.2em}#faehig .punkte .gross{color:#ffd08a}#faehig .punkte small,.lage small{color:var(--asche)}
 #faehig .strich i,.lage .strich i{background:var(--ocker)}
 .aeste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:26px 32px}
+/* V22: vier Aeste mit je acht Knoten */@media(min-width:720px){.aeste{grid-template-columns:1fr 1fr}}@media(min-width:1560px){.aeste{grid-template-columns:repeat(4,1fr);gap:26px 22px}}
 .ast h3{display:flex;align-items:center;justify-content:center;gap:.5em;margin-bottom:.5em}.ast h3 .bild{color:var(--ocker);width:1.7em;height:1.7em}
 .ast>div{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
 .kn{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;padding:6px 6px 8px;border-radius:9px 15px 8px 16px/15px 9px 16px 8px}.kn:first-child{grid-column:1/3;justify-self:center;max-width:16em}
 .kn .ring{display:grid;place-items:center;width:58px;height:58px;border:2px solid #e9dcc04d;border-radius:47% 53% 56% 44%/53% 46% 54% 47%;margin-bottom:3px;color:var(--asche);transition:transform .18s}.kn .ring .bild{width:32px;height:32px}
-.kn strong{line-height:1.2}.kn small{color:var(--asche);line-height:1.3;font-size:.92rem;text-wrap:balance}.kn em{text-wrap:balance}.kn em{font-style:normal;font-size:.88rem;color:var(--asche)}
+.kn:last-child:nth-child(even){grid-column:1/3;justify-self:center;max-width:16em}.kn strong{line-height:1.2}.kn small{color:var(--asche);line-height:1.3;font-size:.92rem;text-wrap:balance}.kn em{text-wrap:balance}.kn em{font-style:normal;font-size:.88rem;color:var(--asche)}
 .kn::before{content:"";position:absolute;top:-19px;height:17px;width:2px;left:calc(50% - 1px);background:#e9dcc040}.kn:first-child::before{display:none}
 .kn.hat .ring{background:var(--ocker);border-color:var(--ocker);color:#1c120b}.kn.hat em{color:var(--ocker)}.kn.hat::before{background:var(--ocker)}
 .kn.frei .ring{border-color:#ffd08a;color:#ffd08a;box-shadow:0 0 18px #d7892e55}.kn.frei em{color:#1c120b;background:#ffd08a;padding:.05em .7em;border-radius:5px 8px 4px 9px/8px 5px 9px 4px;font-weight:700}

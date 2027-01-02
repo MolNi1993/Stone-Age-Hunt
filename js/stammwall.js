@@ -4,16 +4,16 @@ import * as R from './wall.js';
 // Jeder Stamm baut nach seiner Art: Die Kraniche wollen nur ihre Ruhe, die Baeren setzen auf Stein
 export const PLAN={
  raben:['palisade','tor','spiesse','turm','erdwall','wehrgang'],
- baeren:['palisade','tor','riegel','erdwall','graben','turm','mauer','wehrgang','torhaus'],
- otter:['hecke','palisade','tor','eimer','graben','turm'],
+ baeren:['palisade','tor','riegel','erdwall','graben','turm','mauer','wehrgang','torhaus','pendel'],
+ otter:['hecke','palisade','tor','eimer','graben','turm','wassergraben'],
  luchse:['hecke','palisade','tor','spiesse','turm'],
  fuechse:['palisade','tor','spiesse','graben','turm'],
  adler:['palisade','tor','erdwall','turm','mauer','wehrgang','ausguck'],
  kraniche:['hecke','palisade','tor'],
- biber:['palisade','tor','eimer','graben','erdwall','turm','wehrgang','torhaus'],
+ biber:['palisade','tor','eimer','graben','erdwall','turm','wehrgang','torhaus','wassergraben'],
  wisente:['palisade','tor','riegel','graben','erdwall','mauer','turm'],
- woelfe:['palisade','tor','spiesse','erdwall','turm','wehrgang'],
- steinboecke:['palisade','tor','riegel','erdwall','mauer','turm','wehrgang','torhaus']};
+ woelfe:['palisade','tor','spiesse','erdwall','turm','wehrgang','pendel'],
+ steinboecke:['palisade','tor','riegel','erdwall','mauer','turm','wehrgang','torhaus','rollen']};
 // Tage: erst: vor dem ersten Handgriff, pause: zwischen zwei Teilen, eilig: so viel davon bleibt, wenn man sie angegriffen hat
 export const TAGE={erst:[3,8],pause:[1.5,4.5],eilig:.45};
 // gleicher Stamm, gleicher Schritt: gleicher Zufall

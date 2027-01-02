@@ -380,7 +380,7 @@ export const feste={
   const k=ss(z.t,0,z.da),k0=ss(z.t-dt,0,z.da);
   J.p.x+=(z.x-z.ab[0])*(k-k0);J.p.z+=(z.z-z.ab[1])*(k-k0)},
  // Wer stirbt, dessen Schritt laeuft nicht mehr: dann raeumt das Bild auf
- bild(){if(this.F){const J=this.ctx.J;if(J.leben<=0){this.brichAb();return}J.gB.visible=J.gS.visible=J.gF.visible=J.gW.visible=false;J.nah?.verberge()}},
+ bild(){if(this.F){const J=this.ctx.J;if(J.leben<=0){this.brichAb();return}J.gB.visible=J.gS.visible=J.gF.visible=J.gW.visible=false;J.nah?.verberge();J.hw?.verberge()}},
  zeit(h,sprung){if(sprung){if(this.F)this.brichAb();this.nass()}},
  nass(){if(this.trocken){this.trocken=false;this.ctx.S.Uhr.fest=null}},
  ab(){if(this.F){this.letzt={art:this.F.e.art,wie:'abgebrochen'};this.raeume(true)}},

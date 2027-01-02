@@ -29,6 +29,7 @@
 //  spur 1 Paarhufer, 2 Pfote, 3 runder Ballen, 4 Einhufer, 5 grosse Tatze, 6 dreizehig; spurG [a,b]: Groesse a+b*Schulterhoehe
 //  huf {n Klang, z Zahl der Fassungen, max, a, b: Lautstaerke a+b*v, k Faktor, r Tonhoehe}
 // Sonst: haar Farbe der Haarbueschel, augen Lage der Augen fuer den Nachtglanz, ep Erfahrung, beute
+import {WALD,LEIBW,HALSW} from './waldarten.js';
 export const WERTE={
  rentier:{name:'Rentier',leben:62,v:[1.15,3.6,12.5],sicht:95,nase:85,ohr:1,wut:0,dreh:2.6,beute:{fleisch:3,fell:1,knochen:2},
   verhalten:'beute',flucht:[9,.62,12,16],treibbar:1,frisst:1,anlauf:7,ep:20,
@@ -54,7 +55,7 @@ export const WERTE={
   verhalten:'loewe',raub:1,feuer:9,weicht:1,anlauf:7,ep:80,
   wucht:.75,taumel:.65,taumelV:.62,dick:1,wunde:1,
   fress:[.55,.40,-.1],vor:.25,drohNick:-.25,ohren:1,schwanz:-1.05,breit:.145,sturz:{lang:1,kipp:1,kopf:.14,beinM:1,beinR:1},
-  spur:2,spurG:[.055,0],haar:[.50,.38,.22],augen:[.0394,.8514,.785]},
+  spur:2,spurG:[.055,0],haar:[.50,.38,.22],augen:[0.0476,0.8568,0.8099]},
  // V15: wartet, statt zu jagen (lauern.js); lauert 1: duckt sich und springt im Bogen
  saebel:{name:'Säbelzahntiger',leben:210,v:[1.25,3.5,12],sicht:70,nase:95,ohr:1.25,wut:1,reich:2.5,biss:46,dreh:2.7,beute:{fleisch:4,fell:4,knochen:4},
   verhalten:'saebel',lauert:1,raub:1,feuer:9,weicht:1,stoss:{k:7.5,y:2.6},anlauf:8,ep:100,
@@ -66,7 +67,7 @@ export const WERTE={
   verhalten:'flosser',lauert:1,raub:1,feuer:0,stoss:{k:4,y:1},anlauf:9,ep:90,
   wucht:.7,taumel:.5,taumelV:.3,dick:1.0,wunde:.8,
   fress:[.2,.1,0],vor:.10,drohNick:-.1,ohren:0,schwanz:0,breit:.40,sturz:{lang:1,kipp:.3,kopf:.05,beinM:1,beinR:1},
-  spur:2,spurG:[.07,0],haar:[.22,.20,.13],augen:[0.0287,0.1511,0.4140]},
+  spur:2,spurG:[.07,0],haar:[.22,.20,.13],augen:[0.0375,0.1617,0.4550]},
  // ---- V15: Wild der Waelder, Berge, Kaltsteppen und der Wueste ----
  gazelle:{name:'Gazelle',leben:38,v:[1.15,4.2,16.5],sicht:125,nase:90,ohr:1.35,wut:0,dreh:3.2,beute:{fleisch:2,fell:1,knochen:1},
   verhalten:'beute',flucht:[11,.66,14,18],scheu:.80,frisst:1,anlauf:10,ep:18,
@@ -161,7 +162,7 @@ export const WERTE={
   wucht:.18,taumel:1.2,taumelV:.40,kopf:1.2,schaedel:.25,dick:.76,wunde:.8,schwer:1,
   fress:[.24,.16,.10],vor:.05,drohNick:-.12,ohren:1,schwanz:-1.3,breit:.23,sturz:{lang:1.45,kipp:1.3,kopf:.14,beinM:1.5,beinR:1.6},
   spur:6,spurG:[.145,0],huf:{n:'stampf',z:2,max:1.2,a:.34,b:.10,k:1,r:1.22},haar:[.26,.14,.07]},
- baer:{name:'Höhlenbär',leben:380,v:[1.15,3.4,12],sicht:70,nase:150,ohr:1.1,wut:1,reich:2.7,biss:44,dreh:2.3,beute:{fleisch:7,fell:5,knochen:5},
+ baer:{name:'Höhlenbär',steht:1,leben:380,v:[1.15,3.4,12],sicht:70,nase:150,ohr:1.1,wut:1,reich:2.7,biss:44,dreh:2.3,beute:{fleisch:7,fell:5,knochen:5},
   verhalten:'baer',kralle:.12,buesch:.6,droh:{t:2.6,weit:34},stoss:{k:6,y:2.6},raub:1,gross:1,revier:40,feuer:7,weicht:1,frisst:1,anlauf:5,ep:110,
   wucht:.35,taumel:.9,taumelV:.55,kopf:1.7,schaedel:.10,dick:.85,wunde:.9,schwer:0,
   fress:[.42,.30,.05],vor:.16,drohNick:-.30,ohren:1,schwanz:.4,breit:.20,sturz:{lang:1.2,kipp:1,kopf:.14,beinM:1.2,beinR:1.4},
@@ -228,5 +229,7 @@ export const HALS={hirsch:[.13,.09,.075,.035],rentier:[.16,.115,.08,.042],wisent
  mammut:[.20,.18,.001,.08],
  pferd:[.165,.115,.085,.04],nashorn:[.22,.17,.13,.055],baer:[.22,.17,.125,.05],robbe:[.25,.19,.125,.055],walross:[.34,.24,.165,.085],jaeger:[.065,.065,.105,.050]};
 
+// V22: die Tiere des Regenwalds stehen in einer eigenen Datei und haengen hinten an, damit die Nummern der alten Arten bleiben
+Object.assign(WERTE,WALD);Object.assign(LEIB,LEIBW);Object.assign(HALS,HALSW);
 // Liste der Tierarten ohne den Menschen
 export const TIERE=Object.keys(WERTE).filter(a=>!WERTE[a].mensch);

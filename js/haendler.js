@@ -226,7 +226,7 @@ export function neues(id){const{St}=C,v=v5(),die=s=>gross(C.t('v5.staemme.die.'+
  return L[neuesI++%L.length]}
 
 // ---------- Tauschen ----------
-const preis=gib=>{const k=tag()<stand().teuer?R_.mal:1;return Object.fromEntries(Object.entries(gib).map(([a,n])=>[a,Math.ceil(n*k-1e-6)]))};
+const preis=gib=>{const k=tag()<stand().teuer?R_.mal:1;return Object.fromEntries(Object.entries(gib).map(([a,n])=>[a,Math.max(1,(C.J.werte?.handel<1?Math.round:Math.ceil)(n*k*(C.J.werte?.handel||1)-1e-6))]))};
 const kann=k=>Object.entries(k).every(([a,n])=>C.D.hab(a)>=n);
 export function handle(id,i){const h=stand(),e=h.L[id],{D,J}=C;if(e.tot!=null||boese())return false;
  if(i==='rar'){const r=RAR[id],k=preis(r.gib);if(h.hab[r.k]||e.treu<R_.rarAb||!kann(k))return false;for(const a in k)D.gib(a,-k[a]);h.hab[r.k]=1;werte();C.karte(tx('rar.'+r.k+'.name'),tx('rar.'+r.k+'.text'),6500);C.S.ton.spiel('erfolg',.7);return true}

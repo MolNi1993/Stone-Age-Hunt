@@ -90,7 +90,7 @@ const TAT={
  befehl(an,w){if(an)jagdtrupp.nimm(+w)},
  // wie die Taste 1: erst der Bogen, dann die Pfeile
  pfeile(an){const J=G.J;if(!an)return;if(J.waffe==='bogen'&&!J.wneu&&!J.schw)G.Lb.pfeilwahl();else J.nimm('bogen')},
- waffe(an,w){if(!an)return;if(w==='bogen')TAT.pfeile(1);else if(w==='keule'||w==='axt')nahkampf.nimmHand();else if(w==='bola')nahkampf.bola();else G.J.nimm(w)},
+ waffe(an,w){if(!an)return;if(w==='bogen')TAT.pfeile(1);else if(w==='keule'||w==='axt'||w==='dolch')nahkampf.nimmHand();else if(w==='speer'||G.J.hw?.hat(w))G.J.hw?G.J.hw.nimm():G.J.nimm('speer');else if(w==='bola')nahkampf.bola();else G.J.nimm(w)},
  // steht das Band mit der Frist da, zaehlt nur eins: Waffe weg
  naechste(an){if(an)istLage('frist')?G.J.nimm('fackel'):blaettern(1)},
  sippe(an){if(an)G.blatt('sippe')},
@@ -147,7 +147,7 @@ function tasteAn(e){
   else if(jagdtrupp.offen&&c==='Escape'&&!e.repeat)jagdtrupp.zu();
   else if((c==='Tab'||c==='KeyK')&&!e.repeat){tabHalt=c==='Tab';G.blatt(tabHalt?'sippe':'faehig');e.preventDefault()}
   else if(c==='Digit1'){if(J.waffe==='bogen'&&!J.wneu&&!J.schw){if(!e.repeat)Lb.pfeilwahl()}else J.nimm('bogen')}
-  else if(c==='Digit2')J.nimm('speer');
+  else if(c==='Digit2'){if(!e.repeat)J.hw?J.hw.nimm():J.nimm('speer')}
   else if(c==='Digit3'||c==='KeyF')J.nimm('fackel');
   else if(c==='Digit4'){if(!e.repeat)nahkampf.nimmHand()}
   else if(c==='Digit5'){if(!e.repeat)nahkampf.bola()}

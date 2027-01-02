@@ -129,7 +129,7 @@ function liege(j){if(C.zustand()!=='tot'){fuss=null;C.S.wartet=0;return}if(j<fus
 function hoch(wer){if(!fuss)return;if(C.S.ichAuf(C.J.maxLeben*.35)){fuss=null;C.S.wartet=0;C.meldung(tx('hoch',e(name(wer))),'gut')}}
 
 // ---------- Kampf (mitkampf.js) ----------
-const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),kleiter:(o,H)=>C.S.W.wall?.kippeVon(o.n,H),klehne:(o,H)=>C.S.W.sturm?.lehneVon(o,H),klege:(o,H)=>C.S.W.sturm?.legeVon(o,H),
+const KAMPF={ktreffer:(o,H)=>streiterGetroffen(C.Kr,o,H),kstoss:(o,H)=>gestossen(C.Kr,o,H),ktaumel:(o,H)=>taumelt(C.Kr,o,H),kleiter:(o,H)=>C.S.W.wall?.kippeVon(o.n,H),krollen:(o,H)=>C.S.W.wall?.rollenVon(o.s,o.i,H),klehne:(o,H)=>C.S.W.sturm?.lehneVon(o,H),klege:(o,H)=>C.S.W.sturm?.legeVon(o,H),
  greift:(o,H)=>{if(!H||!(STAEMME.includes(o.s)||o.s==='clan'&&gegen.an))return;const P=H.partei,St=C.St;if(o.traf&&P!=='clan'&&o.s!==P&&!St.feind(P,o.s))St.aendere(P,o.s,TAL.angriff);C.Kr.greift(o.s,!!o.traf,H)},
  verschone:(o,H)=>{const w=C.Kr.L.get(o.kid);if(!w)return;if(!gegen.an)C.Kr.verschone(w);else if(H&&w.zu==='ergibt'){C.St.aendere(H.partei,w.d.stamm,TAL.verschont);C.Kr.geheHeim(w)}},
  befehl:(o,H)=>{const c=H?.partei,g=c&&c!=='clan'&&C.Kr.G.find(g=>!g.aus&&g.seiteVon(c));if(!g)return;g.bei(c).nah=!!o.nah;for(const x of g.L)if(x.d.stamm===c){x.F=null;x.denkT=0}}};
@@ -138,7 +138,7 @@ const dreh=s=>gegen.G&&typeof s==='string'?gegen.G.D.wort(s):s,melder=o=>sag(o.k
 // Ein anderer Spieler schlaegt zu (Clan gegen Clan). Ob Deckung oder Ausweichen hilft, entscheidet sich bei dem, der getroffen wird
 const gegner=p=>gegen.an&&p.da&&!p.Z.tot&&!!p.clan&&p.clan!=='clan';
 function phieb(o){const J=C.J,p=L.get(o.id);if(!p||!gegner(p)||C.zustand()!=='jagd'||!zahl(o.n,400)||!(o.n>0)||Math.hypot(p.Z.p.x-J.p.x,p.Z.p.z-J.p.z)>6)return;
- J.schaden(o.n*PVP,/^(speer|keule|axt|fackel)$/.test(o.art)?o.art:'keule',p.Z);if(!zahl(o.w,3))return;const dx=J.p.x-p.Z.p.x,dz=J.p.z-p.Z.p.z,n=1/(Math.hypot(dx,dz)||1),k=J.wehrte?.(p.Z)?J.abw.art==='deckung'?1.1*o.w:0:2.2*o.w;J.v.x+=dx*n*k;J.v.z+=dz*n*k}
+ J.schaden(o.n*PVP,/^(speer|keule|axt|dolch|fackel)$/.test(o.art)?o.art:'keule',p.Z);if(!zahl(o.w,3))return;const dx=J.p.x-p.Z.p.x,dz=J.p.z-p.Z.p.z,n=1/(Math.hypot(dx,dz)||1),k=J.wehrte?.(p.Z)?J.abw.art==='deckung'?1.1*o.w:0:2.2*o.w;J.v.x+=dx*n*k;J.v.z+=dz*n*k}
 function hiebAuf(waffe,n,wucht,weite){const J=C.J;let b=null,bd=weite+.35;if(stand!=='da')return null;
  for(const p of L.values()){if(!gegner(p))continue;const x=p.Z.p.x-J.p.x,z=p.Z.p.z-J.p.z,d=Math.hypot(x,z),w=Math.atan2(-x,-z)-J.yaw;if(d<bd&&Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))<.6&&Math.abs(p.Z.p.y-J.p.y)<2.2){bd=d;b=p}}
  if(!b)return null;const p=new V(b.Z.p.x,b.Z.p.y+1.2,b.Z.p.z);C.S.ton.spiel('treffer_fleisch',.8,p);sag({k:'phieb',an:b.id,id,n:+n.toFixed(1),art:waffe,w:wucht},wirt?b.id:0);return{w:{mitspieler:1,tot:false},zone:'Brust',p}}
@@ -150,7 +150,7 @@ function pfeil(o){if(!/^(pfeil|speer)$/.test(o.typ)||!punkt(o.o,1e6)||!punkt(o.v
 
 // ---------- Schuesse ----------
 let still=false;
-function schuss(o){const p=L.get(o.id);if(!p||!C.jagd()?.d.frei||!/^(pfeil|speer)$/.test(o.typ)||!punkt(o.o,1e6)||!punkt(o.v,120))return;const S=C.S;
+function schuss(o){const p=L.get(o.id);if(!p||!C.jagd()?.d.frei||!/^(pfeil|speer|stein|dorn|wurfholz)$/.test(o.typ)||!punkt(o.o,1e6)||!punkt(o.v,120))return;const S=C.S;
  if(Math.hypot(o.o[0]-S.K.C.position.x,o.o[2]-S.K.C.position.z)>500)return;
  still=true;try{S.Ge.neu(o.typ,_k.set(...o.o),new V(...o.v),{schaden:wirt||gegen.an?Math.min(160,Math.max(0,+o.s||0))*(gegen.an?PVP:1):0,von:p.Z,partei:p.clan||'clan',gift:!!o.gift,brand:!!o.brand,netz:1});S.ton.spiel(o.typ==='pfeil'?'sehne':'schwung',.7,_k)}finally{still=false}}
 function lausche(){const G=C.S.Ge,neu=G.neu;G.neu=function(typ,o,v,x={}){const g=neu.call(this,typ,o,v,x);if(!still&&wirt&&ws&&L.size&&x.von?.kopf)sag({k:'pfeil',von:x.von.kopf.id,partei:x.partei,t:Math.round(performance.now()),typ,o:[g.p.x,g.p.y,g.p.z],v:[g.v.x,g.v.y,g.v.z],s:g.schaden});

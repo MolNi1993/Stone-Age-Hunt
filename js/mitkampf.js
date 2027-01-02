@@ -49,6 +49,8 @@ export function kampfAn(S_,Kr_,m,nr,wer){S=S_;Kr=Kr_;melde=m;ichNr=nr;spieler=we
   befehl(nah){melde({k:'befehl',nah:nah?1:0})},
   // eine Sturmleiter umstossen
   leiter(n){melde({k:'kleiter',n})},
+  // Rollstaemme loesen (wehranlagen.js)
+  rollen(s,i){melde({k:'krollen',s,i})},
   // Geraet des Gasts ablegen oder eine Leiter anlehnen (sturm.js)
   sturm(o){melde(o)},schritt}}
 export function kampfAus(){if(S)S.mitKampf=null;Q=[]}

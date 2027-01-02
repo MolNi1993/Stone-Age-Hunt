@@ -159,7 +159,7 @@ let zugT=0;
 function pruefeZug(){
  if(W_){if(!W_.h.zug&&W_.raeume())W_=null;return}
  const v=v5(),h=C.S.Uhr.stunde,p=C.J.p,t=G.tag(v);if(!wandertag(t)||stand(v).wt===t||h<7||h>16.5||(zugT-=.5)>0)return;zugT=5;
- if(drinnen(p)||C.J.schw||C.J.reitet?.boot||C.J.geist||v.alarm||!(C.J.leben>0)||C.S.tiere.length>95||C.S.Uhr.sturm>.2||C.Lb.rede||C.S.kaempfer.length||(C.W?.wuestig||C.S.W?.wuestig||0)>0)return;/* nicht in der Wueste, dort zieht kein Rentier; erst wo man weit sieht, gegen Abend auch sonst */wandere(h<14?OFFEN:0)}
+ if(drinnen(p)||C.J.schw||C.J.reitet?.boot||C.J.geist||v.alarm||!(C.J.leben>0)||C.S.tiere.length>95||C.S.Uhr.sturm>.2||C.Lb.rede||C.S.kaempfer.length||(C.W?.wuestig||C.S.W?.wuestig||0)>0||(C.W?.tropisch||0)>0)return;/* nicht in der Wueste und nicht im Regenwald, dort zieht kein Rentier; erst wo man weit sieht, gegen Abend auch sonst */wandere(h<14?OFFEN:0)}
 
 export const unterwegs={name:'unterwegs',
  test:{wandere,zug:()=>W_,wegSuche,neu:()=>{raeume();stand(v5()).j=null;return neu()},setze(a,x,z,s=12){raeume();const u=stand(v5());u.j={a,x,z,s,zu:0,st:STAEMME[0]};baue(u.j);return B},da:()=>B,nimm,raeume,erledigt},

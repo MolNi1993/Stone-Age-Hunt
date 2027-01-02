@@ -54,7 +54,7 @@ export const unwetter={name:'unwetter',
   else for(const w of S.tiere)if(!w.tot&&!w.zahm&&d<700)w.alarm=Math.min(1.2,w.alarm+.25);
   return[Math.round(x),Math.round(z),Math.round(d),!!ziel]},
  // Orkan: ein Baum in der Naehe faellt mit dem Wind
- baum(){const{J,W}=C,b=W.bI,L=[];W.baumNah(J.p.x,J.p.z,75,k=>{const d=Math.hypot(b.x[k]-J.p.x,b.z[k]-J.p.z);if(d>9&&b.m[k]>.5&&W.lagerBei(b.x[k],b.z[k]).d>38&&!W.kippt.has(kk(b.x[k],b.z[k])))L.push(k)});if(!L.length||faelle.length>1)return null;
+ baum(){const{J,W}=C,b=W.bI,L=[];W.baumNah(J.p.x,J.p.z,75,k=>{const d=Math.hypot(b.x[k]-J.p.x,b.z[k]-J.p.z);if(d>9&&b.a[k]<8/* Urwaldriesen stehen fest */&&b.m[k]>.5&&W.lagerBei(b.x[k],b.z[k]).d>38&&!W.kippt.has(kk(b.x[k],b.z[k])))L.push(k)});if(!L.length||faelle.length>1)return null;
   const k=L[Math.random()*L.length|0],w=U.uWind.value,a=Math.atan2(w.x,w.y)+zf(-.4,.4),r=Math.round(((a/6.2831853)%1+1)%1*64)%64;faelle.push({x:b.x[k],z:b.z[k],y:b.y[k],m:b.m[k],r,a:r/64*6.2831853,t:0,w:.012,v:0});
   C.S.ton.spiel('treffer_holz',1,new V(b.x[k],b.y[k]+2,b.z[k]),.45);return[b.x[k],b.z[k]]},
  faellt(dt){const{S,J,W}=C;for(let i=faelle.length-1;i>=0;i--){const f=faelle[i];f.t+=dt;f.v+=Math.sin(Math.max(f.w,.02))*2.1*dt;f.w+=f.v*dt;const hang=Math.atan2(W.hoehe(f.x+Math.sin(f.a)*8,f.z+Math.cos(f.a)*8)-W.hoehe(f.x,f.z),8),end=kl(1.5-hang,.9,1.62);

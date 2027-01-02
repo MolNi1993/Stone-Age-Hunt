@@ -1,6 +1,6 @@
 // Koerper der Runden (V16): Farben der Mannschaften, Schild am Arm der Bots, Totem, Feuerstelle mit ihrem Steinkreis, Fundstellen.
 // Zwei Erdfarben, beide in der Natur zu finden: Ocker und Waid. Wie bei clanKleid (aussehen.js) wird nur umgefaerbt, die alten Werte liegen daneben.
-import {T} from './kern.js';import {Form,C as FA,v3,teil,schildForm,pfeilForm} from './form.js';import {lagen} from './welt.js';import {Bau,stoff} from './fallenform.js';import {brocken} from './wallform.js';import {SCHNITZ} from './fremdlager.js';
+import {T} from './kern.js';import {Form,C as FA,v3,teil,pfeilForm} from './form.js';import {schildNetz,splittert} from './schildzust.js';import {lagen} from './welt.js';import {Bau,stoff} from './fallenform.js';import {brocken} from './wallform.js';import {SCHNITZ} from './fremdlager.js';
 const PI=Math.PI,_e=new T.Euler;
 export const FARBE=[{leder:[.36,.19,.065],pelz:[.40,.27,.14],hose:[.27,.15,.06],band:[.46,.23,.06],zeichen:'#d99a4e'},{leder:[.085,.125,.175],pelz:[.20,.23,.26],hose:[.07,.095,.13],band:[.07,.13,.23],zeichen:'#8fb2d4'}];
 const WERTE_=['uTonL','uWest','uTonP','uHose','uSchuh'];
@@ -20,9 +20,11 @@ export const TRUPP={
   t.scharW=null},
  // Schild am linken Unterarm; geht mit dem Koerper
  schild(S,t){
-  schildGeo??=schildForm().geo();const m=lagen(new T.Mesh(schildGeo,S.mat),0,1,3);m.frustumCulled=false;S.K.S.add(m);
+  const m=lagen(new T.Mesh(schildNetz(1),S.mat),0,1,3);t.schildZ=1;m.frustumCulled=false;S.K.S.add(m);
   const lege=()=>{m.visible=t.g.visible&&!t.weit;if(!m.visible)return;const k=t.huelle?.K,dk=k?.art==='block'?1:0;t.punkt('vDL',m.position,.3);m.quaternion.setFromEuler(_e.set(dk?-.05:-.10,t.g.rotation.y+PI+(dk?-.10:-.75),dk?0:.10,'YXZ'))};
   t.nach=lege;const w0=t.weg;t.weg=()=>{m.removeFromParent();w0()};t.schildM=m;
+  // ein Treffer auf die Deckung nutzt ihn ab; zerbrochen ist er weg, und gedeckt wird nur noch mit der Waffe
+  t.schildHalt=n=>{if(!(t.schildZ>0))return;t.schildZ=Math.max(0,t.schildZ-n);const p=m.position.clone();if(t.schildZ<.02){t.schildZ=0;splittert(S,p,true);t.nach=null;t.schildAb=t.schildHalt=null;m.removeFromParent();return}const g=schildNetz(t.schildZ);if(m.geometry!==g){m.geometry=g;splittert(S,p,false)}};
   // faellt er, liegt der Schild daneben
   t.schildAb=()=>{t.nach=null;m.position.set(t.g.position.x+.6,S.W.hoehe(t.g.position.x+.6,t.g.position.z)+.05,t.g.position.z);m.rotation.set(-PI/2,0,1)}}};
 

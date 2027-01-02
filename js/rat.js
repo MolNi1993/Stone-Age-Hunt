@@ -3,7 +3,7 @@
 // Was beschlossen wird, hat Folgen: Zuneigung, Groll, Vorrat, Beziehungen. Wer zu viel Groll traegt, will fort.
 // Stand v5.rat={z:Tag des naechsten Rats, o:offener Fall {k,a,b,s,t}, L:[letzte Faelle], g:{id:Groll}, e:{t,froh,sauer,schon}, f:{k,a,b,t,gut}}
 import {istErwachsen,dienste,SECHS,STAEMME} from './personen.js';import {zuneigung,mitKindern,platz,elternVon} from './familie.js';
-import {tag,schenke,aus} from './segen.js';import {feste} from './feste5.js';import {TAFEL} from './stammtafel.js';
+import {tag,schenke,aus} from './segen.js';import {feste} from './feste5.js';import {TAFEL} from './stammtafel.js';import {mehr} from './ratfaelle.js';
 const AB=18.4,BIS=21.8,ERSTER=3,WARTET=2,MINDEST=4,HADERT=2,LINDERT=.12,TREU=75;
 const STIMMEN=[1,1,2,2,3,4,1e3];// Gewicht des Spielers je Rang; wer den Clan fuehrt, hat das letzte Wort
 const BUEHNE={ich:[1.62,1.22],alt:[-1.45,3.35],zwei:[.42,3.05]};
@@ -80,7 +80,8 @@ const FAELLE={
   bitten:{k:{fell:2},v:[-.1,.8,-.4,-.1],tu(E){E.zu('a',8);E.groll('a',-9)}},
   lassen:{v:[0,.1,.1,.6],tu(E){E.geht();E.bez(6)}},
   zwingen:{v:[.3,-.7,.8,-.5],tu(E){const weg=Math.random()<.5;E.wie=weg?'schlecht':'gut';if(weg)E.geht();else{E.zu('a',-3);E.groll('a',-1)}}}}}};
-export const KENNUNGEN=Object.keys(FAELLE);
+Object.assign(FAELLE,mehr(()=>C,wesen));// V22: 38 weitere
+export const KENNUNGEN=Object.keys(FAELLE),MERKT=24;// so viele Faelle lang kommt keiner zum zweiten Mal
 
 // ---------- Welcher Fall? ----------
 const da=P=>!P.fremd&&P.d&&P.d.id!=='du'&&P.d.stamm==='clan'&&!P.d.tot&&!P.d.heim&&P.d.nieder==null&&istErwachsen(P.d);
@@ -104,7 +105,7 @@ function besetze(k){
  if(k==='opfer')A=[...L].sort((a,b)=>wesen(a)[3]-wesen(b)[3]).slice(0,3);
  const a=amt||wuerfle(A,d=>1+2*groll(d.id)+(k==='loewe'?2*Math.max(0,wesen(d)[0]):0));f.a=a.id;
  if(F.zwei){const B=L.filter(d=>d!==a&&!(k!=='loewe'&&(d.partner===a.id||elternVon(d).includes(a.id)||elternVon(a).includes(d.id))));if(!B.length)return null;
-  const nah=k==='loewe'&&B.find(d=>d.partner===a.id||elternVon(a).includes(d.id));f.b=(nah||wuerfle(B,()=>1)).id}
+  const nah=k==='loewe'&&B.find(d=>d.partner===a.id||elternVon(a).includes(d.id));f.b=(nah||wuerfle(B,()=>1)).id;if(F.alt&&v.leute[f.b].alter>a.alter)[f.a,f.b]=[f.b,f.a]}
  return f}
 function neuerFall(){
  const r=stand(v5()),L=KENNUNGEN.map(besetze).filter(Boolean),E=L.filter(f=>FAELLE[f.k].eilt&&r.L.at(-1)!==f.k);
@@ -136,7 +137,7 @@ function folgen(f,o){
   ding(k,n){D.gib(k,n);zeile(ding(k),n)},
   bez(n){C.St.aendere('clan',f.s,n);zeile(C.t('v5.staemme.name.'+f.s),n)},
   gunst(n){zeile(C.t('v12.glaube.gunst'),schenke(v,n))},
-  erholt(n){for(const P of runde())P.d.leben=Math.min(P.d.max,P.d.leben+n)},
+  erholt(n){for(const P of runde())P.d.leben=n<0?Math.max(Math.min(P.d.leben,P.d.max*.3),P.d.leben+n):Math.min(P.d.max,P.d.leben+n)},
   spaeter(gut){r.f={k:f.k,a:f.a,b:f.b,t:tag(v)+1,gut:gut?1:0}},
   geht(){const d=E.a;E.weg=d;E.nachher=()=>{C.St.wechsle(d,f.s);C.merke?.('ratweg',C.name(d));delete r.g[d.id]}}};
  if(o.k){D.zahle(o.k);for(const k in o.k)zeile(ding(k),-o.k[k])}
@@ -161,7 +162,7 @@ async function beginne(){
  const von=id=>F.L.find(R=>R.P.d.id===id)||null;
  Object.assign(R_,{F,A:von(f.a),B:f.b?von(f.b):null,alt:F.L.find(R=>R.rolle==='sprecher')||von(f.a),M:meinungen(f),zu:'spricht'});
  if(!R_.A||f.b&&!R_.B||!Lb.oeffne(R_.alt.P)){schluss();Lb.G.sperren();return}
- Lb.danach=schluss;
+ Lb.danach=schluss;C.S.ton.spiel('rat_stab',1.2);
  const W=C.t('v12.geschichten.weiter'),L=[()=>sag(R_.alt,`${reihe('auf',r.z)}<br><b>${F_('titel',f)}</b>`,[{t:W,f:weiter},{t:tx('vertagen'),f:()=>Lb.schluss()}]),()=>sag(R_.A,F_('klage',f),[{t:W,f:weiter}])];
  if(R_.B)L.push(()=>sag(R_.B,F_('antwort',f),[{t:W,f:weiter}]));
  // zwei Stimmen aus der Runde, moeglichst fuer Verschiedenes; ihr Wesen gibt den Ton an
@@ -178,7 +179,7 @@ function entscheide(mein){
  R_.zu='fertig';R_.nachher=E.nachher;R_.letzt={mein,k,...E0};
  for(const m of R_.M)if(m.st===mein&&m.d.id!==f.a&&m.d.id!==f.b)zuneigung(m.d,.5);// gemeinsam gestimmt verbindet
  if(k===mein)C.St.ansehen('rat');
- r.o=null;r.z=tag(v)+2+(Math.random()<.5?1:0);r.L.push(f.k);while(r.L.length>5)r.L.shift();
+ r.o=null;r.z=tag(v)+2+(Math.random()<.5?1:0);r.L.push(f.k);while(r.L.length>MERKT)r.L.shift();
  r.e={t:tag(v),froh:[...new Set(E.froh)],sauer:[...new Set(E.sauer)],schon:[]};
  if(!E.weg)C.merke?.('rat',f.k,f.a?C.name(f.a):'');
  for(const R of R_.F.L)if(R_.M.some(m=>m.P===R.P&&m.st===k)&&Math.random()<.6)R.jubel=.9+Math.random();

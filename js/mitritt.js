@@ -15,7 +15,7 @@ export function fuehre(p,dt,nah){
  if(!p.sitz){const o=r.boot?teil('boot')?.B().find(b=>r.nr&&b.d?.id===r.nr):fremd(p)?null:teil('pferd')?.alle().find(h=>r.nr&&!h.wild&&nrVon(h.pferd?.name)===r.nr),da=o&&!o.mitR&&S.J.reitet?.h!==o&&S.J.reitet?.b!==o;
   if(!da&&!nah)return;p.sitz={k,leih:!da,y:null,o:da?o:r.boot?new Boot(S,['floss','einbaum','kajak'][r.art-2]||'einbaum',Z.p.x,Z.p.z,r.h.yaw,{segel:r.segel}):leihpferd(Z,r)};
   const q=p.sitz.o;q.mitR=p;if(!r.boot){q.geritten=1;q.tu0=q.tu;q.tu=lenkt}}
- r.boot?fahre(p.sitz.o,Z,r,dt,nah):reite(p.sitz,Z,r,dt,nah)}
+ r.boot?fahre(p.sitz.o,Z,r,dt,nah):reite(p.sitz,Z,r,dt,nah);if(!r.boot)r.o=p.sitz?.o||null}
 export function loese(p){const q=p.sitz;p.sitz=null;if(!q||q.o.weg5)return;const o=q.o,boot=!!o.A;o.mitR=null;
  if(q.leih){boot?o.weg():o.fort();return}
  if(boot){/* wer mitten in der Rolle aussteigt, laesst es aufrecht zurueck */o.rT5=0;o.dreh=0;o.v.multiplyScalar(.4);return}

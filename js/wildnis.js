@@ -14,7 +14,8 @@ const REVIER={
  schlucht:[['hirsch',2,4,1,3],['loewe',1,1,1,1.3],['wolf',2,4,1.2,2],['baer',1,1,1,1]],
  gebirge:[['rentier',4,8,1.2,4],['wolf',2,4,1.2,2],['hirsch',2,3,1,2]],
  eiskueste:[['rentier',4,9,1.3,4],['wolf',2,4,1.2,1.5],['mammut',2,3,1.4,.6]],
- wueste:[['pferd',3,6,1.5,3],['loewe',1,1,1,1]]};// Robben und Walrosse: robben.js
+ wueste:[['pferd',3,6,1.5,3],['loewe',1,1,1,1]],
+ regenwald:[['tapir',1,2,1,3],['pekari',4,8,1.2,3],['okapi',1,3,1,2],['muntjak',1,2,1,3],['wasserschwein',4,8,1.2,2]]};// Robben und Walrosse: robben.js
 // V15: Neue Arten bekommen einen eigenen Anteil der Zellen, die alten bleiben dort, wo sie waren. Anteil, dann wie oben
 const NEU={
  wiese:[.36,['wildschwein',2,5,1.2,3],['auerochse',3,5,1.3,2],['wildesel',4,7,1.4,1.4]],
@@ -27,8 +28,10 @@ const NEU={
  schlucht:[.46,['steinbock',3,6,1.2,3],['hyaene',2,4,1.2,1.4],['luchs',1,1,1,1.2],['saebel',1,1,1,1.3]],
  gebirge:[.52,['steinbock',4,8,1.2,4],['vielfrass',1,1,1,1.2],['luchs',1,1,1,1]],
  eiskueste:[.40,['moschus',4,8,1.2,3],['vielfrass',1,1,1,1]],
- wueste:[.84,['kamel',3,6,1.5,3],['gazelle',5,10,1.5,4],['strauss',3,6,1.4,2.6],['wildesel',3,6,1.4,1.6],['hyaene',2,4,1.2,1.5],['wfuchs',1,3,1,3.4],['saebel',1,1,1,.8]]};
-const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36,eiskueste:.34,wueste:.42};
+ wueste:[.84,['kamel',3,6,1.5,3],['gazelle',5,10,1.5,4],['strauss',3,6,1.4,2.6],['wildesel',3,6,1.4,1.6],['hyaene',2,4,1.2,1.5],['wfuchs',1,3,1,3.4],['saebel',1,1,1,.8]],
+ // V22: je Zelle eine Art; die grossen und die Jaeger bleiben selten
+ regenwald:[.74,['jaguar',1,1,1,1.5],['tiger',1,1,1,.8],['ozelot',1,1,1,1.4],['waldelefant',2,4,1.5,1.5],['riesenaffe',1,2,1,1],['riesenfaultier',1,1,1,1],['zwergflusspferd',1,2,1,1.3],['gaur',3,6,1.3,1.7],['bongo',2,4,1.1,1.6],['ameisenbaer',1,1,1,1.5],['glyptodon',1,2,1.1,1.1],['nasenbaer',5,9,1.1,1.9],['mandrill',5,9,1.2,1.6],['bruellaffe',3,6,1.1,2],['kasuar',1,2,1,1.5],['waran',1,1,1,1.5]]};
+const DICHTE={wiese:.62,urwald:.6,felsenmeer:.45,hochland:.55,moor:.5,see:.5,steppe:.72,schlucht:.4,gebirge:.36,eiskueste:.34,wueste:.42,regenwald:.66};
 let C=null,an=false,da=new Map,bau=[],reihe=0;
 const w5=()=>C.v5().weit??={},heute=()=>C.S.Uhr.tag;
 // was in einer Zelle lebt: {k,x,z,art,n,s} oder null
@@ -56,7 +59,7 @@ export const wildnis={name:'wildnis',da:()=>da,
    if(P.every(p=>Math.hypot(m.x-p.x,m.z-p.z)>WEG)&&!L.some(w=>w.verhalten))fort(e)}
   if(da.size&&[...da.values()].reduce((s,e)=>s+lebend(e.h).length+(e.noch||0),0)>=tiere()*Math.min(2,P.length))return;
   const R=Math.ceil(DA[1]/ZE),ci=Math.floor(p.x/ZE),cj=Math.floor(p.z/ZE);let b=null,bd=1e9;
-  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(da.has(i+','+j))continue;const q=herdeIn(W,i,j);if(!q)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);
+  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(da.has(i+','+j))continue;const q=herdeIn(W,i,j);if(!q||!S.gibtArt(q.art))continue;const d=Math.hypot(q.x-p.x,q.z-p.z);
    if(d>DA[1]||d<(p!==J.p||sichtbar(q.x,q.z)?DA[0]:110)||P.some(o=>o!==p&&Math.hypot(q.x-o.x,q.z-o.z)<110)||d>=bd||!rest(q))continue;b=q;bd=d}
   if(!b)return;const[x,z]=S.platz(b.x,b.z,46);if(W.hw(x,z)<.35||W.normale(x,z).y<.86){const m=da;m.set(b.k,{q:b,h:{L:[],mitte:new T.Vector3(b.x,0,b.z)},n:0,tot:0});return}
   const n=rest(b),h=S.herde(b.art,0,x,z,{weit:b.s});const e={q:b,h,n,tot:0,noch:n,x,z};da.set(b.k,e);bau.push(e)},

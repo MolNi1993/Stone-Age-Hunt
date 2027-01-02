@@ -71,10 +71,10 @@ void main(){if(imBoot(vP.xz))discard;vec2 s=gl_FragCoord.xy/uGr;float d=texture(
  float F=.02+.98*pow(1.-nv,5.),gr_=.09;
 #endif
  c=mix(c,R,F);c+=oben*min(spT,1.)*.075;c+=uSonneF*sh*min(ggx(n,V,uSonne,gr_),60.)*sat(dot(n,uSonne))*(.02+.98*pow(1.-sat(dot(normalize(V+uSonne),V)),5.));
- float sch=smoothstep(.62,.80,texture(uRausch,(q-st*uZeit*1.1)*.34).g*.6+texture(uRausch,(q-st*uZeit*1.3)*1.1).b*.45)*smoothstep(.62,.05,boden)*(1.-see)+smoothstep(.10,.0,boden+.04*sin(uZeit*1.3+q.x*2.+q.y))*.35*(1.-.9*still(q));c=mix(c,vec3(.8)*(oben+uSonneF*sh*max(uSonne.y,0.))/PI,sat(sch)*.30);
+ float sch=smoothstep(.62,.80,texture(uRausch,(q-st*uZeit*1.1)*.34).g*.6+texture(uRausch,(q-st*uZeit*1.3)*1.1).b*.45)*smoothstep(.62,.05,boden)*(1.-see)${WEIT?'*(1.-.94*smoothstep(1490.,1560.,q.x))/* im Regenwald steht das Wasser fast still zwischen den Staemmen */':''}+smoothstep(.10,.0,boden+.04*sin(uZeit*1.3+q.x*2.+q.y))*.35*(1.-.9*still(q));c=mix(c,vec3(.8)*(oben+uSonneF*sh*max(uSonne.y,0.))/PI,sat(sch)*.30);
 #ifdef SPEKTRUM
  // Brandung: Wellen laufen auf das Ufer zu, richten sich im Flachen auf und brechen. Vorn eine Kante aus Schaum, dahinter loest er sich auf. Bei wenig Wind plaetschert es nur am Rand
- if(see>.4&&boden<2.8&&L<420.&&still(q)<.5){float t=max(boden,0.),wi=uSpe.w,z=texture(uRausch,q*.0105).r*2.6+texture(uRausch,q*.041).g*.75,x=fract(sqrt(t)*.95+uZeit*.105+z),k=see*smoothstep(mix(.35,2.5,sat(wi*.8)),mix(.08,.7,sat(wi*.8)),t)*smoothstep(-.03,.10,boden)*smoothstep(.12,.75,wi);
+ if(see>.4&&boden<2.8&&L<420.&&still(q)<.5${WEIT?'&&q.x<1560.':''}){float t=max(boden,0.),wi=uSpe.w,z=texture(uRausch,q*.0105).r*2.6+texture(uRausch,q*.041).g*.75,x=fract(sqrt(t)*.95+uZeit*.105+z),k=see*smoothstep(mix(.35,2.5,sat(wi*.8)),mix(.08,.7,sat(wi*.8)),t)*smoothstep(-.03,.10,boden)*smoothstep(.12,.75,wi)${WEIT?'*(1.-smoothstep(1490.,1560.,q.x))':''};
   if(k>.01){/* vorn laeuft die Welle weich aus, dahinter reisst der Schaum zu Netzen und Flocken auf */float g=texture(uRausch,q*.42+uZeit*.02).g,b=texture(uRausch,q*1.7-uZeit*.035).b,z2=texture(uRausch,q*5.3+uZeit*.05).r,m=g*.50+b*.42+z2*.22,f=exp(-x*4.2)*smoothstep(0.,.055+.05*b,x),d=smoothstep(.16,-.22,m-.30-f*.46);c=mix(c,vec3(.80)*(.74+.42*z2)*(oben+uSonneF*sh*max(uSonne.y,0.))/PI,sat(k*d*min(1.,f*2.1))*(.62+.24*b));}}
 #endif
  // Schaum: am Boot, im Kielwasser und bei Sturm auf den Kaemmen

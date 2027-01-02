@@ -132,6 +132,90 @@ Creative Commons Attribution:
 - “Leak in Dam.wav”, JustinBW, https://freesound.org/s/70202/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Sizzle_Smolder_Extinguish.wav”, kMoon, https://freesound.org/s/90791/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
 
+- “Howler Monkeys and Tree Frogs in Costa Rica”, Mark Frauenfelder, https://archive.org/details/HowlerMonkeysAndTreeFrogsInCostaRica, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Howler monkey.ogg”, David O'Hara, https://commons.wikimedia.org/wiki/File%3AHowler_monkey.ogg, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Impala (Aepyceros melampus) (W1CDR0000514 BD37).ogg”, British Library, https://commons.wikimedia.org/wiki/File%3AImpala_%28Aepyceros_melampus%29_%28W1CDR0000514_BD37%29.ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Jaguar saw.flac”, About Zoos, https://commons.wikimedia.org/wiki/File%3AJaguar_saw.flac, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Mountain Reedbuck (Redunca fulvorufula) (W1CDR0001145 BD24).ogg”, British Library, https://commons.wikimedia.org/wiki/File%3AMountain_Reedbuck_%28Redunca_fulvorufula%29_%28W1CDR0001145_BD24%29.ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Muntjac Deer Barking.webm”, Nick Frewin, https://commons.wikimedia.org/wiki/File%3AMuntjac_Deer_Barking.webm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “RainforestDawnChorus Selaliparai DM.ogg”, DivyaCM, https://commons.wikimedia.org/wiki/File%3ARainforestDawnChorus_Selaliparai_DM.ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Sumatran tiger (Panthera tigris sumatrae) vocalising.webm”, Brian Gratwicke, https://commons.wikimedia.org/wiki/File%3ASumatran_tiger_%28Panthera_tigris_sumatrae%29_vocalising.webm, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), edited
+- “Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg”, British Library, https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “bull 6 (C).wav”, confusion_music, https://freesound.org/s/103428/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Thud-dry.wav”, juskiddink, https://freesound.org/s/108617/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “FOL_IMPACT_DROP_COCONUT_HIT_RODENTG3_JACKMENHORN.wav”, JackMenhorn, https://freesound.org/s/136494/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “20060329.wading.flac”, dobroide, https://freesound.org/s/17593/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Wood_Creak_03.wav”, dheming, https://freesound.org/s/177778/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “eagle owl.mp3”, soundmary, https://freesound.org/s/194944/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Door falls to floor.wav”, CastIronCarousel, https://freesound.org/s/216749/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Wood Stomp Mud .wav”, Motion_S, https://freesound.org/s/221765/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Ilves murisee ja mouruaa / One or two lynxes growling”, YleArkisto, https://freesound.org/s/243496/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Karhut murisevat / A couple of bears growling, brown bear”, YleArkisto, https://freesound.org/s/249441/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Virtahevot ääntelevät / Hippopotamus, hippos making sounds nearby in the river”, YleArkisto, https://freesound.org/s/253082/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Susilauma, sudet vikisevät ja ärhentelevät / A pack of wolves, squeaking and yapping further away”, YleArkisto, https://freesound.org/s/253086/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Tree stump breaks and falls.wav”, speedygonzo, https://freesound.org/s/257650/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Wicker Basket Crush 2.wav”, digifishmusic, https://freesound.org/s/30656/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Siamang Gibbon Calls”, RTB45, https://freesound.org/s/327443/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Boa Constrictor.wav”, Kjell Persson, https://freesound.org/s/33458/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), edited
+- “Pond at night.ogg”, Glaneur de sons, https://freesound.org/s/34379/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Leijona karjuu ja tuhisee / Lion roaring and snorting at a zoo, exterior (Panthera leo)”, YleArkisto, https://freesound.org/s/344820/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Rabbit Squeaking 1”, kessir, https://freesound.org/s/385850/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Tropical Rain 1.wav”, Doc Jon, https://freesound.org/s/420635/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Bee Hive and Swarm”, BrianKatz, https://freesound.org/s/426547/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Celery twisting.wav”, Microtubule, https://freesound.org/s/533432/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Owls.wav”, Benboncan, https://freesound.org/s/63220/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Woodpeckers Pecking 2.wav”, Benboncan, https://freesound.org/s/65883/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “20090405.chest.impacts.wav”, dobroide, https://freesound.org/s/70800/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Wood Debris Impact”, Sabacky, https://freesound.org/s/774149/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Ropeswoosh 6.wav”, Benboncan, https://freesound.org/s/78250/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “MOESM3 of Hiss and snort call types of wild-living giraffes Giraffa camelopardalis: acoustic structure and context”, Elena Volodina et al., https://springernature.figshare.com/articles/media/MOESM3_of_Hiss_and_snort_call_types_of_wild-living_giraffes_Giraffa_camelopardalis_acoustic_structure_and_context/5771532, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “The communicative life of a social carnivore: acoustic repertoire of the ring-tailed coati (Nasua nasua)”, Aline Gasco et al., https://tandf.figshare.com/articles/dataset/The_communicative_life_of_a_social_carnivore_acoustic_repertoire_of_the_ring-tailed_coati_i_Nasua_nasua_i_/6571454, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Nasal and oral calls in mother and young trunk-nosed saiga antelopes, Saiga tatarica”, Ilya A. Volodin et al., https://tandf.figshare.com/articles/media/Nasal_and_oral_calls_in_mother_and_young_trunk_nosed_saiga_antelopes_i_Saiga_tatarica_i_/825633, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Age-group estimation in free-ranging African elephants based on acoustic cues of low-frequency rumbles”, Angela S. Stoeger et al., https://tandf.figshare.com/articles/dataset/Age_group_estimation_in_free_ranging_African_elephants_based_on_acoustic_cues_of_low_frequency_rumbles/963236, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Camel whistling vocalisations: male and female call structure and context in Camelus bactrianus and Camelus dromedarius”, Ilya A. Volodin et al., https://tandf.figshare.com/articles/dataset/Camel_whistling_vocalisations_male_and_female_call_structure_and_context_in_i_Camelus_bactrianus_i_and_i_Camelus_dromedarius_i_/14325660, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Video S2_Jabu_trumpet: from Operant control and call usage learning in African elephants”, Angela S. Stoeger et al., https://rs.figshare.com/articles/media/Video_S2_Jabu_trumpet_from_Operant_control_and_call_usage_learning_in_African_elephants/15032815, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Video S9_Trumpets and rumbles during a bonding ceremony. from Operant control and call usage learning in African elephants”, Angela S. Stoeger et al., https://rs.figshare.com/articles/media/Video_S9_Trumpets_and_rumbles_during_a_bonding_ceremony_from_Operant_control_and_call_usage_learning_in_African_elephants/15032830, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Bee Threat Elicits Alarm Call in African Elephants”, Lucy E. King et al., https://plos.figshare.com/articles/dataset/Bee_Threat_Elicits_Alarm_Call_in_African_Elephants/143732, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Acoustic Structure and Contextual Use of Calls by Captive Male and Female Cheetahs (Acinonyx jubatus)”, Darya S. Smirnova et al., https://plos.figshare.com/articles/dataset/Acoustic_Structure_and_Contextual_Use_of_Calls_by_Captive_Male_and_Female_Cheetahs_i_Acinonyx_jubatus_i_/3915636, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Bull bellows and bugles: a remarkable convergence of low and high-frequency vocalizations between male domestic cattle Bos taurus and the rutting calls of Siberian and North American wapiti”, Ilya A. Volodin et al., https://tandf.figshare.com/articles/dataset/Bull_bellows_and_bugles_a_remarkable_convergence_of_low_and_high-frequency_vocalizations_between_male_domestic_cattle_i_Bos_taurus_i_and_the_rutting_calls_of_Siberian_and_North_American_wapiti/4509077, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Quantitative analysis of vocalizations of captive Sumatran tigers (Panthera tigris sumatrae)”, Shanna J. Rose et al., https://tandf.figshare.com/articles/dataset/Quantitative_analysis_of_vocalizations_of_captive_Sumatran_tigers_i_Panthera_tigris_sumatrae_i_/4738078, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Sexual dimorphism in African elephant social rumbles”, Anton Baotic et al., https://plos.figshare.com/articles/dataset/Sexual_dimorphism_in_African_elephant_social_rumbles/4993370, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Loxodonta africana (iNaturalist sound 103908), Tuoichen, https://www.inaturalist.org/observations/48825579, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Crax fasciolata (iNaturalist sound 1185129), Douglas, https://www.inaturalist.org/observations/237852251, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Lynx rufus (iNaturalist sounds 1238365, 1238369), lucky, https://www.inaturalist.org/observations/249174262, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Myrmecophaga tridactyla (iNaturalist sound 1299606), Martha Lucia Ortiz-Moreno, https://www.inaturalist.org/observations/260551679, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Erinaceus europaeus (iNaturalist sound 1328127), Justin Cormack, https://www.inaturalist.org/observations/264709374, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Pecari tajacu (iNaturalist sound 1328655), Rodolfo Salinas Villarreal, https://www.inaturalist.org/observations/264781267, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Castor fiber (iNaturalist sound 1363544), Jono, https://www.inaturalist.org/observations/268868404, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Ara militaris (iNaturalist sound 1532516), André Ortiz, https://www.inaturalist.org/observations/291022414, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Papio ursinus (iNaturalist sound 1547917), Tom Heijnen, https://www.inaturalist.org/observations/293947863, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Crocuta crocuta (iNaturalist sounds 1557042, 1557043), i_c_riddell, https://www.inaturalist.org/observations/295627373, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Muntiacus reevesi (iNaturalist sound 172681), Genghis Attenborough, https://www.inaturalist.org/observations/71288791, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Muntiacus reevesi (iNaturalist sound 172684), Genghis Attenborough, https://www.inaturalist.org/observations/71289618, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Lontra canadensis (iNaturalist sound 1740890), Konshau Duman, https://www.inaturalist.org/observations/334674995, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Botaurus stellaris (iNaturalist sound 1935473), Константин Селивёрстов, https://www.inaturalist.org/observations/359521659, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Hydrochoerus hydrochaeris (iNaturalist sound 2008780), Nicolas Olejnik, https://www.inaturalist.org/observations/369492429, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Casuarius casuarius (iNaturalist sound 2030001), Wairambar Rainforest, https://www.inaturalist.org/observations/372534020, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Simalia kinghorni (iNaturalist sound 2076848), Suzanne Muzic, https://www.inaturalist.org/observations/382514255, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Casuarius casuarius (iNaturalist sound 2140123), Richard Littauer, https://www.inaturalist.org/observations/395748186, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Coragyps atratus (iNaturalist sound 2164868), Marcello Mastroianni Albuquerque Araújo, https://www.inaturalist.org/observations/401399454, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Ara chloropterus (iNaturalist sound 2271938), Raquel Mondino, https://www.inaturalist.org/observations/421980218, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Rupicapra rupicapra (iNaturalist sound 25134), Philipp Pavelka, https://www.inaturalist.org/observations/15486090, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Hydrochoerus hydrochaeris (iNaturalist sound 288393), Stan Rullman, https://www.inaturalist.org/observations/90187694, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Cathartes aura (iNaturalist sound 292918), Eric Schmidt, https://www.inaturalist.org/observations/90930960, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Spizaetus tyrannus (iNaturalist sound 511757), Rodrigo Paiva Lazaro, https://www.inaturalist.org/observations/128910788, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Spizaetus tyrannus (iNaturalist sound 587276), Rodrigo Paiva Lázaro, https://www.inaturalist.org/observations/147072012, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Crax alberti (iNaturalist sound 664798), Christoph Moning, https://www.inaturalist.org/observations/157636960, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Muntiacus reevesi (iNaturalist sound 723465), Florin Feneru, https://www.inaturalist.org/observations/165275056, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Crocuta crocuta (iNaturalist sound 848954), Michael Bakker Paiva, https://www.inaturalist.org/observations/191742990, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Muntiacus reevesi micrurus (iNaturalist sound 886690), 林正文, https://www.inaturalist.org/observations/197960275, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Muntiacus vaginalis (iNaturalist sound 892734), P Jeganathan, https://www.inaturalist.org/observations/198816026, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Ara macao cyanopterus (iNaturalist sound 999666), Daniel Acosta, https://www.inaturalist.org/observations/211209319, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “CowRumIA Bovine Vocalization Dataset”, Daniel Alejandro Tena Salas, https://zenodo.org/records/20406266, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Hennessy et al., Lion Vocalizations, Audio clip”, Hennessy et al., https://zenodo.org/records/7249322, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “Guinea baboon vocalizations dataset”, Guillem Bonafos et al., https://zenodo.org/records/8239697, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- “The Soundwel Database (pig calls)”, Elodie F. Briefer et al., https://zenodo.org/records/8252482, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+
 Public domain or CC0 1.0 (public domain dedication):
 
 - Starlings, geese and herds (version 21), besides the recordings named above: EpicWizard, mike_stranks, spurioustransients, https://freesound.org (CC0)
@@ -163,6 +247,7 @@ Public domain or CC0 1.0 (public domain dedication):
 - Horns, drums, crowds, steps on wood, ice and rock, lake and river, wings, clothes and beads: BonnyOrbit, cabled_mess, CheatinSloth, Ekrcoaster, Fission9, guyburns, hnhnh, HowardV, Joseph Sardin, https://bigsoundbank.com, jtnewlin13, lolamadeus, mrrap4food, Nox_Sound, odilonmarcenaro, ozymandias37, roemergruft, salilnair, samararaine, savataivanov, SoundsLikeYukon, spookymodem, Tom_Kaszuba (CC0)
 - Sandstorm, blowing snow, fire, steps in ash, fish and sea bed sounds: Anne Parsons, felix.blume, guyburns, hnhnh, IENBA, Joseph Sardin (https://bigsoundbank.com), odilonmarcenaro, ozymandias37, Vrymaa, EricsSoundschmiede, jokallset, martypinso, modusmogulus, NOAA, PotatokingXII, safadancer, samwd, SignatureSoundsOrg, Sonicquinn, Tim_Verberne, Wagna, Whiplaff (public domain or CC0)
 - Ice, melting and sliding snow, rain on lake and tent, tall grass, deep snow: Aurelon, bruno.auzet, ecfike, EverydayEldritch, felix.blume, gfrog, Joseph Sardin (https://bigsoundbank.com), kyles, lolamadeus, Ryding, Tompalompa, TRP, Whiplaff (CC0)
+- Rainforest, its animals, legends, weapons and more takes of the older animals (version 22), besides the recordings named above: __O, aidansamuel, Alexey Shkolikov, Alfie Felton, Anon6116, Breviceps, Carsten Stabenow, Connor, Dalesome, ericnorcross81, FairhavenCollection, Frans X. Plooij, Hetty van de Rijt-Plooij et al., GoatsheadCastle, jlseagull, JoeDoe22, lauramellis, lonskwad2020, melissapons, nonzeroenfilade, Oldome, Pia Stermann, ramonmineiro, Sadiquecat, Santiago Cáceres, sethlind, silencyo, Thijs Geritz, UsuarioLeal, utsuru, Yoyodaman234, zachrau, zapsplat.com, ali.g, Anne Parker, Anne Parsons, Anthony Fischbach (U.S. Geological Survey), Ben (iNaturalist), BonnyOrbit, breiti, Chase Harris, D.jones, Denis Chardonnet, felix.blume, flumpytripod, GJ55GB, j1987, Joseph Sardin, Kinoton, National Park Service, Nivatius, Nox_Sound, ozymandias37, Pól, RavenWolfProds, schaarsen, schots, stinky_ox, swords, TheKingOfGeeks360, https://freesound.org, https://archive.org, https://commons.wikimedia.org, https://www.inaturalist.org, https://bigsoundbank.com (CC0 or public domain)
 - Sahara frog (iNaturalist sound 1357759), Valentin Moser, https://www.inaturalist.org/observations/275660184, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - Trumpeter finch (iNaturalist sound 147907), Tero Linjama, https://www.inaturalist.org/observations/64544980, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - House bunting (iNaturalist sound 1597190), Tero Linjama, https://www.inaturalist.org/observations/304664203, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
@@ -189,3 +274,8 @@ Public domain or CC0 1.0 (public domain dedication):
 - “wild horses running.mp3”, soundmary, https://freesound.org/s/194982/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Birds taking of.wav”, Kyster, https://freesound.org/s/78103/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
 - “Bird colony.wav”, Kyster, https://freesound.org/s/79235/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Sciurus vulgaris (iNaturalist sound 1634465), Alejandro Rodríguez Zapata, https://www.inaturalist.org/observations/313495387, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Sciurus vulgaris orientis (iNaturalist sound 1605537), Jono, https://www.inaturalist.org/observations/306580615, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Erinaceus (iNaturalist sound 485910), Michael Glanznig, https://www.inaturalist.org/observations/123993896, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Pelophylax esculentus (iNaturalist sound 243220), bemma, https://www.inaturalist.org/observations/81414238, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited
+- Rana temporaria (iNaturalist sound 12852), Mark Wilkinson1, https://www.inaturalist.org/observations/6536537, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited

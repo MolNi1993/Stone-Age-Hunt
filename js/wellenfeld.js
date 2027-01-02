@@ -14,11 +14,12 @@ vec2 feld(vec2 q){vec2 u=(q-uWf.xy)*uWf.z;float r=max(abs(u.x),abs(u.y));if(uWf.
 float feldH(vec2 q){vec2 u=(q-uWf.xy)*uWf.z;float r=max(abs(u.x),abs(u.y));return uWf.w<.5||r>.49?0.:texture(tWf,u+.5).r*smoothstep(.49,.40,r);}`;
 const V2=T.Vector2,SCH=1/60;
 export class Wellenfeld{
- constructor(S,GEL){this.S=S;this.K=S.K;this.L=[];this.D=[];this.GEL=GEL;this.dx=this.dz=0;this.K.vorBild.push(()=>this.male())}
+ constructor(S,GEL){this.S=S;this.K=S.K;this.L=[];this.D=[];this.GEL=GEL;this.dx=this.dz=0;this.K.vorBild.push(()=>this.male());/* schon beim Laden uebersetzen (kern.js waerme), sonst stockt das Bild beim ersten Schritt ans Wasser */if(Q.wasserfeld)this.stoff()}
  // erst wenn jemand ans Wasser kommt oder der Regler wechselt
- baue(){const S=this.S,GEL=this.GEL;this.A?.dispose();this.B?.dispose();this.stufe=Q.wasserfeld;this.t=null;this.rest=0;this.saat=0;
+ baue(){this.A?.dispose();this.B?.dispose();this.stufe=Q.wasserfeld;this.t=null;this.rest=0;this.saat=0;
   const n=this.n=Q.wasserfeld>1?1024:512,ziel=()=>new T.WebGLRenderTarget(n,n,{format:T.RGBAFormat,type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
-  this.A=ziel();this.B=ziel();this.neu=true;const v=x=>({value:x});
+  this.A=ziel();this.B=ziel();this.neu=true;this.stoff()}
+ stoff(){if(this.m)return;const S=this.S,GEL=this.GEL,v=x=>({value:x});
   this.m=this.K.fsq(LICHT.replace('precision highp float;precision highp int;','')+GEL+/*glsl*/`uniform sampler2D tA;uniform vec4 uWf,uI[${QN}];uniform vec2 uSch;uniform float uAn,uSaat;uniform int nI;
 vec4 bei(ivec2 p){int n=textureSize(tA,0).x;return p.x<0||p.y<0||p.x>=n||p.y>=n?vec4(0.,0.,9.,0.):texelFetch(tA,p,0);}
 void main(){ivec2 P=ivec2(gl_FragCoord.xy),A=P+ivec2(uSch);float n=float(textureSize(tA,0).x);vec2 q=uWf.xy+(gl_FragCoord.xy/n-.5)/uWf.z;float t=uPegel-hoehe(q);

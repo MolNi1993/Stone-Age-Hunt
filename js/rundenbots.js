@@ -26,6 +26,9 @@ export class KartenWege extends LagerWege{
 // ---------- Ein Bot ----------
 // so kaempft jeder gleich gut; nur die Waffe unterscheidet sie
 const STIL={kraft:1,lauf:5.1,pause:[1.3,2.5],block:.36,fern:[16,30],ruf:.12,ring:0,ich:1.15};
+// leicht, normal, schwer: wie oft sie decken und wie lange sie Luft holen. Zu mehreren trifft auch ihr Schlag verschieden hart; allein regelt das der Schutz des Spielers (runden.js)
+const STILE=[{block:.20,pause:[2,3.6],ich:.75},{},{block:.50,pause:[.9,1.8],ich:1.35}];
+const stilVon=(g,mehrere)=>{const q=STILE[g]||{};return{...STIL,...q,ich:STIL.ich*(mehrere?q.ich||1:1)}};
 const WAFFE=['bogen','keule','speer'],SEHEN=52,GEDUCKT=30,RUNDUM=9,MERKT=3.2;
 // Dasselbe unter der Erde: frei ist, was weit genug von der Wand liegt
 export class HallenWege extends KartenWege{
@@ -35,7 +38,7 @@ export class Bot extends Streiter{
  // B: die Schar, q: Eintrag in runde.js, partei: aus Sicht dieses Rechners
  constructor(B,id,d,k,w,partei){
   super(B.K_,d,k.t,{k,partei});
-  this.B=B;this.rk=id;this.w=w;this.s=partei;this.dabei=true;this.stil=STIL;this.kraft=1;this.geuebt=true;this.sieht=new Map;this.zp=null;this.zpT=0;this.sinnT=Math.random()*.3;this.stehT=0;
+  this.B=B;this.rk=id;this.w=w;this.s=partei;this.dabei=true;this.stil=stilVon(B.A.grad(),this.S.mit>0);this.kraft=1;this.geuebt=true;this.sieht=new Map;this.zp=null;this.zpT=0;this.sinnT=Math.random()*.3;this.stehT=0;
   this.G=B.gefecht(this);this.h.rk=id;this.h.max=this.h.leben=100;this.h.panzer=null;this.h.liegenT=1.1;
   this.ruest(WAFFE[w]);if(w===2)this.wurf=1;if(w===0)this.bogner=true}
  // Tore stehen in der Runde jedem offen (Palisadenhof), fuer Waende zaehlt darum keine Partei

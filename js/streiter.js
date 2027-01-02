@@ -542,7 +542,7 @@ export class Streiter extends Laeufer{
  wehre(J=this.S.J){
   const K=this.K;
   if(!this.dabei||this.h.unten||K.art==='taumel'||this.t.wa==='bogen'||weit(this.p,J.p)>4.5)return;
-  if(K.art==='block'){this.blockT=.1;this.pause=0;this.F=J;if(J===this.S.J)J.kraft=Math.max(0,J.kraft-9);this.S.ton.spiel('schild',.7,this.p);return}
+  if(K.art==='block'){this.blockT=.1;this.pause=0;this.F=J;if(J===this.S.J)J.kraft=Math.max(0,J.kraft-9);this.S.ton.spiel('schild',.7,this.p);this.t.schildHalt?.(J.waffe==='axt'?.12:.09);return}
   if((K.art==='stich'||K.art==='keule')&&K.zeit>BEWEGUNG[K.art].wirkt*.5)return;
   this.lass();this.rueckT=.5;
   if(Math.random()<.55+this.stil.block){K.ende();K.beginne('block',{ziel:()=>J.p});this.blockT=zf(.8,1.3)}}
@@ -609,7 +609,7 @@ export class Streiter extends Laeufer{
    const n=X.schaden*this.kraft*(this.h.armBis>S.J.t?.6:1)*(istSpieler(S,F)?GRAD[this.K_.grad()].schaden*this.ich():this.wut()),r=S.schlage(this.h,{weite:X.weite,schaden:n*zf(.8,1.2),typ:X.typ,ziel:F,wucht:X.wucht});
    if(!r)S.ton.spiel('schwung',.5,this.p,zf(.85,1));
    else if(r.w.mitspieler||r.w===J&&J.wehrte?.(this.h)){/* Ton und Bild macht nahkampf.js */}
-   else{const zu=r.w.K?.art==='block';S.ton.spiel(zu?'schild':X.ton,zu?.8:.7,r.p,zf(.94,1.06))}}
+   else{const zu=r.w.K?.art==='block';if(zu)r.w.T?.schildHalt?.(Math.max(.02,n*.0024));S.ton.spiel(zu?'schild':X.ton,zu?.8:.7,r.p,zf(.94,1.06))}}
   else if(K.art==='bogen')this.schiesse(0);
   else if(K.art==='wurf'){this.schiesse(1);this.wurf=0}
   else if(K.art==='griff'){S.bewaffne(t,this.neu);if(this.neu==='bogen')this.bogner=true}

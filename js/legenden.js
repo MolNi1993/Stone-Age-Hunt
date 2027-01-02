@@ -4,7 +4,7 @@
 // Lohn: ein Stueck am Trophaeengestell neben dem Geisterpfahl, ein kleiner dauerhafter Vorteil (werte(), nach ausruesten()), Ansehen, Gunst.
 // Nur beim Gastgeber; Clan gegen Clan spielt ohne sie.
 import {T} from './kern.js';import {Form,C as F,v3,teil} from './form.js';import {SCHNITZ} from './fremdlager.js';import {RI} from './lager.js';
-import {Wesen,Herde} from './ki.js';import {WERTE} from './arten.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';import {ansehen} from './rang.js';import * as G from './segen.js';import {NEUE,eigen,faerbe} from './legenden2.js';import {stelleKlein,nurNachts} from './legenden3.js';import {trophaeen16,PLATZ16,BLICK16} from './gestell16.js';import {WUESTE} from './wueste.js';import {Krokodil,ufer} from './krokodil.js';import {Uferwild,stelleBei} from './uferwild.js';
+import {Wesen,Herde} from './ki.js';import {WERTE} from './arten.js';import {Z} from './zeichen.js';import {V5} from './anschluss.js';import {ansehen} from './rang.js';import * as G from './segen.js';import {NEUE,eigen,faerbe} from './legenden2.js';import {stimmeVon} from './ton.js';import {stelleKlein,nurNachts} from './legenden3.js';import {trophaeen16,PLATZ16,BLICK16} from './gestell16.js';import {WUESTE} from './wueste.js';import {REGENWALD} from './regenwald.js';import {uferstelle} from './waldklein.js';import {Krokodil,ufer} from './krokodil.js';import {Uferwild,stelleBei} from './uferwild.js';
 const PI=Math.PI,hyp=Math.hypot,zf=(a,b)=>a+Math.random()*(b-a);
 const tx=(k,...a)=>C.t('v12.legenden.'+k,...a),t16=(k,...a)=>C.t('v16.legenden.'+k,...a);
 // Name und Sage: die fuenf alten in v12, die neuen (V16) in v16
@@ -14,8 +14,8 @@ export const LEGENDEN={
  geweih:{art:'hirsch',ton:[.15,.17,.21],gr:1.2,leben:2.2,tempo:1.08,biss:1.2,rudel:0,bild:'hirsch12'},
  mond:{art:'wolf',ton:[5.2,5.4,5.8],gr:1.24,leben:2.6,tempo:1.05,biss:1.3,rudel:3,bild:'wolf'},
  einauge:{art:'loewe',ton:[.26,.27,.32],gr:1.16,leben:1.9,tempo:1.03,biss:1.25,rudel:0,bild:'tatze'},
- alter:{art:'baer',ton:[2.3,3.0,4.0],gr:1.17,leben:1.8,tempo:1,biss:1.25,rudel:0,bild:'baeren'},
- weiss:{art:'mammut',ton:[3.3,4.9,6.9],gr:1.16,leben:1.7,tempo:1,biss:1.2,rudel:0,bild:'mammut12'}};
+ alter:{art:'baer',ton:[2.85,2.80,2.66],grau:.7,gr:1.17,leben:1.8,tempo:1,biss:1.25,rudel:0,bild:'baeren'},
+ weiss:{art:'mammut',ton:[4.7,4.6,4.35],grau:.85,gr:1.16,leben:1.7,tempo:1,biss:1.2,rudel:0,bild:'mammut12'}};
 // IDS: die fuenf alten (Wandbilder, Gestell); ALLE: auch die neuen
 export const IDS=Object.keys(LEGENDEN);Object.assign(LEGENDEN,NEUE);export const ALLE=Object.keys(LEGENDEN),NEU=Object.keys(NEUE);
 const neuTot=L=>NEU.filter(k=>L.tot[k]).length;
@@ -28,25 +28,36 @@ const bild16=(k,d)=>Z[k]??=`<svg class="bild" viewBox="0 0 24 24" fill="none" st
 bild16('fluegel16','M12 9.500c-2-3.500-5.500-4-10-2.500 2.500.5 3 1.500 3.500 3M12 9.500c2-3.500 5.500-4 10-2.500-2.500.5-3 1.500-3.500 3M5.500 10c1.500 2.500 3.500 3 5 3.500l-1 4.500h5l-1-4.500c1.500-.5 3.500-1 5-3.500M12 9.500V7.500');
 bild16('schlange16','M4 18.500c4 1.500 6-3 9.500-2s5 1 6-1-1-3.500-3.500-3.500H11c-3 0-4-1.500-4-3.500S8.500 5 11 5h2.500M13.500 5c1.500-1 3.500-.5 4 .8-1 1.200-2.800 1.200-4-.8zM14.500 3l.4 1.200M16.500 2.800l-.2 1.300');
 bild16('stachel16','M9 13.500c0-2 1.300-3.500 3-3.500s3 1.500 3 3.500-1.300 3-3 3-3-1-3-3zM12 10c0-3 5-3.500 5-6.500 0-1.500-2-2-3-1M9.300 15.500l-2.800 2M14.700 15.500l2.800 2M9 13H6M15 13h3M9.500 11.500l-3-1.500c-1.500-.8-2.500.5-2 2M14.500 11.500l3-1.500c1.500-.8 2.500.5 2 2M10.500 16.300l-1.500 3.200M13.500 16.300l1.500 3.200');
+bild16('hand22','M7.500 12.500V6.800c0-1.500 2-1.500 2 0V11M9.500 10.500V4.800c0-1.500 2-1.500 2 0V10.500M11.500 10.500V5.200c0-1.500 2-1.500 2 0V11M13.500 11V7.200c0-1.500 2-1.500 2 0V14c0 4-1.800 6.500-5 6.500-2.800 0-4.300-1.800-5.300-4.500l-1.300-3.300c-.5-1.500 1.300-2.300 2-1l1.600 2.300');
+bild16('panzer22','M3.500 16.500C3.500 10 7.500 6 12.500 6s8 4 8 10.500zM8 6.800l1.500 4.200-2.500 5.500M12.500 6v5M17 6.800L15.500 11l2.500 5.500M4.300 11h15.900M6.500 16.500V19M17.500 16.500V19M20.500 14.500l2 1');
+bild16('dolch22','M12 3c-1 4-1 8 0 11M12 14c-2.500 0-4 2-4.500 6.500M12 14c2.500 0 4 2 4.500 6.500M12 14c-.8 2-.8 4.500 0 7M9.500 3.500h5');
 let nach=null,gesagt=0,C=null,an=false,B=null,tier=null,herde=null,getreten=-1,gezeigt=0;
 const v5=()=>C.v5();
 export function stand(v){let L=v.legenden;if(!L||typeof L!=='object'||Array.isArray(L))L=v.legenden={jetzt:null,stufe:0,O:[],l:1,tot:{},ruht:0};
  if(!L.tot||typeof L.tot!=='object')L.tot={};if(!Array.isArray(L.O))L.O=[];L.jetzt||=null;if(L.jetzt&&(!LEGENDEN[L.jetzt]||L.tot[L.jetzt]||L.O.length!==4||L.O.some(o=>!(isFinite(o?.[0])&&isFinite(o?.[1]))))){L.jetzt=null;L.stufe=0}
  if(!(L.stufe>=0&&L.stufe<=3))L.stufe=0;if(!(L.l>0&&L.l<=1))L.l=1;return L}
 // wo lebt das neue Tier: im Tal, im Weiten Land, in der Wueste erst, wenn man dort war
-const dortLebt=(k,L)=>{const q=NEUE[k];return!q||(q.wo.includes('wueste')?!!C?.W?.weit&&!!L.wueste:q.wo.includes(C?.W?.weit?'land':'tal'))};
+export const dortLebt=(k,L)=>{const q=NEUE[k];return!q||(q.wo==='regenwald'?!!C?.W?.weit&&!!L.regenwald:q.wo.includes('wueste')?!!C?.W?.weit&&!!L.wueste:q.wo.includes(C?.W?.weit?'land':'tal'))};
 const geht=()=>an&&!C.S.gast&&!C.S.mitglied&&!v5().runde;
 export const offen=v=>{const L=stand(v);return ALLE.filter(k=>!L.tot[k]&&dortLebt(k,L))};
 const darf=()=>{const v=v5(),L=stand(v);return geht()&&v.stand>=AB&&!L.jetzt&&G.tag(v)>=(L.ruht||0)&&offen(v).length>0};
 
 // ---------- Orte ----------
 // Weg vom Lager zum Tier: drei Spuren, dann sein Platz. Nicht an fremden Lagern, nicht im Wasser
-function orte(k){
+function orte(k){if(NEUE[k]?.wo==='regenwald')return orteWald(k);
  const q=NEUE[k],wu=q?.wo==='wueste',{S,W}=C,J=C.J.p,/* Wuestentiere: der Weg beginnt dort, wo man steht, sonst an der Oase */[lx,lz]=wu?J.x<WUESTE.ab-250?[J.x,J.z]:WUESTE.oase:W.lager,frei=(x,z)=>(wu?x<WUESTE.ab-250:hyp(x-lx,z-lz)>95)&&(W.plaetze||[]).every(p=>hyp(p.x-x,p.z-z)>85)&&W.hw(x,z)>.45&&W.normale(x,z).y>.86,grenze=W.weit?1e9:640;
  for(let n=0;n<60;n++){const a=Math.random()*2*PI,d=W.weit?zf(330,450):zf(260,380),O=[];
   for(const[t,s]of[[.42,zf(-45,45)],[.62,zf(-60,60)],[.82,zf(-45,45)],[1,0]]){const x=lx+Math.sin(a)*d*t+Math.cos(a)*s,z=lz+Math.cos(a)*d*t-Math.sin(a)*s;if(Math.abs(x)>grenze||Math.abs(z)>grenze)break;
    const o=S.platz(x,z,34,{wald:.6});if(!o||!frei(o[0],o[1]))break;O.push([Math.round(o[0]),Math.round(o[1])])}
   if(O.length===4)return O}
+ return null}
+// Im Regenwald: von dort, wo man steht, sonst von der Salzlichtung aus; der Weg bleibt unter den Kronen. Wer am Wasser lebt, wartet am Ufer
+const AMWASSER=/schlammkoenig|flussvater|flussmutter|mondsattel/;
+function orteWald(k){
+ const{S,W}=C,J=C.J.p,re=(x,z)=>W.land.rechne(x,z).re,[lx,lz]=re(J.x,J.z)>.6?[J.x,J.z]:REGENWALD.bai,frei=(x,z)=>re(x,z)>.6&&(W.plaetze||[]).every(p=>hyp(p.x-x,p.z-z)>85)&&W.hw(x,z)>.3&&W.normale(x,z).y>.82;
+ for(let n=0;n<80;n++){const a=Math.random()*2*PI,d=zf(230,340),O=[];
+  for(const[t,s]of[[.40,zf(-40,40)],[.62,zf(-50,50)],[.82,zf(-35,35)],[1,0]]){const o=S.platz(lx+Math.sin(a)*d*t+Math.cos(a)*s,lz+Math.cos(a)*d*t-Math.sin(a)*s,26,{wald:2,baum:1.7});if(!o||!frei(o[0],o[1]))break;O.push([Math.round(o[0]*10)/10,Math.round(o[1]*10)/10])}
+  if(O.length<4)continue;if(AMWASSER.test(k)){const u=uferstelle(W,...O[3],70);if(!u&&n<60)continue;if(u)O[3]=u.map(x=>Math.round(x*10)/10)}return O}
  return null}
 // Der Baumstamm liegt ein paar Schritte ueber dem Ufer einer Oase, die Spuren fuehren vom Land her zu ihm hinunter
 const oase=(x,z,r)=>C.W.land?.wu?.oaseBei(x,z,r);
@@ -68,29 +79,29 @@ function beginne(k){const O=k==='stamm'?orteOase():AMUFER[k]?orteUfer():orte(k);
 function treten(i){const L=stand(v5()),q=LEGENDEN[L.jetzt],e=q.klein?{spur:q.spur[0],spurG:[q.spur[1],q.spur[2]]}:WERTE[q.art],ty=e.spur,s=({1:.085,2:.075,3:.21}[ty]||e.spurG[0]+e.spurG[1]*1.4)*q.gr*1.1,[ax,az]=L.O[i],[bx,bz]=L.O[i+1],y=Math.atan2(bx-ax,bz-az);
  for(let n=-8;n<26;n++){const w=Math.sin(n*.5)*.5,yy=y+Math.cos(n*.5)*.14,r=(n%2?1:-1)*({3:.42,5:.26}[ty]||.13)*q.gr,x=ax+Math.sin(y)*n*.85+Math.cos(y)*(w+r),z=az+Math.cos(y)*n*.85-Math.sin(y)*(w+r);C.S.Sp.neu(ty,x,z,yy,s)}
  getreten=i}
-function lies(){const L=stand(v5()),q=LEGENDEN[L.jetzt];if(L.stufe>2)return;L.stufe++;C.S.ton.spiel('pfluecken0',.7);{const[x,z]=L.O[L.stufe];if(q.klein)C.S.ton.spiel(q.ruf,.8,{x,y:C.W.hoehe(x,z)+(q.art==='geier'?30:.2),z})}if(L.jetzt!=='lautlos'&&!q.klein)C.S.ton.tier(q.art,q.art==='wolf'?'heul':'droh',{x:L.O[L.stufe][0],y:C.W.hoehe(...L.O[L.stufe])+2,z:L.O[L.stufe][1]});
+function lies(){const L=stand(v5()),q=LEGENDEN[L.jetzt];if(L.stufe>2)return;L.stufe++;C.S.ton.spiel('pfluecken0',.7);{const[x,z]=L.O[L.stufe];if(q.klein)C.S.ton.spiel(q.ruf,.8,{x,y:C.W.hoehe(x,z)+(q.art==='geier'?30:q.hoch||.2),z,leg22:q.art})}if(L.jetzt!=='lautlos'&&!q.klein)C.S.ton.tier(q.art,q.art==='wolf'?'heul':'droh',{x:L.O[L.stufe][0],y:C.W.hoehe(...L.O[L.stufe])+2,z:L.O[L.stufe][1],leg22:stimmeVon(q.art)});
  C.meldung(tx(L.stufe<3?'spur'+L.stufe:'nah',nameVon(L.jetzt)),'gut',6500);C.sichern()}
 
 // ---------- Das Tier ----------
 // Gast im gemeinsamen Clan: Das Tier kommt vom Gastgeber, nur die Farbe des Fells muss es hier bekommen
 const dort=()=>{const L=an&&C.S.mitglied&&!v5().runde&&stand(v5());return L&&L.jetzt&&!LEGENDEN[L.jetzt]?.klein/* Geier, Viper, Skorpion sieht nur der Gastgeber */&&L.stufe>2&&L.O?.[3]?L:null};
-function faerbeGast(){const L=dort();if(!L)return;const q=LEGENDEN[L.jetzt];let b=null;if(q.klein)return;for(const w of C.S.tiere)if(w.art===q.art&&!w.tot&&!w.jung&&w.gr>q.gr-.06&&hyp(w.p.x-L.O[3][0],w.p.z-L.O[3][1])<WEG&&(!b||Math.abs(w.gr-q.gr)<Math.abs(b.gr-q.gr)))b=w;if(b&&b.legende!==L.jetzt&&!C.S.tiere.some(w=>w.legende===L.jetzt&&!w.tot)){b.legende=L.jetzt;faerbe(b,q)}}
+function faerbeGast(){const L=dort();if(!L)return;const q=LEGENDEN[L.jetzt];let b=null;if(q.klein)return;for(const w of C.S.tiere)if(w.art===q.art&&!w.tot&&!w.jung&&w.gr>q.gr-.06&&hyp(w.p.x-L.O[3][0],w.p.z-L.O[3][1])<WEG&&(!b||Math.abs(w.gr-q.gr)<Math.abs(b.gr-q.gr)))b=w;if(b&&b.legende!==L.jetzt&&!C.S.tiere.some(w=>w.legende===L.jetzt&&!w.tot)){b.legende=L.jetzt;b.p.leg22=stimmeVon(q.art);faerbe(b,q)}}
 function stelle(){const{S}=C,L=stand(v5()),q=LEGENDEN[L.jetzt],[x,z]=L.O[3];
- if(q.klein){const w=stelleKlein(S,L.jetzt,x,z,()=>erlegt());if(!w)return;tier=w;herde=w.herde;w.b.zaeh=Math.max(1,Math.round(w.max*L.l));w.meldet=k=>C.meldung(t16(k,nameVon(w.legende)),'boese',6000);return}
+ if(q.klein){const w=stelleKlein(S,L.jetzt,x,z,()=>erlegt());if(!w)return;tier=w;herde=w.herde;w.b.p.leg22=q.art;w.b.zaeh=Math.max(1,Math.round(w.max*L.l));w.meldet=k=>C.meldung(t16(k,nameVon(w.legende)),'boese',6000);return}
  const h=herde=S.herde(q.art,0,x,z,{weit:1.2}),os=L.jetzt==='stamm'&&oase(x,z,300),us=AMUFER[L.jetzt]&&stelleBei(x,z,0,60,1),w=tier=us?new Uferwild(S,q.art,x,z,us.a+PI,h,us):os?new Krokodil(S,x,z,Math.atan2(os[0]-x,os[1]-z)+PI/2,h,os,1):new Wesen(S,q.art,x,z,undefined,h);S.tiere.push(w);
- w.w={...w.w,v:w.w.v.map(v=>v*q.tempo),...w.w.schwimm&&{schwimm:w.w.schwimm.map(v=>v*q.tempo)},biss:(w.w.biss||0)*q.biss,wut:Math.max(w.w.wut||0,WERTE[q.art].raub||q.art==='mammut'?.9:0),standhaft:L.jetzt in NEUE?w.w.verhalten==='wehrhaft'?1:w.w.standhaft:q.art==='hirsch'?0:1};w.gr=q.gr;w.T.g.scale.setScalar(q.gr);w.max*=q.leben;w.leben=w.max*L.l;w.legende=L.jetzt;faerbe(w,q);eigen(w,L.jetzt);
+ w.w={...w.w,v:w.w.v.map(v=>v*q.tempo),...w.w.schwimm&&{schwimm:w.w.schwimm.map(v=>v*q.tempo)},biss:(w.w.biss||0)*q.biss,wut:Math.max(w.w.wut||0,WERTE[q.art].raub||q.art==='mammut'?.9:0),standhaft:L.jetzt in NEUE?w.w.verhalten==='wehrhaft'?1:w.w.standhaft:q.art==='hirsch'?0:1};w.gr=q.gr;w.T.g.scale.setScalar(q.gr);w.max*=q.leben;w.leben=w.max*L.l;w.legende=L.jetzt;w.p.leg22=stimmeVon(q.art);/* eigene Stimme, ton.js */faerbe(w,q);eigen(w,L.jetzt);
  for(let i=0;i<q.rudel;i++){const a=i*2.1+Math.random(),o=new Wesen(S,q.art,x+Math.sin(a)*zf(5,9),z+Math.cos(a)*zf(5,9),undefined,h);S.tiere.push(o)}}
 function fort(){if(tier?.klein){tier.fort();tier=herde=null;return}if(!herde)return;for(const w of herde.L)if(!w.tot&&!w.weg)C.Lb.raus(w);C.Lb.ohne(herde);tier=herde=null}
 // Nicht jedes will erlegt werden: Der Wildesel laesst sich zaehmen, der Mondfuchs fuehrt zu einem Fund. text: was dann dasteht
 const ANDERS={unzahm:'zahm',mondfuchs:'gefolgt'};
 function verloren(){const v=v5(),L=stand(v),k=L.jetzt;fort();Object.assign(L,{jetzt:null,stufe:0,O:[],l:1,ruht:G.tag(v)+RUHE});(L.spaeter=(L.spaeter||[]).filter(q=>q!==k)).push(k);C.meldung(tx('kalt'),'boese',6000);C.sichern()}
 function erlegt(text){const v=v5(),L=stand(v),k=L.jetzt;if(!k)return;L.tot[k]=G.tag(v);L.jetzt=null;L.stufe=0;L.O=[];L.l=1;L.ruht=G.tag(v)+RUHE;L.spaeter=[];tier=herde=null;
- const g=ansehen(v,'legende');if(g)V5.ruf('ansehen',g,'legende');G.anlass(v,'legende');C.merke?.('legende',k);C.ausruesten();richte();C.S.ton.spiel('aufstieg',.9);C.karte(nameVon(k),C.satz((text?text+' ':'')+lohn(k,L)),9000);if(k==='glas')gabe({salbe:3});C.sichern()}
+ const g=ansehen(v,'legende');if(g)V5.ruf('ansehen',g,'legende');G.anlass(v,'legende');C.merke?.('legende',k);C.ausruesten();richte();C.S.ton.spiel('aufstieg',.9);C.karte(nameVon(k),C.satz((text?text+' ':'')+lohn(k,L)),9000);/* das Abzeichen danach, sonst stehen zwei Dinge zugleich da */setTimeout(()=>C?.meldung(`<span class="abz-neu">${Z[LEGENDEN[k].bild]}</span> ${C.V5abz?.(k)??''}`,'gut',9000),9300);if(k==='glas')gabe({salbe:3});C.sichern()}
 function gabe(g){for(const a in g)C.D.gib(a,g[a]);C.S.ton.spiel('fund',.6);C.meldung(Object.entries(g).map(([a,n])=>`+${n} ${C.t('ding.'+a)}`).join(' &nbsp; '),'gut',6000)}
 // was der Mondfuchs verscharrt hatte
 function hebe(){if(!tier?.mf)return;const w=tier;w.mf.fund=1;C.S.ton.spiel('zerlegen',.6);tier=herde=null;/* er bleibt noch eine Weile in der Naehe und laeuft dann davon */w.leer16=1;w.setz('schauen');nach={w,h:w.herde};erlegt(t16('gefolgt'));gabe({schmuck:2,salbe:1,stein:4})}
 // bei den neuen gibt es nach je fuenf eine kleine Gabe, sonst die Zahl bis dahin
-const lohn=(k,L)=>{if(!(k in NEUE))return tx('lohn.'+k);const n=neuTot(L);return n&&n%5===0&&n<=20?t16('stufe.'+n/5):t16('naechste',5-n%5)};
+const lohn=(k,L)=>{if(!(k in NEUE))return tx('lohn.'+k);const n=neuTot(L);return n&&n%5===0&&n<=45?t16('stufe.'+n/5):t16('naechste',5-n%5)};
 
 // ---------- Trophaeen: ein Gestell neben dem Geisterpfahl ----------
 const PLATZ=[-17.2,.6],BLICK1=Math.atan2(17.2,-.6);
@@ -116,16 +127,16 @@ function baue(L,zwei=0){
  const D=[];for(const g of[f,h])if(g.z){const M=teil(g,C.S.mat,0,1,3);M.position.set(lx,0,lz);C.S.K.S.add(M);D.push(M)}
  return{D,sp:(zwei?[-2.25,0,2.25]:[-1.75,1.75]).map(e=>[lx+X+q.x*e,lz+Z_+q.z*e,.2])}}
 function raeume(){if(!B)return;for(const m of B.D){C.S.K.S.remove(m);m.geometry.dispose()}C.W.sperren=(C.W.sperren||[]).filter(q=>!q.legende);C.W.kahl('legenden',[]);C.W.rode('legenden',[]);B=null}
-function richte(){const L=stand(v5()).tot,k=Object.keys(L).sort().join();if(!k){raeume();return}if(B?.k===k&&B.D[0].parent)return;raeume();const[lx,lz]=C.W.lager,O=[];B={D:[],sp:[],k};
- for(const[I,p,z]of[[IDS,PLATZ,0],[NEU,PLATZ16,1]])if(I.some(i=>i in L)){const g=baue(L,z);B.D.push(...g.D);B.sp.push(...g.sp);O.push([lx+p[0],lz+p[1]])}
+function richte(){const L=stand(v5()).tot,k=Object.keys(L).sort().join();if(!k){raeume();return}/* nur Regenwaldtiere erlegt: dann steht gar kein Gestell */if(B?.k===k&&(!B.D.length||B.D[0].parent))return;raeume();const[lx,lz]=C.W.lager,O=[];B={D:[],sp:[],k};
+ for(const[I,p,z]of[[IDS,PLATZ,0],[NEU.filter(k=>NEUE[k].wo!=='regenwald'),PLATZ16,1]])if(I.some(i=>i in L)){const g=baue(L,z);B.D.push(...g.D);B.sp.push(...g.sp);O.push([lx+p[0],lz+p[1]])}
  for(const q of B.sp){q.legende=1;(C.W.sperren??=[]).push(q)}C.W.kahl('legenden',O.map(o=>[...o,1.6]));C.W.rode('legenden',O.map(o=>[...o,3]));C.S.K.fernNeu=true}
 
 // ---------- Vorteile ----------
-function werte(){if(!C||!C.st?.v5)return;const L=stand(v5()).tot,w=C.J.werte;if(L.geweih)w.leise*=.88;if(L.mond)w.puste=(w.puste||1)*.88;if(L.einauge)w.speerS*=1.1;if(L.alter)w.schutz*=.94;if(L.weiss)C.J.maxLeben+=10;const n=neuTot({tot:L});if(n>=5)w.puste=(w.puste||1)*.95;if(n>=10)C.J.maxLeben+=5;if(n>=15){w.speerS*=1.04;w.bogenS*=1.04}}
+function werte(){if(!C||!C.st?.v5)return;const L=stand(v5()).tot,w=C.J.werte;/* Abzeichen: diese Arten jagt man leichter (abzeichen.js) */w.abz=new Set(Object.keys(L).filter(k=>LEGENDEN[k]).map(k=>LEGENDEN[k].art));if(L.geweih)w.leise*=.88;if(L.mond)w.puste=(w.puste||1)*.88;if(L.einauge)w.speerS*=1.1;if(L.alter)w.schutz*=.94;if(L.weiss)C.J.maxLeben+=10;const n=neuTot({tot:L});if(n>=5)w.puste=(w.puste||1)*.95;if(n>=10)C.J.maxLeben+=5;if(n>=15){w.speerS*=1.04;w.bogenS*=1.04}/* V22: mit den Tieren des Regenwalds geht die Reihe weiter */if(n>=25)C.J.maxLeben+=5;if(n>=30)w.puste=(w.puste||1)*.96;if(n>=35)w.leise*=.95;if(n>=40){w.speerS*=1.03;w.bogenS*=1.03}if(n>=45)C.J.maxLeben+=5}
 
 // ---------- Blatt ----------
 function blatt(el){const v=v5(),L=stand(v);
- el.innerHTML=`<div class="wa-blatt lg-blatt"><p>${v.stand<AB?tx('spaeter'):t16('text')}</p><div class="wa-reihe">${ALLE.filter(k=>L.tot[k]||L.jetzt===k||dortLebt(k,L)).map(k=>{const t=L.tot[k],j=L.jetzt===k;return`<div class="wa-teil ${t?'laeuft':''}"><i>${Z[LEGENDEN[k].bild]}</i><strong>${t||j?nameVon(k):'?'}</strong><p>${t&&!(k in NEUE)?C.satz(tx('lohn.'+k)):t||j?C.satz(sage(k)):tx('unbekannt')}</p><small class="${t?'gut':''}">${t?ANDERS[k]?C.satz(t16(ANDERS[k])):tx('erlegt',t):j?tx(L.stufe<3?'stand':'dort',L.stufe+1):''}</small></div>`}).join('')}</div>${IDS.some(k=>L.tot[k]&&!L.wand?.[k])?`<p>${C.t('v12.wand.platz')}</p>`:''}${L.jetzt?`<p><button class="knopf" data-legende="lass">${tx('lass')}</button></p>`:''}</div>`;
+ el.innerHTML=`<div class="wa-blatt lg-blatt"><p>${v.stand<AB?tx('spaeter'):t16('text')}</p><div class="wa-reihe">${ALLE.filter(k=>L.tot[k]||L.jetzt===k||dortLebt(k,L)).map(k=>{const t=L.tot[k],j=L.jetzt===k;return`<div class="wa-teil ${t?'laeuft':''}"><i>${Z[LEGENDEN[k].bild]}</i><strong>${t||j?nameVon(k):'?'}</strong><p>${t&&!(k in NEUE)?C.satz(tx('lohn.'+k)):t||j?C.satz(sage(k)):tx('unbekannt')}</p><small class="${t?'gut':''}">${t?ANDERS[k]?C.satz(t16(ANDERS[k])):tx('erlegt',t):j?tx(L.stufe<3?'stand':'dort',L.stufe+1):''}</small></div>`}).join('')}</div>${IDS.some(k=>L.tot[k]&&!L.wand?.[k])?`<p>${C.t('v12.wand.platz')}</p>`:''}<p><button class="knopf" data-blatt="abzeichen">${C.t('v22.abz.titel')}</button></p>${L.jetzt?`<p><button class="knopf" data-legende="lass">${tx('lass')}</button></p>`:''}</div>`;
  return tx('titel')}
 
 export const legenden={name:'legenden',werte,
@@ -137,17 +148,17 @@ export const legenden={name:'legenden',werte,
  leere(){raeume();tier=herde=nach=null;getreten=-1},
  erwacht(){if(an)richte()},
  selten(){
-  if(!an)return;if(nach&&(nach.w.tot||hyp(nach.w.p.x-C.J.p.x,nach.w.p.z-C.J.p.z)>150)){if(!nach.w.tot){C.Lb.raus(nach.w);C.Lb.ohne(nach.h)}nach=null}richte();if(C.W.weit&&C.J.p.x<WUESTE.ab-300)stand(v5()).wueste=1;if(C.S.mitglied)faerbeGast();if(!geht())return;const L=stand(v5()),p=C.J.p;if(!L.jetzt){if(herde)fort();return}
+  if(!an)return;if(nach&&(nach.w.tot||hyp(nach.w.p.x-C.J.p.x,nach.w.p.z-C.J.p.z)>150)){if(!nach.w.tot){C.Lb.raus(nach.w);C.Lb.ohne(nach.h)}nach=null}richte();if(C.W.weit&&C.J.p.x<WUESTE.ab-300)stand(v5()).wueste=1;if(C.W.weit&&(C.W.tropisch||0)>.6&&C.J.p.x>REGENWALD.ab)stand(v5()).regenwald=1;if(C.S.mitglied)faerbeGast();if(!geht())return;const L=stand(v5()),p=C.J.p;if(!L.jetzt){if(herde)fort();return}
   if(L.stufe<3){const[x,z]=L.O[L.stufe];if(getreten!==L.stufe&&hyp(x-p.x,z-p.z)<120)treten(L.stufe);return}
   const[x,z]=L.O[3],d=hyp(x-p.x,z-p.z);
   const ritt=C.J.reitet?.h?.pferd?.legende===L.jetzt;if(ritt)return;/* man sitzt gerade auf ihm */
-  if(!tier){if(d<DA)stelle();return}
+  if(!tier){if(d<DA&&(LEGENDEN[L.jetzt].klein||C.S.gibtArt(LEGENDEN[L.jetzt].art))){if(AMUFER[L.jetzt]&&!stelleBei(x,z,0,60,1)){/* alter Stand, das Ufer liegt jetzt anderswo: die Spur beginnt neu */Object.assign(L,{stufe:0,O:orteUfer()||[],l:1});if(!L.O.length)L.jetzt=null;getreten=-1;C.sichern();return}stelle()}return}
   if(tier.verlor||tier.tot&&ANDERS[L.jetzt]){verloren();return}
   if(tier.weg||tier.tot&&!tier.meineT&&!tier.dakoT&&!tier.falleT){tier=herde=null;L.l=1;return}
   if(tier.tot)return;L.l=Math.max(.05,Math.min(1,tier.leben/tier.max));const e=hyp(tier.p.x-p.x,tier.p.z-p.z);if(nurNachts(C.S,L.jetzt)){if(e<25&&gesagt!==G.tag(v5())+1){gesagt=G.tag(v5())+1;C.meldung(t16('nachts'),'',7000)}if(d>WEG)fort();return}
   if(e<75&&!gezeigt&&!/ader|mondfuchs/.test(L.jetzt)){gezeigt=1;C.karte(nameVon(L.jetzt),C.satz(tx('sieht')),5200)}
   if(e>WEG&&d>WEG&&!tier.verhalten)fort()},
- tag(){const L=stand(v5());if(L.jetzt&&!tier)L.l=1;/* der Nimmersatt bedient sich nachts am Vorrat, bis man ihn stellt */if(L.jetzt==='nimmer'&&geht()&&!tier){const v=C.D?.v;if(v&&v.vorrat>=6){v.vorrat-=2;C.D.stufe?.();C.meldung(t16('dieb',nameVon('nimmer')),'boese',7000)}}},
+ tag(){const L=stand(v5());if(L.jetzt&&!tier)L.l=1;/* der Nimmersatt bedient sich nachts am Vorrat, bis man ihn stellt */if((L.jetzt==='nimmer'||L.jetzt==='langnase')&&geht()&&!tier){const v=C.D?.v;if(v&&v.vorrat>=6){v.vorrat-=2;C.D.stufe?.();C.meldung(t16('dieb',nameVon(L.jetzt)),'boese',7000)}}},
  suche(p){if(!geht())return null;const L=stand(v5());if(!L.jetzt)return null;if(L.stufe>2){const m=tier?.mf,q=m?.da&&!m.fund&&m.P[m.P.length-1];return q&&hyp(q[0]-p.x,q[1]-p.z)<2.6?{art:'legende',rang:8,text:t16('graben'),tu:hebe,halten:2.2}:null}const[x,z]=L.O[L.stufe],d=hyp(x-p.x,z-p.z);return d>NAH?null:{art:'legende',rang:8,text:tx('lies'),tu:lies,halten:.8}},
  suchRang:8,
  wahl(P,L){if(!darf()||!(P.fremd||P.d.amt==='jagd'||P.d.id==='dako'))return;

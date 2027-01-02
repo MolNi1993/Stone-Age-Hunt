@@ -18,11 +18,12 @@ const zahmbar=w=>{const q=TIER[w.art]?.wild;return q===1||!!q&&!!q(w)};
 const anzahl=art=>w5().pferde.filter(d=>(d.art||'pferd')===art).length,reitbar=h=>!h.pferd?.waise&&!h.pferd?.kalb;
 // Sattelpunkt: Hoehe ueber den Fuessen und wie weit hinter der Mitte (mitritt.js rechnet ebenso). Beim Mammut [Knochen, Stelle, hoch, vor] in den Achsen des
 // Brustknochens, sattel nennt dazu die Verschiebung zur Seite und legt die Lage des Brustkorbs in h.sitz5 ab (gestalt.js neigt die Figur mit). Man sitzt in der Mulde zwischen Widerrist und Schaedel, das Gesaess auf dem Fell (gemessen mit v14/werk/ritt14.js PROFIL)
-const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],wildesel:['lende',.52,.21,.20],mammut:['brust',.5,.88,-.23,1]};
+const _u=new V,_l=new V;const SITZ={pferd:['lende',.55,.23,.24],rentier:['lende',.35,.21,.10],wildesel:['lende',.52,.21,.20],mammut:['brust',.5,.88,-.23,1]};
 export function sattel(h){const[k,t,o,z,fest]=SITZ[artVon(h)];h.T.g.updateMatrixWorld();h.T.punkt(k,_s,t);
  if(fest){const M=h.T.B[k].matrixWorld,Q=h.sitz5??={q:new T.Quaternion,u:new V,f:new V,r:new V};Q.u.set(0,1,0).transformDirection(M);Q.f.set(0,0,1).transformDirection(M);Q.r.crossVectors(Q.u,Q.f).normalize();Q.q.setFromRotationMatrix(_m.makeBasis(Q.r,Q.u,Q.f));_s.addScaledVector(Q.u,o*h.gr).addScaledVector(Q.f,z*h.gr);
-  const x=_s.x-h.p.x,q=_s.z-h.p.z,s=Math.sin(h.yaw),c=Math.cos(h.yaw);return[_s.y-h.p.y,-x*s-q*c,x*c-q*s]}
- return[_s.y-h.p.y+o*h.gr,z,0]}
+  h.satt=_s.y-h.p.y;const x=_s.x-h.p.x,q=_s.z-h.p.z,s=Math.sin(h.yaw),c=Math.cos(h.yaw);return[_s.y-h.p.y,-x*s-q*c,x*c-q*s]}
+ h.satt=_s.y-h.p.y;/* legt sich das Tier in die Kurve, wandert der Sattel mit (h.kipp: links hoch ist plus) */const g=h.T.g.matrixWorld,u=_u.set(0,1,0).transformDirection(g);h.kipp=Math.asin(kl(_l.set(1,0,0).transformDirection(g).y,-.9,.9));
+ const x=_s.x+u.x*o*h.gr-h.p.x,q=_s.z+u.z*o*h.gr-h.p.z,s=Math.sin(h.yaw),c=Math.cos(h.yaw);return[_s.y-h.p.y+u.y*o*h.gr,z,x*c-q*s]}
 const FARBE={korn:[.42,.30,.10],wurzel:[.36,.20,.09],beere:[.30,.03,.05],kraut:[.10,.20,.05]};
 let C=null,an=false,L=[],lock=null,futter=null,R=null;
 const w5=()=>{const w=C.v5().weit??={};w.pferde??=[];return w},tx=(k,...a)=>C.t('v7.pferd.'+k,...a);

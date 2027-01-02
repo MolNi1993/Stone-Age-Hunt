@@ -235,7 +235,7 @@ void main(){if(uPass>.5)discard;vec3 p=vP;vec2 h=vec2(0.);
  licht(S){const L=S.K.look,hell=Math.max(S.H.z.hell||.1,.02),tag=S.dunkel<.5?1:.12+.3*(1-S.dunkel);
   // wird es inzwischen Nacht, faerbt sich das gemerkte Bild blau; aus der Nacht taugt es am Tag nicht
   if(this.merkDunkel!==undefined){const d=S.dunkel-this.merkDunkel,b=this.blick.uBlick.value;b.z=1-sm(.3,.7,-d);b.w=sm(0,.9,d)}
-  U.uSonneF.value.setRGB(0,0,0);U.uHell.value=.0032/hell;U.uBoden.value.setRGB(.0034,.0028,.0023);U.uWolken.value=0;U.uSchnee.value=0;U.uNass.value=0;
+  U.uSonneF.value.setRGB(0,0,0);U.uHell.value=.0032/hell;U.uBoden.value.setRGB(.0034,.0028,.0023);U.uDachL.value.setRGB(0,0,0);U.uWolken.value=0;U.uSchnee.value=0;U.uNass.value=0;
   U.uNebel.value.set(.013,0,0,0);U.uNebelF.value.setRGB(1,1,1);
   // Tiere, Leute und Gegenstaende rechnen mit steilerem Abfall als der Fels, darum heller; der Fels teilt durch HELLER
   U.uFeuerF.value.setRGB(11.6*HELLER,6.4*HELLER,2.9*HELLER);

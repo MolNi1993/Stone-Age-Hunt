@@ -105,7 +105,7 @@ function flieg(){
 
 // ---------- Segen ----------
 // Werte des Spielers; laeuft nach ausruesten(), das alles neu setzt
-function werte(){if(!C)return;const w=C.J.werte,a=an?segen():null,s=a&&G.SEGEN[a]||{};if(s.schutz)w.schutz*=s.schutz;if(s.hieb){w.nahS=(w.nahS||1)*s.hieb;w.speerS*=s.hieb}if(s.leise)w.leise*=s.leise;w.geist=s.sinne||1;w.puste=s.atem||1;w.erholt=s.heil||1;werteAlt=a||''}
+function werte(){if(!C)return;const w=C.J.werte,a=an?segen():null,s=a&&G.SEGEN[a]||{};if(s.schutz)w.schutz*=s.schutz;if(s.hieb){w.nahS=(w.nahS||1)*s.hieb;w.speerS*=s.hieb}if(s.leise)w.leise*=s.leise;w.geist=(w.geist||1)*(s.sinne||1);w.puste=(w.puste||1)*(s.atem||1);w.erholt=(w.erholt||1)*(s.heil||1);werteAlt=a||''}
 const STIMME={rabe:['rabe0'],baer:['tier','baer','droh'],wolf:['tier','wolf','heul'],hirsch:['tier','hirsch','droh'],stier:['tier','wisent','droh'],ahnen:['horn_alarm']};
 function gerufen(a){const S=C.S,q=STIMME[a];S.ton.spiel('aufstieg',.7);setTimeout(()=>{q[0]==='tier'?S.ton.tier(q[1],q[2],C.J.p):S.ton.spiel(q[0],a==='ahnen'?.35:.9)},500);funke=3.2;C.ausruesten();C.karte(tx('art.'+a),C.satz(tx('gilt.'+a)),6500);C.sichern()}
 function freude(k){const n=G.anlass(v5(),k);if(n>=8&&an)C.meldung(tx('freude',n),'gut')}
@@ -137,7 +137,7 @@ function blatt(el){
 
 export const glaube={name:'glaube',
  get platz(){return ort()},baut5:()=>B,flug5:()=>flieg(),
- bereit(ctx){C=ctx;C.S.segen=(partei,k)=>G.faktor(C.v5(),partei,k);C.S.Kl.mehr.push(()=>C.J.geist?.zeichne())},
+ bereit(ctx){C=ctx;/* Faehigkeit Anfuehrer: eigene Leute treffen haerter und stecken mehr weg */C.S.segen=(partei,k)=>G.faktor(C.v5(),partei,k)*(partei==='clan'&&C.J.werte?.fuehrt?k==='rudelHieb'?1.2:k==='rudelSchutz'?.85:1:1);C.S.Kl.mehr.push(()=>C.J.geist?.zeichne())},
  werte,
  auf(){an=true;/* was von einer Runde Clan gegen Clan uebrig ist, gilt allein nicht mehr */if(!C.S.gast&&!C.S.clans)delete v5().runde;G.glaube(v5());pause=hoch=gesagt=0;gesehen=new Map;richte();alt=segen()},
  ab(){if(C.J.geist)C.J.geist.ende();raeume(1);an=false},

@@ -3,7 +3,7 @@
 // Pfaehle, Querhoelzer und Hecke sind Instanzen: Schaden aendert nur ihre Lage. Der Graben ist eine eigene Wanne aus Erde;
 // das Gelaende spart ihren Streifen aus (welt.js uRing), deshalb stehen Beine und Schatten von selbst richtig darin.
 import {T} from './kern.js';import {lagen} from './welt.js';import {Form,C,v3,zufall,teil} from './form.js';import {RI,RI2,LE} from './lager.js';import {stoff,Bau} from './fallenform.js';
-import {eimerOrte,TOR,PFORTE,pf,HECKE,GRABEN,SPIESS,ERDWALL,GANG,gang,winkel,punkt,grabenBogen,grabenTief,erdHoehe,anteil} from './wall.js';
+import {eimerOrte,TOR,PFORTE,pf,HECKE,GRABEN,SPIESS,ERDWALL,GANG,gang,winkel,punkt,grabenBogen,grabenTief,rundherum,erdHoehe,anteil} from './wall.js';
 const kl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,PI=Math.PI,RINDE=[.86,.80,.70],OCKER=[.42,.10,.035];
 // immer gleicher Zufall 0..1 je Stueck
 export const wurf=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
@@ -114,7 +114,7 @@ export class Wallform{
  neuBild(){const{K,W}=this.S;K.fernNeu=true;W.neu=true}
  // alles aus dem Stand w neu setzen; billig, wenn sich nichts geaendert hat
  zeige(w){
-  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g,w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w,p.n)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join(),Array.from(w.s||[],x=>Math.round((x??-1)*12)).join(),Array.from(w.e||[],(x,i)=>x&&w.z[i]>0?gang(w,i)?2:1:0).join(''),Array.from(w.m||[],x=>x?1:0).join(''),w.hat.torhaus||0,w.hat.ausguck||0,(w.hat.pforte||0)+'|'+(w.hat.pforte&&w.z[pf(p)]>0?1:0),(w.hat.riegel||0)+'|'+(w.t>0?1:0),w.hat.eimer||0];
+  const p=this.p,k=[w.z.map(x=>Math.round((x??-1)*24)).join(),w.d.map(x=>Math.round((x??-1)*12)).join(),w.g+(w.hat.bruecke?'b':''),w.hat.tor?Math.ceil(w.t*6):-1,w.hat.turm||0,w.bau?w.bau.t+Math.floor(anteil(p.id,w,p.n)*8):'',Object.entries(w.ru||{}).map(([a,b])=>a+':'+Math.round(b*6)).join(),Array.from(w.s||[],x=>Math.round((x??-1)*12)).join(),Array.from(w.e||[],(x,i)=>x&&w.z[i]>0?gang(w,i)?2:1:0).join(''),Array.from(w.m||[],x=>x?1:0).join(''),w.hat.torhaus||0,w.hat.ausguck||0,(w.hat.pforte||0)+'|'+(w.hat.pforte&&w.z[pf(p)]>0?1:0),(w.hat.riegel||0)+'|'+(w.t>0?1:0),w.hat.eimer||0,/* 15 */(w.hat.schnur||0)+'|'+Math.round((w.sn??1)*6)+(this.aussen?'a':''),(w.hat.pendel||0)+'|'+(w.hat.tor||0),(w.hat.bruecke||0)+'|'+(w.hat.tor||0),(w.hat.wassergraben||0)+'|'+w.g+(w.hat.bruecke||0),(w.hat.rollen||0)+'|'+Math.floor((w.ro??1)*3+.001)+Math.floor((w.rp??1)*3+.001)];
   if(this.stand&&k.every((x,i)=>x===this.stand[i]))return false;
   const alt=this.stand||[];this.stand=k;
   if(k[0]!==alt[0]||k[6]!==alt[6]||k[9]!==alt[9]||k[12]!==alt[12])this.palisade(w);
@@ -129,6 +129,8 @@ export class Wallform{
   if(k[4]!==alt[4]||k[5]!==alt[5]||k[11]!==alt[11])this.ausguck(w);
   if(k[5]!==alt[5])this.bauholz(w);
   if(k[13]!==alt[13])this.riegel(w);if(k[14]!==alt[14])this.eimer(w);
+  // wehranlagen.js
+  if(k[15]!==alt[15])this.schnur?.(w,this.aussen);if(k[16]!==alt[16])this.pendel?.(w);if(k[17]!==alt[17])this.bruecke?.(w);if(k[18]!==alt[18])this.wasser?.(w);if(k[19]!==alt[19]||k[8]!==alt[8])this.rollen?.(w);
   this.neuBild();return true}
 
  // ---- Palisade ----
@@ -258,9 +260,9 @@ export class Wallform{
   // Querschnitt: Abstand von der Mitte, Aufwurf, Rand (1: laeuft aus), Licht
   const Q=[[-1.66,-.03,1,1],[-1.42,.17,.3,.9],[-1.18,.30,0,1],[-.99,.20,0,1],[-b,.02,0,.85],[-.72,0,0,.6],[-.50,0,0,.3],[-.17,0,0,.14],[.17,0,0,.12],[.50,0,0,.3],[.72,0,0,.6],[b,.02,0,.85],[1.02,.09,0,1],[1.26,.05,.4,.95],[1.52,-.03,1,1]];
   // Laengs: an beiden Enden dichter und mit einer Reihe genau dort, wo das Gelaende ausgespart ist
-  const X=[...E,...Array.from({length:mitte-1},(_,i)=>mix(.82,lang-.82,(i+1)/mitte)),...E.map(e=>lang-e).reverse()],n=X.length-1;
-  for(let i=0;i<=n;i++){const a=p.tor+B[0]+X[i]/R,e=Math.min(X[i],lang-X[i]),aus=kl((e+.95)/1.7,0,1);
-   Q.forEach(([d,h,u,v],j)=>{const nah=Math.abs(d)<b-.01,zit=nah?(wurf(i,j)-.5)*.09:0,[x,z]=punkt(p,a,R+d+zit),t=nah?grabenTief(p,w,x,z)*(1+.10*(wurf(i*.37|0,j,2)-.5)):0,welle=.72+.5*wurf(i>>1,j,7);
+  const ganz=rundherum(p,w),X=ganz?Array.from({length:Math.ceil(lang/.42)+1},(_,i)=>i===Math.ceil(lang/.42)?lang:i*.42):[...E,...Array.from({length:mitte-1},(_,i)=>mix(.82,lang-.82,(i+1)/mitte)),...E.map(e=>lang-e).reverse()],n=X.length-1;
+  for(let i=0;i<=n;i++){const a=p.tor+B[0]+X[i]/R,e=ganz?9:Math.min(X[i],lang-X[i]),aus=kl((e+.95)/1.7,0,1)/* am Tor kein Aufwurf, dort liegt die Bruecke */*(ganz?kl((Math.min(X[i],lang-X[i])-1.5)/.7,0,1):1);
+   Q.forEach(([d,h,u,v],j)=>{const nah=Math.abs(d)<b-.01,zit=nah?(wurf(ganz&&i===n?0:i,j)-.5)*.09:0,[x,z]=punkt(p,a,R+d+zit),t=nah?grabenTief(p,w,x,z)*(1+.10*(wurf(i*.37|0,j,2)-.5)):0,welle=.72+.5*wurf(i>>1,j,7);
     f.pt(v3(x,this.h(x,z)-t+h*welle*aus+(nah&&e<=.02?.02:0)-(e<-.9?.05:0),z),v3(0,1,0),Math.max(u,kl(-e/.95,0,1)),v,nah?TIEF:ERDE,3)})}
   const m=Q.length;for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const q=i*m+j,e=q+m;f.i.push(q,e,q+1,q+1,e,e+1)}
   const G=f.geo();G.computeVertexNormals();const M=lagen(new T.Mesh(G,this.erde??=stoff(this.S.W)),0,1,3);M.renderOrder=6;M.frustumCulled=true;G.boundingSphere=this.kugel;this.eigen(M);this.teile.graben=[M];this.g.add(M)}
@@ -426,6 +428,6 @@ export class Wallform{
  // ---- Aufraeumen ----
  fort(n){for(const m of this.teile[n]||[]){m.removeFromParent();if(m.userData.eigen)m.geometry.dispose();else m.dispose?.()}delete this.teile[n]}
  // weit weg reicht die Wand
- fern(d,c){if(d<this.p.r+140)this.teile_(c.x,c.z);for(const m of[...this.teile.dorn||[],...this.teile.spiess||[],...this.teile.bohle||[],...this.teile.rand||[]])m.visible=d<140;this.g.visible=d<900;for(const m of this.teile.fluegel||[])m.visible=d<500}
+ fern(d,c){if(d<this.p.r+140)this.teile_(c.x,c.z);for(const m of[...this.teile.dorn||[],...this.teile.spiess||[],...this.teile.bohle||[],...this.teile.rand||[]])m.visible=d<140;this.g.visible=d<900;for(const m of this.teile.fluegel||[])m.visible=d<500;for(const m of[...this.teile.schnur||[],...this.teile.nass||[]])m.visible=d<160;for(const m of[...this.teile.pendelT||[],this.teile.brueckeT?.[0]])if(m)m.visible=d<500}
  weg(){for(const n of Object.keys(this.teile))this.fort(n);this.erde?.dispose();this.g.removeFromParent();this.neuBild()}
 }

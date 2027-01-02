@@ -52,7 +52,29 @@ const BAU={
  nashorn:{l:1.22,t:.62,h:.24,hy:-.06,k:.50,d:1.6,w:.17,rip:14,form:'nashorn',vb:[.24,.22,.12],hb:[.28,.21,.12],huf:3,rollt:.30},
  robbe:{l:1.36,t:.50,h:.26,hy:.02,k:.33,d:.80,w:.03,rip:13,form:'raub',breit:1.12,vb:[.12,.12,.13],hb:[.09,.17,.22],huf:0,rollt:.80},
  walross:{l:1.24,t:.66,h:.22,hy:.02,k:.31,d:1.45,w:.06,rip:14,form:'raub',breit:1.28,vb:[.17,.16,.15],hb:[.12,.18,.20],huf:0,rollt:.20},
- mammut:{l:.86,t:.50,h:.12,hy:.06,k:.36,d:1.55,w:.10,rip:14,form:'mammut',vb:[.30,.24,.07],hb:[.36,.22,.07],huf:3,rollt:.10}};
+ mammut:{l:.86,t:.50,h:.12,hy:.06,k:.36,d:1.55,w:.10,rip:14,form:'mammut',vb:[.30,.24,.07],hb:[.36,.22,.07],huf:3,rollt:.10},
+ // V22: Regenwald
+ jaguar:{l:1.06,t:.42,h:.25,hy:.09,k:.34,d:1.15,w:.05,rip:10,form:'raub',breit:1.20,vb:[.28,.27,.12],hb:[.30,.29,.15],huf:0,rollt:.85},
+ tiger:{l:1.12,t:.41,h:.25,hy:.09,k:.34,d:1.18,w:.06,rip:10,form:'raub',breit:1.14,vb:[.28,.28,.12],hb:[.31,.30,.15],huf:0,rollt:.85},
+ ozelot:{l:1.06,t:.36,h:.27,hy:.12,k:.30,d:.85,w:.03,rip:10,form:'raub',breit:1.10,vb:[.28,.28,.12],hb:[.31,.31,.16],huf:0,rollt:.85},
+ waldelefant:{l:.94,t:.56,h:.14,hy:.04,k:.34,d:1.5,w:.04,rip:14,form:'mammut',vb:[.31,.25,.07],hb:[.36,.23,.07],huf:3,rollt:.10},
+ riesenaffe:{l:.90,t:.52,h:.14,hy:.08,k:.33,d:1.4,w:.02,rip:11,form:'raub',breit:1.15,vb:[.36,.34,.14],hb:[.27,.23,.15],huf:0,rollt:.80},
+ riesenfaultier:{l:1.06,t:.58,h:.24,hy:.04,k:.32,d:1.6,w:.03,rip:16,form:'raub',breit:.95,vb:[.27,.25,.14],hb:[.26,.20,.15],huf:0,rollt:.75},
+ zwergflusspferd:{l:1.22,t:.62,h:.22,hy:.0,k:.52,d:1.25,w:.04,rip:14,form:'nashorn',vb:[.22,.19,.11],hb:[.25,.19,.11],huf:3,rollt:.25},
+ gaur:{l:1.02,t:.52,h:.30,hy:.02,k:.35,d:1.28,w:.24,rip:12,form:'huf',breit:1.18,vb:[.21,.23,.15],hb:[.25,.25,.18],huf:2,rollt:.30},
+ tapir:{l:1.02,t:.48,h:.28,hy:.04,k:.40,d:1.05,w:.05,rip:14,form:'huf',breit:.80,vb:[.22,.22,.13],hb:[.26,.23,.14],huf:3,rollt:.80},
+ pekari:{l:1.0,t:.48,h:.22,hy:.0,k:.44,d:.90,w:.07,rip:12,form:'huf',breit:.95,vb:[.20,.21,.14],hb:[.24,.23,.16],huf:2,rollt:.80},
+ okapi:{l:.90,t:.44,h:.50,hy:.30,k:.33,d:.95,w:.12,rip:12,form:'huf',vb:[.22,.28,.22],hb:[.26,.28,.24],huf:2,rollt:.40},
+ bongo:{l:.94,t:.44,h:.38,hy:.18,k:.31,d:1.0,w:.11,rip:12,form:'huf',vb:HUF,hb:HUFH,huf:2,rollt:.25},
+ muntjak:{l:.94,t:.40,h:.34,hy:.20,k:.33,d:.75,w:.06,rip:11,form:'huf',vb:HUF,hb:HUFH,huf:2,rollt:.30},
+ ameisenbaer:{l:1.02,t:.42,h:.24,hy:.04,k:.66,d:1.0,w:.04,rip:14,form:'raub',schmal:.45,vb:[.26,.24,.10],hb:[.28,.24,.11],huf:0,rollt:.85},
+ glyptodon:{l:1.20,t:.56,h:.18,hy:.0,k:.34,d:1.7,w:.02,rip:12,form:'nashorn',breit:1.05,vb:[.20,.16,.09],hb:[.25,.17,.10],huf:3,rollt:.15},
+ wasserschwein:{l:1.20,t:.56,h:.24,hy:.10,k:.44,d:1.0,w:.03,rip:13,form:'huf',breit:1.0,vb:[.22,.20,.11],hb:[.26,.22,.14],huf:3,rollt:.80},
+ nasenbaer:{l:1.10,t:.38,h:.24,hy:.04,k:.50,d:.80,w:.03,rip:13,form:'raub',schmal:.62,vb:[.26,.24,.08],hb:[.29,.25,.11],huf:0,rollt:.90},
+ mandrill:{l:1.0,t:.44,h:.16,hy:.10,k:.40,d:.95,w:.02,rip:12,form:'raub',breit:1.05,vb:[.32,.31,.12],hb:[.29,.27,.14],huf:0,rollt:.80},
+ bruellaffe:{l:1.02,t:.42,h:.14,hy:.12,k:.28,d:.80,w:.02,rip:13,form:'raub',breit:1.10,vb:[.32,.31,.13],hb:[.29,.28,.15],huf:0,rollt:.80},
+ kasuar:{l:.74,t:.40,h:.58,hy:.10,k:.22,d:.95,w:.02,rip:9,form:'vogel',vb:[.05,.05,.03],hb:[.28,.36,.34],huf:3,rollt:1.05},
+ waran:{l:1.62,t:.30,h:.34,hy:.02,k:.50,d:.72,w:.01,rip:16,form:'raub',schmal:.60,vb:[.18,.16,.10],hb:[.20,.18,.12],huf:0,rollt:.25}};
 
 // ---- Bausteine ----
 class Knochen extends Form{

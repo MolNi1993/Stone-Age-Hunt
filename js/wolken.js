@@ -38,7 +38,7 @@ export class Wolken{
 float w(vec3 p,float f){p*=f;vec3 i=floor(p),r=p-i;float d=9.;for(int c=-1;c<=1;c++)for(int b=-1;b<=1;b++)for(int a=-1;a<=1;a++){vec3 o=vec3(a,b,c),k=mod(i+o,f);vec3 q=o+h3(k+f*1.7)-r;d=min(d,dot(q,q));}return 1.-min(1.,sqrt(d));}
 void main(){vec3 p=vec3(u,z);gl_FragColor=vec4(w(p,4.)*.625+w(p,8.)*.25+w(p,16.)*.125,w(p,8.)*.625+w(p,16.)*.25+w(p,32.)*.125,w(p,3.),1.);}`,{z:v(0)});
   // eigene Kopie der Lichtwerte: waehrend eines Rundumbilds bleiben sie stehen, sonst saehe man die Kacheln
-  const E=this.E={};for(const k of['uSonne','uSonneF','uWo','uBoden'])E[k]=v(U[k].value.clone());E.uSH=v(U.uSH.value.map(x=>x.clone()));E.uHell=v(1);E.uDreh=v(0);
+  const E=this.E={};for(const k of['uSonne','uSonneF','uWo','uBoden'])E[k]=v(U[k].value.clone());E.uSH=v(U.uSH.value.map(x=>x.clone()));E.uDachL=v(new T.Color(0,0,0));E.uHell=v(1);E.uDreh=v(0);
   this.mat=K.fsq(LICHT.replace('precision highp float;precision highp int;','')+`precision highp sampler3D;uniform sampler3D tN;uniform vec3 kp;uniform float uDick,uJ;
 const float RE=1.2e6,GROB=96.;
 float phase(float m,float g){float k=1.+g*g-2.*g*m;return (1.-g*g)/(4.*PI*k*sqrt(k));}

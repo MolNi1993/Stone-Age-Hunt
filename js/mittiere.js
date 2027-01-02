@@ -3,9 +3,10 @@
 // Gastgeber: Huelle je Gast in S.gaeste, damit Tiere ihn bemerken, fliehen und angreifen (ki.js); packeTiere() fuer das, was ein Gast sehen kann.
 // Gast: S.gast=1, eigene Herden bleiben leer. Abbild ist ein Wesen, das statt eigener Einfaelle den Paketen folgt; Gang, Spuren, Laute, Sturz und
 // Zerlegen laufen wie immer. Wen er trifft, meldet er; ob das Tier stirbt, sagt der Gastgeber.
+import {HOCH} from './baumklettern.js';
 import {T} from './kern.js';import {Wesen,Herde,Zahm} from './ki.js';import {gestalt,koerpersprache} from './wolf.js';import {WERTE,TIERE,ZONE} from './arten.js';import {ARTEN} from './tier.js';
 const V=T.Vector3,PI=Math.PI,kl=T.MathUtils.clamp,mi=(a,b,t)=>a+(b-a)*t,dw=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const ZU=['grasen','wandern','schauen','wachsam','flucht','angriff','sprung','schlag','kreisen','weichen','drohen','aufrecht','schleichen','kauern','schlafen','beute','satt','tot','lauern','ducken','packen','sonnen'],ZONEN=[...Object.keys(ZONE),'Blut'];
+const ZU=['grasen','wandern','schauen','wachsam','flucht','angriff','sprung','schlag','kreisen','weichen','drohen','aufrecht','schleichen','kauern','schlafen','beute','satt','tot','lauern','ducken','packen','sonnen','klettern'],ZONEN=[...Object.keys(ZONE),'Blut'];
 export const TLANG=31,SICHT=320,MEIST=70;const SPAET=.2,KOPF=6;// ab hier zeigt der Gast, was vor .2 s war: Tiere kommen zehnmal je Sekunde
 let nr=0,herdeNr=0;
 const byte=(d,o,x,m)=>d.setUint8(o,kl(x/m,0,1)*255);
@@ -17,8 +18,8 @@ export function packeTiere(S,p,zahm){
  const L=S.tiere.filter(w=>!w.verhalten||w.verhalten!=='folge').map(w=>[w,Math.hypot(w.p.x-p.x,w.p.z-p.z)]).filter(q=>q[1]<SICHT).sort((a,b)=>a[1]-b[1]).slice(0,MEIST);if(zahm&&Math.hypot(zahm.p.x-p.x,zahm.p.z-p.z)<SICHT)L.unshift([zahm]);
  const b=new Uint8Array(KOPF+L.length*TLANG),d=new DataView(b.buffer);d.setUint32(0,performance.now()>>>0);d.setUint16(4,L.length);let o=KOPF;
  for(const[w]of L){const s=w.o;w.mitNr??=nr=nr%65535+1;
-  d.setUint16(o,w.mitNr);d.setUint8(o+2,TIERE.indexOf(w.art));d.setUint8(o+3,Math.max(0,ZU.indexOf(w.zu)));d.setFloat32(o+4,w.p.x);d.setFloat32(o+8,w.p.z);d.setUint16(o+12,((w.yaw/(2*PI)%1+1)%1)*65535);
-  byte(d,o+14,w.v,25);w.jung?byte(d,o+15,w.gr-.3,.6):byte(d,o+15,w.gr-.7,.8);byte(d,o+16,w.leben/w.max,1);byte(d,o+17,w.alarm,1.6);byte(d,o+18,w.T.maul||0,1);byte(d,o+19,s.fressen||0,1.5);byte(d,o+20,w.T.auf||0,1);byte(d,o+21,w.T.ruhe||0,1);byte(d,o+22,s.ruessel||0,1);
+  d.setUint16(o,w.mitNr);d.setUint8(o+2,TIERE.indexOf(w.art));d.setUint8(o+3,Math.max(0,ZU.indexOf(w.T.klettert&&!w.tot?'klettern':w.zu)));d.setFloat32(o+4,w.p.x);d.setFloat32(o+8,w.p.z);d.setUint16(o+12,((w.yaw/(2*PI)%1+1)%1)*65535);
+  byte(d,o+14,w.v,25);w.jung?byte(d,o+15,w.gr-.3,.6):byte(d,o+15,w.gr-.7,.8);byte(d,o+16,w.leben/w.max,1);byte(d,o+17,w.alarm,1.6);byte(d,o+18,w.T.maul||0,1);byte(d,o+19,s.fressen||0,1.5);byte(d,o+20,w.T.klettert?w.kl5?.y/HOCH:w.T.auf||0,1);byte(d,o+21,w.T.ruhe||0,1);byte(d,o+22,s.ruessel||0,1);
   d.setUint8(o+23,(w.tot&&!(w.tau>0)?1:0)|(w.brennt>0?2:0)|(s.droh?4:0)|(s.blick?8:0)|(w.tau>0?16:0)|(w.meineT||w.dakoT?32:0)|(w===zahm?64:0)|(w.jung?128:0));if(w===zahm){byte(d,o+15,w.alt,1);byte(d,o+22,w.leib?.wedelZ||0,1.5)}
   const k=s.blick;for(let i=0;i<3;i++)d.setInt8(o+24+i,k?kl([k.x,k.y,k.z][i],-1,1)*127:0);
   d.setUint8(o+27,Math.max(0,ZONEN.indexOf(w.zone)));d.setUint8(o+28,w.td?((Math.atan2(w.td.x,w.td.z)/(2*PI)+1)%1)*255:0);d.setUint8(o+29,w===zahm?(w.sitzt?1:0)|(w.liegt?2:0)|(w.liegtNieder?4:0):Math.max(0,(w.T.lahm||0)));d.setUint8(o+30,w.herde?w.herde.mitNr??=herdeNr=herdeNr%255+1:0);o+=TLANG}
@@ -30,7 +31,7 @@ export function huelle(Z,sag){return{mitspieler:1,art:'jaeger',p:Z.p,get partei(
 // Ein Gast hat ein Tier getroffen oder zerlegt
 export function getroffen(S,o,H){const w=S.tiere.find(x=>x.mitNr===o.nr);if(!w||w.tot||!ZONEN.includes(o.zone)||!(o.s>=0)||!Array.isArray(o.d)||!o.d.every(Number.isFinite))return;
  if(o.g>0){w.gift=14;w.giftS=Math.min(20,o.g)}if(o.b)w.brennt=5;if(o.dk)w.dakoT=(w.dakoT||0)+1;else w.gastT=(w.gastT||0)+1;
- w.treffer(o.zone,Math.min(400,o.s),new V(...o.d).normalize(),H,{typ:o.typ==='speer'?'speer':'pfeil',wucht:kl(+o.w||.5,0,2),harpune:!!o.hp})}
+ w.treffer(o.zone,Math.min(400,o.s),new V(...o.d).normalize(),H,{typ:o.typ==='speer'?'speer':'pfeil',stumpf:o.st?kl(+o.st||0,0,1):0,wucht:kl(+o.w||.5,0,2),harpune:!!o.hp})}
 // Leine der Harpune eines Gasts: o.x,o.z wo sie beginnt, o.l wie lang; gezogen wird in harpune.js
 export function geleint(S,o,H){const w=S.tiere.find(x=>x.mitNr===o.nr);if(!w||!H||!S.fremdeLeine)return;if(o.aus)return S.fremdeLeine(w,{aus:1});
  if([o.x,o.z,o.l].every(Number.isFinite)&&o.l>0&&o.l<26&&Math.hypot(o.x-H.p.x,o.z-H.p.z)<14&&Math.hypot(o.x-w.p.x,o.z-w.p.z)<45)S.fremdeLeine(w,o)}
@@ -71,7 +72,7 @@ function ohne(h){banden.delete(h.gastNr);const i=S.herden.indexOf(h);if(i>=0)S.h
 function ordne(){for(const h of banden.values())h.L.length=0;for(const w of da.values())if(w.herde.gastNr&&S.tiere.includes(w))w.herde.L.push(w);for(const h of[...banden.values()])if(h.L.length)h.leerT=0;else if((h.leerT=(h.leerT||0)+1)>30)ohne(h)}
 class Abbild extends Wesen{
  constructor(nr,art,x,z,yaw,gr){
-  super(S,art,x,z,yaw,H0);H0.L.length=0;this.mitNr=nr;this.gr=gr;this.T.g.scale.setScalar(gr);this.verhalten='folge';this.w=Object.create(this.w,{raub:{value:0}});this.sinnT=1e9;this.dreh=0;this.L=[];this.max=100;this.leben=100;this.herde={...H0,L:[this],mitte:this.p,m:this.p.clone(),panik:0,alarm(){}}}
+  super(S,art,x,z,yaw,H0);H0.L.length=0;this.mitNr=nr;this.gr=gr;this.T.g.scale.setScalar(gr);this.verhalten='folge';this.bild5=1;this.w=Object.create(this.w,{raub:{value:0}});this.sinnT=1e9;this.dreh=0;this.L=[];this.max=100;this.leben=100;this.herde={...H0,L:[this],mitte:this.p,m:this.p.clone(),panik:0,alarm(){}}}
  // eigene Einfaelle hat es keine: Es steht dort, wo der Gastgeber es sieht
  folge(){
   const L=this.L,t=this.S.zeitN-SPAET;while(L.length>2&&L[1].t<=t)L.shift();const a=L[0],b=L[1]||a,w=b===a?0:kl((t-a.t)/(b.t-a.t),0,1),dt=this.dt_,vor=t>b.t?kl(t-b.t,0,.3):0,o=this.o;
@@ -97,7 +98,7 @@ class Abbild extends Wesen{
  set festT(t){if(t>(this.fest_||0)+.3)melde({k:'fest',nr:this.mitNr,t:+t.toFixed(1)});this.fest_=t}
  // meine Treffer gehen an den Gastgeber, hier zuckt es nur
  treffer(zone,schaden,d,wer,info){if(this.tot)return 0;this.T.zuck=.6;this.T.ruck(d,kl((info?.wucht??.5)*this.w.wucht*.9,.02,1.2),true);if(info?.p&&this.S.blutAn!==false)this.wu=this.T.wunde(info.p,info.k,this.T.A.gr*.06*this.w.wunde);
-  const ich=wer===this.S.J;if(ich||wer?.d&&this.S.Si.von(wer.d.id)?.folge)melde({k:'treffer',dk:ich?0:1,nr:this.mitNr,zone,s:+schaden.toFixed(1),d:[d.x,d.y,d.z].map(x=>+x.toFixed(3)),typ:info?.typ,w:info?.wucht,g:this.gift>13?+this.giftS.toFixed(2):0,b:this.brennt>4?1:0,hp:ich&&info?.typ==='speer'&&!this.leine&&this.S.W.harpune?.an()?1:0});return schaden}}
+  const ich=wer===this.S.J;if(ich||wer?.d&&this.S.Si.von(wer.d.id)?.folge)melde({k:'treffer',dk:ich?0:1,nr:this.mitNr,zone,s:+schaden.toFixed(1),d:[d.x,d.y,d.z].map(x=>+x.toFixed(3)),typ:info?.typ,w:info?.wucht,g:this.gift>13?+this.giftS.toFixed(2):0,b:this.brennt>4?1:0,st:info?.stumpf?+info.stumpf.toFixed(2):0,hp:ich&&info?.typ==='speer'&&!this.leine&&this.S.W.harpune?.an()?1:0});return schaden}}
 
 // Der Wolf der Sippe: ein zahmes Tier ohne eigenen Willen, das den Paketen folgt (wolf.js ruht beim Gast)
 let zahm=null;

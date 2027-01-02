@@ -342,7 +342,7 @@ const teil={
  bild(dt){
   const{J}=this.ctx;
   if(!this.tun||this.ctx.zustand()!=='jagd')return;
-  J.gB.visible=J.gS.visible=J.gF.visible=J.gW.visible=false;J.nah?.verberge();
+  J.gB.visible=J.gS.visible=J.gF.visible=J.gW.visible=false;J.nah?.verberge();J.hw?.verberge();
   this.haende.zeige(this.tun.wie,this.tun.t,this.tun.hieb||0)},
 
  // ---------- Rechnung ----------

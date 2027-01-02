@@ -65,7 +65,8 @@
 #wehr>b.gut{color:#ffd08a}#wehr>b.boese{color:#ff8a5c}#wehr>b.an{animation:nkWort 1.2s}
 @keyframes nkWort{0%{opacity:0;translate:0 -6px}12%{opacity:1;translate:0 0}70%{opacity:1}100%{opacity:0;translate:0 8px}}
 #waffen [data-nah]{padding-bottom:1.75em}#waffen [hidden]{display:none}
-#waffen [data-nah].mit::after{content:'';position:absolute;right:-.3em;bottom:1.9em;width:.72em;height:.72em;border:2px solid currentColor;border-radius:50%;background:#120b07cc}
+#waffen [data-nah].mit::after{content:'';position:absolute;right:-.3em;bottom:1.9em;width:.72em;height:.72em;border:2px solid currentColor;border-radius:50%;background:conic-gradient(currentColor calc(var(--sz,1)*360deg),#120b07cc 0)}
+#waffen [data-nah].mit.mitKnapp::after{color:#ff8a5c}
 @media (prefers-reduced-motion:reduce){#wehr>b.an{animation-duration:1.2s;translate:none}}
 /* Finger: mit Keule und Bola sind es bis zu sechs Felder, auf schmalen Bildschirmen ruecken sie zusammen und vom Duck-Knopf weg */
 body[data-modus=touch] #waffen [data-nah].mit::after{right:.1em;bottom:.5em}
@@ -159,3 +160,16 @@ body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
 #hud.fliegt>:is(#waffen,#kreuz,#sinne,#angebot),#hud.fliegt #waffen{opacity:0!important}
 #hud.fliegt #tu{top:auto;bottom:max(28px,5vh)}
 .dank ul{margin:0 0 .8em;padding-left:1.2em}.dank li{margin:.35em 0;overflow-wrap:anywhere}.dank :is(p,li){max-width:72ch;line-height:1.5}.dank a{color:#ffd08a;text-underline-offset:3px}
+
+/* Abzeichen (V22): geschnitzte Knochenscheiben am Lederband, offene nur als Umriss */
+.abz-blatt ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5em,1fr));gap:.7em 1.1em}.abz-blatt ul+*{margin-top:1.1em}
+.abz-zahl{color:#cdbfa4}.abz-zahl b{font-size:1.7em;color:#ffd08a;margin-right:.15em}
+.abz{display:flex;align-items:center;gap:.8em;min-height:4.4em}
+.abz>i{flex:none;width:3.9em;height:3.9em;border-radius:49% 51% 50% 50%/51% 49% 52% 48%;display:grid;place-items:center;border:1.5px dashed #e9dcc03d;color:#e9dcc055}
+.abz>i .bild{width:2.3em;height:2.3em}
+.abz.da>i{border:2px solid #5b3d22;color:#3a2413;background:radial-gradient(circle at 36% 30%,#efe2c4,#cfb98f 58%,#9a8058);box-shadow:inset 0 0 0 3px #b79c6e,inset 0 -3px 7px #5a432566,0 2px 5px #000a}
+.abz span{display:flex;flex-direction:column;gap:.1em;min-width:0}.abz strong{color:#b9ab8f}.abz small{color:#a1947b;line-height:1.3}
+.abz.da strong{color:#f4e6c8}.abz.da small{color:#cfe3a0}.abz.da small.von{color:#cdbfa4}
+.abz-neu .bild{width:1.5em;height:1.5em;vertical-align:-.35em}
+/* Neues Spiel (V22) */
+.neu-blatt{max-width:42em}.neu-blatt ul{margin:.4em 0 1em;padding-left:1.2em}.neu-blatt li{margin:.35em 0;line-height:1.4}.neu-tun{display:flex;flex-wrap:wrap;gap:.8em}

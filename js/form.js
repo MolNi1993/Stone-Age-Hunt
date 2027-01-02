@@ -173,12 +173,19 @@ export function beilForm(){
  f.wickel(v3(0,0,.09),v3(0,0,-.07),.0166,28,.0021,C.leder);
  return f}
 // Schild aus gewundenem Flechtwerk, Mitte im Ursprung, Vorderseite nach -z, leicht gewoelbt
-export function schildForm(){
- const f=new Form,R=.31,woelb=r=>-.055*(1-(r/R)**2),ring=(r,d,c,m=0,o={})=>{const P=[];for(let i=0;i<=18;i++){const a=i/18*Math.PI*2;P.push(v3(Math.cos(a)*r,Math.sin(a)*r,woelb(r)+(o.z||0)))}f.rohr(P,d,c,m,{seg:7,sub:2,deckel:0,rau:.05})};
- for(let i=0;i<11;i++)ring(.018+i*.0265,.0148,i===4||i===8?C.ocker:i%2?C.hell:C.holz);
- ring(R,.019,C.leder,1);
- for(let i=0;i<9;i++){const x=-.24+i*.06,h=Math.sqrt(Math.max(0,.30*.30-x*x));f.rohr([v3(x,-h,.012),v3(x,0,woelb(Math.abs(x))+.022),v3(x,h,.012)],.0062,C.dunkel,0,{seg:6,sub:5})}
- for(let k=0;k<22;k++){const a=k/22*Math.PI*2;f.wickel(v3(Math.cos(a-.03)*R,Math.sin(a-.03)*R,0),v3(Math.cos(a+.03)*R,Math.sin(a+.03)*R,0),.0215,2,.0016,C.sehne)}
+// w: 0 heil, 1 angeschlagen (Rand aufgerissen), 2 kurz vor dem Ende (zwei tiefe Kerben, Spalt bis fast zur Mitte). Kerbe: Winkel, halbe Breite am Rand, Tiefe
+const KERBEN=[[],[[.95,.20,.085],[3.7,.13,.05]],[[.95,.42,.17],[3.7,.30,.12],[2.35,.10,.22],[5.3,.16,.07]]];
+export function schildForm(w=0){
+ const f=new Form,R=.31,woelb=r=>-.055*(1-(r/R)**2),PI2=Math.PI*2,K=KERBEN[w]||KERBEN[0];
+ // fehlt hier das Geflecht? a Winkel, r Abstand von der Mitte; jede Lage reisst etwas anders
+ const weg=(a,r,i=0)=>K.some(([k,b,t],n)=>{const u=(r-(R-t))/t;if(u<=0)return false;const d=Math.abs(Math.atan2(Math.sin(a-k),Math.cos(a-k)));return d<b*(.35+.65*u)*(1+.28*Math.sin(i*2.7+n*1.9))});
+ const ring=(r,d,c,m=0,o={})=>{const ort=a=>v3(Math.cos(a)*r,Math.sin(a)*r,woelb(r)+(o.z||0)),zieh=(a,b,ganz)=>{const n=ganz?18:Math.max(2,Math.round((b-a)/PI2*18)),P=[];for(let i=0;i<=n;i++)P.push(ort(a+(b-a)*i/n));/* lose Enden stehen etwas ab */if(!ganz){P[0].z+=.012+.010*Math.sin(r*90);P[n].z-=.014+.010*Math.cos(r*70)}f.rohr(P,ganz?d:t=>d*(Math.min(t,1-t)*n<.35?.72:1),c,m,{seg:7,sub:2,deckel:ganz?0:1,rau:.05})};
+  const N=144,L=Array.from({length:N},(_,i)=>!weg(i/N*PI2,r,o.i||0));if(L.every(Boolean)){zieh(0,PI2,true);return}
+  const s=L.findIndex((x,i)=>x&&!L[(i+N-1)%N]);for(let i=0;i<N;){if(!L[(s+i)%N]){i++;continue}let j=i;while(j<N&&L[(s+j)%N])j++;if(j-i>3)zieh((s+i)/N*PI2,(s+j-1)/N*PI2,false);i=j}};
+ for(let i=0;i<11;i++)ring(.018+i*.0265,.0148,i===4||i===8?C.ocker:i%2?C.hell:C.holz,0,{i});
+ ring(R,.019,C.leder,1,{i:11});
+ for(let i=0;i<9;i++){const x=-.24+i*.06,h=Math.sqrt(Math.max(0,.30*.30-x*x));/* die Staebe ragen ein Stueck in die Kerbe */let o=h,u=-h;if(w){const ab=(y0,s)=>{let y=y0;while(s*y>0&&weg(Math.atan2(y,x),Math.hypot(x,y)))y-=s*.01;return y===y0?y0:y+s*.022};o=ab(h,1);u=ab(-h,-1)}f.rohr([v3(x,u,.012),v3(x,(o+u)/2,woelb(Math.abs(x))+.022),v3(x,o,.012)],.0062,C.dunkel,0,{seg:6,sub:5})}
+ for(let k=0;k<22;k++){const a=k/22*Math.PI*2;if(w&&(weg(a-.05,R,11)||weg(a+.05,R,11)))continue;f.wickel(v3(Math.cos(a-.03)*R,Math.sin(a-.03)*R,0),v3(Math.cos(a+.03)*R,Math.sin(a+.03)*R,0),.0215,2,.0016,C.sehne)}
  f.platte((u,v)=>{const a=u*Math.PI*2,r=.075*v*(1+.06*Math.sin(a*5));return v3(Math.cos(a)*r,Math.sin(a)*r,-.071-.022*(1-v*v))},24,5,C.leder,1);
  f.rohr([v3(0,-.10,.012),v3(0,-.075,.055),v3(0,0,.066),v3(0,.075,.055),v3(0,.10,.012)],.0105,C.leder,1,{seg:8,sub:5});
  return f}

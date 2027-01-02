@@ -6,7 +6,10 @@
 // e[i] 1: Erdwall dahinter, l[i] 1: Wehrgang auf dem Erdwall, m[i] 1: hier steht eine Trockenmauer statt der Pfaehle, s[i] Zustand der Spiesse
 // Ebenen: Boden, Wehrgang, Torhaus und Turm, Turmspitze
 // Ringe: 'clan' ist der Hauptring, 'clan+1' der Vorwall darum. Jeder hat seinen eigenen Platz und Stand
-export const TEILE=['hecke','palisade','tor','graben','turm','spiesse','erdwall','wehrgang','mauer','torhaus','ausguck','riegel','eimer','pforte'];
+export const TEILE=['hecke','palisade','tor','graben','turm','spiesse','erdwall','wehrgang','mauer','torhaus','ausguck','riegel','eimer','pforte','schnur','pendel','bruecke','wassergraben','rollen'];
+// Teile mit nur einem Zustand 0..1 im Stand: b Bruecke, pe Pendel, ro und rp die beiden Lager Rollstaemme (je drei auf 1), sn Schnur. w.bo 1: die Bruecke ist gerade oben
+export const EIN={bruecke:'b',pendel:'pe',rollen:'ro',rollen2:'rp',schnur:'sn'};
+const hatE=(w,t)=>!!w.hat[t==='rollen2'?'rollen':t];
 export const VOR={ab:9,stufe:2,teile:['palisade','tor','hecke','erdwall','mauer']};
 export const grundId=id=>String(id).split('+')[0],lage=id=>+(String(id).split('+')[1]||0),teileVon=id=>lage(id)?VOR.teile:TEILE;
 // h: Arbeitsstunden fuer sechs Leute, k: Preis fuer das grosse Lager; eine Siedlung ist kleiner
@@ -26,7 +29,13 @@ export const BAU={
  // Balken vor dem Tor, Wassereimer an der Wand, Seitentor auf der Rueckseite fuer Ausfaelle
  riegel:{h:3,k:{knochen:2,fleisch:2},braucht:'tor'},
  eimer:{h:3,k:{fell:3},braucht:'palisade'},
- pforte:{h:6,k:{fell:3,knochen:4},braucht:'palisade',s:1}};
+ pforte:{h:6,k:{fell:3,knochen:4},braucht:'palisade',s:1},
+ // V22 (wehranlagen.js): Schnur mit Knochen weit draussen, Stamm am Seil vor dem Tor, Bruecke ueber den Graben, Wasser darin, Staemme unter der Krone
+ schnur:{h:3,k:{fell:2,knochen:4}},
+ pendel:{h:7,k:{fell:4,knochen:2,fleisch:4},braucht:'tor',s:1},
+ bruecke:{h:9,k:{fell:5,knochen:4,fleisch:5},braucht:['tor','graben'],s:2},
+ wassergraben:{h:12,k:{knochen:5,fleisch:9},braucht:'graben',s:2},
+ rollen:{h:8,k:{fell:4,fleisch:7},braucht:'wehrgang',s:2}};
 // So viel eines Stosses kommt am Tor mit Balken an; so breit ist das halbe Seitentor; Abschnitt, in dem es sitzt
 export const RIEGEL=.6,PFORTE=.62,pf=p=>Math.round(p.n/2);
 // das erste Teil, das vorher stehen muss und noch fehlt. Tor, Turm und Eimer brauchen nicht den ganzen Ring, nur das Stueck, an dem sie stehen
@@ -37,7 +46,7 @@ export const RING={clan:{r:22.5,n:24},sonst:{r:16.5,n:18},ki:{r:18,n:20}};
 // halbe Breite der Oeffnung; Hecke und Graben: Abstand der Mitte vom Ring und halbe Breite
 export const TOR=1.55,HECKE={ab:1.75,b:.5},GRABEN={ab:3.75,b:.9,tief:.95},SPIESS={ab:5.35,b:.45};
 // Was Holz aushaelt, in Schadenspunkten
-export const FEST={palisade:430,tor:340};
+export const FEST={palisade:430,tor:340,bruecke:280};
 // So viel eines Hiebs kommt an: Der Erdwall stuetzt die Pfaehle, gegen Stein hilft fast nur die Keule
 export const STEIN={keule:.75,axt:.3,speer:.12},ERDE=.65;
 const wucht=(w,i,wa)=>w.m?.[i]?STEIN[wa]??.3:w.e?.[i]?ERDE:1;
@@ -62,7 +71,7 @@ export const folge=n=>Array.from({length:n},(_,k)=>k?(k%2?(k+1)/2:n-k/2):0);
 
 export const neu=()=>({hat:{},bau:null,z:[],t:1,d:[],g:0,br:{},e:[],m:[],s:[],l:[]});
 // mal: Laenge des Rings gegen den kleinsten; Tor und Turm kosten immer gleich viel
-const laenge=(id,t,n)=>/tor|turm|ausguck|riegel|eimer|pforte/.test(t)||!n?1:n/(RING[grundId(id)]||RING.sonst).n;
+const laenge=(id,t,n)=>/tor|turm|ausguck|riegel|eimer|pforte|schnur|pendel|bruecke|rollen/.test(t)||!n?1:n/(RING[grundId(id)]||RING.sonst).n;
 // w: Stand des Rings. Was schon stueckweise steht, kostet nicht noch einmal
 const rest=(w,t,n)=>w&&n&&(LISTE[t]||t==='graben')?(t==='graben'?n-1-(w.g||0):offen(w,t,n).length)/(t==='graben'?n-1:n):1;
 export const preis=(id,t,n=0,w=null)=>Object.fromEntries(Object.entries(BAU[t].k).map(([a,k])=>[a,Math.max(1,Math.round(k*(grundId(id)==='clan'?1:.65)*laenge(id,t,n)*rest(w,t,n)))]));
@@ -91,8 +100,8 @@ function pruefe(p,w){for(const t of STUECKE)if(rundum(p,w,t))w.hat[t]=1;else del
 // Abschnitte abreissen: alles, was dort steht. Das Tor geht mit seinem Abschnitt
 export function reisse(p,w,L){
  let n=0;for(const i of L){let da=0;for(const k of LISTEN)if(w[k]?.[i]!==undefined){w[k][i]=undefined;da=1}if(!da)continue;n++;for(const k of['br','alt','ru','u'])if(w[k])delete w[k][i];
-  if(!i)for(const t of['tor','riegel','torhaus'])delete w.hat[t];if(i===pf(p))delete w.hat.pforte;if(i===1){delete w.hat.turm;delete w.hat.ausguck}}
- if(n){pruefe(p,w);if(!w.hat.wehrgang)delete w.hat.torhaus;if(!w.z.some(x=>x>0))delete w.hat.eimer}return n}
+  if(!i)for(const t of['tor','riegel','torhaus','pendel','bruecke'])delete w.hat[t];if(i===pf(p))delete w.hat.pforte;if(i===1){delete w.hat.turm;delete w.hat.ausguck}}
+ if(n){pruefe(p,w);if(!w.hat.wehrgang)delete w.hat.torhaus;if(!w.hat.graben){delete w.hat.bruecke;delete w.hat.wassergraben;w.bo=0}if(!w.z.some(x=>x>0))delete w.hat.eimer}return n}
 const feld=(id,n)=>n||(RING[grundId(id)]||RING.sonst).n;
 export const anteil=(id,w,n=0)=>{const b=w.bau;if(!b)return 0;const m=b.L?b.L.length/feld(id,n):b.von?1-b.von/(feld(id,n)-1):1;return kl(b.h/(stunden(id,b.t,n)*Math.max(m,1e-6)),0,1)};
 // h Stunden Arbeit; liefert das fertige Teil oder null
@@ -111,17 +120,17 @@ export function baue(p,w,h){
  if(w.hat.pforte||b.t==='pforte'&&q>=1)tuerfrei(p,w);
  if(q<1)return null;
  w.bau=null;if(einzeln){const alt=w.hat[b.t];if(rundum(p,w,b.t))w.hat[b.t]=1;return w.hat[b.t]&&!alt?b.t:'stueck'}
- w.hat[b.t]=1;if(b.t==='tor')w.t=1;return b.t}
+ w.hat[b.t]=1;if(b.t==='tor')w.t=1;if(EIN[b.t])w[EIN[b.t]]=1;if(b.t==='rollen')w.rp=1;return b.t}
 // Vor und hinter dem Seitentor bleibt der Weg frei: dort weder Hecke noch Spiesse noch Erdwall
 export function tuerfrei(p,w){const i=pf(p);for(const k of['d','s','e','l'])if(w[k]?.length>i)w[k][i]=undefined}
 // Ausbessern: h Stunden mal Leute, zuerst das Tor, dann das Schlechteste. menge: gleich so viel Zustand (der Spieler). Liefert, was sich geaendert hat
 export function bessere(w,h,leute,menge=h*leute*FLICK){
  // [Liste, Stelle, Rang, Aufwand]; Stein zu setzen dauert doppelt so lange
- let was=0;const L=[];if(w.hat.tor&&w.t<1)L.push([w,'t',w.t-1,1]);w.z.forEach((x,i)=>{if(x<1&&!w.br[i])L.push([w.z,i,x,w.m?.[i]?2:1])});for(const A of[w.d,w.s||[]])A.forEach((x,i)=>{if(x<1)L.push([A,i,x+1,1])});
+ let was=0;const L=[];if(w.hat.tor&&w.t<1)L.push([w,'t',w.t-1,1]);w.z.forEach((x,i)=>{if(x<1&&!w.br[i])L.push([w.z,i,x,w.m?.[i]?2:1])});for(const A of[w.d,w.s||[]])A.forEach((x,i)=>{if(x<1)L.push([A,i,x+1,1])});for(const t in EIN)if(hatE(w,t)&&(w[EIN[t]]??1)<1)L.push([w,EIN[t],w[EIN[t]]+(t==='bruecke'?-.5:.5),1]);
  L.sort((a,b)=>a[2]-b[2]);
  for(const[A,i,,q]of L){if(menge<=1e-9)break;const alt=A[i],n=Math.min(1-alt,menge/q);menge-=n*q;was+=n;A[i]=alt+n;if(A===w.z&&w.ru?.[i]&&A[i]>.99)delete w.ru[i]}
  return was}
-export const flicke=(w,i,n)=>{if(i===0&&w.hat.tor)w.t=Math.min(1,w.t+n);else if(w.z[i]!==undefined)w.z[i]=Math.min(1,w.z[i]+n)};
+export const flicke=(w,i,n)=>{if(i===0&&w.hat.tor){if(w.t<1)w.t=Math.min(1,w.t+n);else if(w.hat.bruecke&&w.b<1)w.b=Math.min(1,w.b+n)}else if(w.z[i]!==undefined)w.z[i]=Math.min(1,w.z[i]+n)};
 export const heil=w=>{const L=[...w.z.filter(x=>x!==undefined),...w.hat.tor?[w.t]:[]];return L.length?L.reduce((a,b)=>a+b,0)/L.length:1};
 // Steht dort Holz im Weg? auf: das Tor ist gerade offen
 export const steht=(w,i)=>(w.z[i]??0)>0;
@@ -130,7 +139,7 @@ export const luecke=(w,i,auf)=>i===0?!torZu(w,auf):!steht(w,i);
 export const umzaeunt=(p,w)=>w.z.length>0&&w.z.filter(x=>x!==undefined).length>=p.n;
 // ein Hieb auf Abschnitt i (0: das Tor) mit der Waffe wa. Liefert true, wenn das Holz oder der Stein gerade nachgibt
 export function hieb(w,i,n,wa){
- if(i===0){if(!(w.t>0))return false;w.t=Math.max(0,w.t-n*(w.hat.riegel?RIEGEL:1)/FEST.tor);if(w.t===0)delete w.br[0];return w.t===0}
+ if(i===0){if(!(w.t>0))return false;/* vor dem Tor steht die hochgezogene Bruecke */if(w.hat.bruecke&&w.bo&&(w.b??1)>0){w.b=Math.max(0,(w.b??1)-n/FEST.bruecke);return false}w.t=Math.max(0,w.t-n*(w.hat.riegel?RIEGEL:1)/FEST.tor);if(w.t===0)delete w.br[0];return w.t===0}
  if(!(w.z[i]>0))return false;w.z[i]=Math.max(0,w.z[i]-n*wucht(w,i,wa)/FEST.palisade);if(w.z[i]===0)delete w.br[i];return w.z[i]===0}
 
 // ---------- Feuer ----------
@@ -143,6 +152,7 @@ export function brenne(p,w,dt,regen=0,los=Math.random){
   g+=(a<16?GLUT.an:-GLUT.weg)*dt-regen*GLUT.regen*dt;
   if(g<=0){delete w.br[i];delete w.alt[i];continue}
   w.br[i]=Math.min(1,g);
+  if(!i&&w.hat.bruecke&&w.bo&&(w.b??1)>0){w.b=Math.max(0,(w.b??1)-GLUT.brand*w.br[0]*dt);continue}
   if(!i){w.t=Math.max(0,w.t-GLUT.brand*w.br[0]*dt);if(w.t===0){aus.push(0);delete w.br[0];delete w.alt[0]}continue}
   w.z[i]=Math.max(0,w.z[i]-GLUT.brand*(w.e?.[i]?.6:1)*w.br[i]*dt);(w.ru??={})[i]=Math.min(1,(w.ru[i]||0)+w.br[i]*dt*.05);
   if(w.z[i]===0){aus.push(i);delete w.br[i];delete w.alt[i];continue}
@@ -150,7 +160,7 @@ export function brenne(p,w,dt,regen=0,los=Math.random){
  return aus}
 // Untergraben: n Handgriffe Erde an Abschnitt i. Unter Stein liegt mehr, ein Erdwall rutscht nach. true: Er sackt weg
 export const GRABE={holz:1/12,erde:1/16,stein:1/22};
-export function untergrabe(w,i,n=1){if(i===0||!steht(w,i))return false;w.u??={};w.u[i]=Math.min(1,(w.u[i]||0)+n*GRABE[w.m?.[i]?'stein':w.e?.[i]?'erde':'holz']);if(w.u[i]<.999)return false;delete w.u[i];delete w.br[i];w.z[i]=0;return true}
+export function untergrabe(w,i,n=1){if(i===0||!steht(w,i))return false;w.u??={};/* durch den Graben laeuft Wasser nach */if(w.hat.wassergraben)n*=.35;w.u[i]=Math.min(1,(w.u[i]||0)+n*GRABE[w.m?.[i]?'stein':w.e?.[i]?'erde':'holz']);if(w.u[i]<.999)return false;delete w.u[i];delete w.br[i];w.z[i]=0;return true}
 export function loesche(w,i,n=.5){if(!w.br[i])return false;w.br[i]-=n;if(w.br[i]<=0){delete w.br[i];if(w.alt)delete w.alt[i]}return true}
 
 // ---------- Gerechnete Kaempfe ----------
@@ -158,25 +168,31 @@ export function loesche(w,i,n=.5){if(!w.br[i])return false;w.br[i]-=n;if(w.br[i]
 export function wert(p,w){
  if(!w)return 0;const s=w.z.reduce((a,b)=>a+(b>0?b:0),0)/p.n,q=s*(w.hat.tor?.45+.55*w.t:.45),d=w.d.reduce((a,b)=>a+(b||0),0)/p.n;
  const mit=A=>(A||[]).reduce((a,x,i)=>a+(x&&w.z[i]>0?w.z[i]:0),0)/p.n,sp=(w.s||[]).reduce((a,b)=>a+(b||0),0)/p.n;
- return .17*q+.04*d+.05*(w.hat.graben?1:(w.g||0)/p.n)+.05*(w.hat.turm?1:0)+.025*mit(w.e)+.035*mit(w.m)+.015*sp+.035*mit(w.l)+.02*(w.hat.torhaus&&w.t>0?1:0)+.01*(w.hat.riegel&&w.t>0?1:0)+.01*(w.hat.eimer?1:0)+.01*(w.hat.pforte?1:0)}
+ return .17*q+.04*d+.05*(w.hat.graben?1:(w.g||0)/p.n)+.05*(w.hat.turm?1:0)+.025*mit(w.e)+.035*mit(w.m)+.015*sp+.035*mit(w.l)+.02*(w.hat.torhaus&&w.t>0?1:0)+.01*(w.hat.riegel&&w.t>0?1:0)+.01*(w.hat.eimer?1:0)+.01*(w.hat.pforte?1:0)
+  +.02*(w.hat.bruecke?w.b??1:0)+.02*(w.hat.wassergraben?1:0)+.0125*(w.hat.rollen?(w.ro??1)+(w.rp??1):0)+.015*(w.hat.pendel?w.pe??1:0)+.005*(w.hat.schnur?1:0)}
 // Spuren eines Kampfs, den niemand gesehen hat. los: Zufall 0..1
 export function spuren(p,w,verloren,los){
  if(!w)return;if(w.hat.tor)w.t=verloren?0:Math.max(.1,w.t-.2-.5*los());
- for(let k=0;k<(verloren?3:1+Math.floor(los()*2));k++){const i=1+Math.floor(los()*(p.n-1));if(w.z[i]>0)w.z[i]=Math.max(verloren?0:.1,w.z[i]-.3-.6*los());if(w.d[i]>0)w.d[i]=Math.max(0,w.d[i]-.5);if(w.s?.[i]>0)w.s[i]=Math.max(0,w.s[i]-.5)}}
+ for(let k=0;k<(verloren?3:1+Math.floor(los()*2));k++){const i=1+Math.floor(los()*(p.n-1));if(w.z[i]>0)w.z[i]=Math.max(verloren?0:.1,w.z[i]-.3-.6*los());if(w.d[i]>0)w.d[i]=Math.max(0,w.d[i]-.5);if(w.s?.[i]>0)w.s[i]=Math.max(0,w.s[i]-.5)}
+ for(const t in EIN)if(hatE(w,t))w[EIN[t]]=Math.max(0,Math.round(((w[EIN[t]]??1)-(verloren?.5:.2)-.4*los())*100)/100)}
 
 // ---------- Wege ----------
 // bremst: 0..1, so viel Tempo bleibt; sticht: Schaden je Sekunde; tief: so weit steht man unter dem Rand
 export function gelaende(p,w,x,z){
  const d=abstand(p,x,z)-p.r;if(d<.9||d>6)return null;
- const quer=Math.abs(dw(p.tor,richtung(p,x,z)))*p.r;if(quer<TOR+.5)return null;
+ const quer=Math.abs(dw(p.tor,richtung(p,x,z)))*p.r,nass=w.hat.wassergraben;if(quer<TOR+.5){const t=w.hat.bruecke&&!ueber(p,w,x,z)?grabenTief(p,w,x,z):0;return t>.2?{bremst:nass?.28:.42,sticht:0,tief:t,i:0,nass}:null}
  const i=abschnitt(p,x,z),e=Math.abs(d-HECKE.ab),k=w.d[i]||0;
  if(k>.05&&e<HECKE.b)return{bremst:1-.68*k,sticht:5*k,tief:0,i};
  const sp=w.s?.[i]||0;if(sp>.05&&Math.abs(d-SPIESS.ab)<SPIESS.b)return{bremst:1-.5*sp,sticht:7*sp,tief:0,i,spiess:1};
- const t=grabenTief(p,w,x,z);return t>.2?{bremst:.42,sticht:0,tief:t,i}:null}
+ const t=grabenTief(p,w,x,z);return t>.2?{bremst:nass?.28:.42,sticht:0,tief:t,i,nass}:null}
 // Bogen des Grabens [Anfang, Ende] ab der Torrichtung, im Bogenmass; vor dem Tor bleibt ein Damm
-export function grabenBogen(p,w){if(!w?.g)return null;const s=PI2/p.n,a=(TOR+.5)/p.r;return w.g>=p.n-1?[a,PI2-a]:[s*.5,s*(w.g+.5)]}
+// Mit Zugbruecke geht er ganz herum
+export const rundherum=(p,w)=>!!w.hat?.bruecke&&w.g>=p.n-1;
+// liegt dort gerade die Bruecke?
+export const ueber=(p,w,x,z)=>!!w.hat.bruecke&&!w.bo&&Math.abs(Math.sin(dw(p.tor,richtung(p,x,z))))*abstand(p,x,z)<1.40&&Math.cos(dw(p.tor,richtung(p,x,z)))>0;
+export function grabenBogen(p,w){if(!w?.g)return null;if(rundherum(p,w))return[0,PI2];const s=PI2/p.n,a=(TOR+.5)/p.r;return w.g>=p.n-1?[a,PI2-a]:[s*.5,s*(w.g+.5)]}
 export function grabenTief(p,w,x,z){
- const f=Math.abs(abstand(p,x,z)-p.r-GRABEN.ab);if(f>=GRABEN.b||!w?.g)return 0;const[a,b]=grabenBogen(p,w),q=((richtung(p,x,z)-p.tor)%PI2+PI2)%PI2,e=Math.min(q-a,b-q)*(p.r+GRABEN.ab);
+ const f=Math.abs(abstand(p,x,z)-p.r-GRABEN.ab);if(f>=GRABEN.b||!w?.g)return 0;const[a,b]=grabenBogen(p,w),q=((richtung(p,x,z)-p.tor)%PI2+PI2)%PI2,e=rundherum(p,w)?9:Math.min(q-a,b-q)*(p.r+GRABEN.ab);
  return e<=0?0:GRABEN.tief*Math.min(1,(GRABEN.b-f)/.42)*Math.min(1,e/.8)}
 // zertretene Erde: Kreise [x,z,r] fuer die Bodenmaske, nur wo schon gebaut ist
 // Erdwall innen hinter den Pfaehlen: Krone 1 m hoch, laeuft zum Lager und zu den Enden hin aus
@@ -191,7 +207,7 @@ export function erdHoehe(p,w,x,z){
  const l=b*p.r,links=m(i-1)?9:(f+.5)*l,rechts=m(i+1)?9:(.5-f)*l,tor=Math.abs(q)*l-TOR-.55,e=Math.max(0,Math.min(1,Math.min(links,rechts,tor)/1.3));
  let h=form(i);const n=(i+Math.sign(f)+p.n)%p.n;if(m(n)&&gang(w,n)!==gang(w,i))h+=(form(n)-h)/2*(1-Math.min(1,(.5-Math.abs(f))*l/.7));return h*e*e*(3-2*e)}
 // Was Fuesse an dieser Stelle tiefer (Graben) oder hoeher (Erdwall, unter 0) stehen als das Gelaende
-export const relief=(p,w,x,z)=>grabenTief(p,w,x,z)-erdHoehe(p,w,x,z);
+export const relief=(p,w,x,z)=>(w.hat?.bruecke&&ueber(p,w,x,z)?0:grabenTief(p,w,x,z))-erdHoehe(p,w,x,z);
 export function kahl(p,w){
  const L=[];for(let i=0;i<p.n;i++){const h=w.d[i]!==undefined,g=w.g&&(i===0?w.g>=p.n-1:i<=w.g),z=w.z[i]!==undefined,sp=w.s?.[i]!==undefined;if(!h&&!g&&!z&&!sp)continue;
   for(const q of[-.33,0,.33]){const a=winkel(p,i)+q*PI2/p.n;if(g)L.push([...punkt(p,a,p.r+GRABEN.ab-.3),1.1]);if(h)L.push([...punkt(p,a,p.r+HECKE.ab-.2),.5]);if(z)L.push([...punkt(p,a,p.r),-.4]);if(sp)L.push([...punkt(p,a,p.r+SPIESS.ab),.4])}}

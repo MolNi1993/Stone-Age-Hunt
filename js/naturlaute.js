@@ -31,6 +31,10 @@ export class Naturlaute{
   const z=this.zelt,d=z?Math.hypot(z.x-c.x,z.z-c.z):99,drin=z&&d<z.r*.85;if(z)this.ort=(this.ort||new V).set(z.x,W.hoehe(z.x,z.z)+z.ho*.55,z.z);
   const rz=z?sm(reg,.03,.5)*(1-sm(d,z.r+2,z.r+13)):0,rs=sm(reg,.03,.5)*this.see;ton.dauer('regen_zelt',.95*rz,this.ort||null,.8);ton.dauer('regen_see',.8*rs,null,1.4);
   /* der gewoehnliche Regen macht dafuer Platz, sonst gehen beide darin unter */const f=Math.round((1-Math.max(drin?.6:.3*rz,.45*rs))*20)/20;if(f!==(ton.regenF??1)){ton.regenF=f;if(ton.u)ton.umgebung(ton.u)}
+  // Wald am Tag: irgendwo trommelt ein Specht; nachts ruft der Uhu. Am See quaken im Fruehling und Sommer abends die Froesche (V22)
+  const gr=(1-(W.wuestig||0))*(1-(W.tropisch||0)),st=S.Uhr?.stunde??12;if(frei&&gr>.6&&reg<.3&&r()<.03){const a=r()*6.283,q=28+r()*60,x=c.x+Math.cos(a)*q,y=c.z+Math.sin(a)*q;
+   if(W.maske(x,y,0)>.45&&(!WEIT||W.meer(x,y)<-60)){const p=new V(x,W.hoehe(x,y)+9,y);if(S.nacht)this.ruf('eule',.85,p,50,.95+r()*.1);else if(st>6&&st<18)this.ruf('specht',.75,p,42,.95+r()*.1)}}
+  const ab=(st>18?sm(st,18.5,20.5):1-sm(st,1.5,4)),warm=S.winter||U.uSchnee.value>.08||U.uJz.value>.45||st>4&&st<18.4?0:1;let fr=0;if(frei&&gr>.6&&warm){const se=S.uferArt?.(c)?.[0]||0;if(se>.05)fr=se*(1-sm(S.wasserAb(c),4,40))}ton.dauer('froesche',Math.round(.62*fr*ab*20)/20,null,3);
   // es taut: von Zelten und Zweigen tropft es
   let baum=null;if(sn>.03&&tau>.2)W.stamm(c.x,c.z,12,(x,y)=>{const e=Math.hypot(x-c.x,y-c.z);if(!baum||e<baum.e)baum={x,z:y,e}});const nah=Math.max(z?1-sm(d,z.r+1,z.r+10):0,baum?.85*(1-sm(baum.e,2,11)):0);
   ton.dauer('tauwasser',(.15+.55*nah)*sm(tau,.25,.9)*sm(sn,.03,.25)*(S.nacht?.4:1),null,1.8);

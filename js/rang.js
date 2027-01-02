@@ -23,7 +23,8 @@ export const QUELLEN={
  handel:{n:2,tag:6},gabe:{n:3,tag:6},malerei:{n:3,tag:9},
  bund:{n:20,tag:20},geburt:{n:10,tag:20},findel:{n:15,tag:15},gross:{n:30,tag:60},legende:{n:40,tag:80},wettkampf:{n:10,tag:20},unterwegs:{n:12,tag:30},geschichten:{n:15,tag:15},rat:{n:8,tag:8},treffen:{n:20,tag:100},winter:{n:20,tag:40},
  insel:{n:5,tag:20},tiefe:{n:6,tag:24},kapitel:{n:45,tag:90},hunger:{n:-8,tag:8},verloren:{n:-20,tag:60},grausam:{n:-40,tag:120},angriff:{n:-10,tag:20}};
-export const WILD={rentier:4,hirsch:6,wisent:8,pferd:6,wolf:3,loewe:15,saebel:20,krokodil:18,auerochse:12,moschus:12,vielfrass:10,hyaene:6,wildschwein:7,kamel:7,steinbock:7,luchs:8,strauss:7,wildesel:5,saiga:4,gazelle:4,biber:3,otter:3,wfuchs:2,mammut:20,baer:20,nashorn:18,robbe:5,walross:15,klein:1};
+export const WILD={rentier:4,hirsch:6,wisent:8,pferd:6,wolf:3,loewe:15,saebel:20,krokodil:18,auerochse:12,moschus:12,vielfrass:10,hyaene:6,wildschwein:7,kamel:7,steinbock:7,luchs:8,strauss:7,wildesel:5,saiga:4,gazelle:4,biber:3,otter:3,wfuchs:2,mammut:20,baer:20,nashorn:18,robbe:5,walross:15,klein:1,
+ /* V22 */jaguar:13,tiger:18,ozelot:6,waldelefant:20,riesenaffe:18,riesenfaultier:19,zwergflusspferd:10,gaur:14,tapir:7,pekari:4,okapi:7,bongo:8,muntjak:4,ameisenbaer:7,glyptodon:16,wasserschwein:4,nasenbaer:3,mandrill:6,bruellaffe:4,kasuar:8,waran:8};
 export const RECHTE={begleiter:0,garten:0,floss:1,fallen:2,einbaum:2,wall:2,handel:2,zug:3,zug4:4,aufgaben:4,frieden:4,buendnis:5,lager:6,kriegsziel:6,nachfolger:6};
 // Zustimmung: ab diesem Wert mag dich jemand; so viele muessen es sein; ab dann ist die Aelteste einverstanden
 export const SIPPE={mag:50,anteil:.6,aelteste:60,mindest:2};

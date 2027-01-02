@@ -1,12 +1,13 @@
 // Menschen auf der Buehne: Bewegung je Bild, Detailstufen, Fallen und Liegen, Waffen in der Hand und am Boden, Nahkampf.
 // Buehne reicht die oeffentlichen Teile durch: S.falle, S.aufstehen, S.bewaffne, S.waffeWeg, S.ziele, S.schlage, S.schiesse.
 import {T,U,Q} from './kern.js';import {MenschSturz} from './menschsturz.js';import {sehnenpunkt,parteiVon} from './kampf.js';import {loslassen} from './klettern.js';import {geschont} from './personen.js';
-import {Form,C,v3,teil,werkstoff,speerForm,bogenForm,keulenForm,beilForm,pfeilForm} from './form.js';
+import {Form,C,v3,teil,werkstoff,speerForm,bogenForm,keulenForm,beilForm,pfeilForm} from './form.js';import {dolchForm,wurfholzForm,blasrohrForm,schleuder22Form} from './waffenform.js';
 const V=T.Vector3,kl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,mi=T.MathUtils.lerp;
 const _a=new V,_b=new V,_c=new V,_x=new V,_y=new V,_z=new V,_q=new T.Quaternion,_m=new T.Matrix4,OBEN=new V(0,1,0),VORN=new V(0,0,-1);
 // Waffen: Enden im Raum der Waffe (Spitze, Griffende) und Dicke, damit sie am Boden richtig liegen
 const WAFFE={speer:{form:speerForm,e:[[0,0,-1.08],[0,0,1.08]],r:.016},bogen:{form:bogenForm,e:[[0,.72,0],[0,-.72,0]],r:.018},
- keule:{form:keulenForm,e:[[0,0,-.58],[0,0,.13]],r:.034},axt:{form:beilForm,e:[[0,0,-.52],[0,0,.14]],r:.022}};
+ keule:{form:keulenForm,e:[[0,0,-.58],[0,0,.13]],r:.034},axt:{form:beilForm,e:[[0,0,-.52],[0,0,.14]],r:.022},
+ dolch:{form:dolchForm,e:[[0,0,-.23],[0,0,.09]],r:.016},wurfholz:{form:()=>wurfholzForm(0),e:[[0,.17,-.47],[0,0,.11]],r:.022},blas:{form:blasrohrForm,e:[[0,0,-1.30],[0,0,.02]],r:.017},stein:{form:()=>schleuder22Form(1),e:[[0,0,-.62],[0,0,0]],r:.02}};
 const LIEGEN=8,DINGE=16;
 
 export class Figuren{
@@ -58,7 +59,7 @@ export class Figuren{
    // Hiebwaffe: die Schneide zeigt nach vorn unten
    _y.set(0,-.55,.85).applyAxisAngle(OBEN,t.g.rotation.y);_y.addScaledVector(f,-_y.dot(f));
    if(_y.lengthSq()<1e-3)_y.set(1,0,0).addScaledVector(f,-f.x);
-   _y.normalize().negate();_z.copy(f).negate();_x.crossVectors(_y,_z);w.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}}
+   _y.normalize().negate();_z.copy(f).negate();_x.crossVectors(_y,_z);w.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z));/* das Rohr beginnt hinter der Hand, am Mund */if(t.wa==='blas')w.position.addScaledVector(f,-.17)}}
  // Speerstoss: Die Spitze bleibt im Koerper des Gegners, statt hinten wieder herauszukommen. Dafuer gleitet der Schaft durch die Haende zurueck.
  // Nur fuers Auge, Treffer und Schaden rechnet schlage. w.position steht noch auf der Hand; liefert, wie weit der Schaft zurueck muss
  stoesst(dt,t,f){
