@@ -27,7 +27,7 @@ void main(){vec4 w=MO*vec4(position,1.);vec3 n=normalize(mat3(MO)*nS.xyz);vec3 k
  if(g.y<.42){vec3 x=cross(b,g),y=cross(g,a);float d=dot(a,x);float q=length(x*dFdx(vW)+y*dFdy(vW))/max(abs(d),1e-9);float ab=(1.-vW)/max(q,.05);if(ab>vD*(1.1+.9*(r2.g-.5))&&q>.02||vW<.3)discard;}
  // flache Haut reisst am Rand auf, an Schraegen rutscht ein Teil ab
  float halt=smoothstep(.18,.62,g.y+(r.g-.5)*.5+(r2.r-.5)*.25-.16*vZ);if(g.y>=.42&&vD*halt<.012)discard;
- vec3 n=normalize(mix(g,vN,.55)+vec3(r2.r-.5,.25,r2.b-.5)*.42);vec3 c=vec3(.80,.84,.90)*(.93+.12*r2.g);float sh=schatten(vP,n);gl_FragColor=vec4(nebel(beleuchte(c,.62,vec3(.03),n,V,vP,mix(.72,1.,smoothstep(.0,.04,vD)),sh),vP),1.);}`})}
+ vec3 n=normalize(mix(g,vN,.55)+vec3(r2.r-.5,.25,r2.b-.5)*.42);vec3 c=vec3(.80,.84,.90)*(.93+.12*r2.g);float sh=schatten(vP,n);schnee_=1.;gl_FragColor=vec4(nebel(beleuchte(c,.62,vec3(.03),n,V,vP,mix(.72,1.,smoothstep(.0,.04,vD)),sh),vP),1.);}`})}
  // steht es still und gehoert es zu den Bauten? Was sich seit dem letzten Blick bewegt hat (Waffen, Umhaenge, Tiere), bekommt keinen Schnee
  ruht(m){const e=m.matrixWorld.elements,a=this.lag.get(m);if(a&&a[0]===e[12]&&a[1]===e[13]&&a[2]===e[14]&&a[3]===e[0])return true;this.lag.set(m,[e[12],e[13],e[14],e[0]]);return false}
  suche(){const{S}=this,c=S.K.C.position,M=new Set([S.mat,S.matWind,S.L?.mat].filter(Boolean)),p=this._p??=new V,ohne=new Set([S.J?.wurzel,...S.leute.map(t=>t.g),...S.tiere.map(w=>w.T?.g||w.g)].filter(Boolean));this.warte=[];

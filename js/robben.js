@@ -98,6 +98,7 @@ export class Flosser extends Wesen{
   if(this.zu!=='wachsam')this.setz('wachsam');
   this.kopf5=1;if(this.alarm>.40)o.blick=this.blickzu(F.p,1);else this.umsehen(dt);
   if(this.alarm<.34&&this.zt>this.dau){if(this.ruhT<0)this.setz('wandern');else{this.setz('schlafen');this.dau=zf(13,34)}}}
+ klappmuetze(dt,d){this.walross(dt,d)}
  walross(dt,d){
   if(this.im==='wasser')return this.schwimme(dt,d);
   const o=this.o,F=this.F,w=this.w,nahe=!imWasser(F)&&F.leben>0;this.ruhT-=dt;this.tz=0;const zuF=Math.atan2(F.p.x-this.p.x,F.p.z-this.p.z),ab=Math.abs(dw(this.yaw,zuF));
@@ -198,14 +199,14 @@ export function kante(x){const W=C.W,E=W.land.ku;if(E.offen(x)>.55)return null;c
 const RU=new Map;
 export function rudel(i){if(RU.has(i))return RU.get(i);const q=rudel_(i);RU.set(i,q);return q}
 function rudel_(i){
- const r=hz(i,1,602),x=(i+.2+.6*hz(i,0,601))*ZX;if(r>.74||Math.abs(x)>9000)return null;const wal=r<.17,z=kante(x);if(z===null)return null;
- return{k:'r'+i,i,x,z,art:wal?'walross':'robbe',n:wal?3+Math.floor(hz(i,2,603)*4.99):2+Math.floor(hz(i,2,603)*3.99)}}
+ const r=hz(i,1,602),x=(i+.2+.6*hz(i,0,601))*ZX;/* V23: wo bisher nichts lag, liegt manchmal eine Klappmuetze; nicht dort, wo die Geschichte ihre Robben braucht */const kl5=r>.74&&r<.92&&Math.abs(x+375)>500;if(r>.74&&!kl5||Math.abs(x)>9000)return null;const wal=r<.17,z=kante(x);if(z===null)return null;
+ return{k:'r'+i,i,x,z,art:wal?'walross':kl5?'klappmuetze':'robbe',n:kl5?1+Math.floor(hz(i,2,603)*2.4):wal?3+Math.floor(hz(i,2,603)*4.99):2+Math.floor(hz(i,2,603)*3.99)}}
 function rest(q){const m=w5().wild?.[q.k];if(!m)return q.n;if(heute()-m[0]>=ERHOLT){delete w5().wild[q.k];return q.n}return Math.min(q.n,m[1])}
 const lebend=h=>h.L.filter(w=>!w.tot&&!w.weg);
 function fort(e){for(const w of lebend(e.h))C.Lb.raus(w);C.Lb.ohne(e.h);da.delete(e.q.k)}
 // ein Tier hinlegen: Festeis nahe der Kante, Robben gern auch auf einer Scholle davor
 function lege(e){const S=C.S,q=e.q,W=C.W,g=WERTE[q.art],n=e.h.L.length;
- if(q.art==='robbe'&&Math.random()<.45){const L=Sch()?.L().filter(s=>s.r>2.3&&s.d<420&&Math.abs(s.x-q.x)<70&&s.z>q.z+4&&s.z<q.z+75&&!S.tiere.some(b=>b.e===s))||[];if(L.length){const s=L[Math.random()*L.length|0],a=Math.random()*6.28,r=s.r*.25*Math.random(),x=s.x+Math.sin(a)*r,z=s.z+Math.cos(a)*r;if(hyp(x-S.J.p.x,z-S.J.p.z)>60){S.tiere.push(new Flosser(S,q.art,x,z,zf(0,6.28),e.h,{e:s,loch:[s.x+s.r+3,s.z]}));return true}}}
+ if(q.art!=='walross'&&Math.random()<.45){const L=Sch()?.L().filter(s=>s.r>2.3&&s.d<420&&Math.abs(s.x-q.x)<70&&s.z>q.z+4&&s.z<q.z+75&&!S.tiere.some(b=>b.e===s))||[];if(L.length){const s=L[Math.random()*L.length|0],a=Math.random()*6.28,r=s.r*.25*Math.random(),x=s.x+Math.sin(a)*r,z=s.z+Math.cos(a)*r;if(hyp(x-S.J.p.x,z-S.J.p.z)>60){S.tiere.push(new Flosser(S,q.art,x,z,zf(0,6.28),e.h,{e:s,loch:[s.x+s.r+3,s.z]}));return true}}}
  for(let v=0;v<26;v++){const x=q.x+(g.schwer?(n-q.n/2)*2.6+zf(-1.6,1.6):zf(-26,26)),k=kante(x);if(k===null)continue;const z=k-(g.schwer?zf(3.2,11):zf(2.2,8.5));if(W.hw(x,z)<.10||W.hw(x,z)>2.6||W.normale(x,z).y<.86)continue;if(S.tiere.some(b=>hyp(b.p.x-x,b.p.z-z)<(g.schwer?2.1:1.7))||hyp(x-S.J.p.x,z-S.J.p.z)<45)continue;
   let lz=k+1;while(lz<k+14&&!nass(x,lz))lz+=1;S.tiere.push(new Flosser(S,q.art,x,z,(Math.random()<.6?0:PI)+zf(-.9,.9),e.h,{loch:[x,lz+1.5]}));return true}
  return false}
@@ -218,7 +219,7 @@ export const robben={name:'robben',hole5:q=>{if(an&&!C.S.gast&&!da.has(q.k))stel
  bereit(ctx){C=ctx;const S=C.S;S.flosser=abbild;S.treibkoerper=(w,v)=>new Treib(w,v)},
  auf(){an=true;da=new Map;bau=[]},ab(){an=false;da=new Map;bau=[]},leere(){da=new Map;bau=[]},
  hoert:{zerlegt(w){const n=w.w.tran;if(n){const v=C.v5();v.tran=(v.tran||0)+n;C.tipp('tran14',C.t('v14.robbe.tran'))}}},
- bild(){const e=an&&bau[0];if(!e||C.S.gast)return;if(!da.has(e.q.k)||e.noch<=0){bau.shift();return}e.noch--;if(!lege(e))e.fehlt=(e.fehlt||0)+1},
+ bild(){const e=an&&bau[0];if(!e||C.S.gast)return;if(!da.has(e.q.k)||e.noch<=0){bau.shift();return}if(!C.S.Nach.hol(e.q.art))return;e.noch--;if(!lege(e))e.fehlt=(e.fehlt||0)+1},
  selten(){const S=C.S,J=C.J,W=C.W;if(!an||S.gast||!W.meer||!Sch())return;
   for(const w of S.tiere)if(w.e&&w instanceof Flosser&&!Sch().L().includes(w.e)){const e=Sch().L().find(q=>q.id===w.e.id);if(e){if(w.heim.e===w.e)w.heim.e=e;w.e=e}}
   else if(!w.e&&w instanceof Flosser&&w.heim?.e&&!Sch().L().includes(w.heim.e)){const e=Sch().L().find(q=>q.id===w.heim.e.id);if(e)w.heim.e=e}

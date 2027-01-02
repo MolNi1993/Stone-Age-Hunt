@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>A realistic Ice Age survival and hunting game that runs right in your browser</b><br>
-  A story in thirteen chapters · Twelve clans · Play together or against each other · A clan of a hundred · Walls, towers and sieges · Faith and blessings · Hard winters · Fifty legendary animals · Rounds in six arenas · Rainforest, desert, ice coast and deep caves · Family · Horses, reindeer, a mammoth and a wolf · Ten languages
+  A story in thirteen chapters · Twelve clans · Play together or against each other · A clan of a hundred · Walls, towers and sieges · Faith and blessings · Hard winters · Ninety-nine legendary animals · Rounds in six arenas · Rainforest, desert, ice coast and deep caves · Family · Horses, reindeer, a mammoth and a wolf · Ten languages
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: free to play, no reuse" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Runs with WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 22.0" src="https://img.shields.io/badge/Version-22.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 23.0" src="https://img.shields.io/badge/Version-23.0-success"></a>
   <img alt="Internet is only used to load the game" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,31 +33,31 @@ Fifteen thousand years ago. One valley, one clan, one winter. You start as a nob
 
 **Download:** the game as a ZIP is on the [Releases page](../../releases/latest). Requires a current browser with WebGL 2. Mouse and keyboard, touch and gamepads are supported.
 
-**Trailer:** the video for version 22 is attached to the [latest release](../../releases/latest).
+**Trailer:** the video for version 23 is attached to the [latest release](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Main menu with the clan around the campfire">
-  <img src="docs/screenshots/02-rainforest-falls.jpg" width="49%" alt="A waterfall drops over a high rock face into a pool in the rainforest">
-  <img src="docs/screenshots/03-forest-clearing.jpg" width="49%" alt="Forest elephants and wild pigs wade through the water of a wide clearing">
-  <img src="docs/screenshots/04-okapi-rain.jpg" width="49%" alt="An okapi with striped legs stands between ferns in heavy rain">
-  <img src="docs/screenshots/05-white-tiger.jpg" width="49%" alt="A white tiger in mid-leap over a clearing">
-  <img src="docs/screenshots/06-glyptodon.jpg" width="49%" alt="A glyptodon with a domed shell of bony plates grazes in tall grass">
-  <img src="docs/screenshots/07-canopy-macaws.jpg" width="49%" alt="Red and blue macaws fly over the treetops of the rainforest">
-  <img src="docs/screenshots/08-anaconda.jpg" width="49%" alt="A huge anaconda glides from the bank into dark water">
-  <img src="docs/screenshots/09-drawbridge.jpg" width="49%" alt="A drawbridge is being raised in front of a palisade with watchtowers at sunrise">
-  <img src="docs/screenshots/10-fire-council.jpg" width="49%" alt="Clan members raise their hands at the evening council by the fire">
-  <img src="docs/screenshots/11-deer-herd.jpg" width="49%" alt="Giant deer with huge antlers run through yellow grass by a lake">
-  <img src="docs/screenshots/12-story-fire.jpg" width="49%" alt="An old woman tells stories by the fire while others listen">
-  <img src="docs/screenshots/13-black-aurochs.jpg" width="49%" alt="A black aurochs breaks through a palisade">
-  <img src="docs/screenshots/14-ashen-cat.jpg" width="49%" alt="A grey sabre-toothed cat in mid-leap over snow">
-  <img src="docs/screenshots/15-ibex-ridge.jpg" width="49%" alt="An ibex with very long horns on a grassy ridge against the morning light">
-  <img src="docs/screenshots/16-night-pack.jpg" width="49%" alt="Hyenas circle a person with a torch at night">
-  <img src="docs/screenshots/17-camel-storm.jpg" width="49%" alt="A huge camel walks through a sandstorm">
-  <img src="docs/screenshots/18-red-gate.jpg" width="49%" alt="Two groups run at each other in a red desert gorge">
-  <img src="docs/screenshots/19-the-hall.jpg" width="49%" alt="Two fighters face each other by a fire in an underground hall">
-  <img src="docs/screenshots/20-stone-circle.jpg" width="49%" alt="Two groups fight around a fire in a stone circle">
-  <img src="docs/screenshots/21-ice-people.jpg" width="49%" alt="In chapter eleven a hunter walks into the camp of the People of the Ice">
-  <img src="docs/screenshots/22-desert.jpg" width="49%" alt="A hunter walks along the crest of a dune in the low sun">
+  <img src="docs/screenshots/02-field-journal.jpg" width="49%" alt="The field journal with a charcoal drawing, facts and a story for every animal">
+  <img src="docs/screenshots/03-red-deer.jpg" width="49%" alt="A red deer stag with large antlers stands in a misty autumn meadow">
+  <img src="docs/screenshots/04-moose-mist.jpg" width="49%" alt="A moose walks through the mist of the moor">
+  <img src="docs/screenshots/05-polar-bear.jpg" width="49%" alt="A polar bear walks across the sea ice towards the viewer">
+  <img src="docs/screenshots/06-flamingos.jpg" width="49%" alt="Flamingos stand in the shallow water of the oasis">
+  <img src="docs/screenshots/07-oryx-desert.jpg" width="49%" alt="Oryx antelopes cross the desert between rock needles and dry shrubs">
+  <img src="docs/screenshots/08-dust-devil.jpg" width="49%" alt="A dust devil wanders across the dry plain">
+  <img src="docs/screenshots/09-cheetah.jpg" width="49%" alt="A cheetah chases a gazelle across the desert">
+  <img src="docs/screenshots/10-elasmotherium.jpg" width="49%" alt="An elasmotherium, a huge woolly rhino relative with one long horn, charges through the grass">
+  <img src="docs/screenshots/11-leopard-night.jpg" width="49%" alt="The eyes of a leopard glow at the edge of the firelight">
+  <img src="docs/screenshots/12-sun-halo.jpg" width="49%" alt="A ring of light around the sun above the ice coast">
+  <img src="docs/screenshots/13-rainforest-falls.jpg" width="49%" alt="A waterfall drops over a high rock face into a pool in the rainforest">
+  <img src="docs/screenshots/14-forest-clearing.jpg" width="49%" alt="Forest elephants and wild pigs wade through the water of a wide clearing">
+  <img src="docs/screenshots/15-white-tiger.jpg" width="49%" alt="A white tiger in mid-leap over a clearing">
+  <img src="docs/screenshots/16-glyptodon.jpg" width="49%" alt="A glyptodon with a domed shell of bony plates grazes in tall grass">
+  <img src="docs/screenshots/17-anaconda.jpg" width="49%" alt="A huge anaconda glides from the bank into dark water">
+  <img src="docs/screenshots/18-drawbridge.jpg" width="49%" alt="A drawbridge is being raised in front of a palisade with watchtowers at sunrise">
+  <img src="docs/screenshots/19-story-fire.jpg" width="49%" alt="An old woman tells stories by the fire while others listen">
+  <img src="docs/screenshots/20-black-aurochs.jpg" width="49%" alt="A black aurochs breaks through a palisade">
+  <img src="docs/screenshots/21-ashen-cat.jpg" width="49%" alt="A grey sabre-toothed cat in mid-leap over snow">
+  <img src="docs/screenshots/22-ice-people.jpg" width="49%" alt="In chapter eleven a hunter walks into the camp of the People of the Ice">
   <img src="docs/screenshots/23-oasis.jpg" width="49%" alt="Palms and still water at an oasis">
   <img src="docs/screenshots/24-free-camp.jpg" width="49%" alt="A small camp seen from above, with stone in front, stakes at the sides and two watchtowers">
   <img src="docs/screenshots/25-walls.jpg" width="49%" alt="A great camp behind a stone wall with a ditch, a gatehouse and a tall lookout tower">
@@ -86,7 +86,7 @@ The pictures show the game at its highest graphics level, some of them without t
 - **Clan against clan:** in the Wide Land each player can lead a clan of their own. Trade, make an alliance or go to war with each other, while the computer plays the other clans
 - **Rounds in six arenas:** short fights without your own clan, for up to eight fighters. Free for all, team fight, hold the fire or steal the totem, in a red desert gorge, on two river banks, on shore ice, in a stone circle, between two palisade yards or in a pillared hall under the earth. Everyone has the same strength. You can play alone against bots, or with friends using the download. Your saved game is not touched
 - **Faith and blessings:** offerings, feasts, worthy graves and great hunts please the ancestors and the spirits of the animals. In return they grant one blessing a day, six in all. With Raven Flight you glide over the land for 30 seconds and see friend and foe from above, while your body kneels defenceless. This faith was made up for the game
-- **Legendary animals:** hunters and strangers tell of fifty animals unlike any other, among them a white mammoth, a black aurochs that breaks through palisades and a sabre-toothed cat that leaps twice. Ask about them, follow three tracks and face the animal. You can win a lasting advantage from them, and two of the animals do not have to die: one can be tamed, the other leads you to something buried in the sand
+- **Legendary animals:** hunters and strangers tell of ninety-nine animals unlike any other, among them a white mammoth, a black aurochs that breaks through palisades and a sabre-toothed cat that leaps twice. Ask about them, follow three tracks and face the animal. You can win a lasting advantage from them, and two of the animals do not have to die: one can be tamed, the other leads you to something buried in the sand
 - **Seasons and winters:** when the story is over or switched off, the larches turn gold in autumn, two days of snow come every 14 days in the game, and spring covers the land in fresh green and wild flowers. In summer butterflies dance over the meadows and fireflies glow at night. In autumn cranes fly south in long wedges, gathering brings in more and giant deer lock antlers, crops grow faster in spring, and calves and foals run beside their mothers. In winter the fields rest, everyone eats more, and hungry wolves go for the store at night. Boots leave tracks, breath turns to mist, and the children build a mammoth out of snow and throw snowballs. On the second evening everyone celebrates the longest night by the fire
 - **A land full of events:** northern lights, shooting stars, a solar eclipse and rainbows appear in the sky, a great herd of reindeer passes through, and along the way you come across wounded people, abandoned camps and mammoth bones, wild bees in summer that only let you near their honey with a torch, and mushrooms in the autumn woods
 - **Contests, stories and a chronicle:** test yourself with bow, spear or in a footrace against your own people and friendly tribes. In the evening the eldest tells old stories by the fire, and the chronicle records day by day what happened to your clan, with a hunting book of every kind of animal and your longest shot
@@ -139,6 +139,9 @@ The pictures show the game at its highest graphics level, some of them without t
 - **A rainforest in the east:** giant trees with buttress roots, lianas, a winding river, a waterfall and a clearing where the animals come for salt. Warm rain falls almost every day, and mist rises afterwards
 - **Twenty-five animals of the rainforest:** jaguars, tigers and ocelots, forest elephants, a giant ape, giant ground sloths, tapirs, okapis, mandrills, harpy eagles, an anaconda and many more. Cats and monkeys climb the trees, and each kind has a legendary animal of its own
 - **Badges and a larger skill tree:** every legendary animal you bring down earns you a badge that makes you better at hunting its kin for good. The skill tree has four branches with eight skills each
+- **A field journal:** the first time you watch an animal, its charcoal drawing appears in your journal. Bring one down to learn its weight, speed and habits, and bring down its legendary counterpart to complete the page. There are 109 pages
+- **At least twenty kinds of animals in every land:** red deer, moose, polar bears, snow leopards, cheetahs, oryx, elasmotheriums, flamingos, eagle owls and many more
+- **Living weather and light:** gusts run through grass and trees, dust devils and tumbleweeds cross the desert, mountains cast their shadow over whole valleys, and on cold days a ring of light stands around the sun
 
 ## Controls
 
@@ -254,7 +257,7 @@ The buttons on the screen show icons. Some of them only appear when you can use 
 - **Any system with Python:** run `python -m http.server 8000` in the project folder and open `http://localhost:8000`.
 - Opening `index.html` directly does not work, because browsers block modules loaded from files.
 
-The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 269 MB.
+The game runs best in Chrome or Edge with a dedicated graphics card. If it stutters, start the graphics test in the settings or choose a lower graphics level. The first start loads about 285 MB.
 
 ## Host it yourself
 
@@ -262,7 +265,7 @@ The project folder is the finished website. There is no build step: any static w
 
 ## Privacy
 
-The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 21 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
+The game loads only its own files and sends nothing anywhere. Progress and settings are stored in your browser. Saves from versions 3.0 to 6.0 can be continued in the Valley, saves from versions 7 to 22 in the mode they belong to. Only when you play together does the game exchange data, and only between the computers of the players.
 
 ## Credits and license
 

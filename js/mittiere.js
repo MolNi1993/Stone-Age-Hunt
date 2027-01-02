@@ -121,7 +121,7 @@ export function nimmTiere(b,Lb,jetzt){
  if(!S?.gast||b.length<KOPF)return;const d=new DataView(b.buffer,b.byteOffset,b.length),t=d.getUint32(0)/1000,n=d.getUint16(4),v=jetzt-t;if(b.length<KOPF+n*TLANG)return;
  ver=ver===null||Math.abs(v-ver)>5||v<ver?v:ver+(v-ver)*.004;S.zeitN=jetzt-ver;const hier=new Set;let zDa=false;
  for(let i=0,o=KOPF;i<n;i++,o+=TLANG){
-  const nr=d.getUint16(o),art=TIERE[d.getUint8(o+2)],x=d.getFloat32(o+4),z=d.getFloat32(o+8);if(!art||!ARTEN[art]||!Number.isFinite(x+z)||fort.has(nr))continue;hier.add(nr);
+  const nr=d.getUint16(o),art=TIERE[d.getUint8(o+2)],x=d.getFloat32(o+4),z=d.getFloat32(o+8);if(!art||!ARTEN[art]&&!S.Nach?.hol(art)||!Number.isFinite(x+z)||fort.has(nr))continue;hier.add(nr);
   const f=d.getUint8(o+23),u=k=>d.getUint8(o+k)/255,e={t,x,z,yaw:d.getUint16(o+12)/65535*2*PI,zu:ZU[d.getUint8(o+3)]||'grasen',v:u(14)*25,leben:u(16),alarm:u(17)*1.6,maul:u(18),fressen:u(19)*1.5,auf:u(20),ruhe:u(21),ruessel:u(22),tot:!!(f&1),brennt:!!(f&2),droh:!!(f&4),blick:f&8?new V(d.getInt8(o+24)/127,d.getInt8(o+25)/127,d.getInt8(o+26)/127):null,taumel:!!(f&16),zone:ZONEN[d.getUint8(o+27)]||'Blut',td:u(28)*2*PI,lahm:d.getUint8(o+29)};
   if(f&64){zDa=true;zahmer(e,u(15),e.lahm);continue}
   let w=da.get(nr);if(w&&(w.art!==art||!S.tiere.includes(w))){da.delete(nr);if(S.tiere.includes(w))Lb.raus(w);w=null}

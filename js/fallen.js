@@ -652,7 +652,7 @@ const teil={
    if(r<kl(2.55-1.05*w.T.A.gr*w.gr,.30,.86)||weit||q.t>.45){w.aufDecke=null;this.einbruch(f,w);break}}
   if(F.zu!=='beute')return;
   // gespeicherter Fang: erst in der Naehe wird daraus wieder ein Koerper
-  if(!f.w&&d<BUEHNE&&(S.gibtArt(F.fang.art)))this.legeHinein(f);
+  if(!f.w&&d<BUEHNE&&S.Nach.hol(F.fang.art))this.legeHinein(f);
   if(f.w&&d>130){Lb.raus(f.w);Lb.ohne(f.w.herde);f.w=null}
   const w=f.w;
   if(!w)return;

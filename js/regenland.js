@@ -1,7 +1,7 @@
 // Was im Regenwald steht (V22): Riesenbaeume mit Brettwurzeln, Wuergefeigen, Palmen, Baumfarne, Bambus, Lianen, grosse Blattpflanzen, gestuerzte Riesen und Seerosen.
 // Aufbau wie wuestenland.js: Masse und Fernbilder gibt es sofort, Koerper und Bilder erst, wenn man sich naehert. Den Boden tauscht wuestenland.js, sein Aussehen steht in waldboden.js.
 // Die acht Baumarten haben die Nummern 8 bis 15 in den Baumlisten der Welt; fern zeichnet sie derselbe Schattierer wie alle Baeume, mit eigenen Blaettern (v22/werk/waldfern.py).
-import {T,U,Q,hole,entpacke,bild,tex2,leereReihe,material,lagenTausch,lagenMip,gemeinsam,VIERK,streifen,belege} from './kern.js';import {plan} from './nachschub.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {REGENWALD} from './regenwald.js';
+import {PF,PFAD} from './graspfad.js';import {T,U,Q,hole,entpacke,bild,tex2,leereReihe,material,lagenTausch,lagenMip,gemeinsam,VIERK,streifen,belege} from './kern.js';import {plan} from './nachschub.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {REGENWALD} from './regenwald.js';
 const KA=256,A='assets/wald/',DINGE=17,LADEN=1300,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},kl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot;
 export const ART0=8;const RIESE=8,KUPPEL=9,MITTE=10,FEIGE=11,PALME=12,FARN=13,UNTER=14,BAMBUS=15;
 // Halbmesser des Stamms bei Groesse 1, daran stoesst man sich
@@ -31,11 +31,11 @@ void main(){if(uPass<.5&&(weg(vF.x)||vorAugen(vP,0.)))discard;vec4 a=texture(tDF
  vec3 c=tonR(a.rgb,vR,smoothstep(.55,1.,vL/uH));if(vF.w>.05){float g=fract(vR*37.+vL*.23);if(uPass<.5&&fract(floor(vP.x*7.)*.37+floor(vP.y*7.)*.61+floor(vP.z*7.)*.83)<vF.w*.62)discard;c=mix(c,vec3(.030,.020,.013)*(.5+g),smoothstep(.05,.5,vF.w)*.93);}
  float ao=vAO*mix(.62,1.,smoothstep(1.5,max(6.,uH*.6),vL)),sh=schatten(vP,vec3(0.));gl_FragColor=vec4(nebel(laubLicht(c,n,V,vP,ao,sh)+durch(c,n,ao)+glanz(n,V,ao,sh),vP),A);}`;
 // ---------- Pflanzen am Boden ----------
-const vPfl=`attribute vec3 iX;attribute vec4 pos4,nor4;uniform vec4 uDrueck[8],uFrei[3];varying vec3 vP,vN;varying vec2 vU;varying vec4 vX;void main(){vec4 w=instanceMatrix*vec4(position.xyz,1.);vec3 o=instanceMatrix[3].xyz;
+const vPfl=`${PFAD}attribute vec3 iX;attribute vec4 pos4,nor4;uniform vec4 uDrueck[8],uFrei[3];varying vec3 vP,vN;varying vec2 vU;varying vec4 vX;void main(){vec4 w=instanceMatrix*vec4(position.xyz,1.);vec3 o=instanceMatrix[3].xyz;
 #ifdef NAH
  w.xyz=mix(o,w.xyz,smoothstep(.22,.70,distance(o+vec3(0.,clamp(cameraPosition.y-o.y,0.,.8),0.),cameraPosition)));for(int i=0;i<2;i++)if(length(o.xz-uFrei[i].xy)<uFrei[i].z){gl_Position=vec4(0.,0.,-9.,1.);return;}
 #endif
- vN=normalize(mat3(instanceMatrix)*normal.xyz);float f=pos4.w;vec3 p=wind(w.xyz,f*f*.11*length(instanceMatrix[1].xyz),iX.y*6.28);p.y+=blaetter(p)*.012*f;
+ vN=normalize(mat3(instanceMatrix)*normal.xyz);float f=pos4.w;vec3 p=wind(w.xyz,f*f*.11*length(instanceMatrix[1].xyz),iX.y*6.28);p.y+=blaetter(p)*.012*f;{vec2 pf=pfad(o.xz)*sqrt(f);p.xz+=pf*.30;p.y-=length(pf)*.20;}
  for(int i=0;i<8;i++){vec2 d=p.xz-uDrueck[i].xz;float l=length(d);if(l<uDrueck[i].w&&abs(p.y-uDrueck[i].y)<2.5){float k=(1.-l/uDrueck[i].w)*sqrt(f);p.xz+=d/(l+.01)*k*.40;p.y-=k*.22;}}
  vP=p;vU=uv;vX=vec4(iX,nor4.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 // 5 Palmwedel, 11 Banane, 14 Farn: mit Luft. 6 Pachira (ab u 4 ihre Rinde, Bild 7), 8 Calathea, 9 Anthurie, 16 Seerose: dichte Koerper. 2 Moos, 10 Wurzeln
@@ -73,7 +73,7 @@ export class Regenland{
    // Baeume: die Koerper in die Nahlisten der Welt
    const v=nd=>bb.kopfV+bb.vNah(nd).replaceAll('position.y*uS*.012','position.y*uS*.0072'),mats={};
    for(let t=ART0;t<ART0+8;t++){mats[t]=(nd,uB)=>{const e=W.G['baum'+t+(nd?'n':'')];return material({name:'baum',side:T.DoubleSide,a2c:nd,uniforms:{...d,uL:{value:e.schicht},uH:{value:e.h},uS:{value:e.s},uB},v:v(nd),f:nd?fLaub(bb):fHolz(bb)})}}
-   const pfl=nah=>material({name:nah?'kraut':'baum',side:T.DoubleSide,a2c:true,uniforms:{...d,...W.drueck},defines:nah?{NAH:1}:{},v:vPfl,f:fPfl(W.LAUB)}),mB=pfl(0),mK=pfl(1),lod=k=>W.G[k].lod.map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g});
+   const pfl=nah=>material({name:nah?'kraut':'baum',side:T.DoubleSide,a2c:true,uniforms:{...d,...W.drueck,...PF},defines:nah?{NAH:1}:{},v:vPfl,f:fPfl(W.LAUB)}),mB=pfl(0),mK=pfl(1),lod=k=>W.G[k].lod.map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g});
    await this.pause();{const g=new T.Group,R=K.R,alt=R.getRenderTarget();if(!K.Mu)for(const m of[mB,mK])g.add(new T.InstancedMesh(lod('rfarn0')[0],m,1));for(const nd of[0,1])g.add(new T.Mesh(lod('baum8'+(nd?'n':''))[1],mats[8](nd,{value:new T.Vector2(0,1)})));R.setRenderTarget(K.rt);const p=R.compileAsync(g,K.C,K.S);R.setRenderTarget(alt);await Promise.race([p.catch(()=>0),new Promise(r=>setTimeout(r,15e3))])}
    for(let t=ART0;t<ART0+8;t++){W.baumDazu(t,mats[t]);await this.pause()}
    const viel=Math.max(1,(Q.busch/64)**2*.8);

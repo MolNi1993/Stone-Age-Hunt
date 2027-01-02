@@ -1,7 +1,7 @@
 // Viele Leute in wenigen Auftraegen (V9): Wer in der groben Stufe steht, wird nicht mehr einzeln gezeichnet. Alle mit demselben Netz und
 // demselben Hautbild teilen sich einen Auftrag je Stoff. Knochen und Farben stehen in einer Datentextur, eine Zeile je Person.
 // Die Shader sind dieselben wie sonst (tier.js), nur kommen die persoenlichen Werte aus der Zeile statt aus uniforms: das Aussehen bleibt gleich.
-import {T,takt,klon} from './kern.js';import {lagen} from './welt.js';import {ROCK,NACKT} from './tier.js';
+import {T,takt,klon} from './kern.js';import {lagen} from './welt.js';import {duenn} from './haarduenn.js';import {ROCK,NACKT} from './tier.js';
 const KN=25,SP=KN*4,TEILE=['haut','hart','haar','mensch'];
 const WERTE=[['uTonH','vec4'],['uTonL','vec3'],['uTonS','vec3'],['uTonP','vec3'],['uWest','vec4'],['uMus','float'],['uMusF','vec3'],['uMalK','vec3'],['uMalF','vec3'],['uTracht','float'],['uHose','vec3'],['uSchuh','vec3']];
 const NR=Object.fromEntries(WERTE.map(([n],i)=>[n,i])),BREIT=SP+TEILE.length*WERTE.length,XYZW={float:'x',vec3:'xyz',vec4:'xyzw'};
@@ -23,19 +23,6 @@ vec4 zeilenwert(int i){return texelFetch(tSchar,ivec2(i,int(uAb+.5)+gl_InstanceI
  k.name=m.name;return k}
 
 // ---------- Haare ----------
-// Nur jede n-te Straehne, dafuer breiter. Eine Straehne beginnt mit zwei Punkten an der Wurzel (huv.y 0), danach folgen Paare links und rechts
-function duenn(g,n=6,breit=2.1){return g.userData.duenn??=(()=>{
- const u=g.attributes.huv.array,p=g.attributes.position.array,z=g.attributes.position.count,I=g.index.array,neu=new Int32Array(z).fill(-1),L=[];let s=-1,nimm=false;
- for(let i=0;i<z;i++){if(!u[i*4+1]&&(!i||u[i*4-3])){s++;nimm=Math.imul(s+1,2654435761)>>>0<4294967296/n}if(nimm){neu[i]=L.length;L.push(i)}}
- const G=new T.BufferGeometry,fertig=new Map;
- for(const k in g.attributes){const a=g.attributes[k];if(fertig.has(a)){G.setAttribute(k,fertig.get(a));continue}
-  const A=new a.array.constructor(L.length*a.itemSize);L.forEach((i,j)=>{for(let q=0;q<a.itemSize;q++)A[j*a.itemSize+q]=a.array[i*a.itemSize+q]});
-  const b=new T.BufferAttribute(A,a.itemSize,a.normalized);fertig.set(a,b);G.setAttribute(k,b)}
- const P=G.attributes.position.array;
- for(let j=0;j+1<L.length;j++){const a=L[j],b=a+1;if(L[j+1]!==b||u[a*4+1]!==u[b*4+1])continue;
-  for(let q=0;q<3;q++){const m=(p[a*4+q]+p[b*4+q])/2;P[j*4+q]=Math.max(-32767,Math.min(32767,m+(p[a*4+q]-m)*breit));P[(j+1)*4+q]=Math.max(-32767,Math.min(32767,m+(p[b*4+q]-m)*breit))}j++}
- const J=[];for(let i=0;i<I.length;i+=3)if(neu[I[i]]>=0&&neu[I[i+1]]>=0&&neu[I[i+2]]>=0)J.push(neu[I[i]],neu[I[i+1]],neu[I[i+2]]);
- G.setIndex(new T.BufferAttribute(L.length<65536?Uint16Array.from(J):Uint32Array.from(J),1));G.boundingSphere=g.boundingSphere;return G})()}
 const vielfach=g=>{const G=new T.InstancedBufferGeometry;for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setIndex(g.index);G.instanceCount=0;G.boundingSphere=g.boundingSphere;return G};
 // Weg damit, ohne die Puffer mitzunehmen: die gehoeren der Figur, von der sie geliehen sind
 const gibFrei=m=>{const G=m.geometry;for(const k in G.attributes)if(k!=='iZ')delete G.attributes[k];G.index=null;G.dispose();m.material.dispose()};
@@ -102,7 +89,7 @@ export class Schar{
  gruppe(w,fern){
   const k=w.k+(fern?'f':'');let g=this.G.get(k);if(g)return g;
   const mesh=TEILE.map((n,i)=>{
-   const q=w.M[i],geo=vielfach(fern&&n==='haar'?duenn(q.geometry):q.geometry),m=lagen(new T.Mesh(geo,stoff(q.material,n,this.tex)),...(n==='haar'?[0]:[0,3]));
+   const q=w.M[i],geo=vielfach(fern&&n==='haar'?/* schon ausgeduenntes nur noch halbieren */duenn(q.geometry,q.geometry.userData.je?2:6,q.geometry.userData.je?1.3:2.1):q.geometry),m=lagen(new T.Mesh(geo,stoff(q.material,n,this.tex)),...(n==='haar'?[0]:[0,3]));
    m.frustumCulled=false;m.renderOrder=q.renderOrder;m.name='schar';m.visible=false;m.matrixAutoUpdate=false;
    // im Bild alle Sichtbaren, in den Schattenbildern alle, die Schatten werfen; die Zeilen sind so sortiert, dass beides am Stueck liegt
    m.onBeforeRender=(R,Sz,C)=>{const r=C===this.S.K.C?g.bild:C.layers.mask&1?g.alle:g.wurf;m.material.uniforms.uAb.value=r[0];geo.instanceCount=C===this.S.K.C||this.trifft(g,C)?r[1]:0;/* 0: der Zeichenkern laesst den Aufruf aus */m.material.uniformsNeedUpdate=true};

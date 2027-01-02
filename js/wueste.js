@@ -9,7 +9,7 @@ export function wueste(rau,hz,s){
  const abstand=(x,z)=>{const a=linie(z+30*rau(x/150,z/150,s+304))-x,w=260*rau(x/1100,3.7,s+305)+90*rau(x/300,5.1,s+306),n=z-WUESTE.nord-w,q=WUESTE.sued+w-z,m=Math.min(a,n,q);if(m>900||m<-1500)return m;return m-90*Math.log(Math.exp((m-a)/90)+Math.exp((m-n)/90)+Math.exp((m-q)/90))};
  // Oasen: eine feste nahe am Rand, sonst je Feld von 1700 m hoechstens eine. [x,z,Halbmesser des Wassers,Drehung]
  const OF=1700,[ox,oz]=WUESTE.oase,fi=Math.floor(ox/OF),fj=Math.floor(oz/OF),oMerk=new Map;
- const oaseIn=(i,j)=>{const k=i*65536+j;let e=oMerk.get(k);if(e!==undefined)return e;e=null;if(i===fi&&j===fj)e=[ox,oz,27,.6];else if(hz(i,j,s+311)<.58){const x=(i+.2+.6*hz(i,j,s+312))*OF,z=(j+.2+.6*hz(i,j,s+313))*OF;if(abstand(x,z)>330)e=[x,z,16+15*hz(i,j,s+314),hz(i,j,s+315)*6.283]}oMerk.set(k,e);return e};
+ const oaseIn=(i,j)=>{const k=i*65536+j;let e=oMerk.get(k);if(e!==undefined)return e;e=null;if(i===fi&&j===fj)e=[ox,oz,27,.6];else if(hz(i,j,s+311)<.58){const x=(i+.2+.6*hz(i,j,s+312))*OF,z=(j+.2+.6*hz(i,j,s+313))*OF;if(abstand(x,z)>330)e=[x,z,16+15*hz(i,j,s+314),hz(i,j,s+315)*6.283]}else{const x=(i+.2+.6*hz(i,j,s+312))*OF,z=(j+.2+.6*hz(i,j,s+313))*OF;if(abstand(x,z)>330)e=[x,z,7+3.5*hz(i,j,s+314),hz(i,j,s+315)*6.283]}oMerk.set(k,e);return e};
  // naechste Oase in Reichweite oder null
  const oaseBei=(x,z,r=420)=>{let b=null,m=r;const i0=Math.floor((x-r)/OF),i1=Math.floor((x+r)/OF),j0=Math.floor((z-r)/OF),j1=Math.floor((z+r)/OF);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const e=oaseIn(i,j);if(!e)continue;const d=Math.hypot(x-e[0],z-e[1]);if(d<m){m=d;b=e}}return b};
  // wie weit vom Wasser, 1 ist das Ufer; laenglich und gebuchtet
@@ -38,6 +38,6 @@ export function wueste(rau,hz,s){
   {const i=Math.floor(x/FB),j=Math.floor(z/FB),q=berg(i,j);if(q){const u=x-q[0],w=z-q[1],r=Math.hypot(u,w);if(r<q[2]*2.1){const ro=q[4],A=u*Math.cos(ro)-w*Math.sin(ro),B=u*Math.sin(ro)+w*Math.cos(ro);let e=-9;for(let k=0;k<7;k++){const p=k*.898+.5*hz(i,j,s+360+k),t=(A*Math.cos(p)+B*Math.sin(p))/(q[2]*(.74+.40*hz(i,j,s+370+k)));if(t>e)e=t}
    e+=.07*c+.035*D;const bank=t=>{const n=3,y=t*n,g=Math.floor(y);return(g+sm(.25,.95,y-g))/n},wand=sm(1.02,.80,e),fuss=sm(1.55,.98,e),y=q[3]*(.22*fuss+.78*bank(wand))+wand*(b*2+c*.8);if(y>.05){h=Math.max(h,grund+y);const fe=sm(.02,.25,wand);E.fels=Math.max(E.fels,Math.max(fe,.55*fuss));E.sand*=1-Math.max(fe,.8*fuss);E.lehm*=1-fuss}}}}
   // Oase: weite Senke bis unter den Grundwasserspiegel, am Wasser gruen
-  const o=oaseBei(x,z);if(o){const m=oaseMass(o,x,z),r=m*o[2],R=300;if(r<R){E.nass=m;const t=r/R,becken=m<1?-2.1*(1-m*m)**.7+.12:.12+(r-o[2])*.045+c*.35*sm(1,2,m),k=sm(R,R*.30,r);h=mi(h,Math.min(h,mi(becken,becken+(r-60)*.05,sm(60,200,r))),k);
+  const o=oaseBei(x,z);if(o){const m=oaseMass(o,x,z),r=m*o[2],R=o[2]<12?130:300;if(r<R){E.nass=m;const t=r/R,becken=m<1?-2.1*(1-m*m)**.7+.12:.12+(r-o[2])*.045+c*.35*sm(1,2,m),k=sm(R,R*.30,r);h=mi(h,Math.min(h,mi(becken,becken+(r-60)*.05,sm(60,200,r))),k);
     E.gruen=sm(3.4,1.5,m+c*.8+D*.3);E.sand=mi(E.sand,.8*(1-E.gruen),k);E.lehm*=1-k;E.fels*=1-k;E.wu*=1-.96*E.gruen}}
   E.h=h;return E}}}

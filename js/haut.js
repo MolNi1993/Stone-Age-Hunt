@@ -1,6 +1,7 @@
 // Haut, Fell und Fett der Tiere: wie viel vom Schaden einer Waffe innen ankommt. Dazu Stoffe und Werte der Ruestung.
 // Reine Zahlen, ohne Bild und Welt, damit Pruefungen ohne Browser damit rechnen koennen.
 // [Pfeil, Speer, Hieb]: 1 geht alles durch. Beim Mammut bleibt ein Pfeil in Fell und Fett stecken, ein Speer kommt durch
+import {HAUTN} from './nordarten.js';
 export const HAUT={wolf:[1,1,1],rentier:[1,1,1],hirsch:[.95,1,1],pferd:[.95,1,1],loewe:[.88,1,.95],saebel:[.84,1,.92],krokodil:[.30,.82,.40],gazelle:[1,1,1],saiga:[1,1,1],steinbock:[.92,1,.95],auerochse:[.55,.93,.65],moschus:[.42,.90,.55],wildesel:[.95,1,1],kamel:[.80,.98,.9],luchs:[1,1,1],strauss:[.95,1,.9],hyaene:[.95,1,.95],wfuchs:[1,1,1],vielfrass:[.72,.95,.8],wildschwein:[.66,.95,.75],biber:[.9,1,.95],otter:[.95,1,1],wisent:[.60,.95,.7],baer:[.52,.90,.65],nashorn:[.28,.84,.35],mammut:[.20,.80,.25],robbe:[.92,1,.95],walross:[.24,.80,.30],
  /* V22: Regenwald */jaguar:[.94,1,.97],tiger:[.86,1,.94],ozelot:[1,1,1],waldelefant:[.22,.82,.28],riesenaffe:[.58,.93,.72],riesenfaultier:[.36,.86,.48],zwergflusspferd:[.48,.92,.58],gaur:[.50,.92,.62],tapir:[.72,.96,.82],pekari:[.92,1,.95],okapi:[.95,1,1],bongo:[.95,1,1],muntjak:[1,1,1],ameisenbaer:[.88,1,.9],glyptodon:[.08,.42,.36],wasserschwein:[.96,1,1],nasenbaer:[1,1,1],mandrill:[.96,1,.98],bruellaffe:[1,1,1],kasuar:[.90,1,.9],waran:[.72,.95,.78]};
 // duenne Stellen: Anteil, um den die Haut dort weniger schuetzt
@@ -12,6 +13,7 @@ export function durch(art,zone,typ){
  const k=typ==='pfeil'?h[0]:typ==='speer'||typ==='dolch'?h[1]:typ==='keule'||typ==='axt'||typ==='fackel'?h[2]:1;
  return k+(1-k)*((art==='glyptodon'?PANZER:DUENN)[zone]||0)}
 // dickhaeutig: ein Pfeil richtet kaum etwas aus
+Object.assign(HAUT,HAUTN);
 export const dickhaeuter=art=>(HAUT[art]?.[0]??1)<.4;
 
 // ---------- Ruestung ----------

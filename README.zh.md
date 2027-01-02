@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>直接在浏览器中运行的写实冰河时代生存狩猎游戏</b><br>
-  十三章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 高墙、塔楼与攻城 · 信仰与祝福 · 严酷寒冬 · 五十种传说中的野兽 · 六座竞技场的对战 · 雨林、沙漠、冰海岸与深邃洞穴 · 家庭 · 骏马、驯鹿、猛犸象与狼 · 十种语言
+  十三章故事 · 十二个氏族 · 一起玩或互相对抗 · 百人氏族 · 高墙、塔楼与攻城 · 信仰与祝福 · 严酷寒冬 · 九十九种传说中的野兽 · 六座竞技场的对战 · 雨林、沙漠、冰海岸与深邃洞穴 · 家庭 · 骏马、驯鹿、猛犸象与狼 · 十种语言
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="许可证：可免费游玩，不得再利用" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="使用 WebGL 2 运行" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 22.0" src="https://img.shields.io/badge/Version-22.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 23.0" src="https://img.shields.io/badge/Version-23.0-success"></a>
   <img alt="仅在加载游戏时使用网络" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,31 +33,31 @@
 
 **下载：** 游戏的 ZIP 文件在 [Releases 页面](../../releases/latest)。需要支持 WebGL 2 的新版浏览器。支持鼠标和键盘、触屏以及手柄。
 
-**预告片：** 第 22 版的视频附在[最新版本](../../releases/latest)中。
+**预告片：** 第 23 版的视频附在[最新版本](../../releases/latest)中。
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="主菜单与围在篝火旁的氏族">
-  <img src="docs/screenshots/02-rainforest-falls.jpg" width="49%" alt="雨林中，瀑布从高高的岩壁落入水潭">
-  <img src="docs/screenshots/03-forest-clearing.jpg" width="49%" alt="森林象和野猪在宽阔空地的水中行走">
-  <img src="docs/screenshots/04-okapi-rain.jpg" width="49%" alt="大雨中，一只腿上有条纹的霍加狓站在蕨类植物之间">
-  <img src="docs/screenshots/05-white-tiger.jpg" width="49%" alt="一只白虎在空地上腾空跃起">
-  <img src="docs/screenshots/06-glyptodon.jpg" width="49%" alt="一只背着圆拱骨板甲壳的雕齿兽在高草中吃草">
-  <img src="docs/screenshots/07-canopy-macaws.jpg" width="49%" alt="红蓝相间的金刚鹦鹉飞过雨林的树冠">
-  <img src="docs/screenshots/08-anaconda.jpg" width="49%" alt="一条巨大的森蚺从岸边滑入幽暗的水中">
-  <img src="docs/screenshots/09-drawbridge.jpg" width="49%" alt="日出时分，带瞭望塔的木栅栏前正在升起吊桥">
-  <img src="docs/screenshots/10-fire-council.jpg" width="49%" alt="傍晚的篝火会议上，氏族成员举起了手">
-  <img src="docs/screenshots/11-deer-herd.jpg" width="49%" alt="长着巨大鹿角的大角鹿在湖边的黄草中奔跑">
-  <img src="docs/screenshots/12-story-fire.jpg" width="49%" alt="一位老妇人在火堆旁讲故事">
-  <img src="docs/screenshots/13-black-aurochs.jpg" width="49%" alt="一头黑色的原牛撞破木栅栏">
-  <img src="docs/screenshots/14-ashen-cat.jpg" width="49%" alt="一只灰色的剑齿虎在雪地上腾空跃起">
-  <img src="docs/screenshots/15-ibex-ridge.jpg" width="49%" alt="晨光逆照中，一只长着长角的羱羊站在长满草的山脊上">
-  <img src="docs/screenshots/16-night-pack.jpg" width="49%" alt="夜里，鬣狗围着举火把的人打转">
-  <img src="docs/screenshots/17-camel-storm.jpg" width="49%" alt="一头巨大的骆驼走过沙暴">
-  <img src="docs/screenshots/18-red-gate.jpg" width="49%" alt="两队人在红色的沙漠峡谷中相向奔跑">
-  <img src="docs/screenshots/19-the-hall.jpg" width="49%" alt="地下大厅里，两名战士在火堆旁对峙">
-  <img src="docs/screenshots/20-stone-circle.jpg" width="49%" alt="两队人在石阵中围着火堆战斗">
-  <img src="docs/screenshots/21-ice-people.jpg" width="49%" alt="第十一章：一名女猎人走进冰上部族的营地">
-  <img src="docs/screenshots/22-desert.jpg" width="49%" alt="女猎人在低斜的阳光下走过沙丘的脊线">
+  <img src="docs/screenshots/02-field-journal.jpg" width="49%" alt="野外手记：每种动物都有炭笔画、资料和故事">
+  <img src="docs/screenshots/03-red-deer.jpg" width="49%" alt="一头长着大角的马鹿站在薄雾笼罩的秋日草地上">
+  <img src="docs/screenshots/04-moose-mist.jpg" width="49%" alt="一头驼鹿在沼泽的雾气中行走">
+  <img src="docs/screenshots/05-polar-bear.jpg" width="49%" alt="一只北极熊踏着海冰迎面走来">
+  <img src="docs/screenshots/06-flamingos.jpg" width="49%" alt="火烈鸟站在绿洲的浅水中">
+  <img src="docs/screenshots/07-oryx-desert.jpg" width="49%" alt="剑羚在石柱与干枯灌木之间穿越沙漠">
+  <img src="docs/screenshots/08-dust-devil.jpg" width="49%" alt="一股尘卷风在干旱的平原上游荡">
+  <img src="docs/screenshots/09-cheetah.jpg" width="49%" alt="一只猎豹在沙漠中追赶瞪羚">
+  <img src="docs/screenshots/10-elasmotherium.jpg" width="49%" alt="板齿犀，披毛犀的巨大近亲，顶着一根长角冲过草丛">
+  <img src="docs/screenshots/11-leopard-night.jpg" width="49%" alt="豹子的双眼在火光边缘闪亮">
+  <img src="docs/screenshots/12-sun-halo.jpg" width="49%" alt="冰海岸上空，太阳周围的一圈光环">
+  <img src="docs/screenshots/13-rainforest-falls.jpg" width="49%" alt="雨林中，瀑布从高高的岩壁落入水潭">
+  <img src="docs/screenshots/14-forest-clearing.jpg" width="49%" alt="森林象和野猪在宽阔空地的水中行走">
+  <img src="docs/screenshots/15-white-tiger.jpg" width="49%" alt="一只白虎在空地上腾空跃起">
+  <img src="docs/screenshots/16-glyptodon.jpg" width="49%" alt="一只背着圆拱骨板甲壳的雕齿兽在高草中吃草">
+  <img src="docs/screenshots/17-anaconda.jpg" width="49%" alt="一条巨大的森蚺从岸边滑入幽暗的水中">
+  <img src="docs/screenshots/18-drawbridge.jpg" width="49%" alt="日出时分，带瞭望塔的木栅栏前正在升起吊桥">
+  <img src="docs/screenshots/19-story-fire.jpg" width="49%" alt="一位老妇人在火堆旁讲故事">
+  <img src="docs/screenshots/20-black-aurochs.jpg" width="49%" alt="一头黑色的原牛撞破木栅栏">
+  <img src="docs/screenshots/21-ashen-cat.jpg" width="49%" alt="一只灰色的剑齿虎在雪地上腾空跃起">
+  <img src="docs/screenshots/22-ice-people.jpg" width="49%" alt="第十一章：一名女猎人走进冰上部族的营地">
   <img src="docs/screenshots/23-oasis.jpg" width="49%" alt="绿洲中的棕榈树和平静的水面">
   <img src="docs/screenshots/24-free-camp.jpg" width="49%" alt="俯瞰一座小营地：正面是石墙，两侧是木桩，还有两座瞭望塔">
   <img src="docs/screenshots/25-walls.jpg" width="49%" alt="石墙后的大营地，有壕沟、门楼和高高的瞭望塔">
@@ -86,7 +86,7 @@
 - **氏族对氏族：** 在辽阔大地上，每名玩家都可以带领自己的氏族。你们可以交换物品、结盟或交战，其余氏族由电脑控制
 - **六座竞技场的对战：** 不带自己氏族的短时战斗，最多八名战士。各自为战、团队对战、守住火堆或夺取图腾，场地有红色的沙漠峡谷、河流两岸、海岸冰面、石阵、两座木栅栏院落之间，以及地下的石柱大厅。所有人实力相同。你可以独自对战机器人，也可以下载游戏后和朋友一起玩。你的存档不会受到影响
 - **信仰与祝福：** 献祭、宴会、体面的坟墓和大型狩猎会让祖先和动物之灵高兴。作为回报，他们每天赐予一项祝福，共有六种。借助渡鸦之翼，你可以在大地上空滑翔 30 秒，从高处看清敌友，而你的身体则毫无防备地跪在原地。这种信仰是为游戏虚构的
-- **传说中的野兽：** 猎人和外族人会讲起五十只独一无二的动物，其中有白色的猛犸象、能撞破木栅栏的黑色原牛，以及会连跳两次的剑齿虎。向他们打听，追踪三处足迹，然后直面它。它们可以带来永久的好处，其中两只不必杀死：一只可以驯服，另一只会带你找到埋在沙里的东西
+- **传说中的野兽：** 猎人和外族人会讲起九十九只独一无二的动物，其中有白色的猛犸象、能撞破木栅栏的黑色原牛，以及会连跳两次的剑齿虎。向他们打听，追踪三处足迹，然后直面它。它们可以带来永久的好处，其中两只不必杀死：一只可以驯服，另一只会带你找到埋在沙里的东西
 - **四季与冬天：** 故事结束或关闭之后，秋天落叶松会变成金色，游戏中每 14 天会有两天大雪，春天大地又披上新绿，开满野花。夏天蝴蝶在草地上飞舞，夜里有萤火虫闪烁。秋天鹤群排成长队飞向南方，采集收获更多，大角鹿会抵角相斗；春天庄稼长得更快，幼崽和小马驹跟着母亲奔跑。冬天田地休耕，人人吃得更多，饥饿的狼会在夜里偷走存粮。靴子留下足迹，呼出的气化作白雾，孩子们会用雪堆出一头猛犸象，还会打雪仗。第二天晚上，大家围着火堆庆祝最长的一夜
 - **处处有故事的大地：** 天空中会出现极光、流星、日食和彩虹，成群的驯鹿会迁徙经过，路上还会遇到伤者、废弃的营地和猛犸象骨架，夏天有野蜂，只有拿着火把才能取到蜂蜜，秋天林中有蘑菇
 - **比试、故事与编年史：** 用弓、长矛或赛跑与族人和友好的部落一较高下。傍晚，最年长的人会在火堆旁讲述古老的故事，编年史则逐日记下氏族经历的一切，还附有狩猎簿：每种动物和你最远的一箭
@@ -139,6 +139,9 @@
 - **东方的雨林：** 长着板状根的参天巨树、藤蔓、蜿蜒的河流、一道瀑布，还有动物们前来舔盐的空地。几乎每天都会下温暖的雨，雨后雾气升起
 - **二十五种雨林动物：** 美洲豹、老虎和虎猫、森林象、巨猿、大地懒、貘、霍加狓、山魈、角雕、森蚺等等。猫科动物和猴子会爬树，每一种动物都有一只属于自己的传说野兽
 - **徽章与更大的技能树：** 每猎倒一只传说中的野兽，你就会获得一枚徽章，永久提升你狩猎同类动物的本领。技能树有四个分支，每个分支八项技能
+- **野外手记：** 第一次观察到一种动物时，它的炭笔画就会出现在手记里。猎到一只，你会了解它的体重、速度和习性；再猎到它的传说同类，这一页就完整了。手记共有 109 页
+- **每片土地至少有二十种动物：** 马鹿、驼鹿、北极熊、雪豹、猎豹、剑羚、板齿犀、火烈鸟、雕鸮等等
+- **鲜活的天气与光线：** 阵风掠过草丛和树林，尘卷风和风滚草穿越沙漠，群山把影子投在整片山谷上，寒冷的日子里太阳周围会出现光环
 
 ## 操作
 
@@ -254,7 +257,7 @@
 - **任何装有 Python 的系统：** 在项目文件夹中运行 `python -m http.server 8000`，然后打开 `http://localhost:8000`。
 - 直接打开 `index.html` 无法运行，因为浏览器会阻止从文件加载模块。
 
-在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中运行画质测试，或选择较低的画质。首次启动约需加载 269 MB。
+在配有独立显卡的电脑上使用 Chrome 或 Edge 效果最佳。如果画面卡顿，请在设置中运行画质测试，或选择较低的画质。首次启动约需加载 285 MB。
 
 ## 自行部署
 
@@ -262,7 +265,7 @@
 
 ## 隐私
 
-游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 21 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
+游戏只加载自己的文件，不会向任何地方发送数据。进度和设置保存在你的浏览器中。3.0 至 6.0 版本的存档可以在山谷中继续游玩，第 7 至 22 版的存档则在各自的模式中继续。只有在一起玩时，游戏才会交换数据，而且只在玩家的电脑之间进行。
 
 ## 素材来源与许可证
 

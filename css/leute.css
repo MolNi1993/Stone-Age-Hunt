@@ -173,3 +173,16 @@ body[data-modus=touch] .ic button{min-height:40px;min-width:40px}
 .abz-neu .bild{width:1.5em;height:1.5em;vertical-align:-.35em}
 /* Neues Spiel (V22) */
 .neu-blatt{max-width:42em}.neu-blatt ul{margin:.4em 0 1em;padding-left:1.2em}.neu-blatt li{margin:.35em 0;line-height:1.4}.neu-tun{display:flex;flex-wrap:wrap;gap:.8em}
+/* V23: Forschungstagebuch (tagebuch.js). Bilder: eine Tafel mit 10 Spalten, --i Spalte, --j Zeile */
+.tb-blatt ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5em,1fr));gap:.55em 1em;align-items:start}
+.tb-orte{display:flex;flex-wrap:wrap;gap:.35em;margin:.7em 0}.tb-orte button{font:inherit;font-size:.9em;color:#cdbfa4;background:rgba(255,236,200,.06);border:1px solid rgba(255,226,180,.16);border-radius:.4em;padding:.28em .7em;cursor:pointer}
+.tb-orte button[aria-selected=true]{color:var(--bein);border-color:var(--ocker);background:rgba(255,236,200,.12)}.tb-orte small{opacity:.75;margin-left:.25em;font-variant-numeric:tabular-nums}
+.tb button{display:flex;align-items:center;gap:.75em;width:100%;text-align:left;font:inherit;color:inherit;background:rgba(255,236,200,.05);border:1px solid rgba(255,226,180,.12);border-radius:.45em;padding:.4em .6em;cursor:pointer}.tb button[disabled]{cursor:default;opacity:.55}
+.tb button:not([disabled]):hover,.tb button:focus-visible{background:rgba(255,236,200,.11)}.tb button[aria-expanded=true]{border-radius:.45em .45em 0 0;background:rgba(255,236,200,.11)}
+.tb span{min-width:0}.tb strong,.tb small{display:block}.tb small{color:#b3a68d;font-size:.84em}.tb.s3 small{color:#ffd08a}
+.tb-bild{flex:none;width:3.6em;height:3.6em;border-radius:.35em;background:#cdbb98 url(../assets/tagebuch.webp) calc(var(--i)*100%/9) calc(var(--j)*100%/var(--tbz,10))/1000% auto no-repeat}
+.tb-bild.zu{filter:brightness(0);opacity:.35}.tb-bild.leer{display:grid;place-items:center;color:#4b3d29;background-image:none}.tb-bild.leer .bild{width:2em;height:2em}
+.tb:has([aria-expanded=true]){grid-column:1/-1}.tb:has([aria-expanded=true]) .tb-bild{width:6.4em;height:6.4em}
+.tb-auf{padding:.8em 1em 1em;background:rgba(20,14,8,.35);border:1px solid rgba(255,226,180,.12);border-top:0;border-radius:0 0 .45em .45em}
+.tb-auf dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.55em 1.2em;margin:.3em 0}.tb-auf dt{color:#b3a68d;font-size:.84em}.tb-auf dd{margin:0}
+.tb-mehr{padding-top:.6em;border-top:1px solid rgba(255,226,180,.14)}.tb-text{max-width:62ch;line-height:1.5;margin:.8em 0 0}.tb-zu,.tb-erst{color:#b3a68d;margin:.3em 0}

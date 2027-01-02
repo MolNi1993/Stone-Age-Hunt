@@ -80,6 +80,6 @@ export const krokodile={name:'krokodile',da5:()=>da,setze5,ufer,Krokodil,
   for(const[k,e]of da){const tot=e.h.L.filter(w=>w.tot).length;if(tot!==e.tot){e.tot=tot;wild()[k]=[heute(),Math.max(0,e.n-tot)]}
    if(P.every(p=>hyp(e.o[0]-p.x,e.o[1]-p.z)>WEG)){for(const w of lebend(e.h))C.Lb.raus(w);C.Lb.ohne(e.h);da.delete(k)}
    else if(lebend(e.h).some(w=>(w.d??99)<34))C.tipp('krokodil15',C.t('v15.raub.krokodil'))}
-  for(const p of P){if(da.size>=3)break;const o=L.oaseBei(p.x,p.z,DA[1]);if(!o)continue;const k='k'+Math.round(o[0])+'_'+Math.round(o[1]);if(da.has(k)||hyp(o[0]-p.x,o[1]-p.z)<DA[0]&&!neu5/* wer an der Oase aufwacht, findet sie schon dort */||W().hw(o[0],o[1])>-1.2)continue;
+  for(const p of P){if(da.size>=3)break;const o=L.oaseBei(p.x,p.z,DA[1]);if(!o||o[2]<12)continue;const k='k'+Math.round(o[0])+'_'+Math.round(o[1]);if(da.has(k)||hyp(o[0]-p.x,o[1]-p.z)<DA[0]&&!neu5/* wer an der Oase aufwacht, findet sie schon dort */||W().hw(o[0],o[1])>-1.2)continue;
    const r=hz(Math.round(o[0]),Math.round(o[1]),731);let n=r<.22?0:o[2]>23&&r>.6?2:1;const m=wild()[k];if(m)if(heute()-m[0]>=ERHOLT)delete wild()[k];else n=Math.min(n,m[1]);
    da.set(k,{o,n,tot:0,h:n?setze5(o,n):{L:[]}})}if(neu5)neu5--}};

@@ -8,7 +8,7 @@ const FUTTER=['korn','wurzel','beere','kraut'],MEHR=3,WURF=34;
 // je Art: wild 1 (laesst sich locken und zureiten), hoechst Zahl, zu Dauer des Zureitens s, trab und schritt m/s, hetz Anteil des Laufs, schnee Tempo im tiefen Schnee,
 // last Zuschlag auf die Beute, platz Abstand beim Absitzen, nah Reichweite zum Aufsitzen, zahl Name der Zahl in v13.tier
 export const TIER={
- pferd:{wild:1,hoechst:3,zu:8.5,trab:5.4,schritt:1.3,hetz:.92,schnee:.70,last:.35,platz:1.05,nah:2.7,atem:3.4},
+ pferd:{wild:w=>!w.legende||!C.S.gast&&!C.S.mitglied,hoechst:3,zu:8.5,trab:5.4,schritt:1.3,hetz:.92,schnee:.70,last:.35,platz:1.05,nah:2.7,atem:3.4},
  rentier:{wild:1,hoechst:3,zu:5.5,trab:4.4,schritt:1.2,hetz:.90,schnee:1,last:.15,platz:.95,nah:2.4,atem:3.0},
  // Der Unzaehmbare (legenden2.js): nur dieser eine, bockt laenger und haerter, wird dafuer kaum muede
  wildesel:{wild:w=>w.legende==='unzahm'&&!C.S.gast&&!C.S.mitglied,hoechst:1,zu:13.5,hart:1.22,trab:5.6,schritt:1.35,hetz:1,schnee:.78,last:.25,platz:1,nah:2.6,atem:1.3},
@@ -173,7 +173,7 @@ export const pferd={name:'pferd',suchRang:27,
   for(const h of L)if(h.pferd&&!reitbar(h)){if(!vorMir(h.p.x,h.p.z,3.4,.9))continue;const k=h.pferd.kalb;if(h.frisst>0)return null;if(k&&k.satt>=heute())return{art:'pferd',text:zu13('mammut.voll',h.pferd.name),rang:85};const a=essen();return a?{art:'pferdfutter',text:h.pferd.waise?zu13('mammut.gib',C.t('ding.'+a)):zu13('mammut.fuetter',h.pferd.name,C.t('ding.'+a)),tu:()=>fuettere(h,a),rang:24}:{art:'pferd',text:tx('keinFutter'),rang:85}}
    else if(!h.wild&&!h.mitR&&vorMir(h.p.x,h.p.z,je(h).nah,1.0))return{art:'aufsitzen',text:tx('auf',h.pferd.name),tu:()=>aufsitzen(h,false),rang:24};
   const w=meint();if(!w)return null;const d=hyp(w.p.x-J.p.x,w.p.z-J.p.z),t=w.trau||0;
-  if(t>=MEHR){if(anzahl(w.art)>=TIER[w.art].hoechst)return{art:'pferd',text:zuArt(w,'voll'),rang:85};return d<2.9?{art:'zaehmen',text:tx('zaehmen'),tu:()=>spring(w),rang:23}:{art:'pferd',text:tx('langsam'),rang:85}}
+  if(t>=MEHR){if(!w.legende&&anzahl(w.art)>=TIER[w.art].hoechst)return{art:'pferd',text:zuArt(w,'voll'),rang:85};return d<2.9?{art:'zaehmen',text:tx('zaehmen'),tu:()=>spring(w),rang:23}:{art:'pferd',text:tx('langsam'),rang:85}}
   if(lock&&(lock.w!==w||lock.ph!=='schaut'))return null;const a=essen();if(!a)return{art:'pferd',text:tx('keinFutter'),rang:85};
   if(J.hock<.5&&J.tempo>.6&&!lock)return{art:'pferd',text:C.satz(tx('ducken')),rang:85};
   return{art:'pferdfutter',text:tx('futter',C.t('ding.'+a)),tu:()=>wirf(w,a),rang:33}},

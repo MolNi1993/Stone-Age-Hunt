@@ -1,19 +1,23 @@
 // Was in der Wueste steht (V15): Felsen, Palmen, Koecherbaeume, Schirmbaeume, Buesche, Sukkulenten und Steine. Dazu der Bodentausch:
 // Solange das Auge in oder nahe der Wueste ist, liegen Sand, Kiessand, Lehm, Steinwueste und Sandstein in den Plaetzen 8, 9, 1, 5 und 7 der Bodenreihe.
 // Bilder und Koerper werden erst geladen, wenn man sich naehert. Lage und Form haengen nur vom Ort ab: zu mehreren sieht jeder dieselben.
-import {T,U,Q,hole,entpacke,bild,leereReihe,material,VIERK,lagenTausch,streifen,lagenMip} from './kern.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {WUESTE} from './wueste.js';
+import {PF,PFAD} from './graspfad.js';import {T,U,Q,hole,entpacke,bild,leereReihe,material,VIERK,lagenTausch,streifen,lagenMip} from './kern.js';import {hz,rau} from './land.js';import {felsfrei} from './plaetze.js';import {WUESTE} from './wueste.js';
 const KA=256,A='assets/wueste/',DINGE=18/* dazu als Lage 18 der gekachelte Sandstein boden4 fuer die Felsboegen */,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},kl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot;
 const PLATZ=[[8,0],[9,1],[1,2],[5,3],[7,4]];// Lage der Bodenreihe, Bild boden<n> der Wueste
 // dasselbe fuer den Regenwald (regenland.js): Laub, Erde, Wurzeln, bemooster Fels. Nie beides zugleich, dazwischen liegt immer der Waldboden
 const ORTE={wueste:PLATZ,wald:[[1,0],[9,1],[5,2],[7,3]]};
 const STREIF=64,LADEN=900,TAUSCH=-260,ZURUECK=-340;// Abstand zum Rand in m, unter 0 draussen
 // Bodenbewuchs mit Kronen, der ueber die Sicht des Krauts hinaus stehen bleibt, laeuft mit den Felsen
-const BAUM=/^w(palm|koech|schirm|aloe|busch[0-3])/,KRAUT=/^w(roib|sukk|stein|busch[45])/;
-const vPfl=`attribute vec3 iX;attribute vec4 pos4,nor4;uniform vec4 uFrei[3];varying vec3 vP,vN;varying vec2 vU;varying vec4 vX;void main(){vec4 w=instanceMatrix*vec4(position.xyz,1.);
+const BAUM=/^w(palm|koech|schirm|aloe|busch[0-3])/,KRAUT=/^w(roib|sukk|stein(?!holz)|busch[45])/;
+const vPfl=`${PFAD}attribute vec3 iX;attribute vec4 pos4,nor4;uniform vec4 uDrueck[8],uFrei[3];varying vec3 vP,vN;varying vec2 vU;varying vec4 vX;void main(){vec4 w=instanceMatrix*vec4(position.xyz,1.);
 #ifdef NAH
  for(int i=0;i<2;i++)if(length(instanceMatrix[3].xz-uFrei[i].xy)<uFrei[i].z){gl_Position=vec4(0.,0.,-9.,1.);return;}
 #endif
- vN=normalize(mat3(instanceMatrix)*normal.xyz);float f=pos4.w;vec3 p=wind(w.xyz,f*f*.085*length(instanceMatrix[1].xyz),iX.y*6.28);p.y+=blaetter(p)*.014*smoothstep(.33,.8,f);vP=p;vU=uv;vX=vec4(iX,nor4.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+ vN=normalize(mat3(instanceMatrix)*normal.xyz);float f=pos4.w;vec3 p=wind(w.xyz,f*f*.085*length(instanceMatrix[1].xyz),iX.y*6.28);p.y+=blaetter(p)*.014*smoothstep(.33,.8,f);
+#ifdef NAH
+ {vec2 pf=pfad(instanceMatrix[3].xz)*f;p.xz+=pf*.22;p.y-=length(pf)*.14;}for(int i=0;i<8;i++){vec2 q=p.xz-uDrueck[i].xz;float l=length(q);if(l<uDrueck[i].w&&abs(p.y-uDrueck[i].y)<2.5){float k=(1.-l/uDrueck[i].w)*f;p.xz+=q/(l+.01)*k*.30;p.y-=k*.20;}}
+#endif
+ vP=p;vU=uv;vX=vec4(iX,nor4.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 // 9 Blatt des Koecherbaums, 10 Aloe, 13 Sukkulente: dick und dicht. 11 Strauch, 12 Rotbusch, 15 Laub, 17 Wedel: mit Luft dazwischen. 8, 14, 16: Rinde
 const fPfl=laub=>`precision highp sampler2DArray;varying vec3 vP,vN;varying vec2 vU;varying vec4 vX;uniform sampler2DArray tDF,tDN;${laub}
 void main(){float s=floor(vX.x+.5),D=distance(vP,uKam);vec4 a=texture(tDF,vec3(vU,s));bool luft=s==11.||s==12.||s==15.||s==17.;float al=luft?a.a:1.,gr=mix(.42,.20,smoothstep(30.,260.,D));if(uPass>.5){if(al<gr)discard;gl_FragColor=vec4(1.);return;}
@@ -32,27 +36,28 @@ void main(){float s=floor(vX.x+.5),D=distance(vP,uKam);vec4 a=texture(tDF,vec3(v
  // Staub: was unten steht, traegt die Farbe des Bodens
  c=mix(c,vec3(.40,.275,.165)*(.6+.8*l*3.),.16*sat(1.-vX.w));schneeDecke(c,ro,n,vP,.2);
  vec3 k=blatt?laubLicht(c,normalize(n+vec3(0.,.35,0.)),V,vP,vX.w,sh):beleuchte(c,ro,vec3(.03),n,V,vP,vX.w,sh);gl_FragColor=vec4(nebel(k,vP),Af);}`;
+import {masse,baue,verteile,PLATZ as DPLATZ,DINGE as NEUES} from './wuestendinge.js';
 export class Wuestenland{
  constructor(W){this.W=W;/* nachschub.js legt die Bodenreihe neu an: so lange darf hier nichts getauscht werden, und es braucht die Bilder, die gerade gelten */
   this.nachschub=()=>({halt:async()=>{this.halt=true;while(this.boden<0||this.boden===2)await new Promise(r=>setTimeout(r,80))},weiter:()=>{this.halt=false},namen:()=>{const L=Array.from({length:10},(_,i)=>'boden'+i);if(this.boden===1)for(const[l,n]of ORTE[this.wo])L[l]=this.wo+'/boden'+n;return L}});this.st=new Map;this.da=0;/* 0 nichts, 1 laedt, 2 steht */this.boden=0;/* 0 Wald, 1 Wueste, -1 im Wechsel, 2 halb getauscht */this.Z=[];this.nahe=0;this.wo='wueste'}
- async vor(){this.kopf=await hole(A+'wueste.json','json')}
+ async vor(){this.kopf=await hole(A+'wueste.json','json');this.neu={};for(const k in NEUES){this.neu[k]=baue(k);await this.pause()}}
  // Masse und Bildnummern gibt es sofort, die Kacheln rechnen damit; gezeichnet wird, sobald alles geladen ist
- einrichten(){for(const k in this.kopf.m){const{s,schicht,h}=this.kopf.m[k];this.W.G[k]={s,schicht,h,lod:[]}}}
+ einrichten(){for(const k in this.kopf.m){const{s,schicht,h}=this.kopf.m[k];this.W.G[k]={s,schicht,h,lod:[]}}Object.assign(this.W.G,masse())}
  abstand(p){return p.x<WUESTE.ab+400?this.W.land.wu.abstand(p.x,p.z):-9999}
  async laden(){if(this.da)return;this.da=1;const W=this.W,K=W.K,gr=Q.name==='niedrig'?512:0;try{
    const L=async f=>{const l=await Promise.all(Array.from({length:DINGE},(_,i)=>bild(A+'ding'+i+f,gr)));l.push(await bild(A+'boden4'+f,l[0].width));return l},[b,f,n]=await Promise.all([entpacke(A+'wueste.bin'),L('_f.webp'),L('_n.jpg')]);
    const nach=async(L,s)=>{/* je Bild eine Lage, sonst stockt es */const t=leereReihe(K,L[0].width,L[0].height,L.length,s);for(let i=0;i<L.length;i++)await this.bildlich(()=>lagenTausch(K,t,i,L[i]));await this.bildlich(()=>lagenMip(K,t));return t};
    await this.pause();const d={tDF:{value:await nach(f,true)}};d.tDN={value:await nach(n,false)};await this.pause();
-   const G=W.entpackeModelle(this.kopf,b);for(const k in G)W.G[k]=G[k];
+   const G=W.entpackeModelle(this.kopf,b);Object.assign(G,this.neu);for(const k in G)W.G[k]=G[k];
    // Fels: derselbe Stoff wie draussen, nur mit eigenen Bildern und ohne Moos
    const mF=W.mFels.clone();for(const k in W.mFels.uniforms)mF.uniforms[k]=W.mFels.uniforms[k];Object.assign(mF.uniforms,d);mF.defines={...W.mFels.defines,WSTEIN:1};mF.name='fels';
-   const pfl=nah=>material({name:nah?'kraut':'baum',side:T.DoubleSide,a2c:true,uniforms:{...d,...W.drueck},defines:nah?{NAH:1}:{},v:vPfl,f:fPfl(W.LAUB)}),mB=pfl(0),mK=pfl(1),lod=k=>W.G[k].lod.map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g});
+   const pfl=nah=>material({name:nah?'kraut':'baum',side:T.DoubleSide,a2c:true,uniforms:{...d,...W.drueck,...PF},defines:nah?{NAH:1}:{},v:vPfl,f:fPfl(W.LAUB)}),mB=pfl(0),mK=pfl(1),lod=k=>W.G[k].lod.map(g0=>{const g=g0.clone();g.setAttribute('pos4',g0.attributes.position);g.setAttribute('nor4',g0.attributes.normal);return g});
    // Grafikprogramme erst im Hintergrund uebersetzen lassen, sonst stockt das Bild beim ersten Zeichnen
    if(!K.Mu){const g=new T.Group,k=Object.keys(G),n=k.find(q=>BAUM.test(q))||k[0],R=K.R,alt=R.getRenderTarget();for(const[m,e]of[[mF,G[k.find(q=>!BAUM.test(q)&&!KRAUT.test(q))||k[0]].lod[0]],[mB,lod(n)[0]],[mK,lod(n)[0]]])g.add(new T.InstancedMesh(e,m,1));R.setRenderTarget(K.rt);const p=R.compileAsync(g,K.C,K.S);R.setRenderTarget(alt);await Promise.race([p.catch(()=>0),new Promise(r=>setTimeout(r,15e3))])}
    for(const k in G){const o={bild:[0],sonne:l=>Math.max(1,l),lagen:l=>l===2?[1,2,3]:[1,3],reicht:r=>r*6};
-    if(BAUM.test(k)){W.fM[k]=W.satz(lod(k),/^wbusch/.test(k)?420:260,mB,{...o,sonne:l=>l});}
+    if(BAUM.test(k)){W.fM[k]=W.satz(lod(k),/^wbusch/.test(k)?800:/schirm/.test(k)?420:260,mB,{...o,sonne:l=>l});}
     else if(KRAUT.test(k)){const st=/stein/.test(k);W.kM[k]=W.satz(st?G[k].lod:lod(k),st?500:/busch|roib/.test(k)?260:300,st?mF:mK,{bild:[0],sonne:l=>st&&!l?-1:l,lagen:()=>[1],reicht:r=>r*6})}
-    else W.fM[k]=W.satz(G[k].lod,/klippe/.test(k)?40:/bogen/.test(k)?12:/tot/.test(k)?120:420,mF,o);
+    else W.fM[k]=W.satz(G[k].lod,/klippe/.test(k)?40:/bogen/.test(k)?12:/tot/.test(k)?420:/wfels/.test(k)?700:DPLATZ[k.slice(0,-1)]||420,mF,o);
     await this.pause()}
    if(K.Mu){K.Mu.fertig();await K.Mu.wartet}this.da=2;W.neu=true;W.kC?.clear()}catch(e){console.warn('Wueste:',e.message);this.da=0;this.sperre=performance.now()+2e4}}
  // zwischen grossen Schritten ein Bild abwarten, damit nichts ruckelt
@@ -93,7 +98,7 @@ export class Wuestenland{
   // Ort q der Reihe r: null, wenn dort keine Wueste ist
   const ort=(q,r)=>{const x=x0+w(q*5,r)*KA,z=z0+w(q*5+1,r)*KA;/* auf einer Karte der Runden steht nur, was karten.js nennt; Straeucher duerfen */if(r!==4&&L.ka?.innen(x,z,8))return null;const o=L.rechne(x,z);if(o.wu<.4&&E.gruen<.05||o.wu<=0||o.h<.12||o.spur<2.2)return null;return{x,z,o,sand:o.sand,fels:E.fels,lehm:E.lehm,gruen:E.gruen,nass:E.nass,a:w(q*5+2,r),b:w(q*5+3,r),c:w(q*5+4,r)}};
   // Palmen an den Oasen, vom Wasser weg immer lichter
-  {const i0=Math.floor((x0-120)/L.wu.OF),i1=Math.floor((x1+120)/L.wu.OF),j0=Math.floor((z0-120)/L.wu.OF),j1=Math.floor((z1+120)/L.wu.OF);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const q=L.wu.oaseIn(i,j);if(!q)continue;const n=Math.round(26+q[2]*.9),h=(k,r)=>hz(i*977+k,j*613-k,s+421+r);
+  {const i0=Math.floor((x0-120)/L.wu.OF),i1=Math.floor((x1+120)/L.wu.OF),j0=Math.floor((z0-120)/L.wu.OF),j1=Math.floor((z1+120)/L.wu.OF);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const q=L.wu.oaseIn(i,j);if(!q)continue;const n=q[2]<12?Math.round(4+q[2]*.7):Math.round(26+q[2]*.9),h=(k,r)=>hz(i*977+k,j*613-k,s+421+r);
     for(let k=0;k<n;k++){const a=k*2.39996+h(k,0)*.9,r=q[2]*(1.12+1.5*h(k,1)**1.7),c=Math.cos(q[3]),t=Math.sin(q[3]),u=Math.cos(a)*r*1.4,v=Math.sin(a)*r,x=q[0]+u*c+v*t,z=q[1]-u*t+v*c;if(x<x0||x>=x1||z<z0||z>=z1)continue;const o=L.rechne(x,z);if(o.h<.22||o.spur<2.2||!frei(x,z,1.7))continue;
      const jung=h(k,2)<.26,p=jung?3:h(k,3)*3|0,sc=jung?.62+.5*h(k,4):.82+.34*h(k,4);baum('wpalm'+p,x,z,sc,h(k,5)*6.283,jung?.30:.24*sc,.12);
      // oft stehen zwei oder drei beieinander
@@ -107,27 +112,29 @@ export class Wuestenland{
   {const i0=Math.floor((x0-40)/620),i1=Math.floor((x1+40)/620),j0=Math.floor((z0-40)/620),j1=Math.floor((z1+40)/620);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const Q=this.bogen(i,j);if(!Q||L.ka?.innen(Q[0],Q[1],25))continue;const[x,z,h]=Q;if(x<x0||x>=x1||z<z0||z>=z1)continue;const k=h(3)<.6?0:1,sc=(k?.95:1.0)+.55*h(4),r=h(5)*6.283,cs=Math.cos(r),sn=Math.sin(r),l=(k?5.2:7.4)*sc,d=(k?1.8:2.3)*1.5*sc,a=L.hoeheR(x+l*cs,z-l*sn),b=L.hoeheR(x-l*cs,z+l*sn);
     const f=setz('wbogen'+k,x,z,sc,r,0,0,1);{const y=Math.min(a,b)+.5*sc;f.m.elements[13]=f.y=y}/* je Fuss zwei Kreise, am Umriss des Steins gemessen (felstest15.js FT.fuss); der Jaeger haelt .74 r + .25 Abstand (jaeger.js) */for(const[u,m]of k?[[-6.2,.1],[6.45,.1]]:[[-8.55,-.35],[8.75,.6]])for(const e of[-1,1]){const a=u*sc,b=(m+e*(k?1.1:.8))*sc,X=x+a*cs+b*sn,Y=z-a*sn+b*cs;F.push({k:'wbogen0',x:X,z:Y,y:L.hoeheR(X,Y),r:(k?3.97:4.55)*sc,sch:18,z0:.5,stumm:1})}B.push([x,z,l+d+2]);yield}}
   // Koecherbaeume auf steinigem Grund, Schirmbaeume an Trockentaelern und am Rand zur Steppe
-  for(let q=0;q<20;q++){const p=ort(q,2);if(!p||p.sand>.35||p.gruen>.05||p.lehm>.75)continue;const ta=p.lehm>.12&&p.lehm<.75||p.o.wu<.9,fe=p.fels>.10;if(p.a>(fe?.62:ta?.34:.055)||!frei(p.x,p.z,3.4)||steil(p.x,p.z,1.5)>.7)continue;
+  for(let q=0;q<30;q++){const p=ort(q,2);if(!p||p.sand>.35||p.gruen>.05||p.lehm>.75)continue;const ta=p.lehm>.12&&p.lehm<.75||p.o.wu<.9,fe=p.fels>.10;if(p.a>(fe?.66:ta?.46:.17)||!frei(p.x,p.z,3.4)||steil(p.x,p.z,1.5)>.7)continue;
    if(fe&&!(ta&&p.b<.4)||!ta&&p.b<.35){const sc=1.25+1.05*p.c;baum('wkoech',p.x,p.z,sc,p.b*17,.17*sc,.05)}else{const sc=1.5+.65*p.c;baum('wschirm',p.x,p.z,sc,p.b*17,.15*sc,.05);/* der Stamm steht im Scan schraeg, die Krone sitzt daneben */}if((q&3)===3)yield}
   yield;
-  for(let q=0;q<16;q++){const p=ort(q,3);if(!p||p.sand>.4||p.lehm>.6||p.a>(p.fels>.1?.5:.07)||!frei(p.x,p.z,1.2))continue;const sc=.55+.6*p.b;baum('waloe',p.x,p.z,sc,p.c*6.283,.30*sc,.06)}
+  for(let q=0;q<16;q++){const p=ort(q,3);if(!p||p.sand>.4||p.lehm>.6||p.a>(p.fels>.1?.6:.20)||!frei(p.x,p.z,1.2))continue;const sc=.55+.6*p.b;baum('waloe',p.x,p.z,sc,p.c*6.283,.30*sc,.06)}
   // Straeucher
-  for(let q=0;q<52;q++){const p=ort(q,4);if(!p)continue;const c=sm(-.1,.35,rau(p.x/70,p.z/70,s+431)),v=p.gruen>.08?.75:p.sand>.45?.015:p.lehm>.75?.03:(p.lehm>.1?.62:p.fels>.1?.30:.16)*c;if(p.a>v||!frei(p.x,p.z,1.1)||p.gruen>.3&&p.nass<1.12)continue;setz('wbusch'+(p.b*4|0),p.x,p.z,.72+.62*p.c,p.b*41,.05,.8,1);if((q&7)===7)yield}
+  for(let q=0;q<430;q++){const p=ort(q,4);if(!p)continue;const c=sm(-.1,.35,rau(p.x/70,p.z/70,s+431)),v=p.gruen>.08?.75:p.sand>.45?.03+.20*c*c:p.lehm>.75?.05:(p.lehm>.1?.74:p.fels>.1?.58:.60)*(.30+.70*c);if(p.a>v||!frei(p.x,p.z,1.1)||p.gruen>.3&&p.nass<1.12)continue;setz('wbusch'+(p.b*4|0),p.x,p.z,.72+.62*p.c,p.b*41,.05,.8,1);if((q&7)===7)yield}
   // totes Holz
-  for(let q=0;q<7;q++){const p=ort(q,5);if(!p||p.a>(p.lehm>.1||p.fels>.1?.5:.12)||!frei(p.x,p.z,1))continue;setz('wtot'+(p.b<.55?1:0),p.x,p.z,p.b<.55?1.3+p.c*1.2:1.1+p.c*.7,p.c*29,.03,.15,1)}
+  for(let q=0;q<7;q++){const p=ort(q,5);if(!p||p.a>(p.lehm>.1||p.fels>.1?.5:.24)||!frei(p.x,p.z,1))continue;setz('wtot'+(p.b<.55?1:0),p.x,p.z,p.b<.55?1.3+p.c*1.2:1.1+p.c*.7,p.c*29,.03,.15,1)}
   yield;
+  yield*verteile({L,x0,z0,KA,w,ort,frei,steil,setz,B,F,baum});
   // Felsen: am Fuss der Tafelberge dicht, in der Ebene selten, im Sand fast keine. Je Gegend herrscht eine Farbe vor
-  const n=Math.round(46+130*sm(.02,.4,L.rechne(x0+KA/2,z0+KA/2).wu>0?E.fels:0));
-  for(let q=0;q<n;q++){if((q&7)===7)yield;const p=ort(q,6);if(!p||p.gruen>.35||p.a>(p.sand>.45?.012:p.lehm>.6?.05:.13+p.fels*.85))continue;const u=p.b,gr=.32+u**5*2.2+p.fels*u*u*1.9;if(p.o.spur<9&&p.o.spur<gr+1.4||!frei(p.x,p.z,gr*.8)||steil(p.x,p.z,1.5)>.75)continue;
+  const n=Math.round(84+130*sm(.02,.4,L.rechne(x0+KA/2,z0+KA/2).wu>0?E.fels:0));
+  for(let q=0;q<n;q++){if((q&7)===7)yield;const p=ort(q,6);if(!p||p.gruen>.35||p.a>(p.sand>.45?.012:p.lehm>.6?.05:.27+p.fels*.8))continue;const u=p.b,gr=.32+u**5*2.2+p.fels*u*u*1.9;if(p.o.spur<9&&p.o.spur<gr+1.4||!frei(p.x,p.z,gr*.8)||steil(p.x,p.z,1.5)>.75)continue;
    const art=w(q*5,7)<.3?w(q*5+1,7)*4|0:kl((rau(p.x/260,p.z/260,s+433)*1.5+.5)*4|0,0,3);setz('wfels'+art,p.x,p.z,gr/W.G['wfels'+art].s,p.c*6.283,(.16+.5*Math.min(1,steil(p.x,p.z,Math.max(.6,gr))))*gr,.7)}}
  // ---------- Bodenbewuchs je 6-m-Zelle (welt.js krautZelle) ----------
  // true: hier waechst nichts anderes mehr
  kraut(i,j,S,R,put){const x=(i+.5)*S,z=(j+.5)*S;if(x>WUESTE.ab)return false;const L=this.W.land,o=L.rechne(x,z),E=L.wu.E,wu=o.wu,gruen=E.gruen;if(wu<=.02&&gruen<=.02)return false;const sand=o.sand,fels=E.fels,lehm=E.lehm,nass=E.nass,fl=rau(x/34,z/34,L.s+441),ST=['wstein0','wstein1','wstein2','wstein3'],RO=['wroib0','wroib1','wroib2','wroib3','wroib4'],H=['halm0','halm1','halm2','halm3','halm4'];
   if(gruen>.12){put(['gras0','gras1','gras2','gras5','gras6'],gruen>.4?4:2,1,1.8);put(['halm3','halm4'],nass<1.35?5:2,nass<1.35?1.9:1,nass<1.35?3.4:2);if(R(71,1)<.35)put(['wbusch4','wbusch5'],1+R(71,2)*2|0,.8,1.4);if(nass<1.5)put(['rispe0','rispe1'],3,1.3,2.1);if(R(72,1)<.25)put(['farn0','farn1'],2,.7,1.1);if(wu<.3)return true}
-  if(sand>.5){if(fl>.12&&R(73,1)<.42)put(H,1+R(73,2)*3|0,.9,1.9);if(R(74,1)<.03)put(RO,1,.8,1.3);return true}
-  if(R(75,1)<(fels>.1?.92:lehm>.5?.18:.55))put(ST,(fels>.1?4:1)+R(75,2)*(fels>.1?6:4)|0,.25,fels>.1?2.3:1.4,.4);
+  if(sand>.5){if(fl>-.30&&R(73,1)<.62)put(H,1+R(73,2)*5|0,.9,2.3);if(fl<.1&&R(74,1)<.13)put(RO,1+R(74,2)*2|0,.8,1.5);return true}
+  if(R(75,1)<(fels>.1?.92:lehm>.5?.30:.55))put(ST,(fels>.1?4:1)+R(75,2)*(fels>.1?6:4)|0,.25,fels>.1?2.3:1.4,.4);
   if(lehm>.6)return true;
-  if(fl>-.05&&R(76,1)<.55)put(RO,1+R(76,2)*2.4|0,.8,1.75);if(R(77,1)<(wu<.75?.8:.30))put(H,1+R(77,2)*(wu<.75?4:2)|0,.8,1.7);
+  if(fl>-.25&&R(76,1)<.68)put(RO,1+R(76,2)*3|0,.8,1.85);if(R(77,1)<(wu<.75?.85:.55))put(H,1+R(77,2)*(wu<.75?4:3)|0,.8,1.9);
+  {/* bluehende Streifen, wo zuletzt Regen stand */const b=Math.abs(rau(x/96,z/96,L.s+447)+.25*rau(x/21,z/21,L.s+448));if(b<.055&&lehm<.5&&fels<.2)put(['blume'+(hz(Math.floor(x/120),Math.floor(z/120),L.s+449)*6|0)],3+R(80,1)*6|0,.45,.95,.3)}
   if(R(78,1)<(fels>.1?.34:.08))put(['wsukk0','wsukk1','wsukk2','wsukk3','wsukk4','wsukk5'],1+R(78,2)*3|0,.8,1.7,.8);if(R(79,1)<.10)put(['wbusch4','wbusch5'],1,.7,1.3);
   return wu>.45}
 }

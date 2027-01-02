@@ -1,12 +1,12 @@
 // Legendaere Tiere, dritter Teil (V16): Geier, Hornviper und Skorpion. Gezeichnet wie alle Kleintiere (kleintiere.js), Verhalten hier.
 // stelleKlein() liefert ein Ding, das fuer legenden.js aussieht wie ein Tier: p, leben, max, tot, weg. Es zaehlt nur beim Gastgeber.
-import {T} from './kern.js';import {biss} from './gifttiere.js';import {KLEIN4,TU4} from './legenden4.js';
+import {T} from './kern.js';import {biss} from './gifttiere.js';import {KLEIN4,TU4} from './legenden4.js';import {KLEIN5,TU5,NURNACHTS5} from './legenden5.js';
 const PI=Math.PI,hyp=Math.hypot,kl=T.MathUtils.clamp,zf=(a,b)=>a+Math.random()*(b-a),dw=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // ton: Farbe (Faktor, linear); rau: Faktor der Rauheit; hell: ab dieser Helligkeit bleibt die Farbe, wie sie ist (Kragen und Kopf des Geiers); zaeh: so viele Treffer
 export const KLEIN={
  schatten:{art:'geier',klein:1,ton:[.30,.26,.25],rau:1,hell:.80,s:1.32,zaeh:3,gr:1.3,rudel:0,wo:'wueste',bild:'fluegel16',ruf:'geier_ruhe',spur:[9,.05,.13],muster:['geier_s','geier_f']},
  ader:{art:'viper',klein:1,ton:[.84,.67,.58],rau:1,hell:9,s:1.75,zaeh:2,gr:1.5,rudel:0,wo:'wueste',bild:'schlange16',ruf:'viper_droh',spur:[10,.24,0],muster:['viper_l','viper_r']},
- glas:{art:'skorpion',klein:1,ton:[.05,.05,.06],rau:.36,hell:9,s:2.1,zaeh:1,gr:1.5,rudel:0,wo:'wueste',bild:'stachel16',ruf:'skorpion_lauf',spur:[10,.10,0],muster:['skorpion']},...KLEIN4};
+ glas:{art:'skorpion',klein:1,ton:[.05,.05,.06],rau:.36,hell:9,s:2.1,zaeh:1,gr:1.5,rudel:0,wo:'wueste',bild:'stachel16',ruf:'skorpion_lauf',spur:[10,.10,0],muster:['skorpion']},...KLEIN4,...KLEIN5};const TU45={...TU4,...TU5};
 // so tief liegt die Viper im Sand, so hoch reckt sie dabei den Kopf
 export const TIEF16={t:.104,a:1.5};
 const nachts=S=>S.nacht||S.Uhr.stunde>20.2||S.Uhr.stunde<5.2;
@@ -16,9 +16,9 @@ export function stelleKlein(S,id,x,z,fiel){
  const w={klein:1,art:q.art,legende:id,b,g,p:b.p,ort:[x,z],max:q.zaeh,weg:0,herde:{L:[]},frass:0,auf:0,
   get leben(){return Math.max(0,b.zu==='tot'?0:b.zaeh)},get tot(){return b.zu==='tot'},
   fort(){this.weg=1;const i=K.G.indexOf(g);if(i>=0)K.G.splice(i,1)},
-  schritt(dt){(TU[id]||TU4[id].tu)(this,K,g,b,dt)},
+  schritt(dt){(TU[id]||TU45[id].tu)(this,K,g,b,dt)},
   // ein Treffer, der nicht reicht: es zuckt und haelt Abstand
-  getroffen(v){b.zaeh--;b.wund=1;w.auf=0;if(TU4[id]){TU4[id].trifft(w,K,g,b);return}if(id==='schatten'){b.v.y=-3;b.vh=(b.vh||8)*.5;if(b.zu==='da'){b.zu='los';b.t=0}w.tief=0;w.tiefT=zf(9,16);S.ton.spiel('geier_alarm',1,b.p)}else{b.zu5='kriech';b.t=zf(5,8);b.p.y=S.W.hoehe(b.p.x,b.p.z);S.ton.spiel('viper_angriff',.8,b.p)}},
+  getroffen(v){b.zaeh--;b.wund=1;w.auf=0;if(TU45[id]){TU45[id].trifft(w,K,g,b);return}if(id==='schatten'){b.v.y=-3;b.vh=(b.vh||8)*.5;if(b.zu==='da'){b.zu='los';b.t=0}w.tief=0;w.tiefT=zf(9,16);S.ton.spiel('geier_alarm',1,b.p)}else{b.zu5='kriech';b.t=zf(5,8);b.p.y=S.W.hoehe(b.p.x,b.p.z);S.ton.spiel('viper_angriff',.8,b.p)}},
   fiel};
  g.leg=w;return w}
 const sand=(S,x,y,z,n,k=1)=>{for(let i=0;i<n;i++)S.P.neu({art:0,x:x+zf(-.12,.12)*k,y:y+.03,z:z+zf(-.12,.12)*k,vx:zf(-.7,.7)*k,vy:zf(.3,1.3)*k,vz:zf(-.7,.7)*k,g:3.5,s0:zf(.03,.07),s1:zf(.12,.28)*k,l:zf(.5,1.1),a:.42,ein:.05,c:[.56,.43,.27]})};
@@ -58,4 +58,4 @@ const TU={
   else{if(b.t<0){b.tu=b.tu?0:1;b.t=b.tu?zf(.6,2):zf(.8,3.5);b.zy=hyp(b.p.x-w.ort[0],b.p.z-w.ort[1])>7?Math.atan2(w.ort[0]-b.p.x,w.ort[1]-b.p.z):b.yaw+zf(-1.4,1.4)}if(b.tu){v=.55;b.yaw+=kl(dw((b.zy??b.yaw)-b.yaw),-5*dt,5*dt)}}
   if(v){geh(S,b,b.yaw,v,dt);if(d<7&&(b.lT=(b.lT||0)-dt)<0){b.lT=.9;S.ton.spiel('skorpion_lauf',.6,b.p,.8)}}
   b.ph+=dt*v*90;b.p.y=W.hoehe(b.p.x,b.p.z);K.zeig('skorpion',b.p,b.s*1.25,b.yaw,-neig(W,b,.08),0,b.ph,v?1:0,b.ex,b.warn)}};
-export const nurNachts=(S,k)=>k==='glas'&&!nachts(S);
+export const nurNachts=(S,k)=>(k==='glas'||NURNACHTS5.test(k))&&!nachts(S);

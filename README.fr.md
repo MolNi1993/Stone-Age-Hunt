@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Un jeu réaliste de survie et de chasse à l’âge de glace, directement dans le navigateur</b><br>
-  Une histoire en treize chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs, tours et sièges · Croyances et bénédictions · Hivers rudes · Cinquante animaux légendaires · Manches dans six arènes · Forêt tropicale, désert, côte de glace et grottes profondes · Famille · Chevaux, rennes, mammouth et loup · Dix langues
+  Une histoire en treize chapitres · Douze clans · Jouer ensemble ou les uns contre les autres · Un clan de cent personnes · Murs, tours et sièges · Croyances et bénédictions · Hivers rudes · Quatre-vingt-dix-neuf animaux légendaires · Manches dans six arènes · Forêt tropicale, désert, côte de glace et grottes profondes · Famille · Chevaux, rennes, mammouth et loup · Dix langues
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence : jeu gratuit, pas de réutilisation" src="https://img.shields.io/badge/License-Free%20to%20play-blue"></a>
   <img alt="Fonctionne avec WebGL 2" src="https://img.shields.io/badge/Browser-WebGL%202-orange">
-  <a href="../../releases/latest"><img alt="Version 22.0" src="https://img.shields.io/badge/Version-22.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 23.0" src="https://img.shields.io/badge/Version-23.0-success"></a>
   <img alt="Internet sert uniquement à charger le jeu" src="https://img.shields.io/badge/Internet-only%20to%20load%20the%20game-lightgrey">
 </p>
 
@@ -33,31 +33,31 @@ Il y a quinze mille ans. Une vallée, un clan, un hiver. Vous commencez sans nom
 
 **Téléchargement :** le jeu en ZIP se trouve sur la [page Releases](../../releases/latest). Nécessite un navigateur récent avec WebGL 2. Souris et clavier, écran tactile et manettes sont pris en charge.
 
-**Bande-annonce :** la vidéo de la version 22 est jointe à la [dernière version](../../releases/latest).
+**Bande-annonce :** la vidéo de la version 23 est jointe à la [dernière version](../../releases/latest).
 
 <p align="center">
   <img src="docs/screenshots/01-menu.jpg" width="49%" alt="Menu principal avec le clan autour du feu de camp">
-  <img src="docs/screenshots/02-rainforest-falls.jpg" width="49%" alt="Une cascade tombe d’une haute paroi rocheuse dans un bassin de la forêt tropicale">
-  <img src="docs/screenshots/03-forest-clearing.jpg" width="49%" alt="Des éléphants de forêt et des cochons sauvages pataugent dans l’eau d’une vaste clairière">
-  <img src="docs/screenshots/04-okapi-rain.jpg" width="49%" alt="Un okapi aux pattes rayées, debout entre les fougères sous une pluie battante">
-  <img src="docs/screenshots/05-white-tiger.jpg" width="49%" alt="Un tigre blanc en plein bond au-dessus d’une clairière">
-  <img src="docs/screenshots/06-glyptodon.jpg" width="49%" alt="Un glyptodon à la carapace bombée en plaques osseuses broute dans l’herbe haute">
-  <img src="docs/screenshots/07-canopy-macaws.jpg" width="49%" alt="Des aras rouges et bleus volent au-dessus de la cime des arbres">
-  <img src="docs/screenshots/08-anaconda.jpg" width="49%" alt="Un immense anaconda glisse de la rive dans une eau sombre">
-  <img src="docs/screenshots/09-drawbridge.jpg" width="49%" alt="Un pont-levis se relève devant une palissade et ses tours de guet, au lever du soleil">
-  <img src="docs/screenshots/10-fire-council.jpg" width="49%" alt="Des membres du clan lèvent la main au conseil du soir, près du feu">
-  <img src="docs/screenshots/11-deer-herd.jpg" width="49%" alt="Des cerfs géants aux bois immenses courent dans l’herbe jaune au bord d’un lac">
-  <img src="docs/screenshots/12-story-fire.jpg" width="49%" alt="Une vieille femme raconte des histoires près du feu">
-  <img src="docs/screenshots/13-black-aurochs.jpg" width="49%" alt="Un aurochs noir défonce une palissade">
-  <img src="docs/screenshots/14-ashen-cat.jpg" width="49%" alt="Un tigre à dents de sabre gris en plein bond au-dessus de la neige">
-  <img src="docs/screenshots/15-ibex-ridge.jpg" width="49%" alt="Un bouquetin aux cornes très longues sur une crête herbeuse, à contre-jour du matin">
-  <img src="docs/screenshots/16-night-pack.jpg" width="49%" alt="Des hyènes tournent la nuit autour d’une personne tenant une torche">
-  <img src="docs/screenshots/17-camel-storm.jpg" width="49%" alt="Un chameau énorme avance dans une tempête de sable">
-  <img src="docs/screenshots/18-red-gate.jpg" width="49%" alt="Deux groupes courent l’un vers l’autre dans une gorge rouge du désert">
-  <img src="docs/screenshots/19-the-hall.jpg" width="49%" alt="Deux combattants face à face près d’un feu dans une salle souterraine">
-  <img src="docs/screenshots/20-stone-circle.jpg" width="49%" alt="Deux groupes se battent autour d’un feu dans un cercle de pierres">
-  <img src="docs/screenshots/21-ice-people.jpg" width="49%" alt="Au chapitre onze, une chasseuse arrive au camp du peuple des glaces">
-  <img src="docs/screenshots/22-desert.jpg" width="49%" alt="Une chasseuse marche sur la crête d’une dune au soleil rasant">
+  <img src="docs/screenshots/02-field-journal.jpg" width="49%" alt="Le journal de terrain avec un dessin au fusain, des données et une histoire pour chaque animal">
+  <img src="docs/screenshots/03-red-deer.jpg" width="49%" alt="Un cerf élaphe aux grands bois dans une prairie d’automne brumeuse">
+  <img src="docs/screenshots/04-moose-mist.jpg" width="49%" alt="Un élan marche dans la brume de la tourbière">
+  <img src="docs/screenshots/05-polar-bear.jpg" width="49%" alt="Un ours blanc avance sur la banquise vers le spectateur">
+  <img src="docs/screenshots/06-flamingos.jpg" width="49%" alt="Des flamants dans l’eau peu profonde de l’oasis">
+  <img src="docs/screenshots/07-oryx-desert.jpg" width="49%" alt="Des oryx traversent le désert entre des aiguilles de roche et des buissons secs">
+  <img src="docs/screenshots/08-dust-devil.jpg" width="49%" alt="Un tourbillon de poussière erre sur la plaine aride">
+  <img src="docs/screenshots/09-cheetah.jpg" width="49%" alt="Un guépard poursuit une gazelle dans le désert">
+  <img src="docs/screenshots/10-elasmotherium.jpg" width="49%" alt="Un élasmothérium, énorme parent du rhinocéros laineux à une seule longue corne, charge dans l’herbe">
+  <img src="docs/screenshots/11-leopard-night.jpg" width="49%" alt="Les yeux d’un léopard brillent au bord de la lueur du feu">
+  <img src="docs/screenshots/12-sun-halo.jpg" width="49%" alt="Un anneau de lumière autour du soleil au-dessus de la côte de glace">
+  <img src="docs/screenshots/13-rainforest-falls.jpg" width="49%" alt="Une cascade tombe d’une haute paroi rocheuse dans un bassin de la forêt tropicale">
+  <img src="docs/screenshots/14-forest-clearing.jpg" width="49%" alt="Des éléphants de forêt et des cochons sauvages pataugent dans l’eau d’une vaste clairière">
+  <img src="docs/screenshots/15-white-tiger.jpg" width="49%" alt="Un tigre blanc en plein bond au-dessus d’une clairière">
+  <img src="docs/screenshots/16-glyptodon.jpg" width="49%" alt="Un glyptodon à la carapace bombée en plaques osseuses broute dans l’herbe haute">
+  <img src="docs/screenshots/17-anaconda.jpg" width="49%" alt="Un immense anaconda glisse de la rive dans une eau sombre">
+  <img src="docs/screenshots/18-drawbridge.jpg" width="49%" alt="Un pont-levis se relève devant une palissade et ses tours de guet, au lever du soleil">
+  <img src="docs/screenshots/19-story-fire.jpg" width="49%" alt="Une vieille femme raconte des histoires près du feu">
+  <img src="docs/screenshots/20-black-aurochs.jpg" width="49%" alt="Un aurochs noir défonce une palissade">
+  <img src="docs/screenshots/21-ashen-cat.jpg" width="49%" alt="Un tigre à dents de sabre gris en plein bond au-dessus de la neige">
+  <img src="docs/screenshots/22-ice-people.jpg" width="49%" alt="Au chapitre onze, une chasseuse arrive au camp du peuple des glaces">
   <img src="docs/screenshots/23-oasis.jpg" width="49%" alt="Des palmiers et une eau calme dans une oasis">
   <img src="docs/screenshots/24-free-camp.jpg" width="49%" alt="Un petit camp vu d’en haut, avec de la pierre devant, des pieux sur les côtés et deux tours de guet">
   <img src="docs/screenshots/25-walls.jpg" width="49%" alt="Un grand camp derrière un mur de pierre, avec fossé, porte fortifiée et haute tour de guet">
@@ -86,7 +86,7 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Clan contre clan :** dans les Grandes Terres, chaque joueur peut mener son propre clan. Échangez, alliez-vous ou faites-vous la guerre, pendant que l’ordinateur joue les autres clans
 - **Des manches dans six arènes :** de courts combats sans votre clan, jusqu’à huit combattants. Chacun pour soi, combat d’équipes, tenir le feu ou voler le totem, dans une gorge rouge du désert, sur deux rives, sur la banquise côtière, dans un cercle de pierres, entre deux cours palissadées ou dans une salle à piliers sous la terre. Tout le monde a la même force. Vous jouez seul contre des bots, ou entre amis avec le téléchargement. Votre partie enregistrée n’est pas modifiée
 - **Croyances et bénédictions :** offrandes, fêtes, tombes dignes et grandes chasses plaisent aux ancêtres et aux esprits des animaux. En retour, ils accordent une bénédiction par jour, six au total. Avec le vol du corbeau, vous planez 30 secondes au-dessus du pays et voyez amis et ennemis d’en haut, tandis que votre corps reste à genoux, sans défense. Ces croyances ont été inventées pour le jeu
-- **Animaux légendaires :** chasseurs et étrangers parlent de cinquante animaux uniques, dont un mammouth blanc, un aurochs noir qui défonce les palissades et un tigre à dents de sabre qui bondit deux fois. Interrogez-les, suivez trois traces et affrontez l’animal. Ils peuvent vous apporter un avantage durable, et deux de ces animaux n’ont pas à mourir : l’un se laisse apprivoiser, l’autre vous mène à quelque chose d’enfoui dans le sable
+- **Animaux légendaires :** chasseurs et étrangers parlent de quatre-vingt-dix-neuf animaux uniques, dont un mammouth blanc, un aurochs noir qui défonce les palissades et un tigre à dents de sabre qui bondit deux fois. Interrogez-les, suivez trois traces et affrontez l’animal. Ils peuvent vous apporter un avantage durable, et deux de ces animaux n’ont pas à mourir : l’un se laisse apprivoiser, l’autre vous mène à quelque chose d’enfoui dans le sable
 - **Saisons et hivers :** une fois l’histoire terminée ou désactivée, les mélèzes se dorent en automne, deux jours de neige reviennent tous les 14 jours du jeu, puis le printemps couvre la terre d’un vert tout neuf et de fleurs sauvages. En été, des papillons dansent sur les prairies et des lucioles brillent la nuit. En automne, les grues partent vers le sud en longs vols, la cueillette rapporte davantage et les mégacéros croisent leurs bois, au printemps les cultures poussent plus vite, et veaux et poulains courent auprès de leur mère. En hiver, les champs se reposent, tout le monde mange davantage et, la nuit, des loups affamés s’en prennent aux réserves. Les bottes laissent des traces, le souffle devient brume, et les enfants construisent un mammouth de neige et lancent des boules de neige. Le deuxième soir, tout le monde fête la nuit la plus longue près du feu
 - **Un pays plein d’événements :** aurores boréales, étoiles filantes, éclipse de soleil et arcs-en-ciel apparaissent dans le ciel, un grand troupeau de rennes traverse le pays, et en chemin vous rencontrez des blessés, des camps abandonnés et des ossements de mammouth, en été des abeilles sauvages dont le miel ne se prend qu’à la torche, et en automne des champignons dans les bois
 - **Concours, récits et chronique :** mesurez-vous à l’arc, à la lance ou à la course avec les vôtres et avec les tribus amies. Le soir, l’aînée ou l’aîné du clan raconte de vieilles histoires près du feu, et la chronique note jour après jour ce qui arrive à votre clan, avec un carnet de chasse pour chaque espèce et votre tir le plus long
@@ -139,6 +139,9 @@ Les images montrent le jeu au niveau graphique le plus élevé, certaines sans l
 - **Une forêt tropicale à l’est :** des arbres géants aux racines en contreforts, des lianes, une rivière sinueuse, une cascade et une clairière où les animaux viennent chercher du sel. Une pluie chaude tombe presque chaque jour, puis la brume se lève
 - **Vingt-cinq animaux de la forêt tropicale :** jaguars, tigres et ocelots, éléphants de forêt, un singe géant, des paresseux géants, des tapirs, des okapis, des mandrills, des harpies, un anaconda et bien d’autres. Les félins et les singes grimpent aux arbres, et chaque espèce a son animal légendaire
 - **Des insignes et un arbre de compétences plus grand :** chaque animal légendaire abattu vous vaut un insigne qui vous rend durablement meilleur à la chasse de son espèce. L’arbre compte quatre branches de huit compétences
+- **Un journal de terrain :** la première fois que vous observez un animal, son dessin au fusain apparaît dans votre journal. Abattez-en un pour connaître son poids, sa vitesse et ses habitudes, puis son équivalent légendaire pour compléter la page. Il y a 109 pages
+- **Au moins vingt espèces d’animaux dans chaque région :** cerfs élaphes, élans, ours blancs, panthères des neiges, guépards, oryx, élasmothériums, flamants, grands-ducs et bien d’autres
+- **Une météo et une lumière vivantes :** les rafales courent dans l’herbe et les arbres, tourbillons de poussière et buissons roulants traversent le désert, les montagnes projettent leur ombre sur des vallées entières et, par grand froid, un anneau de lumière entoure le soleil
 
 ## Commandes
 
@@ -254,7 +257,7 @@ Les boutons à l’écran sont des icônes. Certains n’apparaissent que lorsqu
 - **Tout système avec Python :** lancez `python -m http.server 8000` dans le dossier du projet et ouvrez `http://localhost:8000`.
 - Ouvrir directement `index.html` ne fonctionne pas, car les navigateurs bloquent les modules chargés depuis des fichiers.
 
-Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 269 Mo.
+Le jeu tourne le mieux dans Chrome ou Edge avec une carte graphique dédiée. S’il saccade, lancez le test graphique dans les réglages ou choisissez un niveau graphique plus bas. Le premier démarrage charge environ 285 Mo.
 
 ## L’héberger soi-même
 
@@ -262,7 +265,7 @@ Le dossier du projet est le site web terminé. Il n’y a aucune étape de compi
 
 ## Confidentialité
 
-Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 21 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
+Le jeu ne charge que ses propres fichiers et n’envoie rien nulle part. La progression et les réglages sont enregistrés dans votre navigateur. Les parties des versions 3.0 à 6.0 peuvent être poursuivies dans la vallée, celles des versions 7 à 22 dans leur propre mode. Le jeu n’échange des données que lorsque vous jouez à plusieurs, et uniquement entre les ordinateurs des joueurs.
 
 ## Crédits et licence
 

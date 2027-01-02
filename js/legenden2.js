@@ -1,7 +1,7 @@
 // Legendaere Tiere, zweiter Teil (V16): Daten der neuen und ihre eigene Art, sich zu verhalten.
 // eigen(w,id) umhuellt das Verhalten am einzelnen Tier; ki.js und lauern.js bleiben, wie sie sind.
 // Die Kleintiere schatten, ader und glas stehen in legenden3.js.
-import {T} from './kern.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {sandsturm} from './durst.js';import {KLEIN} from './legenden3.js';import {WALDLEG,EIGEN4} from './legenden4.js';
+import {T} from './kern.js';import {Wesen} from './ki.js';import {WERTE} from './arten.js';import {sandsturm} from './durst.js';import {KLEIN} from './legenden3.js';import {WALDLEG,EIGEN4} from './legenden4.js';import {NORDLEG,EIGEN5} from './legenden5.js';
 const PI=Math.PI,zf=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
 // ton: Fellfarbe (Faktor, linear); gr, leben, tempo, biss: Faktoren; rudel: gewoehnliche Tiere dabei; wo: tal, land, wueste
 export const NEUE={
@@ -21,11 +21,11 @@ export const NEUE={
  morgen:{art:'gazelle',ton:[1.55,1.62,1.70],gr:1.12,leben:1.7,tempo:1.08,biss:1,rudel:3,wo:'wueste',bild:'horn16'},
  laeufer:{art:'strauss',ton:[.40,.40,.42],gr:1.13,leben:1.9,tempo:1.04,biss:1.35,rudel:0,wo:'wueste',bild:'huf16'},
  nacht:{art:'hyaene',ton:[.62,.56,.52],gr:1.20,leben:2.0,tempo:1.04,biss:1.2,rudel:1,wo:'wueste',bild:'tatze'},
- mondfuchs:{art:'wfuchs',ton:[1.76,1.72,1.64],grau:.6,gr:1.16,leben:1.4,tempo:1.05,biss:1,rudel:0,wo:'wueste',bild:'tatze',folgt:1},...KLEIN,...WALDLEG};
+ mondfuchs:{art:'wfuchs',ton:[1.76,1.72,1.64],grau:.6,gr:1.16,leben:1.4,tempo:1.05,biss:1,rudel:0,wo:'wueste',bild:'tatze',folgt:1},...KLEIN,...WALDLEG,...NORDLEG};
 // Fellfarbe an einem einzelnen Tier
 export function faerbe(w,q){const k=q.wo&&Math.max(...q.ton)>1.2?-1:1,ton=new T.Color(...q.ton.map(x=>x*k));for(const M of w.T.lod.flat()){const u=M.material.uniforms;if(u.uTonP)u.uTonP={value:ton};if(u.uGrau)u.uGrau={value:q.grau||0}}}
 const nochmal=(w,zu)=>{w.durch=w.stossT=0;w.neuZiel=0;w.setz(zu)};
-const EIGEN={...EIGEN4,
+const EIGEN={...EIGEN4,...EIGEN5,
  // landet und springt sofort noch einmal, danach haelt sie Abstand wie jede andere. Steht der andere dicht vor ihr, kommt der Sprung erst nach dem Prankenhieb
  aschene(w,dt,d,alt){const vor=w.zu;alt(dt,d);if(w.zu!=='weichen'||vor!=='sprung'&&vor!=='schlag')return;if(!w.zwei&&d<11&&w.leben>w.max*.22){w.zwei=1;w.ruf=1;w.setz('ducken');w.zt=.4}else w.zwei=0},
  // rammt zweimal, nie nur einmal

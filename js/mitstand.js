@@ -5,7 +5,7 @@
 //  [Pfad,n,1]       Zahl um n aendern (so zaehlt, was zwei zugleich in den Vorrat legen, zweimal)
 // Listen im Stand ('laenge' steht im Pfad als -1) gehen Stelle fuer Stelle. Datensaetze bleiben dieselben Objekte, denn Koerper zeigen auf sie.
 // Eigenes bleibt bei jedem selbst: Aussehen, Ausruestung, Wunden, Hinweise, Ort, Uhr (kommt gesondert), Garten (siehe zusammen.js).
-const EIGEN=new Set(['offen','kauf','best','frei','ein','v4.tag','v4.stunde','v4.schnee','v4.nass','v4.pfu','v4.tau','v4.garten','v4.anfang','v5.ich','v5.leib','v5.ruest','v5.wunden','v5.tipps','v5.weit.ort','v5.boot.zuletzt','v5.vorgestellt','v5.muede']);
+const EIGEN=new Set(['offen','kauf','best','frei','ein','v4.tag','v4.stunde','v4.schnee','v4.nass','v4.pfu','v4.tau','v4.garten','v4.anfang','v5.ich','v5.leib','v5.ruest','v5.wunden','v5.tipps','v5.tagebuch','v5.weit.ort','v5.boot.zuletzt','v5.vorgestellt','v5.muede']);
 // Clan gegen Clan (mitsitz.js): Jeder hat einen eigenen Clan, also gibt es nichts, was nur beim Gast bliebe; und weil dort zwei zugleich Zuege oder
 // Buendnisse in dieselbe Liste schreiben, gehen Listen nach Kennung statt nach Stelle: im Pfad steht dann {m:Kennung}, [-2] bringt die Reihenfolge
 let getrennt=false;export const trenne=an=>{getrennt=!!an};

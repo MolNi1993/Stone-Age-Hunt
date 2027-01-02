@@ -29,7 +29,7 @@
 //  spur 1 Paarhufer, 2 Pfote, 3 runder Ballen, 4 Einhufer, 5 grosse Tatze, 6 dreizehig; spurG [a,b]: Groesse a+b*Schulterhoehe
 //  huf {n Klang, z Zahl der Fassungen, max, a, b: Lautstaerke a+b*v, k Faktor, r Tonhoehe}
 // Sonst: haar Farbe der Haarbueschel, augen Lage der Augen fuer den Nachtglanz, ep Erfahrung, beute
-import {WALD,LEIBW,HALSW} from './waldarten.js';
+import {WALD,LEIBW,HALSW} from './waldarten.js';import {NORD,LEIBN,HALSN} from './nordarten.js';
 export const WERTE={
  rentier:{name:'Rentier',leben:62,v:[1.15,3.6,12.5],sicht:95,nase:85,ohr:1,wut:0,dreh:2.6,beute:{fleisch:3,fell:1,knochen:2},
   verhalten:'beute',flucht:[9,.62,12,16],treibbar:1,frisst:1,anlauf:7,ep:20,
@@ -230,6 +230,6 @@ export const HALS={hirsch:[.13,.09,.075,.035],rentier:[.16,.115,.08,.042],wisent
  pferd:[.165,.115,.085,.04],nashorn:[.22,.17,.13,.055],baer:[.22,.17,.125,.05],robbe:[.25,.19,.125,.055],walross:[.34,.24,.165,.085],jaeger:[.065,.065,.105,.050]};
 
 // V22: die Tiere des Regenwalds stehen in einer eigenen Datei und haengen hinten an, damit die Nummern der alten Arten bleiben
-Object.assign(WERTE,WALD);Object.assign(LEIB,LEIBW);Object.assign(HALS,HALSW);
+Object.assign(WERTE,WALD,NORD);Object.assign(LEIB,LEIBW,LEIBN);Object.assign(HALS,HALSW,HALSN);
 // Liste der Tierarten ohne den Menschen
 export const TIERE=Object.keys(WERTE).filter(a=>!WERTE[a].mensch);

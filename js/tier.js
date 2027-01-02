@@ -1,5 +1,5 @@
 // Tiere: Laden, Fell-Darstellung, prozedurale Animation
-import {T,takt,knochen,hautzug,U,Q,material,klon,entpacke,hole,bild,einmal,schaerf} from './kern.js';import {REG_V,regWerte} from './regform.js';import {lagen} from './welt.js';import {WERTE,LEIB,HALS} from './arten.js';import {flossengang} from './flosser.js';import {echsengang} from './echse.js';import {paddeln} from './paddeln.js';import {laufvogel} from './laufvogel.js';import {tritt,richte,fuss,mass,gang,beine,kurz as kurzeSchritte,los1,FOLGE} from './tritt.js';export {LEIB,HALS};
+import {T,takt,knochen,hautzug,U,Q,material,klon,entpacke,hole,bild,einmal,schaerf} from './kern.js';import {REG_V,regWerte} from './regform.js';import {lagen} from './welt.js';import {fernhaar} from './haarduenn.js';import {WERTE,LEIB,HALS} from './arten.js';import {flossengang} from './flosser.js';import {echsengang} from './echse.js';import {paddeln} from './paddeln.js';import {laufvogel} from './laufvogel.js';import {tritt,richte,fuss,mass,gang,beine,kurz as kurzeSchritte,los1,FOLGE} from './tritt.js';export {LEIB,HALS};
 const V=T.Vector3;const _a=new V,_b=new V,_c=new V,_d=new V,_eu=new T.Euler,_q=new T.Quaternion,_q2=new T.Quaternion,_m=new T.Matrix4,X=new V(1,0,0),Y=new V(0,1,0),Z=new V(0,0,1);
 const SK=`#include <skinning_pars_vertex>\n`;
 const ENTF=`vec3 entf(vec3 c){float l=dot(c,vec3(.35,.45,.2));return mix(vec3(l),c,.78);}`;
@@ -326,7 +326,7 @@ export async function ladeTier(name,sacht=null){stoffe();tLeder.lade??=hautBild(
  if(art.haut){for(const g of art.teile.haar)if(g){if(sacht)await sacht();feinhaar(g,art)}if(art.teile.mensch?.length>1){/* Hoehe der Augen */const h=art.teile.hart.find(g=>g),c=h.attributes.farbe,q=h.attributes.position;let y=0,n=0;for(let i=0;i<c.count;i++){const w=c.getW(i);if(w>.9&&w<.93){y+=q.getY(i)*art.s;n++}}for(const g of art.teile.mensch.slice(0,2))if(g){if(n)durchlicht(g,art.s,y/n);fingerlicht(g,art)}}}
  for(const L of Object.values(art.teile))L[0]??=L[1];
  if(name==='pferd')for(const g of new Set(art.teile.haut))if(g)rippenweich(g,art);if(WERTE[name]?.glatt)maehnengrund(art);if(name==='aelteste')kragen(art);if(name==='aelteste')for(const g of new Set([...art.teile.haut,...art.teile.haar]))umhang(g,art);if(PERLEN[name])for(const g of new Set(art.teile.hart))perlenWeg(g,art.s);
- if(sacht)await sacht();art.sohle=WERTE[name]&&!WERTE[name].mensch&&!WERTE[name].flosser&&m.knochen.some(k=>k[0]==='hDL')?sohle(art):0;
+ if(sacht)await sacht();if(Q.name!=='extrem')fernhaar(art.teile.haar);art.sohle=WERTE[name]&&!WERTE[name].mensch&&!WERTE[name].flosser&&m.knochen.some(k=>k[0]==='hDL')?sohle(art):0;
  ARTEN[name]=art;return art}
 // Weste je Modell, wenn niemand etwas anderes sagt: Farbe (Faktor auf Grau .2) und 0 Leder, 1 Fell
 const WESTE={held:[.30,.235,.19,1],heldin:[.29,.235,.20,0],jaeger:[.30,.235,.19,1],jaegerin:[.29,.235,.20,0],alter:[.44,.41,.38,1],aelteste:[.27,.20,.17,0],kind:[.38,.31,.26,1]};
